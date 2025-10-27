@@ -18,13 +18,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(GeneralException.class)
     public ResponseEntity<ApiResponse<Object>> handleGeneralException(GeneralException ex) {
-        log.error("Error Code: {}, Message: {}, Data: {}",
-                ex.getErrorStatus().getCode(),
-                ex.getErrorStatus().getMessage(),
-                ex.getData() != null ? ex.getData() : "No additional data",
-                ex
-        );
-
         return ResponseEntity
                 .status(ex.getErrorStatus().getHttpStatus())
                 .body(ApiResponse.onFailure(
@@ -38,8 +31,6 @@ public class GlobalExceptionHandler {
             MethodArgumentNotValidException ex
     ) {
         List<String> errorMessages = getValidationErrorMessages(ex);
-        log.error("Validation errors: {}", errorMessages, ex);
-
         return ResponseEntity
                 .status(ErrorStatus.BAD_REQUEST.getHttpStatus())
                 .body(ApiResponse.onFailure(
@@ -53,7 +44,6 @@ public class GlobalExceptionHandler {
             ConstraintViolationException ex
     ) {
         List<String> errorMessages = getValidationErrorMessages(ex);
-        log.error("Validation errors: {}", errorMessages, ex);
 
         return ResponseEntity
                 .status(ErrorStatus.BAD_REQUEST.getHttpStatus())
