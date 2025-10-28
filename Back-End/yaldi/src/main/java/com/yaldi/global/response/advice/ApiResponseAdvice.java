@@ -1,4 +1,4 @@
-package ssafy.yaldi.global.response.advice;
+package com.yaldi.global.response.advice;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.MethodParameter;
@@ -8,7 +8,7 @@ import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
-import ssafy.yaldi.global.response.ApiResponse;
+import com.yaldi.global.response.ApiResponse;
 
 @Slf4j
 @RestControllerAdvice

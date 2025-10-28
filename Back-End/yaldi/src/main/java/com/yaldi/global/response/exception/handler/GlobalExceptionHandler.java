@@ -1,4 +1,4 @@
-package ssafy.yaldi.global.response.exception.handler;
+package com.yaldi.global.response.exception.handler;
 
 
 import jakarta.validation.ConstraintViolationException;
@@ -8,9 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import ssafy.yaldi.global.response.ApiResponse;
-import ssafy.yaldi.global.response.exception.GeneralException;
-import ssafy.yaldi.global.response.status.ErrorStatus;
+import com.yaldi.global.response.ApiResponse;
+import com.yaldi.global.response.exception.GeneralException;
+import com.yaldi.global.response.status.ErrorStatus;
 
 @Slf4j
 @RestControllerAdvice

@@ -1,7 +1,7 @@
-package ssafy.yaldi.global.response;
+package com.yaldi.global.response;
 
-import ssafy.yaldi.global.response.status.ErrorStatus;
-import ssafy.yaldi.global.response.status.SuccessStatus;
+import com.yaldi.global.response.status.ErrorStatus;
+import com.yaldi.global.response.status.SuccessStatus;
 
 public record ApiResponse<T>(
         Boolean isSuccess,

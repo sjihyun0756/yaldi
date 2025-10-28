@@ -1,4 +1,4 @@
-package ssafy.yaldi.global.common;
+package com.yaldi.global.common;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;

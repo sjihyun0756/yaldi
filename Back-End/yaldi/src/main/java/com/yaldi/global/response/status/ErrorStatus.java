@@ -1,4 +1,4 @@
-package ssafy.yaldi.global.response.status;
+package com.yaldi.global.response.status;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
