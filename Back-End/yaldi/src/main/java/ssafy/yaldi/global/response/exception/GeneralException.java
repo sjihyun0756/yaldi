@@ -1,7 +1,7 @@
-package ssafy.yaldi.response.exception;
+package ssafy.yaldi.global.response.exception;
 
 import lombok.Getter;
-import ssafy.yaldi.response.status.ErrorStatus;
+import ssafy.yaldi.global.response.status.ErrorStatus;
 
 @Getter
 public class GeneralException extends RuntimeException {
