@@ -1,10 +1,10 @@
 package com.yaldi.global.security.oauth2;
 
-import com.yaldi.domain.user.entity.Provider;
+import com.yaldi.domain.user.Provider;
 import com.yaldi.domain.user.entity.User;
 import com.yaldi.domain.user.entity.UserSocialAccount;
-import com.yaldi.domain.user.repository.UserRepository;
 import com.yaldi.domain.user.repository.UserSocialAccountRepository;
+import com.yaldi.domain.user.service.UserRegistrationService;
 import com.yaldi.global.security.oauth2.user.CustomOAuth2User;
 import com.yaldi.global.security.oauth2.user.OAuth2UserInfo;
 import com.yaldi.global.security.oauth2.user.OAuth2UserInfoFactory;
@@ -24,7 +24,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
-    private final UserRepository userRepository;
+    private final UserRegistrationService userRegistrationService;
     private final UserSocialAccountRepository socialAccountRepository;
 
     @Override
@@ -54,7 +54,12 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             log.info("Existing user logged in: {}", user.getEmail());
         } else {
             // 신규 사용자 등록
-            user = registerNewUser(oAuth2UserInfo, provider);
+            user = userRegistrationService.registerNewOAuth2User(
+                    oAuth2UserInfo.getEmail(),
+                    oAuth2UserInfo.getName(),
+                    provider,
+                    oAuth2UserInfo.getProviderId()
+            );
             log.info("New user registered: {}", user.getEmail());
         }
 
@@ -64,51 +69,5 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 user.getNickname(),
                 oAuth2User.getAttributes()
         );
-    }
-
-    private User registerNewUser(OAuth2UserInfo oAuth2UserInfo, Provider provider) {
-        // 사용자 생성
-        User user = User.builder()
-                .email(oAuth2UserInfo.getEmail())
-                .nickname(generateUniqueNickname(oAuth2UserInfo.getName()))
-                .build();
-        user = userRepository.save(user);
-
-        // 소셜 계정 연동
-        UserSocialAccount socialAccount = UserSocialAccount.builder()
-                .user(user)
-                .provider(provider)
-                .providerUserId(oAuth2UserInfo.getProviderId())
-                .build();
-        socialAccountRepository.save(socialAccount);
-
-        return user;
-    }
-
-    /**
-     * 중복되지 않는 닉네임 생성
-     */
-    private String generateUniqueNickname(String baseName) {
-        if (baseName == null || baseName.isEmpty()) {
-            baseName = "User";
-        }
-
-        // 10자 제한
-        String nickname = baseName.substring(0, Math.min(baseName.length(), 10));
-
-        // 중복 체크
-        if (!userRepository.existsByNickname(nickname)) {
-            return nickname;
-        }
-
-        // 중복일 경우 숫자 붙이기
-        int suffix = 1;
-        while (true) {
-            String numberedNickname = nickname.substring(0, Math.min(nickname.length(), 7)) + suffix;
-            if (!userRepository.existsByNickname(numberedNickname)) {
-                return numberedNickname;
-            }
-            suffix++;
-        }
     }
 }

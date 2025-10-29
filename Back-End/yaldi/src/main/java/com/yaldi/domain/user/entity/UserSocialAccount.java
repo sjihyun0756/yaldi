@@ -1,5 +1,7 @@
 package com.yaldi.domain.user.entity;
 
+import com.yaldi.domain.user.Provider;
+import com.yaldi.domain.user.ProviderConverter;
 import com.yaldi.global.common.BaseRDBEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -32,14 +34,8 @@ public class UserSocialAccount extends BaseRDBEntity {
     @Builder.Default
     private String providerUserId = "";
 
-    // 연관관계 편의 메서드
-    public void setUser(User user) {
-        if (this.user != null) {
-            this.user.getSocialAccounts().remove(this);
-        }
-        this.user = user;
-        if (user != null) {
-            user.getSocialAccounts().add(this);
-        }
+    // userKey getter 편의 메서드 (User 객체 로딩 없이 사용)
+    public Integer getUserKey() {
+        return user != null ? user.getUserKey() : null;
     }
 }

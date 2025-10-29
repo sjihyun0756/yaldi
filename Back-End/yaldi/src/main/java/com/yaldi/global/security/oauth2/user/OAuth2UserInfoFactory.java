@@ -1,6 +1,6 @@
 package com.yaldi.global.security.oauth2.user;
 
-import com.yaldi.domain.user.entity.Provider;
+import com.yaldi.domain.user.Provider;
 
 import java.util.Map;
 
