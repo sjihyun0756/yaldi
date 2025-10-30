@@ -39,6 +39,21 @@ dependencies {
 	// Swagger/OpenAPI
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.4'
 
+	//redis
+	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+
+	//redisson
+	implementation 'org.redisson:redisson-spring-boot-starter:3.27.2'
+
+	//json data bind
+	implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+	//WEBSOCKET
+	implementation 'org.springframework.boot:spring-boot-starter-websocket'
+
+	// STOMP 메시징
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+
 	// Spring Security & OAuth2
 	implementation 'org.springframework.boot:spring-boot-starter-security'
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'

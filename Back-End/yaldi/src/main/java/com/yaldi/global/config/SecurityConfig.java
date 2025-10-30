@@ -50,6 +50,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Public 엔드포인트
                         .requestMatchers(
+                                "/ws",
+                                "/ws/**",
                                 "/api/v1/health/**",
                                 "/swagger/**",
                                 "/api-docs/**",
