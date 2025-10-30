@@ -1,4 +1,4 @@
-package com.yaldi.global.util;
+package com.yaldi.global.security.util;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;

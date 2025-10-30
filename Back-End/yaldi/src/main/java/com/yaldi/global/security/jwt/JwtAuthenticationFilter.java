@@ -1,6 +1,6 @@
 package com.yaldi.global.security.jwt;
 
-import com.yaldi.global.util.JwtUtil;
+import com.yaldi.global.security.util.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

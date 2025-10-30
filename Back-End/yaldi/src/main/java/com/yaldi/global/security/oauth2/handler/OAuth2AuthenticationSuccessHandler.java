@@ -2,8 +2,8 @@ package com.yaldi.global.security.oauth2.handler;
 
 import com.yaldi.domain.user.repository.UserRepository;
 import com.yaldi.global.security.jwt.RefreshTokenService;
-import com.yaldi.global.util.CookieUtil;
-import com.yaldi.global.util.JwtUtil;
+import com.yaldi.global.security.util.CookieUtil;
+import com.yaldi.global.security.util.JwtUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

@@ -1,4 +1,4 @@
-package com.yaldi.global.util;
+package com.yaldi.global.security.util;
 
 import com.yaldi.global.security.jwt.JwtProperties;
 import io.jsonwebtoken.*;
