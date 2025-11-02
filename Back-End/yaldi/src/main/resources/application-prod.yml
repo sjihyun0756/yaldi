@@ -10,6 +10,7 @@ spring:
     redis:
       host: redis  # 고정 OK (내부 네트워크)
       port: 6379
+      password: ${REDIS_PASSWORD}
 
   security:
     oauth2:
