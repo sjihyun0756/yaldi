@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { theme } from '../../styles/theme';
-import downIcon from '../../assets/icons/down_icon.svg';
-import upIcon from '../../assets/icons/up_icon.svg';
+import DownIcon from '../../assets/icons/down_icon.svg?react';
+import UpIcon from '../../assets/icons/up_icon.svg?react';
 
 interface DropDownProps {
   size?: string;
@@ -75,7 +75,7 @@ const DropDown = ({
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
         className={`
-          ${size || 'px-[16px] py-[8px]'}
+          ${size || 'px-[20px] py-[10px]'}
           rounded-[10px]
           border-2 border-${theme.myBorder}
           bg-${theme.myWhite}
@@ -90,11 +90,11 @@ const DropDown = ({
         <span className={selectedValue ? 'text-my-black' : 'text-my-border'}>
           {selectedLabel}
         </span>
-        <img
-          src={isOpen ? upIcon : downIcon}
-          alt={isOpen ? '닫기' : '열기'}
-          className="w-5 h-5"
-        />
+        {isOpen ? (
+          <UpIcon className="w-5 h-5" />
+        ) : (
+          <DownIcon className="w-5 h-5" />
+        )}
       </button>
 
       {isOpen && (
@@ -114,7 +114,7 @@ const DropDown = ({
               key={option.value}
               onClick={() => handleSelect(option.value)}
               className={`
-                px-[16px] py-[8px]
+                px-[20px] py-[10px]
                 cursor-pointer
                 font-pretendard
                 ${
