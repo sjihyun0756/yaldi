@@ -2,20 +2,34 @@ package com.yaldi.domain.user.entity;
 
 import com.yaldi.domain.user.Provider;
 import com.yaldi.domain.user.ProviderConverter;
-import com.yaldi.global.common.BaseRDBEntity;
+import com.yaldi.global.common.BaseAuditEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/**
+ * UserSocialAccount 엔티티
+ *
+ * Note: 이 테이블에는 추가 인덱스가 정의되어 있지 않습니다.
+ * UNIQUE 제약조건이 자동으로 인덱스를 생성합니다.
+ */
 @Entity
-@Table(name = "user_social_accounts")
+@Table(
+    name = "user_social_accounts",
+    uniqueConstraints = {
+        @UniqueConstraint(
+            name = "uk_provider_oauth_user_id",
+            columnNames = {"provider", "oauth_user_id"}
+        )
+    }
+)
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class UserSocialAccount extends BaseRDBEntity {
+public class UserSocialAccount extends BaseAuditEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,9 +44,8 @@ public class UserSocialAccount extends BaseRDBEntity {
     @Column(name = "provider", length = 50, nullable = false)
     private Provider provider;
 
-    @Column(name = "provider_user_id", length = 255, nullable = false)
-    @Builder.Default
-    private String providerUserId = "";
+    @Column(name = "oauth_user_id", length = 255, nullable = false)
+    private String oauthUserId;
 
     // userKey getter 편의 메서드 (User 객체 로딩 없이 사용)
     public Integer getUserKey() {

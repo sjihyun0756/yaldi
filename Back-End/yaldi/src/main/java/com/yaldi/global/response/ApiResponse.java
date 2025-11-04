@@ -17,6 +17,10 @@ public record ApiResponse<T>(
                 result);
     }
 
+    public static <T> ApiResponse<T> onSuccess(SuccessStatus successStatus, T result) {
+        return new ApiResponse<>(true, successStatus.getCode(), successStatus.getMessage(), result);
+    }
+
     public static <T> ApiResponse<T> onFailure(ErrorStatus errorStatus, T data) {
         return new ApiResponse<>(false, errorStatus.getCode(), errorStatus.getMessage(), data);
     }

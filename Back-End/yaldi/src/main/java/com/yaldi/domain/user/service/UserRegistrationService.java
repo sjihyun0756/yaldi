@@ -50,9 +50,21 @@ public class UserRegistrationService {
      */
     @Transactional
     public User registerNewOAuth2User(String email, String name, Provider provider, String providerId) {
-        // 1. 이메일로 기존 사용자 찾기
+        // 1. 이메일로 기존 사용자 찾기 (삭제된 사용자 포함)
         User user = userRepository.findByEmail(email)
-                .orElse(null);
+                .orElseGet(() -> {
+                    // 활성 사용자가 없으면, 삭제된 사용자 확인 및 복구
+                    return userRepository.findByEmailIncludingDeleted(email)
+                            .map(deletedUser -> {
+                                // 삭제된 사용자 복구
+                                userRepository.restoreDeletedUser(deletedUser.getUserKey());
+                                User restored = userRepository.findById(deletedUser.getUserKey())
+                                        .orElseThrow(() -> new IllegalStateException("User restore failed"));
+                                log.info("Restored deleted user via OAuth: {} ({})", restored.getNickname(), restored.getEmail());
+                                return restored;
+                            })
+                            .orElse(null);
+                });
 
         if (user == null) {
             // 케이스 1: 신규 사용자 - User 생성
@@ -72,7 +84,7 @@ public class UserRegistrationService {
         UserSocialAccount socialAccount = UserSocialAccount.builder()
                 .user(user)
                 .provider(provider)
-                .providerUserId(providerId)
+                .oauthUserId(providerId)
                 .build();
         socialAccountRepository.save(socialAccount);
 
