@@ -23,7 +23,7 @@ class Settings(BaseSettings):
 
     # LLM APIs (SSAFY GMS)
     GMS_API_KEY: str = "S13P32A308-0ff6c7be-14f8-4eef-8daa-0d580e22b417"  # SSAFY GMS KEY
-    GMS_BASE_URL: str = "https://gms.ssafy.io/gmsapi"  # GMS 엔드포인트 (v1 제거)
+    GMS_BASE_URL: str = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"  # GMS 엔드포인트
     OPENAI_MODEL: str = "gpt-4o"
     OPENAI_TEMPERATURE: float = 0.7
 

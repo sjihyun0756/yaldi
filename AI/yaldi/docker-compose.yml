@@ -6,6 +6,8 @@ services:
     container_name: yaldi-ai-service
     ports:
       - "8000:8000"
+    env_file:
+      - .env
     environment:
       - APP_NAME=Yaldi AI Service
       - APP_ENV=development
@@ -13,12 +15,6 @@ services:
       - LOG_LEVEL=INFO
       - HOST=0.0.0.0
       - PORT=8000
-      - GMS_API_KEY=S13P32A308-0ff6c7be-14f8-4eef-8daa-0d580e22b417
-      - GMS_BASE_URL=https://gms.ssafy.io/gmsapi
-      - OPENAI_MODEL=gpt-4o
-      - OPENAI_TEMPERATURE=0.7
-      - ERD_MAX_TOKENS=2000
-      - ERD_TEMPERATURE=0.3
       - TEST_POSTGRES_URL=postgresql://test:test@test-postgres:5432/test_validation
       - TEST_MYSQL_URL=mysql://test:test@test-mysql:3306/test_validation
       - VECTOR_DB_URL=http://qdrant:6333
