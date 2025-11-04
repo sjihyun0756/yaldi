@@ -1,4 +1,4 @@
-package com.yaldi.global.security.jwt;
+package com.yaldi.infra.security.jwt;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

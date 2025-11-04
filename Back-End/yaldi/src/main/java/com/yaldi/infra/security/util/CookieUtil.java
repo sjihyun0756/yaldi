@@ -1,8 +1,9 @@
-package com.yaldi.global.security.util;
+package com.yaldi.infra.security.util;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.ResponseCookie;
 import org.springframework.util.SerializationUtils;
 
 import java.util.Base64;
@@ -25,13 +26,46 @@ public class CookieUtil {
      * HttpOnly, Secure(환경변수 설정 시) 플래그가 적용됩니다.
      */
     public static void addCookie(HttpServletResponse response, String name, String value, int maxAge) {
-        Cookie cookie = new Cookie(name, value);
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);  // XSS 방어
-        cookie.setMaxAge(maxAge);
-        cookie.setSecure(secureEnabled);  // HTTPS에서만 전송 (환경변수로 제어)
+        addCookie(response, name, value, maxAge, "/");
+    }
 
-        response.addCookie(cookie);
+    /**
+     * HTTP 응답에 쿠키를 추가합니다 (경로 지정 가능).
+     * HttpOnly, Secure(환경변수 설정 시), SameSite, Priority 플래그가 적용됩니다.
+     *
+     * @param response HTTP 응답
+     * @param name 쿠키 이름
+     * @param value 쿠키 값
+     * @param maxAge 만료 시간 (초)
+     * @param path 쿠키 경로 (예: "/", "/api/auth/refresh")
+     */
+    public static void addCookie(HttpServletResponse response, String name, String value, int maxAge, String path) {
+        addCookie(response, name, value, maxAge, path, "High");
+    }
+
+    /**
+     * HTTP 응답에 쿠키를 추가합니다 (우선순위 지정 가능).
+     * HttpOnly, Secure(환경변수 설정 시), SameSite, Priority 플래그가 적용됩니다.
+     *
+     * @param response HTTP 응답
+     * @param name 쿠키 이름
+     * @param value 쿠키 값
+     * @param maxAge 만료 시간 (초)
+     * @param path 쿠키 경로 (예: "/", "/api/auth/refresh")
+     * @param priority 쿠키 우선순위 ("High", "Medium", "Low")
+     */
+    public static void addCookie(HttpServletResponse response, String name, String value, int maxAge, String path, String priority) {
+        ResponseCookie cookie = ResponseCookie.from(name, value)
+                .path(path)
+                .httpOnly(true)  // XSS 방어
+                .maxAge(maxAge)
+                .secure(secureEnabled)  // HTTPS에서만 전송 (환경변수로 제어)
+                .sameSite("Lax")  // CSRF 방어
+                .build();
+
+        // Priority 속성 추가 (Set-Cookie 헤더에 직접 추가)
+        String cookieHeader = cookie.toString() + "; Priority=" + priority;
+        response.addHeader("Set-Cookie", cookieHeader);
     }
 
     /** 요청에서 특정 이름의 쿠키 조회 */
@@ -58,6 +92,11 @@ public class CookieUtil {
 
     /** 쿠키 삭제 (MaxAge=0으로 즉시 만료) */
     public static void deleteCookie(HttpServletRequest request, HttpServletResponse response, String name) {
+        deleteCookie(request, response, name, "/");
+    }
+
+    /** 쿠키 삭제 (경로 지정 가능, MaxAge=0으로 즉시 만료) */
+    public static void deleteCookie(HttpServletRequest request, HttpServletResponse response, String name, String path) {
         Cookie[] cookies = request.getCookies();
 
         if (cookies != null && cookies.length > 0) {
@@ -65,7 +104,7 @@ public class CookieUtil {
                 if (cookie.getName().equals(name)) {
                     // 쿠키를 삭제하기 위해 값을 비우고 MaxAge를 0으로 설정
                     cookie.setValue("");
-                    cookie.setPath("/");  // 생성 시와 동일한 Path 사용
+                    cookie.setPath(path);  // 생성 시와 동일한 Path 사용
                     cookie.setMaxAge(0);  // 즉시 만료
                     response.addCookie(cookie);
                 }

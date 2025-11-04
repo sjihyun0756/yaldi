@@ -1,4 +1,4 @@
-package com.yaldi.global.security.jwt;
+package com.yaldi.infra.security.jwt;
 
 import jakarta.annotation.PostConstruct;
 import lombok.Getter;

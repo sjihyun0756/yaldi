@@ -1,6 +1,5 @@
-package com.yaldi.global.security.util;
-
-import com.yaldi.global.security.jwt.JwtProperties;
+package com.yaldi.infra.security.jwt;
+import com.yaldi.infra.security.util.CookieUtil;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import jakarta.servlet.http.HttpServletRequest;

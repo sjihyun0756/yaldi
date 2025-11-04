@@ -1,4 +1,4 @@
-package com.yaldi.global.security.oauth2.handler;
+package com.yaldi.infra.security.oauth2.handler;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

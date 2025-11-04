@@ -1,4 +1,4 @@
-package com.yaldi.global.security.oauth2;
+package com.yaldi.infra.security.oauth2;
 
 import com.yaldi.domain.user.Provider;
 import com.yaldi.domain.user.entity.User;
@@ -6,6 +6,8 @@ import com.yaldi.domain.user.entity.UserSocialAccount;
 import com.yaldi.domain.user.repository.UserRepository;
 import com.yaldi.domain.user.repository.UserSocialAccountRepository;
 import com.yaldi.domain.user.service.UserRegistrationService;
+import com.yaldi.global.exception.GeneralException;
+import com.yaldi.global.response.status.ErrorStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
@@ -68,19 +70,27 @@ public class CustomOidcUserService extends OidcUserService {
 
         // 3. Provider와 ProviderId로 기존 소셜 계정 찾기
         Optional<UserSocialAccount> socialAccountOptional = socialAccountRepository
-                .findByProviderAndProviderUserId(provider, providerId);
+                .findByProviderAndOauthUserId(provider, providerId);
 
         User user;
         if (socialAccountOptional.isPresent()) {
-            // 4-1. 기존 사용자 - 로그인 처리
+            // 기존 사용자 (삭제된 경우 자동 복구)
             Integer userKey = socialAccountOptional.get().getUserKey();
             user = userRepository.findById(userKey)
-                    .orElseThrow(() -> new IllegalStateException("User not found"));
-            log.info("Existing user logged in via OIDC: {}", user.getEmail());
+                    .orElseGet(() -> {
+                        // 없으면 삭제된 사용자니까 복구하고 다시 조회
+                        userRepository.restoreDeletedUser(userKey);
+                        User restored = userRepository.findById(userKey)
+                                .orElseThrow(() -> new GeneralException(ErrorStatus.USER_NOT_FOUND));
+                        log.info("Restored deleted user via OIDC login: {}", restored.getEmail());
+                        return restored;
+                    });
+
+            log.info("Existing user logged in: {}", user.getEmail());
         } else {
-            // 4-2. 신규 사용자 - 등록 처리
+            // 신규 사용자 등록
             user = userRegistrationService.registerNewOAuth2User(email, name, provider, providerId);
-            log.info("New user registered via OIDC: {}", user.getEmail());
+            log.info("New user registered: {}", user.getEmail());
         }
     }
 }

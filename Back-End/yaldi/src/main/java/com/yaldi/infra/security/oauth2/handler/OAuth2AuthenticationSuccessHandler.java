@@ -1,9 +1,11 @@
-package com.yaldi.global.security.oauth2.handler;
+package com.yaldi.infra.security.oauth2.handler;
 
 import com.yaldi.domain.user.repository.UserRepository;
-import com.yaldi.global.security.jwt.RefreshTokenService;
-import com.yaldi.global.security.util.CookieUtil;
-import com.yaldi.global.security.util.JwtUtil;
+import com.yaldi.global.exception.GeneralException;
+import com.yaldi.global.response.status.ErrorStatus;
+import com.yaldi.infra.security.jwt.RefreshTokenService;
+import com.yaldi.infra.security.util.CookieUtil;
+import com.yaldi.infra.security.jwt.JwtUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -69,7 +71,12 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 
         // 4. DB에서 사용자 조회 (CustomOAuth2UserService에서 이미 저장됨)
         com.yaldi.domain.user.entity.User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("User not found after OAuth2 authentication"));
+                .orElseThrow(() -> new GeneralException(ErrorStatus.USER_NOT_FOUND));
+
+        // 탈퇴한 사용자 확인
+        if (user.getDeletedAt() != null) {
+            throw new GeneralException(ErrorStatus.USER_DELETED);
+        }
 
         // 5. JWT 토큰 생성
         // Access Token: API 요청 시 사용 (짧은 유효기간)
@@ -89,10 +96,15 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         // 7. 쿠키에 토큰 저장 (보안을 위해 HttpOnly 설정)
         // HttpOnly: JavaScript에서 접근 불가 (XSS 공격 방어)
         // Secure: HTTPS에서만 전송 (Production 환경에서 활성화 필요)
+
+        // Access Token: 모든 경로에서 전송 (Path="/")
         CookieUtil.addCookie(response, JwtUtil.ACCESS_TOKEN_COOKIE_NAME,
-                accessToken, jwtUtil.getAccessTokenMaxAge());
+                accessToken, jwtUtil.getAccessTokenMaxAge(), "/");
+
+        // Refresh Token: 모든 경로에서 전송 (Access Token 자동 갱신을 위해 필요)
+        // JWT 필터에서 Access Token 만료 시 Refresh Token으로 자동 갱신하므로 모든 요청에서 필요
         CookieUtil.addCookie(response, JwtUtil.REFRESH_TOKEN_COOKIE_NAME,
-                refreshToken, jwtUtil.getRefreshTokenMaxAge());
+                refreshToken, jwtUtil.getRefreshTokenMaxAge(), "/");
 
         log.info("OAuth2 login success for user: {}. Redirecting to: {}", user.getEmail(), redirectUri);
 
