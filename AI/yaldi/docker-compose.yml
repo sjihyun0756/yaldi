@@ -1,0 +1,75 @@
+services:
+  ai-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: yaldi-ai-service
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - APP_NAME=Yaldi AI Service
+      - APP_ENV=development
+      - DEBUG=true
+      - LOG_LEVEL=INFO
+      - HOST=0.0.0.0
+      - PORT=8000
+      - TEST_POSTGRES_URL=postgresql://test:test@test-postgres:5432/test_validation
+      - TEST_MYSQL_URL=mysql://test:test@test-mysql:3306/test_validation
+      - VECTOR_DB_URL=http://qdrant:6333
+    depends_on:
+      - qdrant
+      - test-postgres
+      - test-mysql
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - yaldi-network
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: yaldi-qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    networks:
+      - yaldi-network
+    restart: unless-stopped
+
+  test-postgres:
+    image: postgres:15-alpine
+    container_name: yaldi-test-postgres
+    tmpfs:  # 메모리에만 저장 (빠르고 휘발성)
+      - /var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=test
+      - POSTGRES_PASSWORD=test
+      - POSTGRES_DB=test_validation
+    networks:
+      - yaldi-network
+    restart: unless-stopped
+
+  test-mysql:
+    image: mysql:8
+    container_name: yaldi-test-mysql
+    tmpfs:  # 메모리에만 저장 (빠르고 휘발성)
+      - /var/lib/mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=test
+      - MYSQL_USER=test
+      - MYSQL_PASSWORD=test
+      - MYSQL_DATABASE=test_validation
+    networks:
+      - yaldi-network
+    restart: unless-stopped
+
+volumes:
+  qdrant-data:
+
+networks:
+  yaldi-network:
+    driver: bridge
