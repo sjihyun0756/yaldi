@@ -1,8 +1,8 @@
-package com.yaldi.global.pubsub.controller;
+package com.yaldi.infra.websocket.controller;
 
-import com.yaldi.global.pubsub.dto.CollaborationEvent;
-import com.yaldi.global.pubsub.redis.RedisPublisher;
-import com.yaldi.global.pubsub.service.RedisChannelService;
+import com.yaldi.infra.websocket.dto.CollaborationEvent;
+import com.yaldi.infra.redis.RedisPublisher;
+import com.yaldi.infra.websocket.service.RedisChannelService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.handler.annotation.MessageMapping;

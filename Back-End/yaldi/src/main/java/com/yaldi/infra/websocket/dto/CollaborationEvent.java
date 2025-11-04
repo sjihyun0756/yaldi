@@ -1,4 +1,4 @@
-package com.yaldi.global.pubsub.dto;
+package com.yaldi.infra.websocket.dto;
 
 import lombok.*;
 
