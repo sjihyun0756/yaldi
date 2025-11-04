@@ -1,4 +1,4 @@
-package com.yaldi.global.response.exception;
+package com.yaldi.global.exception;
 
 import lombok.Getter;
 import com.yaldi.global.response.status.ErrorStatus;

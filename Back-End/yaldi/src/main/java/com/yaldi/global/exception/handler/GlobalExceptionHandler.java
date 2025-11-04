@@ -1,15 +1,20 @@
-package com.yaldi.global.response.exception.handler;
+package com.yaldi.global.exception.handler;
 
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import com.yaldi.global.response.ApiResponse;
-import com.yaldi.global.response.exception.GeneralException;
+import com.yaldi.global.exception.GeneralException;
 import com.yaldi.global.response.status.ErrorStatus;
 
 @Slf4j
@@ -50,6 +55,64 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.onFailure(
                         ErrorStatus.BAD_REQUEST,
                         errorMessages
+                ));
+    }
+
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public ResponseEntity<ApiResponse<Object>> handleNoHandlerFoundException(
+            NoHandlerFoundException ex
+    ) {
+        log.warn("404 Not Found: {}", ex.getRequestURL());
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.onFailure(
+                        ErrorStatus.NOT_FOUND,
+                        "요청한 리소스를 찾을 수 없습니다: " + ex.getRequestURL()
+                ));
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiResponse<Object>> handleNoResourceFoundException(
+            NoResourceFoundException ex,
+            HttpServletRequest request
+    ) {
+        log.warn("404 Not Found: {}", request.getRequestURI());
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.onFailure(
+                        ErrorStatus.NOT_FOUND,
+                        "요청한 리소스를 찾을 수 없습니다: " + request.getRequestURI()
+                ));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiResponse<Object>> handleDataIntegrityViolationException(
+            DataIntegrityViolationException ex,
+            HttpServletRequest request
+    ) {
+        log.error("Data Integrity Violation at {}: {}", request.getRequestURI(), ex.getMessage());
+
+        String errorMessage = "데이터 무결성 제약 조건 위반이 발생했습니다.";
+
+        // 구체적인 에러 메시지 추출
+        if (ex.getMostSpecificCause() != null) {
+            String detailMessage = ex.getMostSpecificCause().getMessage();
+            if (detailMessage != null) {
+                if (detailMessage.contains("foreign key constraint")) {
+                    errorMessage = "참조 무결성 제약 조건 위반: 관련된 데이터가 존재합니다.";
+                } else if (detailMessage.contains("unique constraint")) {
+                    errorMessage = "중복된 데이터가 존재합니다.";
+                } else if (detailMessage.contains("not-null constraint")) {
+                    errorMessage = "필수 값이 누락되었습니다.";
+                }
+            }
+        }
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ApiResponse.onFailure(
+                        ErrorStatus.CONFLICT,
+                        errorMessage
                 ));
     }
 

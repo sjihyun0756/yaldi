@@ -34,9 +34,9 @@ public class ApiResponseAdvice implements ResponseBodyAdvice<Object> {
         String uri = request.getURI().getPath();
         String method = request.getMethod().name();
 
-        // Swagger/Springdoc 경로는 그대로 반환
+        // Swagger/Springdoc 경로 및 에러 경로는 그대로 반환
         if (uri.startsWith("/swagger") || uri.startsWith("/api-docs")
-                || uri.startsWith("/v3/api-docs")) {
+                || uri.startsWith("/v3/api-docs") || uri.startsWith("/error")) {
             return body;
         }
 
