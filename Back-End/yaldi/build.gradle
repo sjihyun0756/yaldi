@@ -66,6 +66,17 @@ dependencies {
 
 	// DotEnv
 	implementation 'me.paulschwarz:spring-dotenv:4.0.0'
+
+	// Kafka
+	implementation 'org.springframework.kafka:spring-kafka'
+	testImplementation 'org.springframework.kafka:spring-kafka-test'
+
+	// Monitoring (Prometheus + Actuator)
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	implementation 'io.micrometer:micrometer-registry-prometheus'
+
+	// Hypersistence Utils for JSONB support
+	implementation 'io.hypersistence:hypersistence-utils-hibernate-63:3.7.3'
 }
 
 tasks.named('test') {

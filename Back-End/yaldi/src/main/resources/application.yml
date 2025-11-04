@@ -54,6 +54,15 @@ spring:
           max-idle: 8
           max-active: 8
           max-wait: -1ms
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP_ID:yaldi-consumer-group}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    producer:
+      acks: all
+      retries: 3
   security:
     oauth2:
       client:
@@ -97,3 +106,20 @@ logging:
   level:
     org.springframework.messaging: DEBUG
     org.springframework.web.socket: DEBUG
+    com.zaxxer.hikari: INFO
+    org.hibernate.engine.jdbc.env.internal.LobCreatorBuilderImpl: WARN
+    org.hibernate.orm.connections.pooling: INFO
+
+# Actuator & Prometheus
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name:yaldi}
