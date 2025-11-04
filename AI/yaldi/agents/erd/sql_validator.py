@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 class SQLValidator:
-    """SQL 빌드 검증 에이전트"""
+    """SQL 빌드 검증 에이전트 tool"""
 
     async def validate_sql(
         self,

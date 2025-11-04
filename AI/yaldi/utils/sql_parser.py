@@ -37,10 +37,8 @@ class SQLParser:
 
     def _is_create_table(self, parsed) -> bool:
         """CREATE TABLE 문인지 확인"""
-        for token in parsed.tokens:
-            if token.ttype is DML and token.value.upper() == 'CREATE':
-                return True
-        return False
+        statement_upper = str(parsed).strip().upper()
+        return statement_upper.startswith('CREATE TABLE')
 
     def _parse_create_table(self, statement: str) -> TableSchema:
         """CREATE TABLE 문을 파싱하여 TableSchema 생성"""
@@ -70,7 +68,7 @@ class SQLParser:
         """컬럼 정의 문자열을 파싱하여 ColumnSchema 리스트 생성"""
         columns = []
 
-        # 컬럼 정의를 쉼표로 분리 (단, 괄호 안의 쉼표는 제외)
+        # 컬럼 정의를 쉼표로 분리 - 괄호 안의 쉼표는 제외하고
         column_defs = self._split_column_definitions(columns_str)
 
         for col_def in column_defs:
@@ -132,5 +130,4 @@ class SQLParser:
         return result
 
 
-# Singleton instance
 sql_parser = SQLParser()

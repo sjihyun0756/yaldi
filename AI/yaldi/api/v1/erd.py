@@ -16,17 +16,17 @@ async def validate_import(request: ImportValidationRequest) -> ImportValidationR
 
     Spring Consumer에서 호출됨:
     1. SQL을 테스트 DB에서 빌드 검증
-    2. 오류 발생 시 OpenAI로 분석 및 수정안 제시
+    2. 오류 발생 시 OpenAI로 오류에 대한 사용자 친화적 수정안 제시
     3. 수정된 스키마 JSON 반환
     """
     try:
-        logger.info(f"📥 Received import validation request: {request.request_id}")
-        logger.info(f"DB Type: {request.db_type}, User: {request.user_id}, Project: {request.project_id}")
+        logger.info(f"SQL Import 검증 API 시작: {request.request_id}")
+        logger.info(f"DB 타입: {request.db_type}, User: {request.user_id}, Project: {request.project_id}")
 
         response = await erd_service.process_import_validation(request)
 
-        logger.info(f"📤 Request {request.request_id} completed - Status: {response.status}, Has Errors: {response.has_errors}")
+        logger.info(f"Request {request.request_id} completed - Status: {response.status}, Has Errors: {response.has_errors}")
         return response
     except Exception as e:
-        logger.error(f"💥 Error processing import validation: {e}", exc_info=True)
+        logger.error(f"Error processing import validation: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))

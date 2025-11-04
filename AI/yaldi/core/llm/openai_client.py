@@ -1,5 +1,6 @@
 from openai import AsyncOpenAI
 from config.settings import settings
+from typing import List, Dict, Any, Optional
 import logging
 
 logger = logging.getLogger(__name__)
@@ -14,87 +15,86 @@ class OpenAIClient:
             base_url=settings.GMS_BASE_URL
         )
         self.model = settings.OPENAI_MODEL
-        self.temperature = settings.OPENAI_TEMPERATURE
+        self.default_temperature = settings.OPENAI_TEMPERATURE
 
-    async def analyze_sql_error(
+    async def chat_completion(
         self,
-        sql_content: str,
-        error_message: str,
-        db_type: str
-    ) -> dict:
+        messages: List[Dict[str, str]],
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        response_format: Optional[Dict[str, str]] = None
+    ) -> str:
         """
-        SQL 오류를 분석하고 사용자 친화적인 메시지와 수정안 제시
+        Chat Completion API 호출
 
         Args:
-            sql_content: 원본 SQL
-            error_message: 데이터베이스 오류 메시지
-            db_type: 데이터베이스 타입 (postgresql/mysql)
+            messages: 대화 메시지 리스트 [{"role": "user", "content": "..."}]
+            temperature: 온도 설정 (기본값: settings.OPENAI_TEMPERATURE)
+            max_tokens: 최대 토큰 수 (기본값: None)
+            response_format: 응답 형식 (예: {"type": "json_object"})
 
         Returns:
-            {
-                "user_friendly_message": str,
-                "corrected_sql": str,
-                "suggestions": [...]
-            }
+            LLM 응답 텍스트
         """
-        prompt = f"""You are a database expert. Analyze the following SQL error and provide:
-1. A user-friendly explanation in Korean (max 2 sentences)
-2. Corrected SQL that fixes the error
-3. Specific suggestions for the fix
-
-Database Type: {db_type}
-
-Original SQL:
-```sql
-{sql_content}
-```
-
-Error Message:
-{error_message}
-
-Respond in JSON format:
-{{
-  "user_friendly_message": "Korean explanation here",
-  "corrected_sql": "Fixed SQL here",
-  "suggestions": [
-    {{
-      "type": "rename_column|change_type|add_constraint|remove_duplicate",
-      "table": "table_name",
-      "original": "original_value",
-      "suggested": "suggested_value",
-      "reason": "Korean explanation"
-    }}
-  ]
-}}
-"""
-
         try:
             logger.info(f"Calling GMS API - Endpoint: {settings.GMS_BASE_URL}, Model: {self.model}")
-            logger.debug(f"SQL Error to analyze: {error_message}")
+            logger.debug(f"Messages: {messages}")
 
-            response = await self.client.chat.completions.create(
-                model=self.model,
-                messages=[
-                    {"role": "system", "content": "You are a helpful database expert assistant."},
-                    {"role": "user", "content": prompt}
-                ],
-                temperature=settings.ERD_TEMPERATURE,
-                max_tokens=settings.ERD_MAX_TOKENS,
-                response_format={"type": "json_object"}
-            )
+            kwargs = {
+                "model": self.model,
+                "messages": messages,
+                "temperature": temperature if temperature is not None else self.default_temperature,
+            }
+
+            if max_tokens is not None:
+                kwargs["max_tokens"] = max_tokens
+
+            if response_format is not None:
+                kwargs["response_format"] = response_format
+
+            response = await self.client.chat.completions.create(**kwargs)
 
             result = response.choices[0].message.content
             logger.info(f"✅ GMS API call successful!")
-            logger.info(f"Tokens used - Prompt: {response.usage.prompt_tokens}, Completion: {response.usage.completion_tokens}, Total: {response.usage.total_tokens}")
+            logger.info(f"Tokens used - Prompt: {response.usage.prompt_tokens}, "
+                       f"Completion: {response.usage.completion_tokens}, "
+                       f"Total: {response.usage.total_tokens}")
             logger.debug(f"AI Response: {result}")
 
-            import json
-            return json.loads(result)
+            return result
 
         except Exception as e:
             logger.error(f"❌ GMS API error: {e}")
             logger.error(f"Error type: {type(e).__name__}")
             raise
+
+    async def json_completion(
+        self,
+        messages: List[Dict[str, str]],
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None
+    ) -> Dict[str, Any]:
+        """
+        JSON 형식으로 응답받는 Chat Completion
+
+        Args:
+            messages: 대화 메시지 리스트
+            temperature: 온도 설정
+            max_tokens: 최대 토큰 수
+
+        Returns:
+            파싱된 JSON 딕셔너리
+        """
+        import json
+
+        result = await self.chat_completion(
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            response_format={"type": "json_object"}
+        )
+
+        return json.loads(result)
 
 
 # Singleton instance
