@@ -1,9 +1,9 @@
 package com.yaldi.domain.user.repository;
 
 import com.yaldi.domain.user.Provider;
-import com.yaldi.domain.user.entity.User;
 import com.yaldi.domain.user.entity.UserSocialAccount;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,25 +16,12 @@ public interface UserSocialAccountRepository extends JpaRepository<UserSocialAcc
      * Provider와 Provider User ID로 소셜 계정 조회
      * OAuth 로그인 시 사용
      */
-    Optional<UserSocialAccount> findByProviderAndProviderUserId(Provider provider, String providerUserId);
+    Optional<UserSocialAccount> findByProviderAndOauthUserId(Provider provider, String providerUserId);
 
     /**
-     * 특정 사용자의 모든 소셜 계정 조회
+     * userKey로 소셜 계정 목록 조회
+     * 사용자의 연결된 소셜 계정 목록 조회 시 사용
      */
-    List<UserSocialAccount> findByUser(User user);
-
-    /**
-     * 특정 사용자의 특정 Provider 계정 조회
-     */
-    Optional<UserSocialAccount> findByUserAndProvider(User user, Provider provider);
-
-    /**
-     * Provider와 Provider User ID로 소셜 계정 존재 여부 확인
-     */
-    boolean existsByProviderAndProviderUserId(Provider provider, String providerUserId);
-
-    /**
-     * 사용자의 소셜 계정 개수 조회
-     */
-    long countByUser(User user);
+    @Query("SELECT sa FROM UserSocialAccount sa WHERE sa.user.userKey = :userKey")
+    List<UserSocialAccount> findByUserKey(Integer userKey);
 }

@@ -2,7 +2,8 @@ package com.yaldi.domain.user.service;
 
 import com.yaldi.domain.user.repository.UserRepository;
 import com.yaldi.global.response.status.ErrorStatus;
-import com.yaldi.global.response.exception.GeneralException;
+import com.yaldi.global.exception.GeneralException;
+import com.yaldi.global.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -45,12 +46,15 @@ public class UserNicknameService {
      * @throws GeneralException 최대 시도 횟수를 초과한 경우
      */
     public String generateUniqueNickname(String baseName) {
-        if (baseName == null || baseName.isEmpty()) {
-            baseName = DEFAULT_NICKNAME;
+        // 닉네임 정제 (공백, 개행 등 제거)
+        String sanitized = StringUtils.sanitizeNickname(baseName);
+
+        if (sanitized == null || sanitized.isEmpty()) {
+            sanitized = DEFAULT_NICKNAME;
         }
 
         // 최대 길이 제한
-        String nickname = baseName.substring(0, Math.min(baseName.length(), MAX_NICKNAME_LENGTH));
+        String nickname = sanitized.substring(0, Math.min(sanitized.length(), MAX_NICKNAME_LENGTH));
 
         // 중복 체크
         if (!userRepository.existsByNickname(nickname)) {
