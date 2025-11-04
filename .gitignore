@@ -6,3 +6,6 @@ out/
 dist/
 .env*
 .claude/
+.docs/
+
+.DS_Store
