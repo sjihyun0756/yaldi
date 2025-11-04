@@ -1,4 +1,4 @@
-package com.yaldi.global.pubsub.redis;
+package com.yaldi.infra.redis;
 
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;

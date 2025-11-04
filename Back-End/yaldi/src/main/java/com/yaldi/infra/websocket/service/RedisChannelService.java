@@ -1,6 +1,6 @@
-package com.yaldi.global.pubsub.service;
+package com.yaldi.infra.websocket.service;
 
-import com.yaldi.global.pubsub.redis.RedisSubscriber;
+import com.yaldi.infra.redis.RedisSubscriber;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.listener.ChannelTopic;

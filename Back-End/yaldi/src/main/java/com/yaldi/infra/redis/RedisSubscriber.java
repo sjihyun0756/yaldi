@@ -1,7 +1,7 @@
-package com.yaldi.global.pubsub.redis;
+package com.yaldi.infra.redis;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.yaldi.global.pubsub.dto.CollaborationEvent;
+import com.yaldi.infra.websocket.dto.CollaborationEvent;
 import com.yaldi.global.response.SocketResponse;
 import java.nio.charset.StandardCharsets;
 import lombok.RequiredArgsConstructor;

@@ -1,10 +1,7 @@
-package com.yaldi.global.config;
+package com.yaldi.infra.redis.config;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.yaldi.global.pubsub.redis.RedisSubscriber;
+import com.yaldi.infra.redis.RedisSubscriber;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,7 +9,6 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.data.redis.listener.adapter.MessageListenerAdapter;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
@@ -46,10 +42,17 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
  *   spring.data.redis.password: redis
  * </pre>
  *
+ * <h3>참고</h3>
+ * <ul>
+ *   <li><strong>ObjectMapper Bean:</strong> 전역 ObjectMapper는 WebMvcConfig로 이동됨 (책임 분리)</li>
+ *   <li>jsonRedisTemplate은 WebMvcConfig의 ObjectMapper Bean을 주입받아 사용</li>
+ * </ul>
+ *
  * @author Yaldi Team
  * @version 1.0
  * @see LettuceConnectionFactory
  * @see RedisTemplate
+ * @see com.yaldi.global.config.WebMvcConfig
  */
 @Configuration
 public class RedisConfig {
@@ -142,26 +145,36 @@ public class RedisConfig {
 
         return template;
     }
-    @Bean
-    public ObjectMapper objectMapper() {
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        objectMapper.configure(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES, false);
-        return objectMapper;
-    }
 
+    /**
+     * JSON 직렬화를 위한 RedisTemplate 설정
+     *
+     * <p>복잡한 객체를 Redis에 저장할 때 사용합니다 (WebSocket 메시지, 캐시 등).</p>
+     *
+     * <h4>일반 redisTemplate과의 차이점</h4>
+     * <ul>
+     *   <li><strong>일반 redisTemplate:</strong> String ↔ String (JWT 토큰 등 단순 문자열)</li>
+     *   <li><strong>jsonRedisTemplate:</strong> String ↔ Object (복잡한 객체를 JSON으로 직렬화)</li>
+     * </ul>
+     *
+     * @param factory Redis 연결 팩토리
+     * @param objectMapper 전역 ObjectMapper Bean (WebMvcConfig에서 주입)
+     * @return JSON 직렬화가 설정된 RedisTemplate<String, Object>
+     */
     @Bean(name = "jsonRedisTemplate")
-    public RedisTemplate<String, Object> jsonRedisTemplate(RedisConnectionFactory factory) {
+    public RedisTemplate<String, Object> jsonRedisTemplate(
+            RedisConnectionFactory factory,
+            ObjectMapper objectMapper
+    ) {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(factory);
 
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.registerModule(new JavaTimeModule());
-
+        // 전역 ObjectMapper Bean을 사용하여 일관된 직렬화 설정 적용
+        // (null 값 포함, ISO-8601 날짜 형식, UTC 타임존 등)
         GenericJackson2JsonRedisSerializer jsonSerializer = new GenericJackson2JsonRedisSerializer(objectMapper);
         StringRedisSerializer keySerializer = new StringRedisSerializer();
 
+        // Key는 문자열, Value는 JSON으로 직렬화
         template.setKeySerializer(keySerializer);
         template.setValueSerializer(jsonSerializer);
         template.setHashKeySerializer(keySerializer);
@@ -170,11 +183,28 @@ public class RedisConfig {
         return template;
     }
 
+    /**
+     * Redis Pub/Sub 메시지 리스너 어댑터 설정
+     *
+     * <p>RedisSubscriber를 MessageListenerAdapter로 래핑하여 메시지를 처리합니다.</p>
+     *
+     * @param subscriber Redis 메시지 구독자
+     * @return MessageListenerAdapter
+     */
     @Bean
     public MessageListenerAdapter listenerAdapter(RedisSubscriber subscriber) {
         return new MessageListenerAdapter(subscriber);
     }
 
+    /**
+     * Redis Pub/Sub 메시지 리스너 컨테이너 설정
+     *
+     * <p>Redis 채널을 구독하고 메시지를 리스너에게 전달하는 컨테이너입니다.</p>
+     * <p>실시간 협업 기능(WebSocket)에서 사용됩니다.</p>
+     *
+     * @param factory Redis 연결 팩토리
+     * @return RedisMessageListenerContainer
+     */
     @Bean
     public RedisMessageListenerContainer redisMessageListenerContainer(
             RedisConnectionFactory factory

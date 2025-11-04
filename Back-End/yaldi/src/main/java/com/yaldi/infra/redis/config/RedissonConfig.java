@@ -1,4 +1,4 @@
-package com.yaldi.global.config;
+package com.yaldi.infra.redis.config;
 
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
