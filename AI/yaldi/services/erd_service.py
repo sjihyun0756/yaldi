@@ -6,7 +6,7 @@ from models.responses.erd_responses import (
     Suggestion
 )
 from agents.erd.sql_validator import sql_validator
-from core.llm.openai_client import openai_client
+from yaldi.agents.erd.erd_import_agent import erd_import_agent
 from utils.sql_parser import sql_parser
 import logging
 from datetime import datetime
@@ -25,7 +25,7 @@ class ERDService:
         Import Validation 요청 처리
 
         1. SQL 빌드 검증 (테스트 DB에서 실행)
-        2. 오류 발생 시 OpenAI로 분석 및 수정안 제시
+        2. 오류 발생 시 ERD Agent로 분석 및 수정안 제시
         3. 수정된 스키마 JSON 생성
         4. 응답 반환
         """
@@ -56,17 +56,17 @@ class ERDService:
                 )
 
             # 2-B. 오류 발생한 경우
-            logger.warning(f"❌ SQL validation failed for request: {request.request_id}")
+            logger.warning(f"SQL validation failed for request: {request.request_id}")
             logger.warning(f"Database error: {error_message}")
 
-            # 3. OpenAI로 오류 분석
-            logger.info(f"🤖 Starting AI analysis for error correction...")
-            ai_result = await openai_client.analyze_sql_error(
+            # 3. ERD Agent로 오류 분석
+            logger.info(f"에러 수정을 위한 AI 호출 시작")
+            ai_result = await erd_import_agent.analyze_sql_error(
                 sql_content=request.sql_content,
                 error_message=error_message,
                 db_type=request.db_type
             )
-            logger.info(f"✅ AI analysis completed successfully")
+            logger.info(f"AI 분석 성공")
 
             # 4. 수정된 SQL을 스키마로 변환
             corrected_schema = sql_parser.parse_sql_to_schema(ai_result["corrected_sql"])
@@ -91,7 +91,7 @@ class ERDService:
             )
 
         except Exception as e:
-            logger.error(f"Fatal error processing import validation: {e}", exc_info=True)
+            logger.error(f"Import 검사 에러: {e}", exc_info=True)
 
             return ImportValidationResponse(
                 request_id=request.request_id,
@@ -100,12 +100,11 @@ class ERDService:
                 processed_at=datetime.utcnow(),
                 validation_result=ValidationResult(
                     original_error=str(e),
-                    user_friendly_message="처리 중 심각한 오류가 발생했습니다. 관리자에게 문의하세요.",
+                    user_friendly_message="Import 에러 검사 중 에러가 발생했습니다",
                     corrected_schema=None,
                     suggestions=None
                 )
             )
 
 
-# Singleton instance
 erd_service = ERDService()

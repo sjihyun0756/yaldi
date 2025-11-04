@@ -42,7 +42,7 @@ class ValidationResult(BaseModel):
 
 
 class ImportValidationResponse(BaseModel):
-    """Kafka로 보내는 Import Validation 응답"""
+    """Spring 서버로 반환하는 Import Validation 응답"""
 
     request_id: str = Field(..., alias="requestId", description="원본 요청 ID")
     status: Literal["success", "error", "fatal"] = Field(..., description="처리 상태")

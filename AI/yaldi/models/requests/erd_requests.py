@@ -4,7 +4,7 @@ from datetime import datetime
 
 
 class ImportValidationRequest(BaseModel):
-    """Kafka에서 받는 Import Validation 요청""" \
+    """Spring으로부터 넘어오는 Import Validation 요청""" \
 
     request_id: str = Field(..., alias="requestKey", description="요청 ID")
     user_id: str = Field(..., alias="userKey", description="사용자 ID")
