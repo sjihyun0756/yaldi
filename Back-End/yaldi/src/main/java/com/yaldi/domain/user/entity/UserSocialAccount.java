@@ -1,7 +1,5 @@
 package com.yaldi.domain.user.entity;
 
-import com.yaldi.domain.user.Provider;
-import com.yaldi.domain.user.ProviderConverter;
 import com.yaldi.global.common.BaseAuditEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

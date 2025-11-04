@@ -1,6 +1,6 @@
 package com.yaldi.domain.user.dto;
 
-import com.yaldi.domain.user.Provider;
+import com.yaldi.domain.user.entity.Provider;
 import com.yaldi.domain.user.entity.UserSocialAccount;
 import lombok.Builder;
 import lombok.Getter;

@@ -1,6 +1,6 @@
 package com.yaldi.domain.user.service;
 
-import com.yaldi.domain.user.Provider;
+import com.yaldi.domain.user.entity.Provider;
 import com.yaldi.domain.user.entity.User;
 import com.yaldi.domain.user.entity.UserSocialAccount;
 import com.yaldi.domain.user.repository.UserRepository;

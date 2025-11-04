@@ -1,4 +1,4 @@
-package com.yaldi.domain.kafka.controller;
+package com.yaldi.infra.kafka.controller;
 
 import com.yaldi.global.response.ApiResponse;
 import com.yaldi.infra.kafka.dto.ExampleEvent;
