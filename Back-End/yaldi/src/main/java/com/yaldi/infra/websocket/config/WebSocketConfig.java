@@ -1,4 +1,4 @@
-package com.yaldi.global.config;
+package com.yaldi.infra.websocket.config;
 
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
