@@ -12,6 +12,7 @@ interface HeaderProps extends React.ComponentPropsWithoutRef<'div'> {
   // 알림 창의 열림/닫힘 상태를 토글하는 함수 (상위 컴포넌트에서 제어)
   onToggleNotifications: () => void;
   onLogout: () => void; // 로그아웃 전용 함수 추가
+  hasUnreadNotifications: boolean;
   searchTerm: string;
   onSearchChange: (term: string) => void;
   onSearchSubmit: (term: string) => void;
@@ -29,18 +30,20 @@ const CenterSearchInput: React.FC<Pick<HeaderProps, 'searchTerm' | 'onSearchChan
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       onSearchSubmit(searchTerm);
+      // 2. 포커스 해제 (Blur)
+      e.currentTarget.blur();
     }
   };
 
   return (
-    <div className="hidden lg:flex w-full max-w-lg items-center relative mx-4">
+    <div className="flex w-full max-w-lg min-w-24 items-center relative mx-4">
       <input
         type="text"
         value={searchTerm}
         onChange={(e) => onSearchChange(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="다이어그램 또는 프로젝트 검색"
-        className="w-full h-10 px-4 pl-10 text-base text-gray-700 placeholder-gray-400 bg-gray-100 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+        placeholder="검색"
+        className="w-full h-10 px-4 pl-10 text-base text-gray-700 placeholder-gray-400 bg-gray-100 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
         aria-label="검색 입력 필드"
       />
       {/* 검색 아이콘 (입력 필드 내부에 고정) */}
@@ -59,6 +62,7 @@ const MainHeader: React.FC<HeaderProps> = ({
   onNavigate,
   onToggleNotifications,
   onLogout,
+  hasUnreadNotifications, // 뱃지 표시를 위해 추가 
   searchTerm,
   onSearchChange,
   onSearchSubmit,
@@ -66,10 +70,11 @@ const MainHeader: React.FC<HeaderProps> = ({
   ...rest
 }) => {
 
+
   return (
     // Tailwind 클래스 정리: sticky를 사용하여 헤더 고정 가능
     <div
-      className={`sticky top-0 z-40 self-stretch h-[70px] px-6 flex items-center justify-center bg-my-white border-b border-my-border ${className}`}
+      className={`sticky top-0 z-40 self-stretch h-[70px] min-w-96 px-6 flex items-center justify-center bg-my-white border-b border-my-border ${className}`}
       {...rest}
     >
       <div className="flex w-full max-w-[1392px] justify-between">
@@ -93,15 +98,18 @@ const MainHeader: React.FC<HeaderProps> = ({
 
         {/* 2. 오른쪽 버튼 그룹 */}
         <div className="inline-flex justify-center items-center gap-4">
-
           {/* 알림 버튼: 상위 컴포넌트의 토글 함수 호출 */}
           <button
             onClick={onToggleNotifications}
-            className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
+            className="relative p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
             aria-label="알림 확인"
           >
             {/* 아이콘 크기 명시 및 텍스트 색상을 따르도록 설정 */}
             <NotificationIcon className="w-6 h-6 fill-current" />
+            {/* 💡 알림 뱃지: 읽지 않은 알림이 있을 때만 표시 */}
+            {hasUnreadNotifications && (
+              <span className="absolute top-0 right-0 block h-2 w-2 rounded-full ring-2 ring-white bg-red-500" />
+            )}
           </button>
 
           {/* 마이 페이지 버튼 */}
