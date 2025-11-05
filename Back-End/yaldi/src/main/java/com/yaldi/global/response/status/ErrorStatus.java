@@ -52,6 +52,9 @@ public enum ErrorStatus {
     TEAM_DUPLICATE_MEMBER(HttpStatus.BAD_REQUEST, "TEAM4102", "이미 팀에 속한 멤버입니다."),
     TEAM_MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "TEAM4103", "팀 멤버를 찾을 수 없습니다."),
     TEAM_OWNER_CANNOT_LEAVE(HttpStatus.BAD_REQUEST, "TEAM4104", "팀 소유자는 탈퇴할 수 없습니다."),
+    TEAM_DUPLICATE_NAME(HttpStatus.BAD_REQUEST, "TEAM4105", "이미 사용 중인 팀 이름입니다."),
+    TEAM_NOT_MEMBER(HttpStatus.FORBIDDEN, "TEAM4106", "팀 멤버가 아닙니다."),
+    TEAM_OWNER_ONLY(HttpStatus.FORBIDDEN, "TEAM4107", "팀 오너만 수정할 수 있습니다."),
 
     /*
     =========================================================================

@@ -34,4 +34,11 @@ public interface TeamRepository extends JpaRepository<Team, Integer> {
      */
     @Query("SELECT t FROM Team t WHERE t.teamKey = :teamKey AND t.deletedAt IS NULL")
     Optional<Team> findActiveTeamById(Integer teamKey);
+
+
+    @Query("SELECT t FROM Team t WHERE t.name = :name AND t.deletedAt IS NULL")
+    Optional<Team> findByName(String name);
+
+    @Query("SELECT CASE WHEN COUNT(t) > 0 THEN true ELSE false END FROM Team t WHERE t.name = :name AND t.deletedAt IS NULL")
+    boolean existsByName(String name);
 }

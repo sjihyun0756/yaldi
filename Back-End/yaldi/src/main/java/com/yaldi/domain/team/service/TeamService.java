@@ -1,6 +1,9 @@
 package com.yaldi.domain.team.service;
 
+import com.yaldi.domain.project.entity.Project;
+import com.yaldi.domain.project.repository.ProjectRepository;
 import com.yaldi.domain.team.dto.request.CreateTeamRequest;
+import com.yaldi.domain.team.dto.request.UpdateTeamNameRequest;
 import com.yaldi.domain.team.dto.response.TeamListResponse;
 import com.yaldi.domain.team.dto.response.TeamResponse;
 import com.yaldi.domain.team.entity.Team;
@@ -27,6 +30,7 @@ public class TeamService {
 
     private final TeamRepository teamRepository;
     private final UserTeamRelationRepository userTeamRelationRepository;
+    private final ProjectRepository projectRepository;
 
     public TeamListResponse getUserTeams(Integer userKey, Pageable pageable) {
         Page<UserTeamRelation> userTeamRelationsPage = userTeamRelationRepository.findByUserKey(userKey, pageable);
@@ -37,11 +41,16 @@ public class TeamService {
 
         List<Team> teams = teamRepository.findAllById(teamKeys);
 
-        return TeamListResponse.from(teams, userTeamRelationsPage);
+        return TeamListResponse.from(userTeamRelationsPage, teams);
     }
 
     @Transactional
     public TeamResponse createTeam(Integer userKey, CreateTeamRequest request) {
+        // 전체 서비스에서 팀명 중복 확인
+        if (teamRepository.existsByName(request.name())) {
+            throw new GeneralException(ErrorStatus.TEAM_DUPLICATE_NAME);
+        }
+
         Team team = Team.builder()
                 .ownedBy(userKey)
                 .name(request.name())
@@ -69,4 +78,52 @@ public class TeamService {
         if (!isMember) throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
         return TeamResponse.from(team);
     }
+
+    @Transactional
+    public TeamResponse updateTeamName(Integer userKey, Integer teamKey, UpdateTeamNameRequest request) {
+        Team team = teamRepository.findActiveTeamById(teamKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
+
+        boolean isMember = userTeamRelationRepository.existsByUserKeyAndTeamKey(userKey, teamKey);
+        if (!isMember) throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
+
+        if (!team.getOwnedBy().equals(userKey)) throw new GeneralException(ErrorStatus.TEAM_OWNER_ONLY);
+
+        if (!team.getName().equals(request.name())) {
+            if (teamRepository.existsByName(request.name())) {
+                throw new GeneralException(ErrorStatus.TEAM_DUPLICATE_NAME);
+            }
+        }
+
+        team.updateName(request.name());
+        return TeamResponse.from(team);
+    }
+
+    @Transactional
+    public void deleteTeam(Integer userKey, Integer teamKey) {
+        Team team = teamRepository.findActiveTeamById(teamKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
+
+        if (!team.getOwnedBy().equals(userKey)) {
+            throw new GeneralException(ErrorStatus.TEAM_OWNER_ONLY);
+        }
+
+        //팀 프로젝트 삭제
+        List<Project> projects = projectRepository.findByTeamKey(teamKey);
+        projects.forEach(Project::softDelete);
+
+        // 팀 멤버 관계 삭제
+        userTeamRelationRepository.deleteByTeamKey(teamKey);
+
+        //팀 삭제
+        team.softDelete();
+
+        log.info("팀 삭제 완료 :: 팀키={}, 팀명={}, 삭제된 프로젝트 수={}",
+                team.getTeamKey(), team.getName(), projects.size());
+    }
+
+
+
+
+
 }

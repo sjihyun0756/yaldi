@@ -1,6 +1,7 @@
 package com.yaldi.domain.team.controller;
 
 import com.yaldi.domain.team.dto.request.CreateTeamRequest;
+import com.yaldi.domain.team.dto.request.UpdateTeamNameRequest;
 import com.yaldi.domain.team.dto.response.TeamListResponse;
 import com.yaldi.domain.team.dto.response.TeamResponse;
 import com.yaldi.domain.team.service.TeamService;
@@ -64,7 +65,32 @@ public class TeamController {
         return ResponseEntity.ok(ApiResponse.onSuccess(team));
     }
 
+    @Operation(summary = "팀 정보 수정", description = "팀의 정보를 수정합니다(팀명)")
+    @PatchMapping("/{teamKey}")
+    public ResponseEntity<ApiResponse<TeamResponse>> updateTeamName(
+            Authentication authentication,
+            @Parameter(description = "팀 Key", example = "1")
+            @PathVariable Integer teamKey,
+            @Valid @RequestBody UpdateTeamNameRequest request
+    ) {
+        Integer userKey = (Integer) authentication.getPrincipal();
+        TeamResponse team = teamService.updateTeamName(userKey, teamKey, request);
 
+        return ResponseEntity.ok(ApiResponse.onSuccess(team));
+    }
+
+    @Operation(summary = "팀 삭제", description = "팀을 삭제합니다(soft delete). 팀 오너만 삭제할 수 있습니다")
+    @DeleteMapping("/{teamKey}")
+    public ResponseEntity<ApiResponse<String>> deleteTeam(
+            Authentication authentication,
+            @Parameter(description = "팀 Key", example = "1")
+            @PathVariable Integer teamKey
+    ) {
+        Integer userKey = (Integer) authentication.getPrincipal();
+        teamService.deleteTeam(userKey, teamKey);
+
+        return ResponseEntity.ok(ApiResponse.onSuccess("팀 삭제가 완료되었습니다"));
+    }
 
 
 }
