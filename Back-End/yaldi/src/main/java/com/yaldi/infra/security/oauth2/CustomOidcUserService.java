@@ -1,5 +1,7 @@
 package com.yaldi.infra.security.oauth2;
 
+import com.yaldi.domain.user.dto.OAuth2RegistrationResult;
+import com.yaldi.domain.user.entity.AuthType;
 import com.yaldi.domain.user.entity.Provider;
 import com.yaldi.domain.user.entity.User;
 import com.yaldi.domain.user.entity.UserSocialAccount;
@@ -8,6 +10,7 @@ import com.yaldi.domain.user.repository.UserSocialAccountRepository;
 import com.yaldi.domain.user.service.UserRegistrationService;
 import com.yaldi.global.exception.GeneralException;
 import com.yaldi.global.response.status.ErrorStatus;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
@@ -16,6 +19,8 @@ import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.Optional;
 
@@ -68,6 +73,8 @@ public class CustomOidcUserService extends OidcUserService {
         log.debug("Processing OIDC user - Provider: {}, ProviderId: {}, Email: {}",
                 provider, providerId, email);
 
+        AuthType authType;
+
         // 3. Provider와 ProviderId로 기존 소셜 계정 찾기
         Optional<UserSocialAccount> socialAccountOptional = socialAccountRepository
                 .findByProviderAndOauthUserId(provider, providerId);
@@ -86,11 +93,18 @@ public class CustomOidcUserService extends OidcUserService {
                         return restored;
                     });
 
+            authType = AuthType.LOGIN;
             log.info("Existing user logged in: {}", user.getEmail());
         } else {
             // 신규 사용자 등록
-            user = userRegistrationService.registerNewOAuth2User(email, name, provider, providerId);
-            log.info("New user registered: {}", user.getEmail());
+            OAuth2RegistrationResult result = userRegistrationService.registerNewOAuth2User(email, name, provider, providerId);
+            user = result.getUser();
+            authType = result.getAuthType();
+            log.info("New user registered: {}, authType: {}", user.getEmail(), authType);
         }
+
+        // AuthType을 Request Attribute에 저장하여 SuccessHandler에서 사용
+        HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+        request.setAttribute("authType", authType);
     }
 }

@@ -1,5 +1,6 @@
 package com.yaldi.infra.security.oauth2.handler;
 
+import com.yaldi.domain.user.entity.AuthType;
 import com.yaldi.domain.user.repository.UserRepository;
 import com.yaldi.global.exception.GeneralException;
 import com.yaldi.global.response.status.ErrorStatus;
@@ -114,12 +115,47 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         CookieUtil.addCookie(response, JwtUtil.REFRESH_TOKEN_COOKIE_NAME,
                 refreshToken, jwtUtil.getRefreshTokenMaxAge(), "/");
 
-        log.info("OAuth2 login success for user: {}. Redirecting to: {}", user.getEmail(), redirectUri);
+        // 8. Request Attribute에서 AuthType 가져오기
+        AuthType authType = (AuthType) request.getAttribute("authType");
+        if (authType == null) {
+            authType = AuthType.LOGIN; // 기본값 (안전장치)
+        }
 
-        // 8. 프론트엔드로 리다이렉트
+
+        // 9. 프론트엔드로 리다이렉트 (authType을 쿼리 파라미터로 전달)
         // 토큰은 쿠키에 저장되어 있으므로 URL에 포함하지 않음
-        // 프론트엔드는 리다이렉트 성공만 확인하면 됨
-        getRedirectStrategy().sendRedirect(request, response, redirectUri);
+        // authType: 프론트엔드에서 신규 가입/로그인/재가입을 구분하여 처리
+
+        // 팝업 모드인지 확인 (쿼리 파라미터로 구분)
+        String mode = request.getParameter("mode");
+
+        if ("popup".equals(mode)) {
+            // [1] 팝업 모드: PostMessage로 부모 창에 전달
+            response.setContentType("text/html;charset=UTF-8");
+            response.getWriter().write(
+                    "<html><body><script>" +
+                            "window.opener.postMessage({" +
+                            "  authType: '" + authType.name() + "'," +
+                            "  success: true" +
+                            "}, '" + getAllowedOrigin(request) + "');" +
+                            "window.close();" +
+                            "</script></body></html>"
+            );
+
+            log.info("OAuth2 login success for user /w `popup`: {}, authType: {}",
+                    user.getEmail(), authType);
+        } else {
+            // [2] 일반 모드: 리다이렉트
+            String targetUrl = UriComponentsBuilder.fromUriString(redirectUri)
+                    .queryParam("authType", authType.name())
+                    .build()
+                    .toUriString();
+
+            log.info("OAuth2 login success for user: {}, authType: {}. Redirecting to: {}",
+                    user.getEmail(), authType, targetUrl);
+
+            getRedirectStrategy().sendRedirect(request, response, targetUrl);
+        }
     }
 
     private String getAllowedOrigin(HttpServletRequest request) {
