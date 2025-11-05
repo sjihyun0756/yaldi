@@ -17,6 +17,7 @@ const LinedButton = ({
   disabled = false,
   size = '',
   type = 'button',
+  ...rest
 }: LinedButtonProps) => {
   return (
     <button
@@ -37,6 +38,7 @@ const LinedButton = ({
         transition-colors
         font-pretendard
       `}
+      {...rest}
     >
       {label}
     </button>
