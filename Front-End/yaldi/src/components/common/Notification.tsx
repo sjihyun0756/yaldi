@@ -89,7 +89,7 @@ import NewVersionIcon from '../../assets/icons/new_version_icon.svg?react';
 import AddMemberIcon from '../../assets/icons/add_member_iconsvg.svg?react';
 import RemoveMemberIcon from '../../assets/icons/remove_member_icon.svg?react';
 import DeleteIcon from '../../assets/icons/delete_icon.svg?react';
-import MoreIcon from'../../assets/icons/more_icon.svg?react';
+import MoreIcon from '../../assets/icons/more_icon.svg?react';
 
 // 알림 코드와 내용 정의
 type NotificationCode =
@@ -193,6 +193,31 @@ const Notification: React.FC<NotificationProps> = ({
 }) => {
 
   const hasUnread = useMemo(() => notifications.some(n => !n.readAt), [notifications]);
+
+
+  // 🚀 화면 흔들림 방지 및 스크롤바 제어 로직 수정
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const bodyStyle = document.body.style;
+    const originalPaddingRight = bodyStyle.paddingRight;
+    const originalOverflow = bodyStyle.overflow;
+
+    if (isOpen) {
+      // 1. 스크롤바 너비 계산: 뷰포트 너비 - HTML 문서 너비
+      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+      // 2. 스크롤 숨김 및 보정 패딩 적용
+      bodyStyle.overflow = 'hidden';
+      bodyStyle.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    // 클린업 함수: 닫힐 때 또는 언마운트 시 원래 상태로 복원
+    return () => {
+      bodyStyle.overflow = originalOverflow;
+      bodyStyle.paddingRight = originalPaddingRight;
+    };
+  }, [isOpen]); // isOpen 상태가 변할 때마다 실행
+
 
   // Body 스크롤 막기 로직
   useEffect(() => {
