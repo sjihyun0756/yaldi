@@ -8,7 +8,7 @@ import lombok.*;
 @Builder
 public class CollaborationEvent {
     private Long projectId;
-    private String sender; //사용자 이메일? or 닉네임?
-    private String action; //행위
-    private String payload; // 세부 데이터
+    private String sender;// 이메일
+    private String action;
+    private Object payload;
 }
