@@ -72,7 +72,7 @@ const MainHeader: React.FC<HeaderProps> = ({
 }) => {
 
 
-  const isAuthenticated: boolean = false;
+  const isAuthenticated: boolean = true;
 
   return (
     // Tailwind 클래스 정리: sticky를 사용하여 헤더 고정 가능

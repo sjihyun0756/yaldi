@@ -1,31 +1,45 @@
-import React, { useEffect } from 'react';
+import React from 'react';
+import DeleteIcon from '../../assets/icons/delete_icon.svg?react';
 
 // 모든 표준 HTML div 속성을 상속받도록 정의
 interface ProjectCardProps extends React.ComponentPropsWithoutRef<'div'> {
+  projectKey: number;
   name: string;
+  // ownedBy: number;
   imageUrl?: string;
   updatedAt: string;
-
+  role: "OWNER" | "EDITOR" | "ADMIN";
   onCardClick: () => void;
+  onDeleteClick: (projectId: number) => void;
 }
 
+
 const ProjectCard: React.FC<ProjectCardProps> = ({
+  projectKey,
   name,
   imageUrl,
   updatedAt,
+  role,
   onCardClick, // 추가된 Prop
   className,   // 기존 className을 받아 루트 요소에 적용
+  onDeleteClick,
   ...rest
 }) => {
 
-  useEffect(() => {
-  }, []);
 
+  // 💡 조건부 클래스 정의: OWNER가 아닐 때만 "hidden" 클래스 반환
+  const deleteButtonHiddenClass = role !== "OWNER" ? "hidden" : "";
+
+  // 💡 onCardClick 이벤트와의 충돌 방지 핸들러
+  const handleDeleteClick = (e: React.MouseEvent) => {
+    e.stopPropagation(); // 카드 전체 클릭 이벤트가 버튼 클릭 시 실행되는 것을 방지
+    onDeleteClick(projectKey);
+  };
 
   return (
     // 1. 루트 요소를 클릭 가능하게 만듦 (onCardClick, cursor-pointer, role="button")
     <div
-      className={`w-72 rounded-[10px] border border-my-border inline-flex flex-col justify-start items-center overflow-hidden cursor-pointer transition-shadow hover:shadow-lg ${className}`}
+      className={`w-72 rounded-[10px] border border-my-border inline-flex flex-col justify-start items-center overflow-hidden cursor-pointer transition-shadow hover:shadow-md relative ${className}`}
       onClick={onCardClick}
       role="button"
       tabIndex={0} // 키보드 접근성 활성화
@@ -50,6 +64,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         />
       </div>
 
+      {/* 삭제버튼 */}
+      <button className={`${deleteButtonHiddenClass} top-2 right-2 absolute`} onClick={handleDeleteClick}>
+        <DeleteIcon />
+      </button>
       {/* 프로젝트 정보 */}
       <div className="self-stretch px-4 py-3 border-t border-my-border flex flex-col justify-start items-start gap-2">
 
