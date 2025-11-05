@@ -16,25 +16,13 @@ public interface UserTeamRelationRepository extends JpaRepository<UserTeamRelati
 
     Page<UserTeamRelation> findByUserKey(Integer userKey, Pageable pageable);
 
-    /**
-     * 팀에 속한 사용자 목록 조회
-     */
     List<UserTeamRelation> findByTeamKey(Integer teamKey);
 
     Page<UserTeamRelation> findByTeamKey(Integer teamKey, Pageable pageable);
 
-    /**
-     * 특정 사용자와 팀의 관계 조회
-     */
     Optional<UserTeamRelation> findByUserKeyAndTeamKey(Integer userKey, Integer teamKey);
 
-    /**
-     * 특정 사용자와 팀의 관계 존재 여부
-     */
     boolean existsByUserKeyAndTeamKey(Integer userKey, Integer teamKey);
 
-    /**
-     * 특정 팀의 관계 삭제
-     */
     void deleteByTeamKey(Integer teamKey);
 }

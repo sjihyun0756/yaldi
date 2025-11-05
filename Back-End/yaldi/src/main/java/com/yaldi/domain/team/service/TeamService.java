@@ -135,4 +135,24 @@ public class TeamService {
 
         return TeamMemberListResponse.from(userTeamRelationsPage, team);
     }
+
+    @Transactional
+    public void expelTeamMember(Integer userKey, Integer teamKey, Integer targetUserKey) {
+        Team team = teamRepository.findActiveTeamById(teamKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
+
+        boolean isRequesterMember = userTeamRelationRepository.existsByUserKeyAndTeamKey(userKey, teamKey);
+        if (!isRequesterMember) throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
+
+        if (!team.getOwnedBy().equals(userKey)) throw new GeneralException(ErrorStatus.TEAM_OWNER_ONLY);
+
+        if (userKey.equals(targetUserKey)) throw new GeneralException(ErrorStatus.TEAM_OWNER_CANNOT_LEAVE);
+
+        UserTeamRelation targetRelation = userTeamRelationRepository.findByUserKeyAndTeamKey(targetUserKey, teamKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_MEMBER_NOT_FOUND));
+
+        userTeamRelationRepository.delete(targetRelation);
+
+        log.info("팀 멤버 방출 완료 :: 팀키={}, 방출된 유저={}, 방출한 유저={}", teamKey, targetUserKey, userKey);
+    }
 }

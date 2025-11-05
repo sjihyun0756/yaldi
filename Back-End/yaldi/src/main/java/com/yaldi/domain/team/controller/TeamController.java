@@ -108,5 +108,22 @@ public class TeamController {
         return ResponseEntity.ok(ApiResponse.onSuccess(teamMembers));
     }
 
+    @Operation(summary = "팀 멤버 방출", description = "팀 멤버를 방출합니다(오너 권한)")
+    @DeleteMapping("/{teamKey}/members/{targetUserKey}")
+    public ResponseEntity<ApiResponse<String>> expelTeamMember(
+            Authentication authentication,
+            @Parameter(description = "팀 Key", example = "1")
+            @PathVariable Integer teamKey,
+            @Parameter(description = "방출할 유저 Key", example = "2")
+            @PathVariable Integer targetUserKey
+    ) {
+        Integer userKey = (Integer) authentication.getPrincipal();
+        teamService.expelTeamMember(userKey, teamKey, targetUserKey);
+
+        return ResponseEntity.ok(ApiResponse.onSuccess("팀 멤버 방출이 완료되었습니다"));
+    }
+
+
+
 
 }
