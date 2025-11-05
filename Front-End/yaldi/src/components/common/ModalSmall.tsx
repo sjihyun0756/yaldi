@@ -25,6 +25,31 @@ const ModalSmall: React.FC<ModalProps> = ({
   ...rest
 }) => {
 
+  // 🚀 화면 흔들림 방지 및 스크롤바 제어 로직 수정
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const bodyStyle = document.body.style;
+    const originalPaddingRight = bodyStyle.paddingRight;
+    const originalOverflow = bodyStyle.overflow;
+
+    if (isOpen) {
+      // 1. 스크롤바 너비 계산: 뷰포트 너비 - HTML 문서 너비
+      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+      // 2. 스크롤 숨김 및 보정 패딩 적용
+      bodyStyle.overflow = 'hidden';
+      bodyStyle.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    // 클린업 함수: 닫힐 때 또는 언마운트 시 원래 상태로 복원
+    return () => {
+      bodyStyle.overflow = originalOverflow;
+      bodyStyle.paddingRight = originalPaddingRight;
+    };
+  }, [isOpen]); // isOpen 상태가 변할 때마다 실행
+
+
+
   // 💡 팁: 모달이 열릴 때 body 스크롤을 막는 로직을 여기에 추가할 수 있습니다.
   useEffect(() => {
     if (isOpen) {
