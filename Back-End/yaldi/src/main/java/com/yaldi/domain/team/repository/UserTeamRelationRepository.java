@@ -1,6 +1,8 @@
 package com.yaldi.domain.team.repository;
 
 import com.yaldi.domain.team.entity.UserTeamRelation;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -10,10 +12,7 @@ import java.util.Optional;
 @Repository
 public interface UserTeamRelationRepository extends JpaRepository<UserTeamRelation, Integer> {
 
-    /**
-     * 사용자가 속한 팀 목록 조회
-     */
-    List<UserTeamRelation> findByUserKey(Integer userKey);
+    Page<UserTeamRelation> findByUserKey(Integer userKey, Pageable pageable);
 
     /**
      * 팀에 속한 사용자 목록 조회
