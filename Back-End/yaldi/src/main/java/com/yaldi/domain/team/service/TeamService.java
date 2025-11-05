@@ -61,5 +61,12 @@ public class TeamService {
         return TeamResponse.from(savedTeam);
     }
 
+    public TeamResponse getTeamDetail(Integer userKey, Integer teamKey) {
+        Team team = teamRepository.findActiveTeamById(teamKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
 
+        boolean isMember = userTeamRelationRepository.existsByUserKeyAndTeamKey(userKey, teamKey);
+        if (!isMember) throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
+        return TeamResponse.from(team);
+    }
 }

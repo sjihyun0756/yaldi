@@ -51,6 +51,19 @@ public class TeamController {
         return ResponseEntity.ok(ApiResponse.onSuccess(team));
     }
 
+    @Operation(summary = "팀 상세 정보 조회", description = "특정 팀의 상세 정보를 조회합니다")
+    @GetMapping("/{teamKey}")
+    public ResponseEntity<ApiResponse<TeamResponse>> getTeamDetail(
+            Authentication authentication,
+            @Parameter(description = "팀 Key", example = "1")
+            @PathVariable Integer teamKey
+    ) {
+        Integer userKey = (Integer) authentication.getPrincipal();
+        TeamResponse team = teamService.getTeamDetail(userKey, teamKey);
+
+        return ResponseEntity.ok(ApiResponse.onSuccess(team));
+    }
+
 
 
 
