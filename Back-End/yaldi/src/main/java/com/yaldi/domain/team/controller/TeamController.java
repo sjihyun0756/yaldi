@@ -39,6 +39,18 @@ public class TeamController {
         return ResponseEntity.ok(ApiResponse.onSuccess(teams));
     }
 
+    @Operation(summary = "팀 생성", description = "새로운 팀을 생성합니다. 생성자(팀오너)는 자동으로 팀 멤버로 추가됩니다")
+    @PostMapping
+    public ResponseEntity<ApiResponse<TeamResponse>> createTeam(
+            Authentication authentication,
+            @Valid @RequestBody CreateTeamRequest request
+    ) {
+        Integer userKey = (Integer) authentication.getPrincipal();
+        TeamResponse team = teamService.createTeam(userKey, request);
+
+        return ResponseEntity.ok(ApiResponse.onSuccess(team));
+    }
+
 
 
 

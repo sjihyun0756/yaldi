@@ -40,5 +40,26 @@ public class TeamService {
         return TeamListResponse.from(teams, userTeamRelationsPage);
     }
 
+    @Transactional
+    public TeamResponse createTeam(Integer userKey, CreateTeamRequest request) {
+        Team team = Team.builder()
+                .ownedBy(userKey)
+                .name(request.name())
+                .build();
+
+        Team savedTeam = teamRepository.save(team);
+
+        // 팀 생성자는 바로 팀 멤버로 추가
+        UserTeamRelation relation = UserTeamRelation.builder()
+                .userKey(userKey)
+                .teamKey(savedTeam.getTeamKey())
+                .build();
+
+        userTeamRelationRepository.save(relation);
+        log.info("팀생성:: 팀키={}, 팀명={}, 오너={}", savedTeam.getTeamKey(), savedTeam.getName(), savedTeam.getOwnedBy());
+
+        return TeamResponse.from(savedTeam);
+    }
+
 
 }
