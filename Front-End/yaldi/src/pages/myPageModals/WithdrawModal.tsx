@@ -10,7 +10,7 @@ interface ModalProps extends React.ComponentPropsWithoutRef<'div'> {
 }
 
 
-const EditUserModal: React.FC<ModalProps> = ({
+const WithdrawModal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
   onConfirm,
@@ -41,4 +41,4 @@ const EditUserModal: React.FC<ModalProps> = ({
   )
 };
 
-export default EditUserModal;
+export default WithdrawModal;

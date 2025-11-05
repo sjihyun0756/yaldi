@@ -5,6 +5,7 @@ import AddIcon from '../assets/icons/plus_icon.svg?react';
 import ProjectCard from "../components/common/ProjectCard";
 import EditUserModal from "./myPageModals/EditUserModal";
 import CreateTeamModal from './teamPageModals/CreateTeamModal';
+import DeleteProjectModal from "./teamPageModals/DeleteProjectModal";
 
 interface team {
   teamKey: number;
@@ -35,12 +36,6 @@ interface user {
 }
 
 
-// interface MypageProps {
-//   userInfo: user;
-//   handleEditUserInfo: () => void;
-//   handleNavigate: (target: string) => void;
-// }
-
 interface TeamItemProps {
   team: team; // 컴포넌트가 받을 속성 정의
   onClick: () => void;
@@ -61,6 +56,7 @@ const MyPage: React.FC = () => {
 
   const [isEditUserModalOpen, setIsEditUserModalOpen] = useState(false);
   const [isCreateTeamModalOpen, setIsCreateTeamModalOpen] = useState(false);
+  const [isDeleteProjectModalOpen, setIsDeleteProjectModalOpen] = useState(false);
 
   const dummyUser: user = {
     nickname: "이알디",
@@ -111,6 +107,7 @@ const MyPage: React.FC = () => {
   const [nickname, setNickname] = useState(dummyUser.nickname);
   const teams = dummyUser.teams;
   const [projects, setProjects] = useState(dummyUser.projects);
+  const [selectedProject, setSelectedProject] = useState<number | null>(null);
 
 
   const navigateTeamPage = (teamKey: number) => {
@@ -122,13 +119,13 @@ const MyPage: React.FC = () => {
   }
 
 
+const onClickDelete = (projectKey: number) => {
+  setSelectedProject(projectKey);
+  setIsDeleteProjectModalOpen(true);
+}
 
   // 💡 1. 삭제 로직 구현: API 호출 및 상태 업데이트
   const handleDeleteProject = (projectId: number) => {
-    // [1] 사용자에게 삭제 확인 모달 띄우기 (UX)
-    if (!window.confirm("정말 이 프로젝트를 삭제하시겠습니까?")) {
-      return;
-    }
 
     // [2] API 요청 (예시)
     // deleteProjectApi(projectId)
@@ -136,6 +133,8 @@ const MyPage: React.FC = () => {
     // [3] 요청 성공 시: 프로젝트 목록 상태에서 해당 항목 제거
     setProjects(prev => prev.filter(p => p.projectKey !== projectId));
     console.log(`프로젝트 ${projectId} 삭제 성공 및 목록 업데이트.`);
+    setIsDeleteProjectModalOpen(false);
+    setSelectedProject(null);
     //     })
     //     .catch(error => {
     //         console.error("삭제 실패:", error);
@@ -146,6 +145,7 @@ const MyPage: React.FC = () => {
     <div className="flex flex-col w-10/12  max-w-[1187.5px] justify-self-center justify-center content-center items-center py-7 gap-6 text-my-black">
       <EditUserModal isOpen={isEditUserModalOpen} onClose={() => setIsEditUserModalOpen(false)} onSuccess={(newName) => setNickname(newName)} nickname={nickname} />
       <CreateTeamModal isOpen={isCreateTeamModalOpen} onClose={() => setIsCreateTeamModalOpen(false)} />
+      <DeleteProjectModal isOpen={isDeleteProjectModalOpen} onClose={() => setIsDeleteProjectModalOpen(false)} projectKey={selectedProject} onConfirm={handleDeleteProject} />
       {/* 상단 블럭 */}
       <div className="flex flex-col w-full p-2 border border-my-border rounded-xl">
         {/* 제목 */}
@@ -220,7 +220,7 @@ const MyPage: React.FC = () => {
                   updatedAt={item.updatedAt}
                   role={item.role}
                   onCardClick={() => navigateProjectPage(item.projectKey)}
-                  onDeleteClick={handleDeleteProject}
+                  onDeleteClick={onClickDelete}
                 />
               ))
             ) : (
