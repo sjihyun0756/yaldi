@@ -5,6 +5,7 @@ import com.yaldi.domain.project.repository.ProjectRepository;
 import com.yaldi.domain.team.dto.request.CreateTeamRequest;
 import com.yaldi.domain.team.dto.request.UpdateTeamNameRequest;
 import com.yaldi.domain.team.dto.response.TeamListResponse;
+import com.yaldi.domain.team.dto.response.TeamMemberListResponse;
 import com.yaldi.domain.team.dto.response.TeamResponse;
 import com.yaldi.domain.team.entity.Team;
 import com.yaldi.domain.team.entity.UserTeamRelation;
@@ -123,7 +124,15 @@ public class TeamService {
     }
 
 
+    public TeamMemberListResponse getTeamMembers(Integer userKey, Integer teamKey, Pageable pageable) {
+        Team team = teamRepository.findActiveTeamById(teamKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
 
+        boolean isMember = userTeamRelationRepository.existsByUserKeyAndTeamKey(userKey, teamKey);
+        if (!isMember) throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
 
+        Page<UserTeamRelation> userTeamRelationsPage = userTeamRelationRepository.findByTeamKey(teamKey, pageable);
 
+        return TeamMemberListResponse.from(userTeamRelationsPage, team);
+    }
 }

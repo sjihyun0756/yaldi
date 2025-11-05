@@ -3,6 +3,7 @@ package com.yaldi.domain.team.controller;
 import com.yaldi.domain.team.dto.request.CreateTeamRequest;
 import com.yaldi.domain.team.dto.request.UpdateTeamNameRequest;
 import com.yaldi.domain.team.dto.response.TeamListResponse;
+import com.yaldi.domain.team.dto.response.TeamMemberListResponse;
 import com.yaldi.domain.team.dto.response.TeamResponse;
 import com.yaldi.domain.team.service.TeamService;
 import com.yaldi.global.response.ApiResponse;
@@ -90,6 +91,21 @@ public class TeamController {
         teamService.deleteTeam(userKey, teamKey);
 
         return ResponseEntity.ok(ApiResponse.onSuccess("팀 삭제가 완료되었습니다"));
+    }
+
+    @Operation(summary = "팀 멤버 조회", description = "팀 멤버를 조회합니다")
+    @GetMapping("/{teamKey}/members")
+    public ResponseEntity<ApiResponse<TeamMemberListResponse>> getTeamMembers(
+            Authentication authentication,
+            @Parameter(description = "팀 Key", example = "1")
+            @PathVariable Integer teamKey,
+            @Parameter(description = "페이지 번호(0부터 시작)", example = "0")
+            @PageableDefault(size = 10) Pageable pageable
+    ) {
+        Integer userKey = (Integer) authentication.getPrincipal();
+        TeamMemberListResponse teamMembers = teamService.getTeamMembers(userKey, teamKey, pageable);
+
+        return ResponseEntity.ok(ApiResponse.onSuccess(teamMembers));
     }
 
 

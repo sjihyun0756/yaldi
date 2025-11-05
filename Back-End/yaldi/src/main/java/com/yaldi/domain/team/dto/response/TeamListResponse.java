@@ -1,6 +1,7 @@
 package com.yaldi.domain.team.dto.response;
 
 import com.yaldi.domain.team.entity.Team;
+import com.yaldi.domain.team.entity.UserTeamRelation;
 import com.yaldi.global.response.PageMeta;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.data.domain.Page;
@@ -18,12 +19,12 @@ public record TeamListResponse(
         PageMeta meta
 ) {
 
-    public static TeamListResponse from(List<Team> teams, Page<?> page) {
+    public static TeamListResponse from(Page<UserTeamRelation> userTeamRelationsPage, List<Team> teams) {
         List<TeamResponse> data = teams.stream()
                 .map(TeamResponse::from)
                 .collect(Collectors.toList());
 
-        PageMeta meta = PageMeta.of(page);
+        PageMeta meta = PageMeta.of(userTeamRelationsPage);
         return new TeamListResponse(data, meta);
     }
 }

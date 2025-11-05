@@ -12,12 +12,16 @@ import java.util.Optional;
 @Repository
 public interface UserTeamRelationRepository extends JpaRepository<UserTeamRelation, Integer> {
 
+    List<UserTeamRelation> findByUserKey(Integer userKey);
+
     Page<UserTeamRelation> findByUserKey(Integer userKey, Pageable pageable);
 
     /**
      * 팀에 속한 사용자 목록 조회
      */
     List<UserTeamRelation> findByTeamKey(Integer teamKey);
+
+    Page<UserTeamRelation> findByTeamKey(Integer teamKey, Pageable pageable);
 
     /**
      * 특정 사용자와 팀의 관계 조회
