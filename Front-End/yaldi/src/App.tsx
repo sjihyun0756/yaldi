@@ -1,7 +1,35 @@
-import './App.css';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Login from './pages/login/Login';
+import LandingPage from './pages/landing/LandingPage';
 
-function App() {
-  return <div>Hello World!</div>;
-}
+const App: React.FC = () => {
+  useEffect(() => {
+    const onDragStart = (e: DragEvent) => {
+      e.preventDefault(); // 텍스트 드래그 시작 차단
+    };
 
+    const onDrop = (e: DragEvent) => {
+      e.preventDefault(); // 드롭 차단
+    };
+
+    window.addEventListener('dragstart', onDragStart);
+    window.addEventListener('drop', onDrop);
+
+    return () => {
+      window.removeEventListener('dragstart', onDragStart);
+      window.removeEventListener('drop', onDrop);
+    };
+  }, []);
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* 공개 페이지 (로그인 불필요) */}
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<Login />} />
+      </Routes>
+    </BrowserRouter>
+  );
+};
 export default App;
