@@ -120,6 +120,7 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         // 토큰은 쿠키에 저장되어 있으므로 URL에 포함하지 않음
         // 프론트엔드는 리다이렉트 성공만 확인하면 됨
         getRedirectStrategy().sendRedirect(request, response, redirectUri);
+    }
 
     private String getAllowedOrigin(HttpServletRequest request) {
         String origin = request.getHeader("Origin");
