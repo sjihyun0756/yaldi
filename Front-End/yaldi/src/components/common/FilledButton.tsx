@@ -17,6 +17,7 @@ const FilledButton = ({
   disabled = false,
   size = '',
   type = 'button',
+  ...rest
 }: FilledButtonProps) => {
   return (
     <button
@@ -37,6 +38,7 @@ const FilledButton = ({
         transition-colors
         font-pretendard
       `}
+      {...rest}
     >
       {label}
     </button>
