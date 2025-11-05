@@ -4,6 +4,7 @@ import LogoutIcon from '../../assets/icons/logout_icon.svg?react';
 import NotificationIcon from '../../assets/icons/notification_icon.svg?react';
 import MyPageIcon from '../../assets/icons/my_page_icon.svg?react';
 import SearchIcon from '../../assets/icons/search_icon.svg?react';
+import FilledButton from './FilledButton';
 
 // 모든 표준 HTML div 속성을 상속받도록 정의
 interface HeaderProps extends React.ComponentPropsWithoutRef<'div'> {
@@ -71,6 +72,8 @@ const MainHeader: React.FC<HeaderProps> = ({
 }) => {
 
 
+  const isAuthenticated: boolean = false;
+
   return (
     // Tailwind 클래스 정리: sticky를 사용하여 헤더 고정 가능
     <div
@@ -98,39 +101,54 @@ const MainHeader: React.FC<HeaderProps> = ({
 
         {/* 2. 오른쪽 버튼 그룹 */}
         <div className="inline-flex justify-center items-center gap-4">
-          {/* 알림 버튼: 상위 컴포넌트의 토글 함수 호출 */}
-          <button
-            onClick={onToggleNotifications}
-            className="relative p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
-            aria-label="알림 확인"
-          >
-            {/* 아이콘 크기 명시 및 텍스트 색상을 따르도록 설정 */}
-            <NotificationIcon className="w-6 h-6 fill-current" />
-            {/* 💡 알림 뱃지: 읽지 않은 알림이 있을 때만 표시 */}
-            {hasUnreadNotifications && (
-              <span className="absolute top-0 right-0 block h-2 w-2 rounded-full ring-2 ring-white bg-red-500" />
-            )}
-          </button>
 
-          {/* 마이 페이지 버튼 */}
-          <button
-            onClick={() => onNavigate("my")}
-            className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
-            aria-label="마이 페이지"
-          >
-            <MyPageIcon className="w-6 h-6 fill-current" />
-          </button>
+          {/* 💡 인증 상태에 따른 버튼 그룹 분기 */}
+          {isAuthenticated ? (
+            <>
+              {/* 알림 버튼: 상위 컴포넌트의 토글 함수 호출 */}
+              <button
+                onClick={onToggleNotifications}
+                className="relative p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
+                aria-label="알림 확인"
+              >
+                {/* 아이콘 크기 명시 및 텍스트 색상을 따르도록 설정 */}
+                <NotificationIcon className="w-6 h-6 fill-current" />
+                {/* 💡 알림 뱃지: 읽지 않은 알림이 있을 때만 표시 */}
+                {hasUnreadNotifications && (
+                  <span className="absolute top-0 right-0 block h-2 w-2 rounded-full ring-2 ring-white bg-red-500" />
+                )}
+              </button>
 
-          {/* 로그아웃 버튼 */}
-          <button
-            onClick={onLogout} // onLogout 함수 사용          
-            className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
-            aria-label="로그아웃"
-          >
-            <LogoutIcon className="w-6 h-6 fill-current" />
-          </button>
+              {/* 마이 페이지 버튼 */}
+              <button
+                onClick={() => onNavigate("my")}
+                className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
+                aria-label="마이 페이지"
+              >
+                <MyPageIcon className="w-6 h-6 fill-current" />
+              </button>
+
+              {/* 로그아웃 버튼 */}
+              <button
+                onClick={onLogout} // onLogout 함수 사용          
+                className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
+                aria-label="로그아웃"
+              >
+                <LogoutIcon className="w-6 h-6 fill-current" />
+              </button>
+            </>
+          ) : (
+            // === 미인증 상태: 로그인 버튼 ===
+            <FilledButton
+              onClick={() => console.log("로그인페이지로")}
+              label="로그인"
+              size="text-sm px-2 py-1"
+              aria-label="로그인 페이지로 이동"
+            />
+
+          )}
+
         </div>
-
       </div>
       {/* 검색창 */}
     </div>
