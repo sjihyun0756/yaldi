@@ -1,7 +1,5 @@
 package com.yaldi.domain.team.entity;
 
-import com.yaldi.domain.team.UserTeamActionType;
-import com.yaldi.domain.team.UserTeamActionTypeConverter;
 import com.yaldi.global.common.BaseAuditEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

@@ -1,6 +1,6 @@
 package com.yaldi.domain.team.repository;
 
-import com.yaldi.domain.team.UserTeamActionType;
+import com.yaldi.domain.team.entity.UserTeamActionType;
 import com.yaldi.domain.team.entity.UserTeamHistory;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
