@@ -123,6 +123,19 @@ public class TeamController {
         return ResponseEntity.ok(ApiResponse.onSuccess("팀 멤버 방출이 완료되었습니다"));
     }
 
+    @Operation(summary = "팀 자진 탈퇴(나가기)", description = "팀에서 탈퇴합니다(자진)")
+    @DeleteMapping("/{teamKey}/members/me")
+    public ResponseEntity<ApiResponse<String>> leaveTeam(
+            Authentication authentication,
+            @Parameter(description = "팀 Key", example = "1")
+            @PathVariable Integer teamKey
+    ){
+        Integer userKey = (Integer) authentication.getPrincipal();
+        teamService.leaveTeam(userKey, teamKey);
+
+        return ResponseEntity.ok(ApiResponse.onSuccess("팀 나가기가 완료되었습니다"));
+    }
+
 
 
 

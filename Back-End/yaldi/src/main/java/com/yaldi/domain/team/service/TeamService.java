@@ -155,4 +155,20 @@ public class TeamService {
 
         log.info("팀 멤버 방출 완료 :: 팀키={}, 방출된 유저={}, 방출한 유저={}", teamKey, targetUserKey, userKey);
     }
+
+    @Transactional
+    public void leaveTeam(Integer userKey, Integer teamKey) {
+        Team team = teamRepository.findActiveTeamById(teamKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
+
+        UserTeamRelation userRelation = userTeamRelationRepository.findByUserKeyAndTeamKey(userKey, teamKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_MEMBER_NOT_FOUND));
+
+        if (team.getOwnedBy().equals(userKey)) {
+            throw new GeneralException(ErrorStatus.TEAM_OWNER_CANNOT_LEAVE);
+        }
+
+        userTeamRelationRepository.delete(userRelation);
+        log.info("팀 탈퇴 완료 :: 팀키={}, 탈퇴한 유저={}", teamKey, userKey);
+    }
 }
