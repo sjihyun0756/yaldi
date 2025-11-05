@@ -102,6 +102,12 @@ jwt:
 oauth2:
   authorized-redirect-uris: ${OAUTH2_REDIRECT_URIS:http://localhost:5173/oauth2/redirect}
 
+cors:
+  allowed-origins:
+    - http://localhost:5173
+    - http://localhost:3000
+    - https://yaldi.kr
+
 logging:
   level:
     org.springframework.messaging: DEBUG

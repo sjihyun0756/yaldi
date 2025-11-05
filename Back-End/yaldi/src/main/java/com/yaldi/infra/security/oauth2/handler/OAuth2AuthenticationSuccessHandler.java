@@ -15,8 +15,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
+import java.util.List;
 
 /**
  * OAuth2 로그인 성공 후 JWT 토큰을 발급하고 쿠키에 저장하는 핸들러
@@ -39,6 +41,12 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
      */
     @Value("${oauth2.authorized-redirect-uris}")
     private String redirectUri;
+
+    // SecurityConfig의 CORS 설정과 동일하게 유지
+    private static final List<String> ALLOWED_ORIGINS = List.of(
+        "http://localhost:5173",
+        "https://yaldi.kr"
+    );
 
     /**
      * OAuth2 로그인 성공 시 JWT 토큰을 발급하고 쿠키에 저장합니다.
@@ -112,5 +120,14 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         // 토큰은 쿠키에 저장되어 있으므로 URL에 포함하지 않음
         // 프론트엔드는 리다이렉트 성공만 확인하면 됨
         getRedirectStrategy().sendRedirect(request, response, redirectUri);
+
+    private String getAllowedOrigin(HttpServletRequest request) {
+        String origin = request.getHeader("Origin");
+
+        if (origin != null && ALLOWED_ORIGINS.contains(origin)) {
+            return origin;
+        }
+
+        return ALLOWED_ORIGINS.get(0);
     }
 }
