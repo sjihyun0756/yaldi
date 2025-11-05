@@ -1,0 +1,70 @@
+import React from 'react';
+import GoogleIcon from '../../assets/icons/google-icon.svg?react';
+import GitHubIcon from '../../assets/icons/github-icon.svg?react';
+import SSAFYIcon from '../../assets/icons/ssafy-icon.svg?react';
+import LoginImage from '../../assets/images/login_image.svg?react';
+import { theme } from '../../styles/theme';
+
+const Login: React.FC = () => {
+  const handleGoogleLogin = () => {
+    console.log('Google 로그인');
+  };
+
+  const handleGitHubLogin = () => {
+    console.log('GitHub 로그인');
+  };
+
+  const handleSSAFYLogin = () => {
+    console.log('SSAFY 로그인');
+  };
+
+  return (
+    <div className="flex h-screen w-full bg-loginleft">
+      {/* 왼쪽 영역 - 이미지 */}
+      <div
+        className="flex-1 flex items-center justify-center overflow-hidden"
+        style={{ backgroundColor: theme.loginLeft }}
+      >
+        <LoginImage className="w-full h-full object-cover" />
+      </div>
+
+      {/* 오른쪽 영역 - 로그인 버튼들 */}
+      <div className="flex-1 flex items-center justify-center bg-my-white">
+        <div className="w-full max-w-md px-8 space-y-6">
+          <h1 className="text-3xl font-bold text-my-black mb-8 text-center">
+            Yaldi에 오신 것을 환영합니다
+          </h1>
+
+          {/* Google 로그인 버튼 */}
+          <button
+            onClick={handleGoogleLogin}
+            className="w-full flex items-center justify-center gap-4 px-6 py-4 bg-my-white border-2 border-my-border rounded-xl hover:border-blue hover:shadow-md transition-all duration-200 font-semibold text-my-black"
+          >
+            <GoogleIcon className="w-6 h-6" />
+            <span>Login in with Google</span>
+          </button>
+
+          {/* GitHub 로그인 버튼 */}
+          <button
+            onClick={handleGitHubLogin}
+            className="w-full flex items-center justify-center gap-4 px-6 py-4 bg-my-white border-2 border-my-border rounded-xl hover:border-blue hover:shadow-md transition-all duration-200 font-semibold text-my-black"
+          >
+            <GitHubIcon className="w-6 h-6" />
+            <span>Login in with GitHub</span>
+          </button>
+
+          {/* SSAFY 로그인 버튼 */}
+          <button
+            onClick={handleSSAFYLogin}
+            className="w-full flex items-center justify-center gap-4 px-6 py-4 bg-my-white border-2 border-my-border rounded-xl hover:border-blue hover:shadow-md transition-all duration-200 font-semibold text-my-black"
+          >
+            <SSAFYIcon className="w-6 h-6" />
+            <span>Login in with SSAFY</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Login;
