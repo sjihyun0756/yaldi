@@ -3,7 +3,9 @@ package com.yaldi.global.response.advice;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.MediaType;
+import org.springframework.http.converter.ByteArrayHttpMessageConverter;
 import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.http.converter.ResourceHttpMessageConverter;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -20,7 +22,9 @@ public class ApiResponseAdvice implements ResponseBodyAdvice<Object> {
         // Swagger/Springdoc 관련 패키지는 제외
         String typeName = returnType.getContainingClass().getName();
         return !typeName.startsWith("org.springdoc")
-                && !typeName.startsWith("springfox.documentation");
+                && !typeName.startsWith("springfox.documentation")
+                && !ByteArrayHttpMessageConverter.class.isAssignableFrom(converterType)
+                && !ResourceHttpMessageConverter.class.isAssignableFrom(converterType);
     }
 
     @Override
@@ -37,6 +41,12 @@ public class ApiResponseAdvice implements ResponseBodyAdvice<Object> {
         // Swagger/Springdoc 경로 및 에러 경로는 그대로 반환
         if (uri.startsWith("/swagger") || uri.startsWith("/api-docs")
                 || uri.startsWith("/v3/api-docs") || uri.startsWith("/error")) {
+            return body;
+        }
+        if (MediaType.APPLICATION_OCTET_STREAM.equals(selectedContentType)
+                || MediaType.IMAGE_PNG.equals(selectedContentType)
+                || MediaType.IMAGE_JPEG.equals(selectedContentType)
+                || MediaType.IMAGE_GIF.equals(selectedContentType)) {
             return body;
         }
 

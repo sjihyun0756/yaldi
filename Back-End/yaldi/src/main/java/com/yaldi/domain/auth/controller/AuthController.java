@@ -52,7 +52,7 @@ public class AuthController {
                       "Redis에서 Refresh Token을 삭제하고, 쿠키를 모두 제거하며, SecurityContext를 초기화합니다."
     )
     @PostMapping("/logout")
-    public ResponseEntity<ApiResponse<String>> logout(
+    public ApiResponse<?> logout(
             HttpServletRequest request,
             HttpServletResponse response,
             Authentication authentication) {
@@ -74,6 +74,6 @@ public class AuthController {
         // 4. SecurityContext 초기화
         SecurityContextHolder.clearContext();
 
-        return ResponseEntity.ok(ApiResponse.onSuccess("로그아웃되었습니다"));
+        return ApiResponse.OK;
     }
 }

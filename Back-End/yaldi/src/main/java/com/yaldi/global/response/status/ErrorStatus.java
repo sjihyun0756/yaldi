@@ -164,7 +164,18 @@ public enum ErrorStatus {
     WEBSOCKET_MESSAGE_TOO_LARGE(HttpStatus.BAD_REQUEST, "WS5301", "메시지 크기가 너무 큽니다."),
     WEBSOCKET_RATE_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "WS5302", "메시지 전송 속도 제한을 초과했습니다."),
     OPERATION_CONFLICT(HttpStatus.CONFLICT, "WS5303", "작업 충돌이 발생했습니다."),
-    OPERATION_FAILED(HttpStatus.BAD_REQUEST, "WS5304", "작업 실행에 실패했습니다.");
+    OPERATION_FAILED(HttpStatus.BAD_REQUEST, "WS5304", "작업 실행에 실패했습니다."),
+
+
+    /*
+    =========================================================================
+    Lock (5400번대)
+    =========================================================================
+    */
+    LOCK_ABSENT(HttpStatus.BAD_REQUEST ,"LOCK5400", "해당 테이블에 대한 락이 없습니다."),
+    LOCK_ALREADY_EXIST(HttpStatus.BAD_REQUEST ,"LOCK5401", "이미 테이블에 대한 락이 존재합니다."),
+    UNMATCH_WITH_LOCK_OWNER(HttpStatus.UNAUTHORIZED ,"LOCK5402", "락 소유주가 아닙니다."),
+    FAIL_TO_UNLOCK(HttpStatus.BAD_REQUEST,"LOCK5403", "락 해제에 실패했습니다.");
 
     private final HttpStatus httpStatus;
     private final String code;
