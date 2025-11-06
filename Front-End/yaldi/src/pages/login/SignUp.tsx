@@ -9,18 +9,27 @@ const SignUp: React.FC = () => {
   const [nickname, setNickname] = useState('');
   const [email, setEmail] = useState('yaldi@example.com');
   const [isNicknameDuplicate, setIsNicknameDuplicate] = useState(false);
+  const [isNicknameTooLong, setIsNicknameTooLong] = useState(false);
   const [isEmailDuplicateModalOpen, setIsEmailDuplicateModalOpen] =
     useState(false);
 
   const handleNicknameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
+
+    // 길이 체크 - 10자 초과 시 입력 제한
+    if (value.length > 10) {
+      setIsNicknameTooLong(true);
+      setIsNicknameDuplicate(false);
+      return; // 10자 초과 입력 방지
+    }
+
     setNickname(value);
-    setIsNicknameDuplicate(false);
+    setIsNicknameTooLong(false);
   };
 
   // 닉네임 중복 체크 (디바운싱 적용)
   useEffect(() => {
-    if (!nickname.trim()) {
+    if (!nickname.trim() || nickname.length > 10) {
       setIsNicknameDuplicate(false);
       return;
     }
@@ -56,7 +65,7 @@ const SignUp: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (isNicknameDuplicate) {
+    if (isNicknameDuplicate || isNicknameTooLong) {
       return;
     }
 
@@ -143,9 +152,8 @@ const SignUp: React.FC = () => {
                   value={nickname}
                   onChange={handleNicknameChange}
                   placeholder="닉네임을 입력해주세요."
-                  maxLength={10}
                   className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-1 transition-all duration-200 text-my-black placeholder:text-my-border ${
-                    isNicknameDuplicate
+                    isNicknameDuplicate || isNicknameTooLong
                       ? 'border-blue focus:border-blue focus:ring-blue'
                       : 'border-my-border focus:border-blue focus:ring-blue'
                   }`}
@@ -153,6 +161,11 @@ const SignUp: React.FC = () => {
                 {isNicknameDuplicate && (
                   <div className="text-sm text-my-black">
                     <span className="text-blue">*</span> 중복된 닉네임입니다.
+                  </div>
+                )}
+                {isNicknameTooLong && (
+                  <div className="text-sm text-my-black">
+                    <span className="text-blue">*</span> 최대 10글자입니다.
                   </div>
                 )}
               </div>
