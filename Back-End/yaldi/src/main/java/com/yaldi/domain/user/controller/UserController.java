@@ -36,11 +36,11 @@ public class UserController {
      */
     @Operation(summary = "내 정보 조회", description = "현재 로그인한 사용자의 정보를 조회합니다.")
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<UserResponse>> getMyInfo(Authentication authentication) {
+    public ApiResponse<?> getMyInfo(Authentication authentication) {
         Integer userKey = (Integer) authentication.getPrincipal();
         UserResponse userInfo = userService.getUserInfo(userKey);
 
-        return ResponseEntity.ok(ApiResponse.onSuccess(userInfo));
+        return ApiResponse.onSuccess(userInfo);
     }
 
     /**
@@ -48,11 +48,11 @@ public class UserController {
      */
     @Operation(summary = "내 소셜 계정 목록 조회", description = "현재 로그인한 사용자에 연결된 소셜 계정 목록을 조회합니다.")
     @GetMapping("/me/social-accounts")
-    public ResponseEntity<ApiResponse<SocialAccountListResponse>> getMySocialAccounts(Authentication authentication) {
+    public ApiResponse<?> getMySocialAccounts(Authentication authentication) {
         Integer userKey = (Integer) authentication.getPrincipal();
         SocialAccountListResponse socialAccounts = userService.getUserSocialAccounts(userKey);
 
-        return ResponseEntity.ok(ApiResponse.onSuccess(socialAccounts));
+        return ApiResponse.onSuccess(socialAccounts);
     }
 
     /**
@@ -60,14 +60,14 @@ public class UserController {
      */
     @Operation(summary = "닉네임 변경", description = "현재 로그인한 사용자의 닉네임을 변경합니다.")
     @PatchMapping("/me/nickname")
-    public ResponseEntity<ApiResponse<Void>> updateMyNickname(
+    public ApiResponse<?> updateMyNickname(
             Authentication authentication,
             @Valid @RequestBody UpdateNicknameRequest request) {
 
         Integer userKey = (Integer) authentication.getPrincipal();
         userService.updateNickname(userKey, request);
 
-        return ResponseEntity.ok(ApiResponse.OK);
+        return ApiResponse.OK;
     }
 
     /**
@@ -83,7 +83,7 @@ public class UserController {
      */
     @Operation(summary = "회원 탈퇴", description = "현재 로그인한 사용자를 삭제합니다 (Soft Delete). 모든 토큰이 삭제되며 즉시 로그아웃됩니다.")
     @DeleteMapping("/me")
-    public ResponseEntity<ApiResponse<Void>> deleteMyAccount(
+    public ApiResponse<?> deleteMyAccount(
             HttpServletRequest request,
             HttpServletResponse response,
             Authentication authentication) {
@@ -101,6 +101,6 @@ public class UserController {
 
         log.info("User account deleted and logged out: userKey={}", userKey);
 
-        return ResponseEntity.ok(ApiResponse.OK);
+        return ApiResponse.OK;
     }
 }
