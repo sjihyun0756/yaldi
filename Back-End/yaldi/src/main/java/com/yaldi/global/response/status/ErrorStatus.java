@@ -41,6 +41,7 @@ public enum ErrorStatus {
     USER_DUPLICATE_NICKNAME(HttpStatus.BAD_REQUEST, "USER4002", "닉네임이 중복됩니다."),
     USER_INVALID_NICKNAME(HttpStatus.BAD_REQUEST, "USER4003", "닉네임은 3-20자 영문/숫자/언더스코어만 허용됩니다."),
     USER_DELETED(HttpStatus.UNAUTHORIZED, "USER4004", "탈퇴한 사용자입니다. 다시 로그인해주세요."),
+    USER_HAS_OWNED_TEAMS(HttpStatus.BAD_REQUEST, "USER4005", "오너인 팀이 있습니다. 먼저 오너를 이양하세요."),
 
     /*
     =========================================================================
@@ -55,6 +56,11 @@ public enum ErrorStatus {
     TEAM_DUPLICATE_NAME(HttpStatus.BAD_REQUEST, "TEAM4105", "이미 사용 중인 팀 이름입니다."),
     TEAM_NOT_MEMBER(HttpStatus.FORBIDDEN, "TEAM4106", "팀 멤버가 아닙니다."),
     TEAM_OWNER_ONLY(HttpStatus.FORBIDDEN, "TEAM4107", "팀 오너만 수정할 수 있습니다."),
+    TEAM_INVITATION_NOT_FOUND(HttpStatus.NOT_FOUND, "TEAM4108", "팀 초대를 찾을 수 없습니다."),
+    TEAM_INVITATION_ALREADY_EXISTS(HttpStatus.BAD_REQUEST, "TEAM4109", "이미 대기 중인 초대가 있습니다."),
+    TEAM_INVITATION_ALREADY_PROCESSED(HttpStatus.BAD_REQUEST, "TEAM4110", "이미 처리된 초대입니다."),
+    TEAM_CANNOT_INVITE_SELF(HttpStatus.BAD_REQUEST, "TEAM4111", "자기 자신을 초대할 수 없습니다."),
+    TEAM_INVITATION_EXPIRED(HttpStatus.BAD_REQUEST, "TEAM4112", "만료된 초대입니다."),
 
     /*
     =========================================================================
@@ -121,6 +127,13 @@ public enum ErrorStatus {
     =========================================================================
     */
     NOTIFICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "NOTIFICATION4800", "알림을 찾을 수 없습니다."),
+
+    /*
+    =========================================================================
+    Mail (4850번대)
+    =========================================================================
+    */
+    MAIL_SEND_FAIL(HttpStatus.INTERNAL_SERVER_ERROR, "MAIL4850", "이메일 발송에 실패했습니다."),
 
     /*
     =========================================================================

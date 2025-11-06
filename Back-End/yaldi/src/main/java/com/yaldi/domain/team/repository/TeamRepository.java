@@ -12,9 +12,16 @@ import java.util.Optional;
 public interface TeamRepository extends JpaRepository<Team, Integer> {
 
     /**
-     * 소유자로 팀 목록 조회
+     * 소유자로 활성 팀 목록 조회 (삭제되지 않은)
      */
+    @Query("SELECT t FROM Team t WHERE t.ownedBy = :ownedBy AND t.deletedAt IS NULL")
     List<Team> findByOwnedBy(Integer ownedBy);
+
+    /**
+     * 여러 ID로 활성 팀 목록 조회 (삭제되지 않은)
+     */
+    @Query("SELECT t FROM Team t WHERE t.teamKey IN :teamKeys AND t.deletedAt IS NULL")
+    List<Team> findActiveTeamsByIds(List<Integer> teamKeys);
 
     /**
      * 삭제된 팀 포함 전체 조회

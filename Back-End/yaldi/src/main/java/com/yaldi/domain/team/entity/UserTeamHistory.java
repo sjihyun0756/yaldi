@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.OffsetDateTime;
+
 /**
  * UserTeamHistory 엔티티
  */
@@ -42,4 +44,9 @@ public class UserTeamHistory extends BaseAuditEntity {
     @Column(name = "reason", length = 255)
     @Builder.Default
     private String reason = "";
+
+    // 비즈니스 로직
+    public boolean isExpired() { // createdAt 기준 3일 후 만료
+        return this.getCreatedAt().plusDays(3).isBefore(OffsetDateTime.now());
+    }
 }

@@ -24,5 +24,11 @@ public interface UserTeamRelationRepository extends JpaRepository<UserTeamRelati
 
     boolean existsByUserKeyAndTeamKey(Integer userKey, Integer teamKey);
 
+    //특정 팀의 관계 삭제
     void deleteByTeamKey(Integer teamKey);
+
+    //특정 유저의 모든 팀 관계 삭제
+    void deleteByUserKey(Integer userKey);
+
+    long countByTeamKey(Integer teamKey);
 }
