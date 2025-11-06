@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import YaldiLogo from '../../assets/images/yaldi-logo.svg?react';
 import EditIcon from '../../assets/icons/edit_icon.svg?react';
 import CheckIcon from '../../assets/icons/check_icon.svg?react';
@@ -29,6 +30,7 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
   className = '',
   ...rest
 }) => {
+  const navigate = useNavigate();
   const {
     currentMode,
     projectName,
@@ -46,6 +48,14 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
 
   const handleModeChange = (mode: 'ver' | 'erd' | 'datamodel') => {
     setCurrentMode(mode);
+    // 모드에 따라 해당 페이지로 이동
+    if (mode === 'datamodel') {
+      navigate('/datamodel');
+    } else if (mode === 'erd') {
+      navigate('/workspace');
+    } else if (mode === 'ver') {
+      navigate('/version');
+    }
   };
 
   const handleProjectNameEdit = () => {
