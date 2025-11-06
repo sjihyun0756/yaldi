@@ -12,6 +12,8 @@ const SignUp: React.FC = () => {
   const [isNicknameTooLong, setIsNicknameTooLong] = useState(false);
   const [isEmailDuplicateModalOpen, setIsEmailDuplicateModalOpen] =
     useState(false);
+  const [isNicknameEmptyModalOpen, setIsNicknameEmptyModalOpen] =
+    useState(false);
 
   const handleNicknameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -65,6 +67,12 @@ const SignUp: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // 닉네임이 비어있는지 확인
+    if (!nickname.trim()) {
+      setIsNicknameEmptyModalOpen(true);
+      return;
+    }
+
     if (isNicknameDuplicate || isNicknameTooLong) {
       return;
     }
@@ -110,7 +118,7 @@ const SignUp: React.FC = () => {
   return (
     <>
       {/* SignUp 페이지 전용 블러 강화 스타일 */}
-      {isEmailDuplicateModalOpen && (
+      {(isEmailDuplicateModalOpen || isNicknameEmptyModalOpen) && (
         <style>{`
           div.fixed.inset-0.z-50.flex.items-center.justify-center {
             backdrop-filter: blur(12px) !important;
@@ -214,6 +222,25 @@ const SignUp: React.FC = () => {
             </p>
             <button
               onClick={handleModalConfirm}
+              className="px-8 py-3 bg-blue text-my-white rounded-lg font-semibold hover:bg-opacity-90 transition-all duration-200"
+            >
+              확인
+            </button>
+          </div>
+        </ModalSmall>
+
+        {/* 닉네임 미입력 모달 */}
+        <ModalSmall
+          isOpen={isNicknameEmptyModalOpen}
+          onClose={() => setIsNicknameEmptyModalOpen(false)}
+          title="입력 오류"
+        >
+          <div className="flex flex-col items-center gap-6 py-4">
+            <p className="text-my-black text-center">
+              닉네임을 입력해주세요.
+            </p>
+            <button
+              onClick={() => setIsNicknameEmptyModalOpen(false)}
               className="px-8 py-3 bg-blue text-my-white rounded-lg font-semibold hover:bg-opacity-90 transition-all duration-200"
             >
               확인
