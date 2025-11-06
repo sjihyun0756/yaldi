@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import ErdHeader from '../../components/common/ErdHeader';
 import { useAuthStore } from '../../stores/authStore';
 
 const VersionPage: React.FC = () => {
-  const navigate = useNavigate();
-  const { logout, setCurrentMode } = useAuthStore();
+  const { setCurrentMode } = useAuthStore();
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
 
   // 페이지 진입 시 version 모드로 설정
@@ -13,30 +11,15 @@ const VersionPage: React.FC = () => {
     setCurrentMode('ver');
   }, [setCurrentMode]);
 
-  const handleNavigate = (target: 'main' | 'my') => {
-    if (target === 'main') {
-      navigate('/');
-    } else if (target === 'my') {
-      navigate('/mypage');
-    }
-  };
-
   const handleToggleNotifications = () => {
     setHasUnreadNotifications(false);
     // TODO: 알림 모달 열기/닫기 로직 구현
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate('/');
-  };
-
   return (
     <div className="flex flex-col h-screen w-full">
       <ErdHeader
-        onNavigate={handleNavigate}
         onToggleNotifications={handleToggleNotifications}
-        onLogout={handleLogout}
         hasUnreadNotifications={hasUnreadNotifications}
       />
       <div className="flex flex-1 overflow-hidden bg-my-white">
