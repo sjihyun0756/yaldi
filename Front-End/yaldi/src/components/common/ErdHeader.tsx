@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import YaldiLogo from '../../assets/images/yaldi-logo.svg?react';
 import EditIcon from '../../assets/icons/edit_icon.svg?react';
 import CheckIcon from '../../assets/icons/check_icon.svg?react';
+import SettingIcon from '../../assets/icons/setting_icon.svg?react';
 import NotificationIcon from '../../assets/icons/notification_icon.svg?react';
 import MyPageIcon from '../../assets/icons/my_page_icon.svg?react';
 import LogoutIcon from '../../assets/icons/logout_icon.svg?react';
@@ -103,7 +104,6 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
   };
 
   return (
-    // Tailwind 클래스 정리: sticky를 사용하여 헤더 고정 가능
     <div
       className={`sticky top-0 z-40 self-stretch h-[70px] min-w-96 px-6 flex items-center justify-center bg-my-white border-b border-my-border ${className}`}
       {...rest}
@@ -212,6 +212,18 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
 
           {/* 2. 오른쪽 버튼 그룹 */}
           <div className="inline-flex justify-center items-center gap-4">
+            {/* 설정 버튼 */}
+            <button
+              onClick={() => {
+                console.log('설정 버튼 클릭');
+                // TODO: 설정 모달 열기 로직 구현
+              }}
+              className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
+              aria-label="설정"
+            >
+              <SettingIcon className="w-6 h-6 fill-current" />
+            </button>
+
             {/* 알림 버튼: 상위 컴포넌트의 토글 함수 호출 */}
             <button
               onClick={onToggleNotifications}
