@@ -111,9 +111,13 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
       <div className="flex w-full max-w-[1392px] justify-between">
         {/* 왼쪽: 로고, 프로젝트 제목, 편집 버튼, 네비게이션 버튼 */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center">
+          <button
+            onClick={() => onNavigate('my')}
+            className="flex items-center focus:outline-none transition-opacity hover:opacity-70"
+            aria-label="마이 페이지"
+          >
             <YaldiLogo className="w-24 h-12" />
-          </div>
+          </button>
           <div className="flex items-center gap-2">
             {isEditingProjectName ? (
               <InputBox
