@@ -36,6 +36,9 @@ export default {
     'border-blue',
     'border-warning',
     'border-success',
+
+    'focus:border-blue',
+    'focus:ring-blue',
   ],
   theme: {
     extend: {
