@@ -57,8 +57,8 @@ public class JacksonConfig {
 
             // trim + 개행문자/탭 처리
             String trimmed = value
-                    .replaceAll("[\\r\\n\\t]", " ")  // 개행문자, 탭을 공백으로
-                    .replaceAll("\\s+", " ")         // 연속 공백을 하나로
+//                    .replaceAll("[\\r\\n\\t]", " ")  // 개행문자, 탭을 공백으로
+//                    .replaceAll("\\s+", " ")         // 연속 공백을 하나로
                     .trim();                         // 앞뒤 공백 제거
 
             // 빈 문자열은 null로 변환
