@@ -15,19 +15,14 @@ import InputBox from './InputBox';
 
 // 모든 표준 HTML div 속성을 상속받도록 정의
 interface ErdHeaderProps extends React.ComponentPropsWithoutRef<'div'> {
-  // 페이지 이동 함수 (타겟 페이지를 인자로 받음)
-  onNavigate: (target: 'main' | 'my') => void;
-  // 알림 창의 열림/닫힘 상태를 토글하는 함수 (상위 컴포넌트에서 제어)
-  onToggleNotifications: () => void;
-  onLogout: () => void; // 로그아웃 전용 함수 추가
-  hasUnreadNotifications: boolean;
+  // 알림 창의 열림/닫힘 상태를 토글하는 함수 (상위 컴포넌트에서 제어, optional)
+  onToggleNotifications?: () => void;
+  hasUnreadNotifications?: boolean;
 }
 
 const ErdHeader: React.FC<ErdHeaderProps> = ({
-  onNavigate,
   onToggleNotifications,
-  onLogout,
-  hasUnreadNotifications,
+  hasUnreadNotifications = false,
   className = '',
   ...rest
 }) => {
@@ -38,6 +33,7 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
     collaborators,
     setCurrentMode,
     setProjectName,
+    logout,
   } = useAuthStore();
   const [isEditingProjectName, setIsEditingProjectName] = useState(false);
   const [editedProjectName, setEditedProjectName] = useState(projectName);
@@ -56,6 +52,28 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
       navigate('/workspace');
     } else if (mode === 'ver') {
       navigate('/version');
+    }
+  };
+
+  const handleNavigateToMain = () => {
+    navigate('/');
+  };
+
+  const handleNavigateToMyPage = () => {
+    navigate('/mypage');
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
+
+  const handleToggleNotificationsClick = () => {
+    if (onToggleNotifications) {
+      onToggleNotifications();
+    } else {
+      // 기본 동작: 콘솔 로그 (나중에 알림 모달 구현 시 수정 가능)
+      console.log('알림 버튼 클릭');
     }
   };
 
@@ -112,9 +130,9 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
         {/* 왼쪽: 로고, 프로젝트 제목, 편집 버튼, 네비게이션 버튼 */}
         <div className="flex items-center gap-3">
           <button
-            onClick={() => onNavigate('my')}
+            onClick={handleNavigateToMain}
             className="flex items-center focus:outline-none transition-opacity hover:opacity-70"
-            aria-label="마이 페이지"
+            aria-label="메인 페이지"
           >
             <YaldiLogo className="w-24 h-12" />
           </button>
@@ -224,9 +242,9 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
               <SettingIcon className="w-6 h-6 fill-current" />
             </button>
 
-            {/* 알림 버튼: 상위 컴포넌트의 토글 함수 호출 */}
+            {/* 알림 버튼 */}
             <button
-              onClick={onToggleNotifications}
+              onClick={handleToggleNotificationsClick}
               className="relative p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
               aria-label="알림 확인"
             >
@@ -240,7 +258,7 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
 
             {/* 마이 페이지 버튼 */}
             <button
-              onClick={() => onNavigate('my')}
+              onClick={handleNavigateToMyPage}
               className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
               aria-label="마이 페이지"
             >
@@ -249,7 +267,7 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
 
             {/* 로그아웃 버튼 */}
             <button
-              onClick={onLogout}
+              onClick={handleLogout}
               className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
               aria-label="로그아웃"
             >
