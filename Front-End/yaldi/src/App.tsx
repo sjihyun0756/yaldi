@@ -4,6 +4,9 @@ import Login from './pages/login/Login';
 import SignUp from './pages/login/SignUp';
 import LandingPage from './pages/landing/LandingPage';
 import MyPage from './pages/MyPage';
+import WorkSpacePage from './pages/workspace/WorkSpacePage';
+import DataModelPage from './pages/datamodel/DataModelPage';
+import VersionPage from './pages/version/VersionPage';
 
 const App: React.FC = () => {
   useEffect(() => {
@@ -32,6 +35,9 @@ const App: React.FC = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/mypage" element={<MyPage />} />
+        <Route path="/workspace" element={<WorkSpacePage />} />
+        <Route path="/datamodel" element={<DataModelPage />} />
+        <Route path="/version" element={<VersionPage />} />
       </Routes>
     </BrowserRouter>
   );
