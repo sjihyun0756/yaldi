@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Login from './pages/login/Login';
+import SignUp from './pages/login/SignUp';
 import LandingPage from './pages/landing/LandingPage';
+import MyPage from './pages/MyPage';
 
 const App: React.FC = () => {
   useEffect(() => {
@@ -28,6 +30,8 @@ const App: React.FC = () => {
         {/* 공개 페이지 (로그인 불필요) */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="/mypage" element={<MyPage />} />
       </Routes>
     </BrowserRouter>
   );

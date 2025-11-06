@@ -2,7 +2,7 @@ import React from 'react';
 import GoogleIcon from '../../assets/icons/google-icon.svg?react';
 import GitHubIcon from '../../assets/icons/github-icon.svg?react';
 import SSAFYIcon from '../../assets/icons/ssafy-icon.svg?react';
-import LoginImage from '../../assets/images/login_image.svg?react';
+import LoginVideo from '../../assets/video/login-video.mp4';
 import { theme } from '../../styles/theme';
 
 const Login: React.FC = () => {
@@ -20,12 +20,19 @@ const Login: React.FC = () => {
 
   return (
     <div className="flex h-screen w-full bg-loginleft">
-      {/* 왼쪽 영역 - 이미지 */}
+      {/* 왼쪽 영역 - 영상 */}
       <div
         className="flex-1 flex items-center justify-center overflow-hidden"
         style={{ backgroundColor: theme.loginLeft }}
       >
-        <LoginImage className="w-full h-full object-cover" />
+        <video
+          src={LoginVideo}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="w-full h-full object-contain"
+        />
       </div>
 
       {/* 오른쪽 영역 - 로그인 버튼들 */}
