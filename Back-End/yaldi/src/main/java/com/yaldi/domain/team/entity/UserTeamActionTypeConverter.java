@@ -1,5 +1,6 @@
-package com.yaldi.domain.team;
+package com.yaldi.domain.team.entity;
 
+import com.yaldi.domain.team.entity.UserTeamActionType;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 

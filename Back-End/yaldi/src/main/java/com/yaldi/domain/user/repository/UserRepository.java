@@ -60,9 +60,21 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     boolean existsByNickname(String nickname);
 
     /**
+     * 닉네임으로 활성 사용자 조회
+     */
+    Optional<User> findByNickname(String nickname);
+
+    /**
      * ID로 활성 사용자 조회 (삭제되지 않은)
      * JWT 인증 필터에서 사용
      */
     @Query("SELECT u FROM User u WHERE u.userKey = :userKey AND u.deletedAt IS NULL")
     Optional<User> findActiveUserById(Integer userKey);
+
+    /**
+     * 닉네임 또는 이메일로 활성 사용자 검색 (LIKE)
+     * 팀 초대 시 사용자 검색에 사용
+     */
+    @Query("SELECT u FROM User u WHERE u.deletedAt IS NULL AND (u.nickname LIKE %:keyword% OR u.email LIKE %:keyword%)")
+    List<User> searchActiveUsersByKeyword(String keyword);
 }

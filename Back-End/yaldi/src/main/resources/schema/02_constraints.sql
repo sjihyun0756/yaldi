@@ -11,6 +11,12 @@ ALTER TABLE IF EXISTS user_social_accounts
 ALTER TABLE IF EXISTS teams
     ADD CONSTRAINT fk_teams_owned_by FOREIGN KEY (owned_by) REFERENCES users(user_key);
 
+-- Team name uniqueness constraint (활성 팀만, deleted_at IS NULL인 경우)
+-- PostgreSQL partial unique index
+CREATE UNIQUE INDEX IF NOT EXISTS uk_teams_name_active
+    ON teams (name)
+    WHERE deleted_at IS NULL;
+
 ALTER TABLE IF EXISTS user_team_relations
     ADD CONSTRAINT fk_user_team_relations_user_key FOREIGN KEY (user_key) REFERENCES users(user_key);
 

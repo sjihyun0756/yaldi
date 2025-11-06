@@ -1,37 +1,43 @@
 package com.yaldi.domain.team.repository;
 
 import com.yaldi.domain.team.entity.UserTeamRelation;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface UserTeamRelationRepository extends JpaRepository<UserTeamRelation, Integer> {
 
-    /**
-     * 사용자가 속한 팀 목록 조회
-     */
-    List<UserTeamRelation> findByUserKey(Integer userKey);
+    List<UserTeamRelation> findByUser_UserKey(Integer userKey);
 
-    /**
-     * 팀에 속한 사용자 목록 조회
-     */
-    List<UserTeamRelation> findByTeamKey(Integer teamKey);
+    Page<UserTeamRelation> findByUser_UserKey(Integer userKey, Pageable pageable);
 
-    /**
-     * 특정 사용자와 팀의 관계 조회
-     */
-    Optional<UserTeamRelation> findByUserKeyAndTeamKey(Integer userKey, Integer teamKey);
+    List<UserTeamRelation> findByTeam_TeamKey(Integer teamKey);
 
-    /**
-     * 특정 사용자와 팀의 관계 존재 여부
-     */
-    boolean existsByUserKeyAndTeamKey(Integer userKey, Integer teamKey);
+    //팀 멤버 조회
+    @Query(value = "SELECT r FROM UserTeamRelation r JOIN FETCH r.user WHERE r.team.teamKey = :teamKey",
+           countQuery = "SELECT COUNT(r) FROM UserTeamRelation r WHERE r.team.teamKey = :teamKey")
+    Page<UserTeamRelation> findByTeam_TeamKeyWithUser(Integer teamKey, Pageable pageable);
 
-    /**
-     * 특정 팀의 관계 삭제
-     */
-    void deleteByTeamKey(Integer teamKey);
+    // 특정 팀의 멤버 userKey 목록만 조회 (성능 최적화)
+    @Query("SELECT r.user.userKey FROM UserTeamRelation r WHERE r.team.teamKey = :teamKey")
+    Set<Integer> findUserKeysByTeam_TeamKey(Integer teamKey);
+
+    Optional<UserTeamRelation> findByUser_UserKeyAndTeam_TeamKey(Integer userKey, Integer teamKey);
+
+    boolean existsByUser_UserKeyAndTeam_TeamKey(Integer userKey, Integer teamKey);
+
+    //특정 팀의 관계 삭제
+    void deleteByTeam_TeamKey(Integer teamKey);
+
+    //특정 유저의 모든 팀 관계 삭제
+    void deleteByUser_UserKey(Integer userKey);
+
+    long countByTeam_TeamKey(Integer teamKey);
 }

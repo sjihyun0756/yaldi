@@ -1,5 +1,6 @@
 package com.yaldi.domain.team.entity;
 
+import com.yaldi.domain.user.entity.User;
 import com.yaldi.global.common.BaseSoftDeleteEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -25,8 +26,9 @@ public class Team extends BaseSoftDeleteEntity {
     @Column(name = "team_key")
     private Integer teamKey;
 
-    @Column(name = "owned_by", nullable = false)
-    private Integer ownedBy;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owned_by", nullable = false, foreignKey = @ForeignKey(name = "fk_team_owner"))
+    private User owner;
 
     @Column(name = "name", length = 25, nullable = false)
     private String name;
@@ -36,7 +38,7 @@ public class Team extends BaseSoftDeleteEntity {
         this.name = name;
     }
 
-    public void updateOwner(Integer newOwnerId) {
-        this.ownedBy = newOwnerId;
+    public void updateOwner(User newOwner) {
+        this.owner = newOwner;
     }
 }

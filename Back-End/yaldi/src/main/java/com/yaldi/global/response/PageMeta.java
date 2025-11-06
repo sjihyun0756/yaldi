@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.data.domain.Page;
 
 /**
  * 페이지네이션 메타 정보
@@ -16,17 +17,27 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class PageMeta {
 
-    /**
-     * 전체 요소 개수
-     */
     private Integer totalElements;
 
-    /**
-     * totalElements만 포함하는 간단한 메타 정보 생성
-     */
+    //현재 페이지 번호 (0부터 시작)
+    private Integer currentPage;
+
+    // 페에지 크기
+    private Integer size;
+    private Boolean hasNext;
+
     public static PageMeta of(Integer totalElements) {
         return PageMeta.builder()
                 .totalElements(totalElements)
+                .build();
+    }
+
+    public static PageMeta of(Page<?> page) {
+        return PageMeta.builder()
+                .totalElements((int) page.getTotalElements())
+                .currentPage(page.getNumber())
+                .size(page.getSize())
+                .hasNext(page.hasNext())
                 .build();
     }
 }
