@@ -22,9 +22,9 @@ public record TeamMemberResponse(
 
     public static TeamMemberResponse from(UserTeamRelation userTeamRelation, Team team, User user) {
         return new TeamMemberResponse(
-                userTeamRelation.getUserKey(),
+                userTeamRelation.getUser().getUserKey(),
                 user.getNickname(),
-                team.getOwnedBy().equals(userTeamRelation.getUserKey())
+                team.getOwner().getUserKey().equals(userTeamRelation.getUser().getUserKey())
         );
     }
 }

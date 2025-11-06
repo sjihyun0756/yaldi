@@ -61,6 +61,7 @@ public enum ErrorStatus {
     TEAM_INVITATION_ALREADY_PROCESSED(HttpStatus.BAD_REQUEST, "TEAM4110", "이미 처리된 초대입니다."),
     TEAM_CANNOT_INVITE_SELF(HttpStatus.BAD_REQUEST, "TEAM4111", "자기 자신을 초대할 수 없습니다."),
     TEAM_INVITATION_EXPIRED(HttpStatus.BAD_REQUEST, "TEAM4112", "만료된 초대입니다."),
+    TEAM_INVITATION_CANCELED(HttpStatus.BAD_REQUEST, "TEAM4113", "취소된 초대입니다."),
 
     /*
     =========================================================================

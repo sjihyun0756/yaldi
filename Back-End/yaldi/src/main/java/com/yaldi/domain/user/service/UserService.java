@@ -143,12 +143,12 @@ public class UserService {
         if (user.getDeletedAt() != null) throw new GeneralException(ErrorStatus.USER_DELETED);
 
         // 1. 오너인 팀 검증 (먼저 전체 확인, 삭제는 나중에)
-        List<Team> ownedTeams = teamRepository.findByOwnedBy(userKey);
+        List<Team> ownedTeams = teamRepository.findByOwnerUserKey(userKey);
         List<Team> teamsToDelete = new java.util.ArrayList<>();
         List<OwnedTeamInfoResponse> teamsWithMultipleMembersInfo = new java.util.ArrayList<>();
 
         for (Team team : ownedTeams) {
-            long memberCount = userTeamRelationRepository.countByTeamKey(team.getTeamKey());
+            long memberCount = userTeamRelationRepository.countByTeam_TeamKey(team.getTeamKey());
 
             if (memberCount == 1) {
                 // 혼자 있는 팀 : 삭제 예정 목록에 추가
@@ -156,9 +156,9 @@ public class UserService {
             } else {
                 // 2명 이상 : 오너 이양 필요 목록에 추가
                 // 팀 멤버 정보 조회 (본인 제외)
-                List<UserTeamRelation> relations = userTeamRelationRepository.findByTeamKey(team.getTeamKey());
+                List<UserTeamRelation> relations = userTeamRelationRepository.findByTeam_TeamKey(team.getTeamKey());
                 List<Integer> memberUserKeys = relations.stream()
-                        .map(UserTeamRelation::getUserKey)
+                        .map(relation -> relation.getUser().getUserKey())
                         .filter(key -> !key.equals(userKey))  // 본인(기존 오너) 제외
                         .collect(Collectors.toList());
 
@@ -192,20 +192,20 @@ public class UserService {
         }
 
         // 2. 일반 멤버인 팀의 관계 삭제 및 탈퇴 이력 저장
-        List<UserTeamRelation> userTeamRelations = userTeamRelationRepository.findByUserKey(userKey);
+        List<UserTeamRelation> userTeamRelations = userTeamRelationRepository.findByUser_UserKey(userKey);
         for (UserTeamRelation relation : userTeamRelations) {
             // 사용자 탈퇴로 인한 팀 이탈 이력 저장
             UserTeamHistory withdrawalHistory = UserTeamHistory.builder()
-                    .teamKey(relation.getTeamKey())
-                    .actorKey(userKey.longValue())
-                    .targetKey(userKey.longValue())
+                    .team(relation.getTeam())
+                    .actor(user)
+                    .target(user)
                     .email(user.getEmail())
                     .actionType(UserTeamActionType.MEMBER_WITHDRAWAL)
                     .reason("사용자 서비스 탈퇴")
                     .build();
             userTeamHistoryRepository.save(withdrawalHistory);
         }
-        userTeamRelationRepository.deleteByUserKey(userKey);
+        userTeamRelationRepository.deleteByUser_UserKey(userKey);
 
         // 3. 사용자 데이터 Soft Delete
         user.softDelete();

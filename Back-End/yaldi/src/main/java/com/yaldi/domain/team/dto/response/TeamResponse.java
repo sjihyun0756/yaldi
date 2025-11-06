@@ -26,7 +26,7 @@ public record TeamResponse(
     public static TeamResponse from(Team team) {
         return new TeamResponse(
                 team.getTeamKey(),
-                team.getOwnedBy(),
+                team.getOwner().getUserKey(),
                 team.getName(),
                 team.getCreatedAt(),
                 team.getUpdatedAt()

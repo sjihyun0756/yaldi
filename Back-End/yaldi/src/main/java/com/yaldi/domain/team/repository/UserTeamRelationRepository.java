@@ -4,31 +4,40 @@ import com.yaldi.domain.team.entity.UserTeamRelation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface UserTeamRelationRepository extends JpaRepository<UserTeamRelation, Integer> {
 
-    List<UserTeamRelation> findByUserKey(Integer userKey);
+    List<UserTeamRelation> findByUser_UserKey(Integer userKey);
 
-    Page<UserTeamRelation> findByUserKey(Integer userKey, Pageable pageable);
+    Page<UserTeamRelation> findByUser_UserKey(Integer userKey, Pageable pageable);
 
-    List<UserTeamRelation> findByTeamKey(Integer teamKey);
+    List<UserTeamRelation> findByTeam_TeamKey(Integer teamKey);
 
-    Page<UserTeamRelation> findByTeamKey(Integer teamKey, Pageable pageable);
+    //팀 멤버 조회
+    @Query(value = "SELECT r FROM UserTeamRelation r JOIN FETCH r.user WHERE r.team.teamKey = :teamKey",
+           countQuery = "SELECT COUNT(r) FROM UserTeamRelation r WHERE r.team.teamKey = :teamKey")
+    Page<UserTeamRelation> findByTeam_TeamKeyWithUser(Integer teamKey, Pageable pageable);
 
-    Optional<UserTeamRelation> findByUserKeyAndTeamKey(Integer userKey, Integer teamKey);
+    // 특정 팀의 멤버 userKey 목록만 조회 (성능 최적화)
+    @Query("SELECT r.user.userKey FROM UserTeamRelation r WHERE r.team.teamKey = :teamKey")
+    Set<Integer> findUserKeysByTeam_TeamKey(Integer teamKey);
 
-    boolean existsByUserKeyAndTeamKey(Integer userKey, Integer teamKey);
+    Optional<UserTeamRelation> findByUser_UserKeyAndTeam_TeamKey(Integer userKey, Integer teamKey);
+
+    boolean existsByUser_UserKeyAndTeam_TeamKey(Integer userKey, Integer teamKey);
 
     //특정 팀의 관계 삭제
-    void deleteByTeamKey(Integer teamKey);
+    void deleteByTeam_TeamKey(Integer teamKey);
 
     //특정 유저의 모든 팀 관계 삭제
-    void deleteByUserKey(Integer userKey);
+    void deleteByUser_UserKey(Integer userKey);
 
-    long countByTeamKey(Integer teamKey);
+    long countByTeam_TeamKey(Integer teamKey);
 }

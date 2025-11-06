@@ -19,6 +19,12 @@ INSERT INTO users (email, nickname, created_at, updated_at) VALUES
 ('hansu@naver.com', '한수진', now() - interval '24 days', now() - interval '24 days'),
 ('ohjs@gmail.com', '오준석', now() - interval '23 days', now() - interval '23 days');
 
+INSERT INTO users (email, nickname, created_at, updated_at) VALUES
+('sjihyun0756@gmail.com', '지효니', now() - interval '30 days', now() - interval '30 days');
+
+INSERT INTO users (email, nickname, created_at, updated_at) VALUES
+    ('hjihyun0756@gmail.com', '지효니2', now() - interval '30 days', now() - interval '30 days');
+
 -- =====================================================
 -- 2. USER SOCIAL ACCOUNTS
 -- =====================================================
@@ -71,17 +77,13 @@ INSERT INTO user_team_relations (user_key, team_key, created_at, updated_at) VAL
 
 INSERT INTO user_team_history (team_key, actor_key, target_key, email, action_type, reason, created_at, updated_at) VALUES
 -- 알파팀 이력
-(1, 1, 1, 'kimjh@naver.com', 'MEMBER_JOINED', '팀 생성', now() - interval '25 days', now() - interval '25 days'),
 (1, 1, 2, 'leesy@kakao.com', 'INVITE_SENT', '팀원 초대', now() - interval '24 days', now() - interval '24 days'),
 (1, 2, 2, 'leesy@kakao.com', 'INVITE_ACCEPTED', '초대 수락', now() - interval '24 days', now() - interval '24 days'),
 (1, 1, 3, 'parkms@gmail.com', 'INVITE_SENT', '팀원 초대', now() - interval '23 days', now() - interval '23 days'),
 (1, 3, 3, 'parkms@gmail.com', 'INVITE_ACCEPTED', '초대 수락', now() - interval '23 days', now() - interval '23 days'),
 -- 베타개발팀 이력
-(2, 2, 2, 'leesy@kakao.com', 'MEMBER_JOINED', '팀 생성', now() - interval '24 days', now() - interval '24 days'),
 (2, 2, 4, 'choiyj@naver.com', 'INVITE_SENT', '팀원 초대', now() - interval '22 days', now() - interval '22 days'),
-(2, 4, 4, 'choiyj@naver.com', 'INVITE_ACCEPTED', '초대 수락', now() - interval '22 days', now() - interval '22 days'),
--- 감마스쿼드 이력
-(3, 3, 3, 'parkms@gmail.com', 'MEMBER_JOINED', '팀 생성', now() - interval '23 days', now() - interval '23 days');
+(2, 4, 4, 'choiyj@naver.com', 'INVITE_ACCEPTED', '초대 수락', now() - interval '22 days', now() - interval '22 days');
 
 -- =====================================================
 -- 6. PROJECTS

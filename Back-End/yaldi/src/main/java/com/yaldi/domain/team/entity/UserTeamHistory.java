@@ -1,5 +1,6 @@
 package com.yaldi.domain.team.entity;
 
+import com.yaldi.domain.user.entity.User;
 import com.yaldi.global.common.BaseAuditEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -25,14 +26,17 @@ public class UserTeamHistory extends BaseAuditEntity {
     @Column(name = "user_team_history_key")
     private Long userTeamHistoryKey;
 
-    @Column(name = "team_key", nullable = false)
-    private Integer teamKey;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "team_key", nullable = false, foreignKey = @ForeignKey(name = "fk_user_team_history_team"))
+    private Team team;
 
-    @Column(name = "actor_key", nullable = false)
-    private Long actorKey;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "actor_key", nullable = false, foreignKey = @ForeignKey(name = "fk_user_team_history_actor"))
+    private User actor;
 
-    @Column(name = "target_key")
-    private Long targetKey;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "target_key", foreignKey = @ForeignKey(name = "fk_user_team_history_target"))
+    private User target;
 
     @Column(name = "email", length = 255)
     private String email;

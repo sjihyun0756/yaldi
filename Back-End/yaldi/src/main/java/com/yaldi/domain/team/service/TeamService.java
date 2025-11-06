@@ -34,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -50,10 +51,10 @@ public class TeamService {
     private final MailService mailService;
 
     public TeamListResponse getUserTeams(Integer userKey, Pageable pageable) {
-        Page<UserTeamRelation> userTeamRelationsPage = userTeamRelationRepository.findByUserKey(userKey, pageable);
+        Page<UserTeamRelation> userTeamRelationsPage = userTeamRelationRepository.findByUser_UserKey(userKey, pageable);
 
         List<Integer> teamKeys = userTeamRelationsPage.getContent().stream()
-                .map(UserTeamRelation::getTeamKey)
+                .map(relation -> relation.getTeam().getTeamKey())
                 .collect(Collectors.toList());
 
         List<Team> teams = teamRepository.findActiveTeamsByIds(teamKeys);
@@ -61,7 +62,7 @@ public class TeamService {
     }
 
     public List<TeamResponse> getOwnedTeams(Integer userKey) {
-        List<Team> ownedTeams = teamRepository.findByOwnedBy(userKey);
+        List<Team> ownedTeams = teamRepository.findByOwnerUserKey(userKey);
         return ownedTeams.stream()
                 .map(TeamResponse::from)
                 .collect(Collectors.toList());
@@ -74,8 +75,9 @@ public class TeamService {
             throw new GeneralException(ErrorStatus.TEAM_DUPLICATE_NAME);
         }
 
+        User owner = getUser(userKey);
         Team team = Team.builder()
-                .ownedBy(userKey)
+                .owner(owner)
                 .name(request.name())
                 .build();
 
@@ -83,178 +85,140 @@ public class TeamService {
 
         // 팀 생성자는 바로 팀 멤버로 추가
         UserTeamRelation relation = UserTeamRelation.builder()
-                .userKey(userKey)
-                .teamKey(savedTeam.getTeamKey())
+                .user(owner)
+                .team(savedTeam)
                 .build();
 
         userTeamRelationRepository.save(relation);
-        log.info("팀생성:: 팀키={}, 팀명={}, 오너={}", savedTeam.getTeamKey(), savedTeam.getName(), savedTeam.getOwnedBy());
-
+        log.info("팀생성:: 팀키={}, 팀명={}, 오너={}", savedTeam.getTeamKey(), savedTeam.getName(), savedTeam.getOwner().getUserKey());
         return TeamResponse.from(savedTeam);
     }
 
     public TeamResponse getTeamDetail(Integer userKey, Integer teamKey) {
-        Team team = teamRepository.findActiveTeamById(teamKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
-
-        boolean isMember = userTeamRelationRepository.existsByUserKeyAndTeamKey(userKey, teamKey);
-        if (!isMember) throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
+        Team team = getTeamWithMembershipCheck(teamKey, userKey);
         return TeamResponse.from(team);
     }
 
     @Transactional
     public TeamResponse updateTeamName(Integer userKey, Integer teamKey, UpdateTeamNameRequest request) {
-        Team team = teamRepository.findActiveTeamById(teamKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
-
-        boolean isMember = userTeamRelationRepository.existsByUserKeyAndTeamKey(userKey, teamKey);
-        if (!isMember) throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
-
-        if (!team.getOwnedBy().equals(userKey)) throw new GeneralException(ErrorStatus.TEAM_OWNER_ONLY);
+        Team team = getTeamWithOwnerCheck(teamKey, userKey);
 
         if (!team.getName().equals(request.name())) {
             if (teamRepository.existsByName(request.name())) {
                 throw new GeneralException(ErrorStatus.TEAM_DUPLICATE_NAME);
             }
         }
-
         team.updateName(request.name());
         return TeamResponse.from(team);
     }
 
     @Transactional
     public void deleteTeam(Integer userKey, Integer teamKey) {
-        Team team = teamRepository.findActiveTeamById(teamKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
+        Team team = getTeamWithOwnerCheck(teamKey, userKey);
 
-        if (!team.getOwnedBy().equals(userKey)) {
-            throw new GeneralException(ErrorStatus.TEAM_OWNER_ONLY);
-        }
-
-        //팀 프로젝트 삭제
         List<Project> projects = projectRepository.findByTeamKey(teamKey);
-        projects.forEach(Project::softDelete);
+        projects.forEach(project -> {
+            project.softDelete();
+            projectRepository.save(project);  // 명시적 save
+        });
 
-        // 팀 멤버 관계 삭제
-        userTeamRelationRepository.deleteByTeamKey(teamKey);
+        userTeamRelationRepository.deleteByTeam_TeamKey(teamKey);
 
-        //팀 삭제
         team.softDelete();
+        teamRepository.save(team);
 
-        log.info("팀 삭제 완료 :: 팀키={}, 팀명={}, 삭제된 프로젝트 수={}",
-                team.getTeamKey(), team.getName(), projects.size());
+        log.info("팀 삭제 완료 :: 팀키={}, 팀명={}, 삭제된 프로젝트 수={}", team.getTeamKey(), team.getName(), projects.size());
     }
 
     public TeamMemberListResponse getTeamMembers(Integer userKey, Integer teamKey, Pageable pageable) {
-        Team team = teamRepository.findActiveTeamById(teamKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
+        Team team = getTeamWithMembershipCheck(teamKey, userKey);
 
-        boolean isMember = userTeamRelationRepository.existsByUserKeyAndTeamKey(userKey, teamKey);
-        if (!isMember) throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
+        // User fetch join으로 N+1 방지
+        Page<UserTeamRelation> userTeamRelationsPage = userTeamRelationRepository.findByTeam_TeamKeyWithUser(teamKey, pageable);
 
-        Page<UserTeamRelation> userTeamRelationsPage = userTeamRelationRepository.findByTeamKey(teamKey, pageable);
-
-        // 멤버들의 User 정보 조회
-        List<Integer> userKeys = userTeamRelationsPage.getContent().stream()
-                .map(UserTeamRelation::getUserKey)
-                .collect(Collectors.toList());
-
-        Map<Integer, User> userMap = userRepository.findAllById(userKeys).stream()
-                .collect(Collectors.toMap(User::getUserKey, user -> user));
+        // 이미 fetch join으로 User가 로드되어 있으므로 추가 조회 불필요
+        Map<Integer, User> userMap = userTeamRelationsPage.getContent().stream()
+                .collect(Collectors.toMap(
+                        relation -> relation.getUser().getUserKey(),
+                        relation -> relation.getUser()
+                ));
 
         return TeamMemberListResponse.from(userTeamRelationsPage, team, userMap);
     }
 
     @Transactional
     public void expelTeamMember(Integer userKey, Integer teamKey, Integer targetUserKey) {
-        Team team = teamRepository.findActiveTeamById(teamKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
-
-        boolean isRequesterMember = userTeamRelationRepository.existsByUserKeyAndTeamKey(userKey, teamKey);
-        if (!isRequesterMember) throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
-
-        if (!team.getOwnedBy().equals(userKey)) throw new GeneralException(ErrorStatus.TEAM_OWNER_ONLY);
+        Team team = getTeamWithOwnerCheck(teamKey, userKey);
 
         if (userKey.equals(targetUserKey)) throw new GeneralException(ErrorStatus.TEAM_OWNER_CANNOT_LEAVE);
 
-        UserTeamRelation targetRelation = userTeamRelationRepository.findByUserKeyAndTeamKey(targetUserKey, teamKey)
+        UserTeamRelation targetRelation = userTeamRelationRepository.findByUser_UserKeyAndTeam_TeamKey(targetUserKey, teamKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_MEMBER_NOT_FOUND));
 
         userTeamRelationRepository.delete(targetRelation);
 
         // 방출 이력 저장
-        User targetUser = userRepository.findById(targetUserKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.USER_NOT_FOUND));
+        User actor = getUser(userKey);
+        User targetUser = getUser(targetUserKey);
 
         UserTeamHistory expulsionHistory = UserTeamHistory.builder()
-                .teamKey(teamKey)
-                .actorKey(userKey.longValue())
-                .targetKey(targetUserKey.longValue())
+                .team(team)
+                .actor(actor)
+                .target(targetUser)
                 .email(targetUser.getEmail())
                 .actionType(UserTeamActionType.MEMBER_EXPULSION)
                 .reason("팀 오너에 의한 방출")
                 .build();
         userTeamHistoryRepository.save(expulsionHistory);
-
         log.info("팀 멤버 방출 완료 :: 팀키={}, 방출된 유저={}, 방출한 유저={}", teamKey, targetUserKey, userKey);
     }
 
     @Transactional
     public void leaveTeam(Integer userKey, Integer teamKey) {
-        Team team = teamRepository.findActiveTeamById(teamKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
+        Team team = getActiveTeam(teamKey);
 
-        UserTeamRelation userRelation = userTeamRelationRepository.findByUserKeyAndTeamKey(userKey, teamKey)
+        UserTeamRelation userRelation = userTeamRelationRepository.findByUser_UserKeyAndTeam_TeamKey(userKey, teamKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_MEMBER_NOT_FOUND));
 
-        if (team.getOwnedBy().equals(userKey)) {
+        if (team.getOwner().getUserKey().equals(userKey)) {
             throw new GeneralException(ErrorStatus.TEAM_OWNER_CANNOT_LEAVE);
         }
 
         userTeamRelationRepository.delete(userRelation);
 
         // 팀 나가기 이력 저장
-        User user = userRepository.findById(userKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.USER_NOT_FOUND));
-
+        User user = getUser(userKey);
         UserTeamHistory exitHistory = UserTeamHistory.builder()
-                .teamKey(teamKey)
-                .actorKey(userKey.longValue())
-                .targetKey(userKey.longValue())
+                .team(team)
+                .actor(user)
+                .target(user)
                 .email(user.getEmail())
                 .actionType(UserTeamActionType.MEMBER_EXITED)
                 .reason("팀 나가기")
                 .build();
         userTeamHistoryRepository.save(exitHistory);
-
         log.info("팀 탈퇴 완료 :: 팀키={}, 탈퇴한 유저={}", teamKey, userKey);
     }
 
     @Transactional
     public TeamResponse transferOwnership(Integer userKey, Integer teamKey, Integer newOwnerUserKey) {
-        Team team = teamRepository.findActiveTeamById(teamKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
-
-        boolean isRequesterMember = userTeamRelationRepository.existsByUserKeyAndTeamKey(userKey, teamKey);
-        if (!isRequesterMember) throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
-
-        if(!team.getOwnedBy().equals(userKey)) throw new GeneralException(ErrorStatus.TEAM_OWNER_ONLY);
+        Team team = getTeamWithOwnerCheck(teamKey, userKey);
 
         if (userKey.equals(newOwnerUserKey)) throw new GeneralException(ErrorStatus.BAD_REQUEST);
 
-        boolean isNewOwnerMember = userTeamRelationRepository.existsByUserKeyAndTeamKey(newOwnerUserKey, teamKey);
+        boolean isNewOwnerMember = userTeamRelationRepository.existsByUser_UserKeyAndTeam_TeamKey(newOwnerUserKey, teamKey);
         if (!isNewOwnerMember) throw new GeneralException(ErrorStatus.TEAM_MEMBER_NOT_FOUND);
 
-        User newOwner = userRepository.findById(newOwnerUserKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.USER_NOT_FOUND));
+        User currentOwner = getUser(userKey);
+        User newOwner = getUser(newOwnerUserKey);
 
-        team.updateOwner(newOwnerUserKey);
+        team.updateOwner(newOwner);
 
         // 오너 변경 이력 저장
         UserTeamHistory ownerChangeHistory = UserTeamHistory.builder()
-                .teamKey(teamKey)
-                .actorKey(userKey.longValue())
-                .targetKey(newOwnerUserKey.longValue())
+                .team(team)
+                .actor(currentOwner)
+                .target(newOwner)
                 .email(newOwner.getEmail())
                 .actionType(UserTeamActionType.OWNER_CHANGED)
                 .reason("팀 오너 양도")
@@ -267,40 +231,29 @@ public class TeamService {
 
     @Transactional
     public TeamInvitationResponse inviteTeamMember(Integer userKey, Integer teamKey, InviteTeamMemberRequest request) {
-        Team team = teamRepository.findActiveTeamById(teamKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
+        Team team = getTeamWithOwnerCheck(teamKey, userKey);
 
-        // 팀 오너만 초대 가능
-        if (!team.getOwnedBy().equals(userKey)) {
-            throw new GeneralException(ErrorStatus.TEAM_OWNER_ONLY);
-        }
+        User invitedUser = getUser(request.targetUserKey());
 
-        // 초대할 사용자 찾기 (userKey로)
-        User invitedUser = userRepository.findById(request.targetUserKey())
-                .orElseThrow(() -> new GeneralException(ErrorStatus.USER_NOT_FOUND));
+        if (invitedUser.getUserKey().equals(userKey)) throw new GeneralException(ErrorStatus.TEAM_CANNOT_INVITE_SELF);
 
-        // 자기 자신 초대 방지
-        if (invitedUser.getUserKey().equals(userKey)) {
-            throw new GeneralException(ErrorStatus.TEAM_CANNOT_INVITE_SELF);
-        }
-
-        // 이미 팀 멤버인지 확인
-        boolean isAlreadyMember = userTeamRelationRepository.existsByUserKeyAndTeamKey(
-                invitedUser.getUserKey(), teamKey);
+        boolean isAlreadyMember = userTeamRelationRepository.existsByUser_UserKeyAndTeam_TeamKey(invitedUser.getUserKey(), teamKey);
         if (isAlreadyMember) throw new GeneralException(ErrorStatus.TEAM_DUPLICATE_MEMBER);
 
         // 이미 대기 중인 초대가 있는지 확인 - 만료되지 않은 것만
         Optional<UserTeamHistory> pendingInvitation = userTeamHistoryRepository
-                .findByTeamKeyAndEmailAndActionType(teamKey, invitedUser.getEmail(), UserTeamActionType.INVITE_SENT);
+                .findByTeam_TeamKeyAndEmailAndActionType(teamKey, invitedUser.getEmail(), UserTeamActionType.INVITE_SENT);
         if (pendingInvitation.isPresent() && !pendingInvitation.get().isExpired()) {
             throw new GeneralException(ErrorStatus.TEAM_INVITATION_ALREADY_EXISTS);
         }
 
+        User inviter = getUser(userKey);
+
         // 초대 기록 저장
         UserTeamHistory invitation = UserTeamHistory.builder()
-                .teamKey(teamKey)
-                .actorKey(userKey.longValue())
-                .targetKey(invitedUser.getUserKey().longValue())
+                .team(team)
+                .actor(inviter)
+                .target(invitedUser)
                 .email(invitedUser.getEmail())
                 .actionType(UserTeamActionType.INVITE_SENT)
                 .reason("팀 초대 전송")
@@ -309,9 +262,6 @@ public class TeamService {
         UserTeamHistory savedInvitation = userTeamHistoryRepository.save(invitation);
 
         // 초대 이메일 발송 (실패해도 초대는 저장됨)
-        User inviter = userRepository.findById(userKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.USER_NOT_FOUND));
-
         try {
             mailService.sendTeamInvitation(invitedUser.getEmail(), team.getName(), inviter.getNickname());
             log.info("팀 초대 이메일 발송 완료 :: 팀키={}, 초대자={}, 피초대자={}", teamKey, userKey, invitedUser.getUserKey());
@@ -327,48 +277,46 @@ public class TeamService {
 
     @Transactional
     public InvitationActionResponse acceptInvitation(Integer userKey, Long invitationKey) {
-        User user = userRepository.findById(userKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.USER_NOT_FOUND));
+        User user = getUser(userKey);
 
         UserTeamHistory invitation = userTeamHistoryRepository.findById(invitationKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_INVITATION_NOT_FOUND));
 
         // 초대받은 사람이 맞는지 확인
-        if (!invitation.getEmail().equals(user.getEmail())) {
-            throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
-        }
+        if (!invitation.getEmail().equals(user.getEmail())) throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
 
         // 이미 처리된 초대인지 확인
-        if (invitation.getActionType() != UserTeamActionType.INVITE_SENT) {
-            throw new GeneralException(ErrorStatus.TEAM_INVITATION_ALREADY_PROCESSED);
-        }
+        if (invitation.getActionType() != UserTeamActionType.INVITE_SENT) throw new GeneralException(ErrorStatus.TEAM_INVITATION_ALREADY_PROCESSED);
 
         // 만료된 초대인지 확인
-        if (invitation.isExpired()) {
-            throw new GeneralException(ErrorStatus.TEAM_INVITATION_EXPIRED);
-        }
+        if (invitation.isExpired()) throw new GeneralException(ErrorStatus.TEAM_INVITATION_EXPIRED);
 
-        Team team = teamRepository.findActiveTeamById(invitation.getTeamKey())
-                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
+        Team team = invitation.getTeam();
+
+        // 취소된 초대인지 확인 (초대 이후에 취소 이력이 있는지)
+        boolean wasCanceled = userTeamHistoryRepository
+                .findByTeam_TeamKeyAndEmailAndActionType(team.getTeamKey(), invitation.getEmail(), UserTeamActionType.INVITE_CANCELED)
+                .stream()
+                .anyMatch(h -> h.getCreatedAt().isAfter(invitation.getCreatedAt()));
+
+        if (wasCanceled) throw new GeneralException(ErrorStatus.TEAM_INVITATION_CANCELED);
 
         // 이미 팀 멤버인지 확인
-        boolean isAlreadyMember = userTeamRelationRepository.existsByUserKeyAndTeamKey(userKey, team.getTeamKey());
-        if (isAlreadyMember) {
-            throw new GeneralException(ErrorStatus.TEAM_DUPLICATE_MEMBER);
-        }
+        boolean isAlreadyMember = userTeamRelationRepository.existsByUser_UserKeyAndTeam_TeamKey(userKey, team.getTeamKey());
+        if (isAlreadyMember) throw new GeneralException(ErrorStatus.TEAM_DUPLICATE_MEMBER);
 
         // 팀 멤버로 추가
         UserTeamRelation relation = UserTeamRelation.builder()
-                .userKey(userKey)
-                .teamKey(team.getTeamKey())
+                .user(user)
+                .team(team)
                 .build();
         userTeamRelationRepository.save(relation);
 
         // 수락 기록 저장
         UserTeamHistory acceptedHistory = UserTeamHistory.builder()
-                .teamKey(team.getTeamKey())
-                .actorKey(userKey.longValue())
-                .targetKey(userKey.longValue())
+                .team(team)
+                .actor(user)
+                .target(user)
                 .email(user.getEmail())
                 .actionType(UserTeamActionType.INVITE_ACCEPTED)
                 .reason("팀 초대 수락")
@@ -382,41 +330,44 @@ public class TeamService {
 
     @Transactional
     public InvitationActionResponse rejectInvitation(Integer userKey, Long invitationKey) {
-        User user = userRepository.findById(userKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.USER_NOT_FOUND));
+        User user = getUser(userKey);
 
         UserTeamHistory invitation = userTeamHistoryRepository.findById(invitationKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_INVITATION_NOT_FOUND));
 
         // 초대받은 사람이 맞는지 확인
-        if (!invitation.getEmail().equals(user.getEmail())) {
-            throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
-        }
+        if (!invitation.getEmail().equals(user.getEmail())) throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
 
         // 이미 처리된 초대인지 확인
-        if (invitation.getActionType() != UserTeamActionType.INVITE_SENT) {
-            throw new GeneralException(ErrorStatus.TEAM_INVITATION_ALREADY_PROCESSED);
-        }
+        if (invitation.getActionType() != UserTeamActionType.INVITE_SENT) throw new GeneralException(ErrorStatus.TEAM_INVITATION_ALREADY_PROCESSED);
 
         // 만료된 초대인지 확인
-        if (invitation.isExpired()) {
-            throw new GeneralException(ErrorStatus.TEAM_INVITATION_EXPIRED);
-        }
+        if (invitation.isExpired()) throw new GeneralException(ErrorStatus.TEAM_INVITATION_EXPIRED);
+
+        Team team = invitation.getTeam();
+
+        // 취소된 초대인지 확인 (초대 이후에 취소 이력이 있는지)
+        boolean wasCanceled = userTeamHistoryRepository
+                .findByTeam_TeamKeyAndEmailAndActionType(team.getTeamKey(), invitation.getEmail(), UserTeamActionType.INVITE_CANCELED)
+                .stream()
+                .anyMatch(h -> h.getCreatedAt().isAfter(invitation.getCreatedAt()));
+
+        if (wasCanceled) throw new GeneralException(ErrorStatus.TEAM_INVITATION_CANCELED);
 
         // 거절 기록 저장
         UserTeamHistory rejectedHistory = UserTeamHistory.builder()
-                .teamKey(invitation.getTeamKey())
-                .actorKey(userKey.longValue())
-                .targetKey(userKey.longValue())
+                .team(team)
+                .actor(user)
+                .target(user)
                 .email(user.getEmail())
                 .actionType(UserTeamActionType.INVITE_REJECTED)
                 .reason("팀 초대 거절")
                 .build();
         userTeamHistoryRepository.save(rejectedHistory);
 
-        log.info("팀 초대 거절 완료 :: 팀키={}, 유저={}", invitation.getTeamKey(), userKey);
+        log.info("팀 초대 거절 완료 :: 팀키={}, 유저={}", team.getTeamKey(), userKey);
 
-        return InvitationActionResponse.rejected(invitationKey, invitation.getTeamKey());
+        return InvitationActionResponse.rejected(invitationKey, team.getTeamKey());
     }
 
     @Transactional
@@ -424,53 +375,45 @@ public class TeamService {
         UserTeamHistory invitation = userTeamHistoryRepository.findById(invitationKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_INVITATION_NOT_FOUND));
 
-        Team team = teamRepository.findActiveTeamById(invitation.getTeamKey())
-                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
-
-        if (!team.getOwnedBy().equals(userKey)) {
-            throw new GeneralException(ErrorStatus.TEAM_OWNER_ONLY);
-        }
+        // 팀 조회 + 오너 검증
+        Team team = getTeamWithOwnerCheck(invitation.getTeam().getTeamKey(), userKey);
 
         // 이미 처리된 초대인지 확인
         if (invitation.getActionType() != UserTeamActionType.INVITE_SENT) {
             throw new GeneralException(ErrorStatus.TEAM_INVITATION_ALREADY_PROCESSED);
         }
 
+        User actor = getUser(userKey);
+
         // 취소 기록 저장
         UserTeamHistory canceledHistory = UserTeamHistory.builder()
-                .teamKey(invitation.getTeamKey())
-                .actorKey(userKey.longValue())
-                .targetKey(invitation.getTargetKey())
+                .team(invitation.getTeam())
+                .actor(actor)
+                .target(invitation.getTarget())
                 .email(invitation.getEmail())
                 .actionType(UserTeamActionType.INVITE_CANCELED)
                 .reason("팀 초대 취소")
                 .build();
         userTeamHistoryRepository.save(canceledHistory);
 
-        log.info("팀 초대 취소 완료 :: 팀키={}, 취소한 유저={}", invitation.getTeamKey(), userKey);
+        log.info("팀 초대 취소 완료 :: 팀키={}, 취소한 유저={}", invitation.getTeam().getTeamKey(), userKey);
     }
 
     public List<UserSearchResult> searchUsersForInvitation(Integer userKey, Integer teamKey, String keyword) {
-        // 팀 존재 확인
-        Team team = teamRepository.findActiveTeamById(teamKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
-
-        if (!team.getOwnedBy().equals(userKey)) throw new GeneralException(ErrorStatus.TEAM_OWNER_ONLY);
+        Team team = getTeamWithOwnerCheck(teamKey, userKey);
 
         // 키워드로 사용자 검색
         List<User> users = userRepository.searchActiveUsersByKeyword(keyword);
 
-        // 팀 멤버 조회
-        List<Integer> memberUserKeys = userTeamRelationRepository.findByTeamKey(teamKey).stream()
-                .map(UserTeamRelation::getUserKey)
-                .collect(Collectors.toList());
+        // 팀 멤버 userKey 목록 조회 (N+1 방지 - 프로젝션 쿼리)
+        Set<Integer> memberUserKeys = userTeamRelationRepository.findUserKeysByTeam_TeamKey(teamKey);
 
-        // 대기 중인 초대 조회 (INVITE_SENT)
-        List<String> invitedEmails = userTeamHistoryRepository.findByTeamKeyAndActionType(teamKey, UserTeamActionType.INVITE_SENT)
+        // 대기 중인 초대 조회
+        Set<String> invitedEmails = userTeamHistoryRepository.findByTeam_TeamKeyAndActionType(teamKey, UserTeamActionType.INVITE_SENT)
                 .stream()
                 .filter(h -> !h.isExpired())
                 .map(UserTeamHistory::getEmail)
-                .collect(Collectors.toList());
+                .collect(Collectors.toSet());
 
         // 각 사용자에 대해 상태 결정
         return users.stream()
@@ -486,5 +429,40 @@ public class TeamService {
                     return new UserSearchResult(user.getUserKey(), user.getNickname(), user.getEmail(), status);
                 })
                 .collect(Collectors.toList());
+    }
+
+
+    private Team getActiveTeam(Integer teamKey) {
+        return teamRepository.findActiveTeamById(teamKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
+    }
+
+    private User getUser(Integer userKey) {
+        return userRepository.findById(userKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.USER_NOT_FOUND));
+    }
+
+    private void validateTeamMembership(Integer userKey, Integer teamKey) {
+        boolean isMember = userTeamRelationRepository.existsByUser_UserKeyAndTeam_TeamKey(userKey, teamKey);
+        if (!isMember) throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
+    }
+
+    private void validateTeamOwner(Team team, Integer userKey) {
+        if (!team.getOwner().getUserKey().equals(userKey)) {
+            throw new GeneralException(ErrorStatus.TEAM_OWNER_ONLY);
+        }
+    }
+
+    private Team getTeamWithMembershipCheck(Integer teamKey, Integer userKey) {
+        Team team = getActiveTeam(teamKey);
+        validateTeamMembership(userKey, teamKey);
+        return team;
+    }
+
+    private Team getTeamWithOwnerCheck(Integer teamKey, Integer userKey) {
+        Team team = getActiveTeam(teamKey);
+        validateTeamMembership(userKey, teamKey);
+        validateTeamOwner(team, userKey);
+        return team;
     }
 }

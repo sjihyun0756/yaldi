@@ -25,7 +25,7 @@ public record TeamMemberListResponse (
     public static TeamMemberListResponse from(Page<UserTeamRelation> userTeamRelationsPage, Team team, Map<Integer, User> userMap) {
         List<TeamMemberResponse> data = userTeamRelationsPage.getContent().stream()
                 .map(relation -> {
-                    User user = userMap.get(relation.getUserKey());
+                    User user = userMap.get(relation.getUser().getUserKey());
                     return TeamMemberResponse.from(relation, team, user);
                 })
                 .collect(Collectors.toList());

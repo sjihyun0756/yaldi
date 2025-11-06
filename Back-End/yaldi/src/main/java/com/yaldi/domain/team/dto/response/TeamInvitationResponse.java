@@ -18,7 +18,7 @@ public record TeamInvitationResponse(
         String teamName,
 
         @Schema(description = "초대한 사용자 Key", example = "10")
-        Long inviterUserKey,
+        Integer inviterUserKey,
 
         @Schema(description = "초대한 사용자 닉네임", example = "김철수")
         String inviterNickname,
@@ -36,9 +36,9 @@ public record TeamInvitationResponse(
     public static TeamInvitationResponse from(UserTeamHistory history, String teamName, String inviterNickname) {
         return new TeamInvitationResponse(
                 history.getUserTeamHistoryKey(),
-                history.getTeamKey(),
+                history.getTeam().getTeamKey(),
                 teamName,
-                history.getActorKey(),
+                history.getActor().getUserKey(),
                 inviterNickname,
                 history.getEmail(),
                 history.getActionType().getValue(),

@@ -1,5 +1,6 @@
 package com.yaldi.domain.team.dto.response;
 
+import com.yaldi.domain.team.entity.UserTeamActionType;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "초대 수락/거절 응답")
@@ -12,7 +13,7 @@ public record InvitationActionResponse(
         Integer teamKey,
 
         @Schema(description = "액션 결과", example = "INVITE_ACCEPTED")
-        String action,
+        UserTeamActionType action,
 
         @Schema(description = "메시지", example = "팀 초대를 수락했습니다.")
         String message
@@ -22,7 +23,7 @@ public record InvitationActionResponse(
         return new InvitationActionResponse(
                 invitationKey,
                 teamKey,
-                "INVITE_ACCEPTED",
+                UserTeamActionType.INVITE_ACCEPTED,
                 "팀 초대를 수락했습니다."
         );
     }
@@ -31,7 +32,7 @@ public record InvitationActionResponse(
         return new InvitationActionResponse(
                 invitationKey,
                 teamKey,
-                "INVITE_REJECTED",
+                UserTeamActionType.INVITE_REJECTED,
                 "팀 초대를 거절했습니다."
         );
     }

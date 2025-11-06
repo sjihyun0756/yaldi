@@ -195,6 +195,7 @@ public class TeamController {
 
         return ResponseEntity.ok(ApiResponse.onSuccess(invitation));
     }
+
     @Operation(summary = "팀 초대 수락", description = "받은 팀 초대를 수락하고 팀 멤버로 추가됩니다")
     @PostMapping("/invitations/{invitationKey}/accept")
     public ResponseEntity<ApiResponse<InvitationActionResponse>> acceptInvitation(
