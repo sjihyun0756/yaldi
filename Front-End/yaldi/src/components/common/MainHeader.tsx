@@ -9,22 +9,28 @@ import FilledButton from './FilledButton';
 // 모든 표준 HTML div 속성을 상속받도록 정의
 interface HeaderProps extends React.ComponentPropsWithoutRef<'div'> {
   // 페이지 이동 함수 (타겟 페이지를 인자로 받음)
-  onNavigate: (target: 'main' | 'my') => void;
+  onNavigate: (target: '/' | '/mypage' | '/login') => void;
   // 알림 창의 열림/닫힘 상태를 토글하는 함수 (상위 컴포넌트에서 제어)
   onToggleNotifications: () => void;
   onLogout: () => void; // 로그아웃 전용 함수 추가
-  onLogin?: () => void; // 로그인 페이지로 이동하는 함수
   hasUnreadNotifications: boolean;
-  searchTerm: string;
-  onSearchChange: (term: string) => void;
-  onSearchSubmit: (term: string) => void;
   isAuthenticated?: boolean; // 인증 상태 (기본값: false)
 }
 
+interface CenterSearchInputProps {
+  searchTerm: string;
+  onSearchChange: (term: string) => void;
+  onSearchSubmit: (term: string) => void;
+}
+
 // 💡 별도의 검색 컴포넌트 정의 (중앙 입력 필드 역할)
-const CenterSearchInput: React.FC<
-  Pick<HeaderProps, 'searchTerm' | 'onSearchChange' | 'onSearchSubmit'>
-> = ({ searchTerm, onSearchChange, onSearchSubmit }) => {
+const CenterSearchInput: React.FC<CenterSearchInputProps> = ({searchTerm, onSearchChange, onSearchSubmit}) => {
+
+  const handleSearchSubmit = (term: string) => {
+    onSearchSubmit(searchTerm);
+    console.log(term, '검색하는 로직.');
+  };
+
   // 엔터 키 처리
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -47,7 +53,7 @@ const CenterSearchInput: React.FC<
       />
       {/* 검색 아이콘 (입력 필드 내부에 고정) */}
       <button
-        onClick={() => onSearchSubmit(searchTerm)}
+        onClick={() => handleSearchSubmit(searchTerm)}
         className="absolute left-2 p-1 text-gray-400 hover:text-gray-600 transition-colors"
         aria-label="검색 실행"
       >
@@ -61,15 +67,21 @@ const MainHeader: React.FC<HeaderProps> = ({
   onNavigate,
   onToggleNotifications,
   onLogout,
-  onLogin,
   hasUnreadNotifications, // 뱃지 표시를 위해 추가
-  searchTerm,
-  onSearchChange,
-  onSearchSubmit,
   isAuthenticated = false,
   className = '',
   ...rest
 }) => {
+
+const [searchTerm, setSearchTerm] = React.useState('');
+const handleSearchChange = (term: string) => {
+  setSearchTerm(term);
+};
+const handleSearchSubmit = (term: string) => {
+  alert(`${searchTerm} 검색`);
+  console.log(term, '검색하는 로직.');
+};
+
   return (
     // Tailwind 클래스 정리: sticky를 사용하여 헤더 고정 가능
     <div
@@ -80,7 +92,7 @@ const MainHeader: React.FC<HeaderProps> = ({
         {/* 1. 왼쪽: 로고 (메인 페이지 이동) */}
         <button
           // 직접 onNavigate 함수를 호출하여 메인 페이지로 이동 로직 실행
-          onClick={() => onNavigate('main')}
+          onClick={() => {onNavigate('/'); setSearchTerm('');}}
           className="focus:outline-none transition-opacity hover:opacity-80"
           aria-label="메인 페이지로 이동"
         >
@@ -89,11 +101,7 @@ const MainHeader: React.FC<HeaderProps> = ({
         </button>
 
         {/* 2. 중앙: 데스크톱 검색 입력 필드 */}
-        <CenterSearchInput
-          searchTerm={searchTerm}
-          onSearchChange={onSearchChange}
-          onSearchSubmit={onSearchSubmit}
-        />
+        <CenterSearchInput searchTerm={searchTerm} onSearchChange={handleSearchChange} onSearchSubmit={handleSearchSubmit}/>
 
         {/* 2. 오른쪽 버튼 그룹 */}
         <div className="inline-flex justify-center items-center gap-4">
@@ -116,7 +124,7 @@ const MainHeader: React.FC<HeaderProps> = ({
 
               {/* 마이 페이지 버튼 */}
               <button
-                onClick={() => onNavigate('my')}
+                onClick={() =>{ onNavigate('/mypage'); setSearchTerm('');}}
                 className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
                 aria-label="마이 페이지"
               >
@@ -125,7 +133,7 @@ const MainHeader: React.FC<HeaderProps> = ({
 
               {/* 로그아웃 버튼 */}
               <button
-                onClick={onLogout} // onLogout 함수 사용
+                onClick={() => {onLogout; setSearchTerm('')}} // onLogout 함수 사용
                 className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
                 aria-label="로그아웃"
               >
@@ -135,7 +143,7 @@ const MainHeader: React.FC<HeaderProps> = ({
           ) : (
             // === 미인증 상태: 로그인 버튼 ===
             <FilledButton
-              onClick={onLogin || (() => console.log('로그인페이지로'))}
+              onClick={() => {onNavigate('/login'); setSearchTerm('');}}
               label="로그인"
               size="text-sm px-2 py-1"
               aria-label="로그인 페이지로 이동"

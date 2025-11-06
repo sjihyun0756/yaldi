@@ -27,23 +27,19 @@ const LandingPage: React.FC = () => {
     console.log(term, '검색하는 로직.');
   };
 
-  const handleLogin = () => {
-    navigate('/login');
-  };
 
   return (
     <div className="w-full min-h-screen bg-my-white flex flex-col">
-      <MainHeader
+      {/* <MainHeader
         onNavigate={handleNavigate}
         onToggleNotifications={handleToggleNotifications}
         onLogout={handleLogout}
-        onLogin={handleLogin}
         hasUnreadNotifications={hasUnreadNotifications}
         searchTerm={searchTerm}
         onSearchChange={handleSearchChange}
         onSearchSubmit={handleSearchSubmit}
         isAuthenticated={false}
-      />
+      /> */}
       <div className="flex-1 flex items-center justify-center">
         <p className="text-xl">랜딩페이지가 도리 페이지</p>
       </div>
