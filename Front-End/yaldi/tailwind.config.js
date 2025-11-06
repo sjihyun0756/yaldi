@@ -45,6 +45,15 @@ export default {
       fontFamily: {
         pretendard: ['Pretendard', 'sans-serif'],
       },
+      keyframes: {
+        fadeIn: {
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        fadeIn: 'fadeIn 0.3s ease-in-out',
+      },
       colors: {
         blue: '#1E50AF',
         'light-blue': '#C3DAF7',
