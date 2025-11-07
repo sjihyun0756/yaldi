@@ -9,7 +9,7 @@ import AiChatIcon from '../../assets/icons/ai_chat_icon.svg?react';
 import ModalSmall from '../../components/common/ModalSmall';
 import InputBox from '../../components/common/InputBox';
 import CopyIcon from '../../assets/icons/copy_icon.svg?react';
-import CheckIcon from '../../assets/icons/check_icon.svg?react';
+import BuildSuccessIcon from '../../assets/icons/build_success_icon.svg?react';
 import LinedButton from '../../components/common/LinedButton';
 import FilledButton from '../../components/common/FilledButton';
 
@@ -17,7 +17,7 @@ const RightSideBar: React.FC = () => {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [showCopyToast, setShowCopyToast] = useState(false);
-  
+
   // TODO: 실제 프로젝트 ID를 가져와서 링크 생성
   const shareLink = 'https://yaldi.co.kr/project/1234567890';
 
@@ -142,7 +142,7 @@ const RightSideBar: React.FC = () => {
           <p className="text-my-black text-base font-pretendard">
             아래 링크를 통해 뷰어를 초대하세요.
           </p>
-          
+
           <div className="flex flex-col gap-2">
             <label className="text-my-black text-sm font-semibold font-pretendard">
               링크
@@ -177,7 +177,7 @@ const RightSideBar: React.FC = () => {
           <p className="text-my-black text-base font-pretendard text-center">
             버전을 저장하시겠습니까?
           </p>
-          
+
           <div className="flex gap-3 justify-center">
             <LinedButton
               label="취소"
@@ -195,10 +195,14 @@ const RightSideBar: React.FC = () => {
 
       {/* 복사 성공 토스트 메시지 */}
       {showCopyToast && (
-        <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 animate-fadeIn">
-          <div className="bg-my-black text-my-white px-6 py-3 rounded-[10px] shadow-lg flex items-center gap-2">
-            <CheckIcon className="w-5 h-5" />
-            <span className="font-pretendard text-sm font-medium">링크가 복사되었습니다.</span>
+        <div className="fixed bottom-6 left-1/2 z-50">
+          <div className="transform -translate-x-1/2">
+            <div className="bg-my-black text-my-white px-6 py-3 rounded-[10px] shadow-lg flex items-center gap-2 animate-fadeIn">
+              <BuildSuccessIcon className="w-5 h-5" />
+              <span className="font-pretendard text-sm font-medium">
+                링크가 복사되었습니다.
+              </span>
+            </div>
           </div>
         </div>
       )}
