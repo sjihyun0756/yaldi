@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import LeftSideBar from './LeftSideBar';
 import RightSideBar from './RightSideBar';
 import ErdHeader from '../../components/common/ErdHeader';
+import MiniMap from './rightsidebar/MiniMap';
 
 const WorkSpacePage: React.FC = () => {
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
@@ -18,8 +19,11 @@ const WorkSpacePage: React.FC = () => {
       />
       <div className="flex flex-1 overflow-hidden">
         <LeftSideBar />
-        <div className="flex-1 bg-my-white">
-          {/* 워크스페이스 메인 컨텐츠 영역 */}
+        <div className="relative flex-1 bg-my-white overflow-hidden">
+          <div className="h-full w-full">
+            {/* TODO: 실제 워크스페이스 캔버스 렌더링 */}
+          </div>
+          <MiniMap />
         </div>
         <RightSideBar />
       </div>
