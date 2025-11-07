@@ -4,6 +4,8 @@ import MultiSelection from './leftsidebar/MultiSelection';
 import Handle from './leftsidebar/Handle';
 import AddTable from './leftsidebar/AddTable';
 import Memo from './leftsidebar/Memo';
+import Import from './leftsidebar/Import';
+import Export from './leftsidebar/Export';
 import Relation013 from './leftsidebar/Relation013';
 import Relation011 from './leftsidebar/Relation011';
 import Relation01 from './leftsidebar/Relation01';
@@ -33,6 +35,12 @@ const LeftSideBar: React.FC = () => {
       <Relation13 onClick={() => handleIconClick('13-relation')} />
       <Relation11 onClick={() => handleIconClick('11-relation')} />
       <Relation1 onClick={() => handleIconClick('1-relation')} />
+
+      <div className="mt-auto flex flex-col items-center">
+        <div className="w-6 h-px bg-my-border my-2" />
+        <Import onClick={() => handleIconClick('import')} />
+        <Export onClick={() => handleIconClick('export')} />
+      </div>
     </div>
   );
 };
