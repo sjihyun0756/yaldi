@@ -23,6 +23,12 @@ public record TeamInvitationResponse(
         @Schema(description = "초대한 사용자 닉네임", example = "김철수")
         String inviterNickname,
 
+        @Schema(description = "초대받은 사용자 Key", example = "20")
+        Integer invitedUserKey,
+
+        @Schema(description = "초대받은 사용자 닉네임", example = "이영희")
+        String invitedNickname,
+
         @Schema(description = "초대받은 사용자 이메일", example = "user@example.com")
         String invitedEmail,
 
@@ -40,6 +46,8 @@ public record TeamInvitationResponse(
                 teamName,
                 history.getActor().getUserKey(),
                 inviterNickname,
+                history.getTarget().getUserKey(),
+                history.getTarget().getNickname(),
                 history.getEmail(),
                 history.getActionType().getValue(),
                 history.getCreatedAt()

@@ -5,6 +5,7 @@ import com.yaldi.domain.team.dto.request.InviteTeamMemberRequest;
 import com.yaldi.domain.team.dto.request.UpdateTeamNameRequest;
 import com.yaldi.domain.team.dto.request.UpdateTeamOwnerRequest;
 import com.yaldi.domain.team.dto.response.InvitationActionResponse;
+import com.yaldi.domain.team.dto.response.PendingInvitationListResponse;
 import com.yaldi.domain.team.dto.response.TeamInvitationResponse;
 import com.yaldi.domain.team.dto.response.TeamListResponse;
 import com.yaldi.domain.team.dto.response.TeamMemberListResponse;
@@ -233,5 +234,18 @@ public class TeamController {
         teamService.cancelInvitation(userKey, invitationKey);
 
         return ResponseEntity.ok(ApiResponse.onSuccess("팀 초대가 취소되었습니다"));
+    }
+
+    @Operation(summary = "팀 초대 상태인 유저 목록 조회", description = "팀 초대를 보냈지만 아직 수락하지 않은 대기 중인 초대 목록을 조회합니다. 팀 오너만 조회 가능합니다")
+    @GetMapping("/{teamKey}/invitations/pending")
+    public ResponseEntity<ApiResponse<PendingInvitationListResponse>> getPendingInvitations(
+            Authentication authentication,
+            @Parameter(description = "팀 Key", example = "1")
+            @PathVariable Integer teamKey
+    ) {
+        Integer userKey = (Integer) authentication.getPrincipal();
+        PendingInvitationListResponse response = teamService.getPendingInvitations(userKey, teamKey);
+
+        return ResponseEntity.ok(ApiResponse.onSuccess(response));
     }
 }

@@ -6,6 +6,7 @@ import com.yaldi.domain.team.dto.request.CreateTeamRequest;
 import com.yaldi.domain.team.dto.request.InviteTeamMemberRequest;
 import com.yaldi.domain.team.dto.request.UpdateTeamNameRequest;
 import com.yaldi.domain.team.dto.response.InvitationActionResponse;
+import com.yaldi.domain.team.dto.response.PendingInvitationListResponse;
 import com.yaldi.domain.team.dto.response.TeamInvitationResponse;
 import com.yaldi.domain.team.dto.response.TeamListResponse;
 import com.yaldi.domain.team.dto.response.TeamMemberListResponse;
@@ -429,6 +430,48 @@ public class TeamService {
                     return new UserSearchResult(user.getUserKey(), user.getNickname(), user.getEmail(), status);
                 })
                 .collect(Collectors.toList());
+    }
+
+    public PendingInvitationListResponse getPendingInvitations(Integer userKey, Integer teamKey) {
+        Team team = getTeamWithOwnerCheck(teamKey, userKey);
+
+        // INVITE_SENT 상태이면서 만료되지 않은 초대 목록 조회 (actor, target fetch join으로 N+1 방지)
+        List<UserTeamHistory> sentInvitations = userTeamHistoryRepository
+                .findByTeam_TeamKeyAndActionTypeWithUsers(teamKey, UserTeamActionType.INVITE_SENT)
+                .stream()
+                .filter(h -> !h.isExpired())
+                .collect(Collectors.toList());
+
+        // 취소된 초대 목록 조회
+        List<UserTeamHistory> canceledInvitations = userTeamHistoryRepository
+                .findByTeam_TeamKeyAndActionType(teamKey, UserTeamActionType.INVITE_CANCELED);
+
+        // 이메일별로 취소 기록 그룹핑 (효율적인 필터링을 위해)
+        Map<String, List<UserTeamHistory>> canceledByEmail = canceledInvitations.stream()
+                .collect(Collectors.groupingBy(UserTeamHistory::getEmail));
+
+        // 취소되지 않은 초대만 필터링
+        List<UserTeamHistory> pendingInvitations = sentInvitations.stream()
+                .filter(invitation -> {
+                    List<UserTeamHistory> cancellations = canceledByEmail.get(invitation.getEmail());
+                    if (cancellations == null) return true;
+
+                    // 이 초대 이후에 취소 기록이 있는지 확인
+                    return cancellations.stream()
+                            .noneMatch(c -> c.getCreatedAt().isAfter(invitation.getCreatedAt()));
+                })
+                .collect(Collectors.toList());
+
+        List<TeamInvitationResponse> invitationResponses = pendingInvitations.stream()
+                .map(invitation -> TeamInvitationResponse.from(
+                        invitation,
+                        team.getName(),
+                        invitation.getActor().getNickname()
+                ))
+                .collect(Collectors.toList());
+
+        log.info("대기 중인 초대 목록 조회 완료 :: 팀키={}, 초대 수={}", teamKey, invitationResponses.size());
+        return PendingInvitationListResponse.from(invitationResponses);
     }
 
 
