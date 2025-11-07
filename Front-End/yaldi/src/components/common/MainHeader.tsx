@@ -13,20 +13,18 @@ interface HeaderProps extends React.ComponentPropsWithoutRef<'div'> {
   // 알림 창의 열림/닫힘 상태를 토글하는 함수 (상위 컴포넌트에서 제어)
   onToggleNotifications: () => void;
   onLogout: () => void; // 로그아웃 전용 함수 추가
+  onLogin?: () => void; // 로그인 페이지로 이동하는 함수
   hasUnreadNotifications: boolean;
   searchTerm: string;
   onSearchChange: (term: string) => void;
   onSearchSubmit: (term: string) => void;
+  isAuthenticated?: boolean; // 인증 상태 (기본값: false)
 }
 
-
 // 💡 별도의 검색 컴포넌트 정의 (중앙 입력 필드 역할)
-const CenterSearchInput: React.FC<Pick<HeaderProps, 'searchTerm' | 'onSearchChange' | 'onSearchSubmit'>> = ({
-  searchTerm,
-  onSearchChange,
-  onSearchSubmit,
-}) => {
-
+const CenterSearchInput: React.FC<
+  Pick<HeaderProps, 'searchTerm' | 'onSearchChange' | 'onSearchSubmit'>
+> = ({ searchTerm, onSearchChange, onSearchSubmit }) => {
   // 엔터 키 처리
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -63,17 +61,15 @@ const MainHeader: React.FC<HeaderProps> = ({
   onNavigate,
   onToggleNotifications,
   onLogout,
-  hasUnreadNotifications, // 뱃지 표시를 위해 추가 
+  onLogin,
+  hasUnreadNotifications, // 뱃지 표시를 위해 추가
   searchTerm,
   onSearchChange,
   onSearchSubmit,
+  isAuthenticated = false,
   className = '',
   ...rest
 }) => {
-
-
-  const isAuthenticated: boolean = true;
-
   return (
     // Tailwind 클래스 정리: sticky를 사용하여 헤더 고정 가능
     <div
@@ -84,7 +80,7 @@ const MainHeader: React.FC<HeaderProps> = ({
         {/* 1. 왼쪽: 로고 (메인 페이지 이동) */}
         <button
           // 직접 onNavigate 함수를 호출하여 메인 페이지로 이동 로직 실행
-          onClick={() => onNavigate("main")}
+          onClick={() => onNavigate('main')}
           className="focus:outline-none transition-opacity hover:opacity-80"
           aria-label="메인 페이지로 이동"
         >
@@ -101,7 +97,6 @@ const MainHeader: React.FC<HeaderProps> = ({
 
         {/* 2. 오른쪽 버튼 그룹 */}
         <div className="inline-flex justify-center items-center gap-4">
-
           {/* 💡 인증 상태에 따른 버튼 그룹 분기 */}
           {isAuthenticated ? (
             <>
@@ -121,7 +116,7 @@ const MainHeader: React.FC<HeaderProps> = ({
 
               {/* 마이 페이지 버튼 */}
               <button
-                onClick={() => onNavigate("my")}
+                onClick={() => onNavigate('my')}
                 className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
                 aria-label="마이 페이지"
               >
@@ -130,7 +125,7 @@ const MainHeader: React.FC<HeaderProps> = ({
 
               {/* 로그아웃 버튼 */}
               <button
-                onClick={onLogout} // onLogout 함수 사용          
+                onClick={onLogout} // onLogout 함수 사용
                 className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
                 aria-label="로그아웃"
               >
@@ -140,14 +135,12 @@ const MainHeader: React.FC<HeaderProps> = ({
           ) : (
             // === 미인증 상태: 로그인 버튼 ===
             <FilledButton
-              onClick={() => console.log("로그인페이지로")}
+              onClick={onLogin || (() => console.log('로그인페이지로'))}
               label="로그인"
               size="text-sm px-2 py-1"
               aria-label="로그인 페이지로 이동"
             />
-
           )}
-
         </div>
       </div>
       {/* 검색창 */}
