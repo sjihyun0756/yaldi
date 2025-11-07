@@ -6,12 +6,14 @@ import FilledButton from '../../components/common/FilledButton';
 interface ModalProps extends React.ComponentPropsWithoutRef<'div'> {
   isOpen: boolean;
   onClose: () => void;
+  onCreate: (newTeamName: string) => void;
 }
 
 
 const EditUserModal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
+  onCreate,
   ...rest
 }) => {
 
@@ -38,6 +40,7 @@ const EditUserModal: React.FC<ModalProps> = ({
     // 4. 요청 성공 가정 후 모달 닫기 및 상태 초기화
     setErrorMessage("");
     setTeamNameInput("");
+    onCreate(teamName);
     onClose();
   }, [teamNameInput, onClose]);
 
@@ -78,6 +81,12 @@ const EditUserModal: React.FC<ModalProps> = ({
                 onChange={(e) => setTeamNameInput(e.target.value)} onKeyDown={handleEnterPress}
                 required
               />
+              {/* 현재 글자수 */}
+              <div className="text-xs text-gray-500">
+                {teamNameInput.length}/25
+              </div>
+
+
               {/* 💡 안내/오류 문구 렌더링 */}
               {errorMessage && (
                 <div className="text-sm text-red-500 font-medium pt-1">

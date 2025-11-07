@@ -3,37 +3,35 @@ import DeleteIcon from '../../assets/icons/delete_icon.svg?react';
 
 // 모든 표준 HTML div 속성을 상속받도록 정의
 interface ProjectCardProps extends React.ComponentPropsWithoutRef<'div'> {
-  projectKey: number;
   name: string;
   // ownedBy: number;
   imageUrl?: string;
-  updatedAt: string;
-  role: "OWNER" | "EDITOR" | "ADMIN";
+  updatedAt: Date;
+  isOwner: boolean;
   onCardClick: () => void;
-  onDeleteClick: (projectId: number) => void;
+  onDeleteClick: () => void;
 }
 
 
 const ProjectCard: React.FC<ProjectCardProps> = ({
-  projectKey,
   name,
   imageUrl,
   updatedAt,
-  role,
+  isOwner,
   onCardClick, // 추가된 Prop
-  className,   // 기존 className을 받아 루트 요소에 적용
   onDeleteClick,
+  className,   // 기존 className을 받아 루트 요소에 적용
   ...rest
 }) => {
 
 
   // 💡 조건부 클래스 정의: OWNER가 아닐 때만 "hidden" 클래스 반환
-  const deleteButtonHiddenClass = role !== "OWNER" ? "hidden" : "";
+  const deleteButtonHiddenClass = isOwner ? "" : "hidden";
 
   // 💡 onCardClick 이벤트와의 충돌 방지 핸들러
   const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation(); // 카드 전체 클릭 이벤트가 버튼 클릭 시 실행되는 것을 방지
-    onDeleteClick(projectKey);
+    onDeleteClick();
   };
 
   return (
@@ -81,8 +79,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
 
         {/* 프로젝트 마지막 수정일시 */}
         <div className="self-stretch flex justify-between items-center text-sm text-gray-500">
-          <div className="font-normal">마지막 수정</div>
-          <div className="font-medium">{updatedAt}</div>
+          <div className="font-normal">마지막 수정일</div>
+          <div className="font-medium">{updatedAt.getFullYear()}/{updatedAt.getMonth()}/{updatedAt.getDay()}</div>
         </div>
       </div>
 
