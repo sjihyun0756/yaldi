@@ -134,10 +134,8 @@ public class TeamService {
     public TeamMemberListResponse getTeamMembers(Integer userKey, Integer teamKey, Pageable pageable) {
         Team team = getTeamWithMembershipCheck(teamKey, userKey);
 
-        // User fetch join으로 N+1 방지
         Page<UserTeamRelation> userTeamRelationsPage = userTeamRelationRepository.findByTeam_TeamKeyWithUser(teamKey, pageable);
 
-        // 이미 fetch join으로 User가 로드되어 있으므로 추가 조회 불필요
         Map<Integer, User> userMap = userTeamRelationsPage.getContent().stream()
                 .collect(Collectors.toMap(
                         relation -> relation.getUser().getUserKey(),
@@ -462,6 +460,7 @@ public class TeamService {
                 })
                 .collect(Collectors.toList());
 
+        // TeamInvitationResponse로 변환
         List<TeamInvitationResponse> invitationResponses = pendingInvitations.stream()
                 .map(invitation -> TeamInvitationResponse.from(
                         invitation,
@@ -471,6 +470,7 @@ public class TeamService {
                 .collect(Collectors.toList());
 
         log.info("대기 중인 초대 목록 조회 완료 :: 팀키={}, 초대 수={}", teamKey, invitationResponses.size());
+
         return PendingInvitationListResponse.from(invitationResponses);
     }
 
