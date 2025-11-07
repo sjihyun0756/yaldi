@@ -4,6 +4,7 @@ import Login from './pages/login/Login';
 import SignUp from './pages/login/SignUp';
 import LandingPage from './pages/landing/LandingPage';
 import MyPage from './pages/MyPage';
+import TeamPage from './pages/TeamPage';
 
 const App: React.FC = () => {
   useEffect(() => {
@@ -32,6 +33,7 @@ const App: React.FC = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/mypage" element={<MyPage />} />
+        <Route path="/teampage/:teamKey" element={<TeamPage />} />
       </Routes>
     </BrowserRouter>
   );

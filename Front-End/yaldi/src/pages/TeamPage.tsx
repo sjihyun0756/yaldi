@@ -18,6 +18,7 @@ import TransferOwnership from "./teamModals/TransferOwnership";
 import MemberOption from "./teamModals/MemberOption";
 import InvitationOption from './teamModals/InvitationOption';
 import DeleteTeam from './teamModals/DeleteTeam';
+import { useParams } from "react-router-dom";
 
 // import { useNavigate } from "react-router-dom";
 
@@ -104,7 +105,7 @@ const InvitationItem: React.FC<InvitationItemProps> = ({
 const TeamPage: React.FC = () => {
 
   // const navigate = useNavigate();
-
+  const currentTeamKey = Number(useParams().teamKey);
   const dummyUser: user = {
     "userKey": 9,
     "email": "choikk6333@gmail.com",
@@ -114,7 +115,7 @@ const TeamPage: React.FC = () => {
   }
 
   const dummyTeam: Team = {
-    "teamKey": 5,
+    "teamKey": currentTeamKey,
     "ownedBy": 9,
     "name": "지현이가만든팀~~",
     "createdAt": new Date("2025-11-05T06:36:51.926179Z"),

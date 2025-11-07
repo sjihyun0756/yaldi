@@ -8,6 +8,7 @@ import CreateTeamModal from './teamModals/CreateTeamModal';
 import DeleteProjectModal from "./teamModals/DeleteProject";
 import type { PaginationInfo, Team, TeamProject } from "../types/teams";
 import type { user } from "../types/auth";
+import { useNavigate } from "react-router-dom";
 
 interface TeamItemProps {
   team: Team; // 컴포넌트가 받을 속성 정의
@@ -26,6 +27,8 @@ const TeamItem: React.FC<TeamItemProps> = ({ team, onClick }) => {
 
 
 const MyPage: React.FC = () => {
+
+  const navigate = useNavigate();
 
   const [isEditUserModalOpen, setIsEditUserModalOpen] = useState(false);
   const [isCreateTeamModalOpen, setIsCreateTeamModalOpen] = useState(false);
@@ -148,6 +151,7 @@ const MyPage: React.FC = () => {
 
   const navigateTeamPage = (teamKey: number) => {
     console.log(`${teamKey} 팀 페이지로 이동`);
+    navigate(`/teampage/${teamKey}`);
   }
 
   const navigateProjectPage = (projectKey: number) => {
