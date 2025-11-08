@@ -1,13 +1,11 @@
 package com.yaldi.infra.kafka.service;
 
-import com.yaldi.infra.kafka.dto.ExampleEvent;
+import java.util.concurrent.CompletableFuture;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
-
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Kafka 메시지 발행 서비스
@@ -26,7 +24,7 @@ public class KafkaProducerService {
      * @param key 메시지 키 (파티션 결정에 사용)
      * @param event 이벤트 데이터
      */
-    public void sendMessage(String topic, String key, ExampleEvent event) {
+    public <T> void sendMessage(String topic, String key, T event) {
         CompletableFuture<SendResult<String, Object>> future = kafkaTemplate.send(topic, key, event);
 
         future.whenComplete((result, ex) -> {
@@ -45,7 +43,7 @@ public class KafkaProducerService {
     /**
      * 키 없이 메시지 발행 (라운드 로빈 파티션 배정)
      */
-    public void sendMessage(String topic, ExampleEvent event) {
+    public <T> void sendMessage(String topic,  T event) {
         sendMessage(topic, null, event);
     }
 }
