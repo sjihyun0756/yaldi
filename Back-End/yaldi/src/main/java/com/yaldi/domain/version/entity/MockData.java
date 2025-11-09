@@ -1,11 +1,12 @@
 package com.yaldi.domain.version.entity;
 
-import com.yaldi.global.common.BaseCreateOnlyEntity;
+import com.yaldi.global.common.BaseSoftDeleteEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.SQLRestriction;
 
 /**
  * MockData 엔티티
@@ -20,11 +21,12 @@ import lombok.NoArgsConstructor;
         )
     }
 )
+@SQLRestriction("deleted_at IS NULL")
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class MockData extends BaseCreateOnlyEntity {
+public class MockData extends BaseSoftDeleteEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

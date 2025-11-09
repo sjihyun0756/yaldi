@@ -2,12 +2,13 @@ package com.yaldi.domain.datamodel.entity;
 
 import com.yaldi.domain.datamodel.DataModelType;
 import com.yaldi.domain.datamodel.DataModelTypeConverter;
-import com.yaldi.global.common.BaseAuditEntity;
+import com.yaldi.global.common.BaseSoftDeleteEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.SQLRestriction;
 
 /**
  * DataModel 엔티티
@@ -22,11 +23,12 @@ import lombok.NoArgsConstructor;
         )
     }
 )
+@SQLRestriction("deleted_at IS NULL")
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class DataModel extends BaseAuditEntity {
+public class DataModel extends BaseSoftDeleteEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
