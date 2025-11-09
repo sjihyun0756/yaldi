@@ -5,7 +5,10 @@ from typing import List
 class VersionEmbeddingResponse(BaseModel):
     """버전 임베딩 생성 응답"""
 
-    vector: List[float] = Field(..., description="임베딩 벡터")
+    version_id: int = Field(..., alias="versionId", description="버전 ID")
+    project_id: int = Field(..., alias="projectId", description="프로젝트 ID")
+
+    version_vector: List[float] = Field(..., description="임베딩 벡터")
     dimension: int = Field(..., description="벡터 차원")
 
     class Config:

@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException
 from models.requests.version_requests import VersionEmbeddingRequest, SearchEmbeddingRequest
 from models.responses.version_responses import VersionEmbeddingResponse, SearchEmbeddingResponse
 from core.llm.openai_client import openai_client
+from services.embedding_service import embedding_service
 import logging
 
 logger = logging.getLogger(__name__)
@@ -12,34 +13,39 @@ router = APIRouter(prefix="/version", tags=["Version"])
 @router.post("/embedding", response_model=VersionEmbeddingResponse)
 async def create_version_embedding(request: VersionEmbeddingRequest) -> VersionEmbeddingResponse:
     """
-    버전 저장 시 임베딩 생성 API
+    버전 저장 시 가중치 기반 임베딩 생성 API
 
     Spring에서 버전 생성 시 호출됨:
-    1. 프로젝트명 + 설명 + SQL을 조합하여 임베딩 생성
-    2. 생성된 벡터를 Spring으로 반환
-    3. Spring에서 PostgreSQL vector 컬럼과 Elasticsearch에 저장
+    1. 각 필드(프로젝트명, 설명, 버전명, SQL)를 개별 임베딩
+    2. 가중치를 적용하여 합성
+    3. 생성된 벡터를 Spring으로 반환
+    4. Spring에서 PostgreSQL vector 컬럼과 Elasticsearch에 저장
+
+    가중치 커스터마이징:
+    - weights 파라미터로 각 필드의 중요도 조정 가능
+    - 기본값: {"sql": 0.5, "project_name": 0.25, "project_desc": 0.15,
+                "version_name": 0.07, "version_desc": 0.03}
     """
     try:
-        logger.info(f"버전 임베딩 생성 요청 - 프로젝트: {request.project_name}")
+        # 필드 데이터 준비
+        fields = {
+            "project_name": request.project_name,
+            "project_desc": request.project_description,
+            "version_name": request.version_name,
+            "version_desc": request.version_description,
+            "sql": request.sql_content
+        }
 
-        # 텍스트 조합: 프로젝트명, 프로젝트 설명, 버전명, 버전 설명, SQL
-        combined_text = f"프로젝트명: {request.project_name}\n"
-        if request.project_description:
-            combined_text += f"프로젝트 설명: {request.project_description}\n"
-        combined_text += f"버전명: {request.version_name}\n"
-        if request.version_description:
-            combined_text += f"버전 설명: {request.version_description}\n"
-        combined_text += f"SQL:\n{request.sql_content}"
-
-        logger.info(f"Combined text length: {len(combined_text)} characters")
-
-        # 임베딩 생성
-        vector = await openai_client.create_embedding(combined_text)
-
-        logger.info(f"버전 임베딩 생성 완료 - Dimension: {len(vector)}")
+        # 가중치 기반 임베딩 생성
+        vector = await embedding_service.create_weighted_embedding(
+            fields=fields,
+            weights=request.weights
+        )
 
         return VersionEmbeddingResponse(
-            vector=vector,
+            version_id=request.version_id,
+            project_id=request.project_id,
+            version_vector=vector,
             dimension=len(vector)
         )
 
