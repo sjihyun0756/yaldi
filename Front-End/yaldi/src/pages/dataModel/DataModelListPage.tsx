@@ -146,7 +146,9 @@ const DataModelListPage: React.FC = () => {
           <select
             className="text-sm bg-white border border-my-border rounded-[10px] px-[10px] py-[5px] focus:outline-2"
             name="filterConditionSelect" id="filterConditionSelect"
-            onChange={(e) => setFilterCondition(e.target.value)}>
+            onChange={(e) => setFilterCondition(e.target.value)}
+            disabled={dataModelList.length === 0}
+            >
             {/* value 값은 임의로 적음. */}
             <option value="all">전체</option>
             <option value="entity">Entity</option>
