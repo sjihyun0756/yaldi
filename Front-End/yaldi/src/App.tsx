@@ -10,6 +10,7 @@ import Notification from './components/common/Notification';
 import { type NotificationItem } from './components/common/Notification';
 import ErdHeader from './components/common/ErdHeader';
 import DataModelListPage from './pages/dataModel/DataModelListPage';
+import DataModelDetailPage from './pages/dataModel/DataModelDetailPage';
 
 
 // 💡 최상위 라우팅 로직을 포함하는 메인 컴포넌트
@@ -152,6 +153,7 @@ const RootAppContent: React.FC = () => {
       {/* 5. ErdHeader를 사용하는 특수 경로 그룹 (예: 캔버스 편집기) */}
       <Route element={<LayoutWithErdHeader />}>
       <Route path="/project/:projectKey/data-model" element={<DataModelListPage />} />
+      <Route path="/project/:projectKey/data-model/:dataModelKey" element={<DataModelDetailPage />} />
         {/* 예: <Route path="/project/:id/edit" element={<ErdEditor />} /> */}
       </Route>
 
