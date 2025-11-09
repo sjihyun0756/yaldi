@@ -17,6 +17,11 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     /**
      * 팀의 프로젝트 목록 조회 (페이징)
      */
+    List<Project> findByTeamKey(Integer teamKey);
+
+    /**
+     * 팀의 프로젝트 목록 조회 (페이징)
+     */
     Page<Project> findByTeamKey(Integer teamKey, Pageable pageable);
 
     /**
