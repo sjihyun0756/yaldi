@@ -5,17 +5,20 @@ import NotificationIcon from '../../assets/icons/notification_icon.svg?react';
 import MyPageIcon from '../../assets/icons/my_page_icon.svg?react';
 import SearchIcon from '../../assets/icons/search_icon.svg?react';
 import FilledButton from './FilledButton';
+import type { NotificationItem } from './Notification';
+import { useNavigate } from 'react-router-dom';
+import Notification from './Notification';
 
 // 모든 표준 HTML div 속성을 상속받도록 정의
-interface HeaderProps extends React.ComponentPropsWithoutRef<'div'> {
-  // 페이지 이동 함수 (타겟 페이지를 인자로 받음)
-  onNavigate: (target: '/' | '/mypage' | '/login') => void;
-  // 알림 창의 열림/닫힘 상태를 토글하는 함수 (상위 컴포넌트에서 제어)
-  onToggleNotifications: () => void;
-  onLogout: () => void; // 로그아웃 전용 함수 추가
-  hasUnreadNotifications: boolean;
-  isAuthenticated?: boolean; // 인증 상태 (기본값: false)
-}
+// interface HeaderProps extends React.ComponentPropsWithoutRef<'div'> {
+//   // 페이지 이동 함수 (타겟 페이지를 인자로 받음)
+//   onNavigate: (target: '/' | '/mypage' | '/login') => void;
+//   // 알림 창의 열림/닫힘 상태를 토글하는 함수 (상위 컴포넌트에서 제어)
+//   onToggleNotifications: () => void;
+//   onLogout: () => void; // 로그아웃 전용 함수 추가
+//   hasUnreadNotifications: boolean;
+//   isAuthenticated?: boolean; // 인증 상태 (기본값: false)
+// }
 
 interface CenterSearchInputProps {
   searchTerm: string;
@@ -24,7 +27,7 @@ interface CenterSearchInputProps {
 }
 
 // 💡 별도의 검색 컴포넌트 정의 (중앙 입력 필드 역할)
-const CenterSearchInput: React.FC<CenterSearchInputProps> = ({searchTerm, onSearchChange, onSearchSubmit}) => {
+const CenterSearchInput: React.FC<CenterSearchInputProps> = ({ searchTerm, onSearchChange, onSearchSubmit }) => {
 
   const handleSearchSubmit = (term: string) => {
     onSearchSubmit(searchTerm);
@@ -63,36 +66,78 @@ const CenterSearchInput: React.FC<CenterSearchInputProps> = ({searchTerm, onSear
   );
 };
 
-const MainHeader: React.FC<HeaderProps> = ({
-  onNavigate,
-  onToggleNotifications,
-  onLogout,
-  hasUnreadNotifications, // 뱃지 표시를 위해 추가
-  isAuthenticated = false,
-  className = '',
-  ...rest
+const MainHeader: React.FC = ({
 }) => {
 
-const [searchTerm, setSearchTerm] = React.useState('');
-const handleSearchChange = (term: string) => {
-  setSearchTerm(term);
-};
-const handleSearchSubmit = (term: string) => {
-  alert(`${searchTerm} 검색`);
-  console.log(term, '검색하는 로직.');
-};
+  const navigate = useNavigate();
+
+  // 임시 더미 알림 데이터
+  const dummyNotifications: NotificationItem[] = [
+    { id: 'noti-101', type: 'TEAM_INVITE', content: '박수진', readAt: undefined },
+    { id: 'noti-102', type: 'PROJECT_OWNER_CHANGED', content: '공통PJT, 이지은', readAt: '2025-11-06T14:30:00Z' },
+    { id: 'noti-103', type: 'VERSION_UPDATED', content: '특화프로젝트', readAt: undefined },
+    { id: 'noti-104', type: 'PROJECT_ADD_MEMBER', content: '개인프로젝트', readAt: undefined },
+  ];
+
+  // const [notifications, setNotifications] = useState<NotificationItem[]>(dummyNotifications);
+  const [isNotificationOpen, setIsNotificationOpen] = React.useState(false);
+  const [isAuthenticated, setIsAuthenticated] = React.useState(true);
+
+  // hasUnreadNotifications는 useMemo로 계산 (필요한 경우)
+  const hasUnreadNotifications = React.useMemo(() => dummyNotifications.some(n => !n.readAt), [dummyNotifications]);
+  const handleToggleNotifications = React.useCallback(() => {
+    setIsNotificationOpen(prev => !prev);
+    // 알림창 열림/닫힘 시 상태 업데이트 로직이 필요하면 여기에 추가
+  }, []);
+
+  // 페이지 이동 함수 (타겟 경로를 문자열로 받음)
+  const handleNavigate = React.useCallback((target: string) => {
+    // 검색어 초기화 로직 (다른 페이지로 이동 시)
+    setIsNotificationOpen(false); // 페이지 이동 시 알림창 닫기
+    setSearchTerm('');    
+    navigate(target);
+  }, [navigate]);
+
+  const handleLogout = React.useCallback(() => {
+    setIsAuthenticated(false);
+    setSearchTerm('');
+    handleNavigate('/login');
+    console.log('로그아웃 로직 실행');
+  }, [handleNavigate]);
+
+  // 알림 클릭 핸들러 (Notification 컴포넌트에 전달)
+  const handleNotificationClick =React.useCallback((id: string) => {
+    // 여기에 알림 읽음 처리 및 관련 페이지 이동 로직 추가
+    console.log(`알림 ${id} 클릭됨`);
+  }, []);
+
+
+
+  const [searchTerm, setSearchTerm] = React.useState('');
+  const handleSearchChange = (term: string) => {
+    setSearchTerm(term);
+  };
+  const handleSearchSubmit = (term: string) => {
+    alert(`${searchTerm} 검색`);
+    console.log(term, '검색하는 로직.');
+  };
 
   return (
-    // Tailwind 클래스 정리: sticky를 사용하여 헤더 고정 가능
     <div
-      className={`sticky top-0 z-40 self-stretch h-[70px] min-w-96 px-6 flex items-center justify-center bg-my-white border-b border-my-border ${className}`}
-      {...rest}
+      className={`sticky top-0 z-40 self-stretch h-[70px] min-w-96 px-6 flex items-center justify-center bg-my-white border-b border-my-border`}
     >
+      <Notification
+        isOpen={isNotificationOpen}
+        onClose={handleToggleNotifications}
+        notifications={dummyNotifications}
+        onNotificationClick={handleNotificationClick}
+      />
+
       <div className="flex w-full max-w-[1392px] justify-between">
         {/* 1. 왼쪽: 로고 (메인 페이지 이동) */}
         <button
           // 직접 onNavigate 함수를 호출하여 메인 페이지로 이동 로직 실행
-          onClick={() => {onNavigate('/'); setSearchTerm('');}}
+          onClick={() => handleNavigate('/')}
           className="focus:outline-none transition-opacity hover:opacity-80"
           aria-label="메인 페이지로 이동"
         >
@@ -101,7 +146,7 @@ const handleSearchSubmit = (term: string) => {
         </button>
 
         {/* 2. 중앙: 데스크톱 검색 입력 필드 */}
-        <CenterSearchInput searchTerm={searchTerm} onSearchChange={handleSearchChange} onSearchSubmit={handleSearchSubmit}/>
+        <CenterSearchInput searchTerm={searchTerm} onSearchChange={handleSearchChange} onSearchSubmit={handleSearchSubmit} />
 
         {/* 2. 오른쪽 버튼 그룹 */}
         <div className="inline-flex justify-center items-center gap-4">
@@ -110,7 +155,7 @@ const handleSearchSubmit = (term: string) => {
             <>
               {/* 알림 버튼: 상위 컴포넌트의 토글 함수 호출 */}
               <button
-                onClick={onToggleNotifications}
+                onClick={handleToggleNotifications}
                 className="relative p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
                 aria-label="알림 확인"
               >
@@ -124,7 +169,7 @@ const handleSearchSubmit = (term: string) => {
 
               {/* 마이 페이지 버튼 */}
               <button
-                onClick={() =>{ onNavigate('/mypage'); setSearchTerm('');}}
+                onClick={() => handleNavigate('/mypage')}
                 className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
                 aria-label="마이 페이지"
               >
@@ -133,9 +178,9 @@ const handleSearchSubmit = (term: string) => {
 
               {/* 로그아웃 버튼 */}
               <button
-                onClick={() => {onLogout; setSearchTerm('')}} // onLogout 함수 사용
                 className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
                 aria-label="로그아웃"
+                onClick={handleLogout}
               >
                 <LogoutIcon className="w-6 h-6 fill-current" />
               </button>
@@ -143,7 +188,7 @@ const handleSearchSubmit = (term: string) => {
           ) : (
             // === 미인증 상태: 로그인 버튼 ===
             <FilledButton
-              onClick={() => {onNavigate('/login'); setSearchTerm('');}}
+              onClick={() => handleNavigate('/login')}
               label="로그인"
               size="text-sm px-2 py-1"
               aria-label="로그인 페이지로 이동"
