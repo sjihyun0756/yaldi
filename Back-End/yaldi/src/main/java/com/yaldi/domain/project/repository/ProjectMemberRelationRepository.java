@@ -49,6 +49,11 @@ public interface ProjectMemberRelationRepository extends JpaRepository<ProjectMe
     boolean existsByProjectKeyAndMemberKey(Integer projectKey, Integer memberKey);
 
     /**
+     * 특정 프로젝트와 멤버의 관계 존재 여부 (Long projectKey 버전)
+     */
+    boolean existsByMemberKeyAndProjectKey(Integer memberKey, Long projectKey);
+
+    /**
      * 특정 프로젝트의 특정 역할을 가진 멤버 목록 조회
      */
     List<ProjectMemberRelation> findByProjectKeyAndRole(Long projectKey, ProjectMemberRole role);

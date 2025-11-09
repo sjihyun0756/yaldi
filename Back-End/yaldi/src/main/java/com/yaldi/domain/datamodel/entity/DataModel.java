@@ -45,6 +45,9 @@ public class DataModel extends BaseSoftDeleteEntity {
     @Column(name = "type", length = 50, nullable = false)
     private DataModelType type;
 
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
+
     // 비즈니스 로직
     public void updateName(String name) {
         this.name = name;
@@ -52,5 +55,9 @@ public class DataModel extends BaseSoftDeleteEntity {
 
     public void updateType(DataModelType type) {
         this.type = type;
+    }
+
+    public void updateDescription(String description) {
+        this.description = description;
     }
 }
