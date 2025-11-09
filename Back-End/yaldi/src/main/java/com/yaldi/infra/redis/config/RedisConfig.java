@@ -1,7 +1,6 @@
 package com.yaldi.infra.redis.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.yaldi.infra.redis.RedisSubscriber;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,8 +8,6 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.listener.RedisMessageListenerContainer;
-import org.springframework.data.redis.listener.adapter.MessageListenerAdapter;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
@@ -182,37 +179,5 @@ public class RedisConfig {
 
         return template;
     }
-
-    /**
-     * Redis Pub/Sub 메시지 리스너 어댑터 설정
-     *
-     * <p>RedisSubscriber를 MessageListenerAdapter로 래핑하여 메시지를 처리합니다.</p>
-     *
-     * @param subscriber Redis 메시지 구독자
-     * @return MessageListenerAdapter
-     */
-    @Bean
-    public MessageListenerAdapter listenerAdapter(RedisSubscriber subscriber) {
-        return new MessageListenerAdapter(subscriber);
-    }
-
-    /**
-     * Redis Pub/Sub 메시지 리스너 컨테이너 설정
-     *
-     * <p>Redis 채널을 구독하고 메시지를 리스너에게 전달하는 컨테이너입니다.</p>
-     * <p>실시간 협업 기능(WebSocket)에서 사용됩니다.</p>
-     *
-     * @param factory Redis 연결 팩토리
-     * @return RedisMessageListenerContainer
-     */
-    @Bean
-    public RedisMessageListenerContainer redisMessageListenerContainer(
-            RedisConnectionFactory factory
-    ) {
-        RedisMessageListenerContainer container = new RedisMessageListenerContainer();
-        container.setConnectionFactory(factory);
-        return container;
-    }
-
 }
 
