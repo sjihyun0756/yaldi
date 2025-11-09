@@ -17,25 +17,11 @@ services:
       - PORT=8000
       - TEST_POSTGRES_URL=postgresql://test:test@test-postgres:5432/test_validation
       - TEST_MYSQL_URL=mysql://test:test@test-mysql:3306/test_validation
-      - VECTOR_DB_URL=http://qdrant:6333
     depends_on:
-      - qdrant
       - test-postgres
       - test-mysql
     volumes:
       - ./logs:/app/logs
-    networks:
-      - yaldi-network
-    restart: unless-stopped
-
-  qdrant:
-    image: qdrant/qdrant:latest
-    container_name: yaldi-qdrant
-    ports:
-      - "6333:6333"
-      - "6334:6334"
-    volumes:
-      - qdrant-data:/qdrant/storage
     networks:
       - yaldi-network
     restart: unless-stopped
@@ -66,9 +52,6 @@ services:
     networks:
       - yaldi-network
     restart: unless-stopped
-
-volumes:
-  qdrant-data:
 
 networks:
   yaldi-network:
