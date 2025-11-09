@@ -1,13 +1,13 @@
 // import React, { useEffect } from 'react';
 import React, { useEffect, useState } from "react";
-import EditIcon from '../assets/icons/edit_icon.svg?react';
-import AddIcon from '../assets/icons/plus_icon.svg?react';
-import ProjectCard from "../components/common/ProjectCard";
-import EditUserModal from "./myPageModals/EditUserModal";
-import CreateTeamModal from './teamModals/CreateTeamModal';
-import DeleteProjectModal from "./teamModals/DeleteProject";
-import type { PaginationInfo, Team, TeamProject } from "../types/teams";
-import type { user } from "../types/auth";
+import EditIcon from '../../assets/icons/edit_icon.svg?react';
+import AddIcon from '../../assets/icons/plus_icon.svg?react';
+import ProjectCard from "../../components/common/ProjectCard";
+import EditUserModal from "./EditUserModal";
+import CreateTeamModal from '../team/CreateTeamModal';
+import DeleteProjectModal from "../team/DeleteProject";
+import type { PaginationInfo, Team, TeamProject } from "../../types/teams";
+import type { user } from "../../types/auth";
 import { useNavigate } from "react-router-dom";
 
 interface TeamItemProps {

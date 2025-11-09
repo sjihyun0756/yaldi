@@ -1,31 +1,32 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import MainHeader from '../../components/common/MainHeader';
+import React from "react";
+// import React, { useState } from 'react';
+// import { useNavigate } from 'react-router-dom';
+// import MainHeader from '../../components/common/MainHeader';
 
 const LandingPage: React.FC = () => {
-  const navigate = useNavigate();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
+  // const navigate = useNavigate();
+  // const [searchTerm, setSearchTerm] = useState('');
+  // const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
 
-  const handleNavigate = (target: 'main' | 'my') => {
-    console.log(`[네비게이션] ${target} 페이지로 이동합니다.`);
-  };
+  // const handleNavigate = (target: 'main' | 'my') => {
+  //   console.log(`[네비게이션] ${target} 페이지로 이동합니다.`);
+  // };
 
-  const handleToggleNotifications = () => {
-    setHasUnreadNotifications(false);
-  };
+  // const handleToggleNotifications = () => {
+  //   setHasUnreadNotifications(false);
+  // };
 
-  const handleLogout = () => {
-    console.log('로그아웃');
-  };
+  // const handleLogout = () => {
+  //   console.log('로그아웃');
+  // };
 
-  const handleSearchChange = (term: string) => {
-    setSearchTerm(term);
-  };
+  // const handleSearchChange = (term: string) => {
+  //   setSearchTerm(term);
+  // };
 
-  const handleSearchSubmit = (term: string) => {
-    console.log(term, '검색하는 로직.');
-  };
+  // const handleSearchSubmit = (term: string) => {
+  //   console.log(term, '검색하는 로직.');
+  // };
 
 
   return (

@@ -3,12 +3,13 @@ import { BrowserRouter, Routes, Route, Outlet, RouterProvider, createBrowserRout
 import Login from './pages/login/Login';
 import SignUp from './pages/login/SignUp';
 import LandingPage from './pages/landing/LandingPage';
-import MyPage from './pages/MyPage';
-import TeamPage from './pages/TeamPage';
+import MyPage from './pages/myPage/MyPage';
+import TeamPage from './pages/team/TeamPage';
 import MainHeader from './components/common/MainHeader';
 import Notification from './components/common/Notification';
 import { type NotificationItem } from './components/common/Notification';
 import ErdHeader from './components/common/ErdHeader';
+import DataModelListPage from './pages/dataModel/DataModelListPage';
 
 
 // 💡 최상위 라우팅 로직을 포함하는 메인 컴포넌트
@@ -24,14 +25,14 @@ const RootAppContent: React.FC = () => {
     { id: 'noti-104', type: 'PROJECT_ADD_MEMBER', content: '개인프로젝트', readAt: undefined },
   ];
 
-  const [notifications, setNotifications] = useState<NotificationItem[]>(dummyNotifications);
+  // const [notifications, setNotifications] = useState<NotificationItem[]>(dummyNotifications);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 
   // 로그인 상태는 Context에서 관리되지만, 여기서는 임시 상태로 관리
   const [isAuthenticated, setIsAuthenticated] = useState(true);
 
   // hasUnreadNotifications는 useMemo로 계산 (필요한 경우)
-  const hasUnreadNotifications = useMemo(() => notifications.some(n => !n.readAt), [notifications]);
+  const hasUnreadNotifications = useMemo(() => dummyNotifications.some(n => !n.readAt), [dummyNotifications]);
 
 
   useEffect(() => {
@@ -93,7 +94,7 @@ const RootAppContent: React.FC = () => {
         <Notification
           isOpen={isNotificationOpen}
           onClose={handleToggleNotifications}
-          notifications={notifications}
+          notifications={dummyNotifications}
           onNotificationClick={handleNotificationClick}
         />
         <div className='flex-1'>
@@ -122,7 +123,7 @@ const RootAppContent: React.FC = () => {
         <Notification
           isOpen={isNotificationOpen}
           onClose={handleToggleNotifications}
-          notifications={notifications}
+          notifications={dummyNotifications}
           onNotificationClick={handleNotificationClick}
         />
         <div className='flex-1'>
@@ -150,6 +151,7 @@ const RootAppContent: React.FC = () => {
 
       {/* 5. ErdHeader를 사용하는 특수 경로 그룹 (예: 캔버스 편집기) */}
       <Route element={<LayoutWithErdHeader />}>
+      <Route path="/project/:projectKey/data-model" element={<DataModelListPage />} />
         {/* 예: <Route path="/project/:id/edit" element={<ErdEditor />} /> */}
       </Route>
 
