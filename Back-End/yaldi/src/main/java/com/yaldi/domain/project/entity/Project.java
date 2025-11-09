@@ -8,6 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.SQLRestriction;
 
+import java.time.OffsetDateTime;
+
 /**
  * Project 엔티티
  */
@@ -37,6 +39,20 @@ public class Project extends BaseSoftDeleteEntity {
 
     @Column(name = "image_url", length = 3000)
     private String imageUrl;
+
+    @Column(name = "last_activity_at")
+    private OffsetDateTime lastActivityAt;
+
+    // JPA 콜백
+    @PrePersist
+    protected void onCreate() {
+        this.lastActivityAt = OffsetDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.lastActivityAt = OffsetDateTime.now();
+    }
 
     // 비즈니스 로직
     public void updateName(String name) {
