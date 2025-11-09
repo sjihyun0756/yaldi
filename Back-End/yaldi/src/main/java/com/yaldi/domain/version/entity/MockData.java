@@ -34,9 +34,9 @@ public class MockData extends BaseCreateOnlyEntity {
     @Column(name = "version_key", nullable = false)
     private Long versionKey;
 
-    @Column(name = "name", length = 500, nullable = false)
+    @Column(name = "file_name", length = 500, nullable = false)
     @Builder.Default
-    private String name = "";
+    private String fileName = "";
 
     @Column(name = "file_path", columnDefinition = "TEXT", nullable = false)
     private String filePath;

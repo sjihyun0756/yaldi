@@ -353,3 +353,198 @@ INSERT INTO agent_interactions (request_key, response, created_at) VALUES
 (5, '{"status": "success", "tables": ["customers", "bookings", "rooms"], "relations": []}', now() - interval '14 days'),
 (6, '{"status": "success", "sql": "CREATE INDEX idx_members_email ON members(email)"}', now() - interval '10 days'),
 (7, '{"status": "success", "code": "interface Member { memberId: number; email: string; name: string; }", "language": "typescript"}', now() - interval '8 days');
+
+
+INSERT INTO versions (
+    project_key,
+    name,
+    schema_data,
+    description,
+    design_verification_status,
+    is_public,
+    created_at,
+    updated_at
+) VALUES (
+             1,
+             'v1.0.0-test',
+             '{
+               "tables": [
+                 {
+                   "tableKey": 1,
+                   "logicalName": "사용자",
+                   "physicalName": "users",
+                   "columns": [
+                     {
+                       "columnKey": 1,
+                       "logicalName": "사용자ID",
+                       "physicalName": "user_id",
+                       "dataType": "INT",
+                       "dataDetail": [],
+                       "isPrimaryKey": true,
+                       "isForeignKey": false,
+                       "isUnique": true,
+                       "isNullable": false,
+                       "isIncremental": true,
+                       "defaultValue": null
+                     },
+                     {
+                       "columnKey": 2,
+                       "logicalName": "이메일",
+                       "physicalName": "email",
+                       "dataType": "VARCHAR",
+                       "dataDetail": ["100"],
+                       "isPrimaryKey": false,
+                       "isForeignKey": false,
+                       "isUnique": true,
+                       "isNullable": false,
+                       "isIncremental": false,
+                       "defaultValue": null
+                     },
+                     {
+                       "columnKey": 3,
+                       "logicalName": "이름",
+                       "physicalName": "name",
+                       "dataType": "VARCHAR",
+                       "dataDetail": ["50"],
+                       "isPrimaryKey": false,
+                       "isForeignKey": false,
+                       "isUnique": false,
+                       "isNullable": false,
+                       "isIncremental": false,
+                       "defaultValue": null
+                     },
+                     {
+                       "columnKey": 4,
+                       "logicalName": "나이",
+                       "physicalName": "age",
+                       "dataType": "INT",
+                       "dataDetail": [],
+                       "isPrimaryKey": false,
+                       "isForeignKey": false,
+                       "isUnique": false,
+                       "isNullable": true,
+                       "isIncremental": false,
+                       "defaultValue": null
+                     },
+                     {
+                       "columnKey": 5,
+                       "logicalName": "상태",
+                       "physicalName": "status",
+                       "dataType": "ENUM",
+                       "dataDetail": ["active", "inactive",
+         "pending"],
+                       "isPrimaryKey": false,
+                       "isForeignKey": false,
+                       "isUnique": false,
+                       "isNullable": false,
+                       "isIncremental": false,
+                       "defaultValue": "active"
+                     },
+                     {
+                       "columnKey": 6,
+                       "logicalName": "생성일시",
+                       "physicalName": "created_at",
+                       "dataType": "TIMESTAMP",
+                       "dataDetail": [],
+                       "isPrimaryKey": false,
+                       "isForeignKey": false,
+                       "isUnique": false,
+                       "isNullable": false,
+                       "isIncremental": false,
+                       "defaultValue": "CURRENT_TIMESTAMP"
+                     }
+                   ]
+                 },
+                 {
+                   "tableKey": 2,
+                   "logicalName": "게시글",
+                   "physicalName": "posts",
+                   "columns": [
+                     {
+                       "columnKey": 7,
+                       "logicalName": "게시글ID",
+                       "physicalName": "post_id",
+                       "dataType": "INT",
+                       "dataDetail": [],
+                       "isPrimaryKey": true,
+                       "isForeignKey": false,
+                       "isUnique": true,
+                       "isNullable": false,
+                       "isIncremental": true,
+                       "defaultValue": null
+                     },
+                     {
+                       "columnKey": 8,
+                       "logicalName": "작성자ID",
+                       "physicalName": "user_id",
+                       "dataType": "INT",
+                       "dataDetail": [],
+                       "isPrimaryKey": false,
+                       "isForeignKey": true,
+                       "isUnique": false,
+                       "isNullable": false,
+                       "isIncremental": false,
+                       "defaultValue": null
+                     },
+                     {
+                       "columnKey": 9,
+                       "logicalName": "제목",
+                       "physicalName": "title",
+                       "dataType": "VARCHAR",
+                       "dataDetail": ["200"],
+                       "isPrimaryKey": false,
+                       "isForeignKey": false,
+                       "isUnique": false,
+                       "isNullable": false,
+                       "isIncremental": false,
+                       "defaultValue": null
+                     },
+                     {
+                       "columnKey": 10,
+                       "logicalName": "내용",
+                       "physicalName": "content",
+                       "dataType": "TEXT",
+                       "dataDetail": [],
+                       "isPrimaryKey": false,
+                       "isForeignKey": false,
+                       "isUnique": false,
+                       "isNullable": true,
+                       "isIncremental": false,
+                       "defaultValue": null
+                     },
+                     {
+                       "columnKey": 11,
+                       "logicalName": "조회수",
+                       "physicalName": "view_count",
+                       "dataType": "INT",
+                       "dataDetail": [],
+                       "isPrimaryKey": false,
+                       "isForeignKey": false,
+                       "isUnique": false,
+                       "isNullable": false,
+                       "isIncremental": false,
+                       "defaultValue": "0"
+                     }
+                   ]
+                 }
+               ],
+               "relations": [
+                 {
+                   "fromTableKey": 2,
+                   "toTableKey": 1,
+                   "relationType": "N:1",
+                   "constraintName": "fk_posts_user",
+                   "onDeleteAction": "CASCADE",
+                   "onUpdateAction": "CASCADE"
+                 }
+               ]
+             }'::jsonb,
+             '블로그 시스템 테스트 스키마',
+             'SUCCESS',
+             false,
+             NOW(),
+             NOW()
+         );
+DELETE FROM versions WHERE version_key = 8;
+
+select * from versions;

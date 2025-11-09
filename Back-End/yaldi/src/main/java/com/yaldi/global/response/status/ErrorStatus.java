@@ -73,6 +73,8 @@ public enum ErrorStatus {
     PROJECT_MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "PROJECT4202", "프로젝트 멤버를 찾을 수 없습니다."),
     PROJECT_DUPLICATE_MEMBER(HttpStatus.BAD_REQUEST, "PROJECT4203", "이미 프로젝트에 속한 멤버입니다."),
     PROJECT_INVALID_ROLE(HttpStatus.BAD_REQUEST, "PROJECT4204", "유효하지 않은 역할입니다."),
+    PROJECT_NOT_MEMBER(HttpStatus.FORBIDDEN, "PROJECT4205", "프로젝트 멤버가 아닙니다."),
+    PROJECT_INSUFFICIENT_PERMISSION(HttpStatus.FORBIDDEN, "PROJECT4206", "OWNER 또는 ADMIN 권한이 필요합니다."),
 
     /*
     =========================================================================
@@ -121,6 +123,8 @@ public enum ErrorStatus {
     VERSION_FORBIDDEN(HttpStatus.FORBIDDEN, "VERSION4701", "이 버전에 대한 권한이 없습니다."),
     SNAPSHOT_NOT_FOUND(HttpStatus.NOT_FOUND, "VERSION4702", "스냅샷을 찾을 수 없습니다."),
     SNAPSHOT_DUPLICATE_NAME(HttpStatus.BAD_REQUEST, "VERSION4703", "중복된 스냅샷 이름입니다."),
+    VERSION_PROJECT_MISMATCH(HttpStatus.BAD_REQUEST, "VERSION4704", "버전이 해당 프로젝트에 속하지 않습니다."),
+    VERSION_NOT_VERIFIED(HttpStatus.BAD_REQUEST, "VERSION4705", "디자인 검증이 성공한 버전만 Mock 데이터를 생성할 수 있습니다."),
 
     /*
     =========================================================================
@@ -162,6 +166,7 @@ public enum ErrorStatus {
     MOCK_DATA_NOT_FOUND(HttpStatus.NOT_FOUND, "MOCK5100", "Mock 데이터를 찾을 수 없습니다."),
     MOCK_DATA_GENERATION_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "MOCK5101", "Mock 데이터 생성에 실패했습니다."),
     MOCK_DATA_INVALID_ROW_COUNT(HttpStatus.BAD_REQUEST, "MOCK5102", "rowCount는 1-10000 사이여야 합니다."),
+    MOCK_DATA_EMPTY_SCHEMA(HttpStatus.BAD_REQUEST, "MOCK5103", "스키마에 테이블이 없습니다."),
 
     /*
     =========================================================================

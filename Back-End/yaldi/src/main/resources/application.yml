@@ -125,6 +125,17 @@ cors:
     - http://localhost:3000
     - https://yaldi.kr
 
+# AWS S3 설정
+aws:
+  access:
+    key: ${AWS_ACCESS_KEY}
+  secret:
+    key: ${AWS_SECRET_KEY}
+  s3:
+    bucket:
+      name: ${AWS_S3_BUCKET_NAME}
+    region: ${AWS_S3_REGION:ap-northeast-2}
+
 logging:
   level:
     org.springframework.messaging: DEBUG
