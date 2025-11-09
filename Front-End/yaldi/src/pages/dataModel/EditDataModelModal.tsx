@@ -36,7 +36,7 @@ const EditDataModelModal: React.FC<EditDataModelModalProps> = ({
 
   // ESC 또는 닫기 버튼으로 모달 닫힐 때 상태 초기화
   const handleCloseModal = useCallback(() => {
-    // setErrorMessage(null);
+    setErrorMessage(null);
     onClose();
   }, [onClose]);
 
@@ -90,11 +90,11 @@ const EditDataModelModal: React.FC<EditDataModelModalProps> = ({
             {newNameInput.length >= 500 && <div className='text-sm'>* 500자 이내로 작성해주세요.</div>}
 
             {/* 💡 안내/오류 문구 렌더링 */}
-            {/* {errorMessage && (
+            {errorMessage && (
               <div className="text-sm text-red-500 font-medium pt-1">
                 * {errorMessage}
               </div>
-            )} */}
+            )}
           </div>
           <div className='flex flex-col w-full justify-start gap-2'>
             <label className='text-xl font-semibold pb-2' htmlFor="DataModelDescription">
@@ -125,7 +125,7 @@ const EditDataModelModal: React.FC<EditDataModelModalProps> = ({
         {/* 버튼 */}
         <div className='flex w-full justify-end items-center gap-4'>
           <button className={`text-${theme.myBorder} hover:text-gray-500`} onClick={onClickDelete}>삭제하기</button>
-          <FilledButton label="수정하기" onClick={handleSubmit} />
+          <FilledButton label="수정하기" onClick={handleSubmit} disabled={isSubmitting} />
         </div>
       </div>
 

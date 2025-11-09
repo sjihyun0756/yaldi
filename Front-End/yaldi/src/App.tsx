@@ -1,5 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { BrowserRouter, Routes, Route, Outlet, RouterProvider, createBrowserRouter, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Outlet, useNavigate } from 'react-router-dom';
 import Login from './pages/login/Login';
 import SignUp from './pages/login/SignUp';
 import LandingPage from './pages/landing/LandingPage';
