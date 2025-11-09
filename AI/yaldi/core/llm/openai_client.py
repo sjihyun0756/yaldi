@@ -96,6 +96,40 @@ class OpenAIClient:
 
         return json.loads(result)
 
+    async def create_embedding(
+        self,
+        text: str,
+        model: str = "text-embedding-3-small"
+    ) -> List[float]:
+        """
+        텍스트 임베딩 생성
+
+        Args:
+            text: 임베딩할 텍스트
+            model: 임베딩 모델 (기본값: text-embedding-3-small)
+
+        Returns:
+            임베딩 벡터 (float 리스트)
+        """
+        try:
+            logger.info(f"Creating embedding - Model: {model}, Text length: {len(text)}")
+
+            response = await self.client.embeddings.create(
+                model=model,
+                input=text
+            )
+
+            embedding = response.data[0].embedding
+            logger.info(f"✅ Embedding created successfully - Dimension: {len(embedding)}")
+            logger.info(f"Tokens used: {response.usage.total_tokens}")
+
+            return embedding
+
+        except Exception as e:
+            logger.error(f"❌ Embedding creation error: {e}")
+            logger.error(f"Error type: {type(e).__name__}")
+            raise
+
 
 # Singleton instance
 openai_client = OpenAIClient()

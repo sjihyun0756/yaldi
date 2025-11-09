@@ -6,7 +6,7 @@ from models.responses.erd_responses import (
     Suggestion
 )
 from agents.erd.sql_validator import sql_validator
-from yaldi.agents.erd.erd_import_agent import erd_import_agent
+from agents.erd.erd_import_agent import erd_import_agent
 from utils.sql_parser import sql_parser
 import logging
 from datetime import datetime
