@@ -18,7 +18,9 @@ public enum ErrorStatus {
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "COMMON401", "로그인 인증이 필요합니다."),
     FORBIDDEN(HttpStatus.FORBIDDEN, "COMMON403", "금지된 요청입니다."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "COMMON404", "요청한 리소스를 찾을 수 없습니다."),
+    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "COMMON405", "지원하지 않는 HTTP Method입니다."),
     CONFLICT(HttpStatus.CONFLICT, "COMMON409", "데이터 충돌이 발생했습니다."),
+    PAYLOAD_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "COMMON413", "요청 데이터가 너무 큽니다."),
 
     /*
     =========================================================================
@@ -60,10 +62,11 @@ public enum ErrorStatus {
     */
     PROJECT_NOT_FOUND(HttpStatus.NOT_FOUND, "PROJECT4200", "프로젝트를 찾을 수 없습니다."),
     PROJECT_FORBIDDEN(HttpStatus.FORBIDDEN, "PROJECT4201", "이 프로젝트에 대한 권한이 없습니다."),
-    PROJECT_MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "PROJECT4202", "프로젝트 멤버를 찾을 수 없습니다."),
-    PROJECT_DUPLICATE_MEMBER(HttpStatus.BAD_REQUEST, "PROJECT4203", "이미 프로젝트에 속한 멤버입니다."),
-    PROJECT_INVALID_ROLE(HttpStatus.BAD_REQUEST, "PROJECT4204", "유효하지 않은 역할입니다."),
-
+    PROJECT_ACCESS_DENIED(HttpStatus.FORBIDDEN, "PROJECT4202", "이 프로젝트에 대한 권한이 없습니다."),
+    PROJECT_MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "PROJECT4203", "프로젝트 멤버를 찾을 수 없습니다."),
+    PROJECT_DUPLICATE_MEMBER(HttpStatus.BAD_REQUEST, "PROJECT4204", "이미 프로젝트에 속한 멤버입니다."),
+    PROJECT_INVALID_ROLE(HttpStatus.BAD_REQUEST, "PROJECT4205", "유효하지 않은 역할입니다."),
+    PROJECT_PERMISSION_DENIED(HttpStatus.FORBIDDEN, "PROJECT4206", "이 작업을 수행할 권한이 없습니다."),
     /*
     =========================================================================
     Table (4300번대)
