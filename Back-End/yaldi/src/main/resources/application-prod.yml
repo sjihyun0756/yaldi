@@ -34,4 +34,4 @@ cors:
 logging:
   level:
     org.springframework.messaging: INFO
-    org.springframework.web.socket: INFOg
+    org.springframework.web.socket: INFO
