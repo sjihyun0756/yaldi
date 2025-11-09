@@ -20,14 +20,14 @@ const CreateProject: React.FC<modalProps> = ({
   userKey,
   teamMembers,
   onClose,
-  onSubmit,
+  // onSubmit,
 }) => {
 
-  const [selectedMembers, setSelectedMembers] = useState<TeamMember[]>([]);
+  // const [selectedMembers, setSelectedMembers] = useState<TeamMember[]>([]);
   const [name, setName] = useState<string>("");
   const [description, setDescription] = useState<string>("");
-  const [aiAssistant, setAiAssistant] = useState<boolean>(false);
-  const [imageUrl, setImageUrl] = useState<string>("");
+  // const [aiAssistant, setAiAssistant] = useState<boolean>(false);
+  // const [imageUrl, setImageUrl] = useState<string>("");
 
   return (
     <ModalSmall title="프로젝트 생성" isOpen={isOpen} onClose={onClose}>
