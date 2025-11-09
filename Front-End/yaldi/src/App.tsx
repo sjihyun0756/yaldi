@@ -4,6 +4,7 @@ import Login from './pages/login/Login';
 import SignUp from './pages/login/SignUp';
 import LandingPage from './pages/landing/LandingPage';
 import MyPage from './pages/MyPage';
+import TeamPage from './pages/TeamPage';
 import MainHeader from './components/common/MainHeader';
 import Notification from './components/common/Notification';
 import { type NotificationItem } from './components/common/Notification';
@@ -143,6 +144,7 @@ const RootAppContent: React.FC = () => {
       <Route element={<LayoutWithMainHeader />}>
         <Route index element={<LandingPage />} /> {/* / 경로 */}
         <Route path="/mypage" element={<MyPage />} />
+        <Route path="/teampage/:teamKey" element={<TeamPage />} />
         {/* 여기에 다른 일반 페이지 경로 추가 */}
       </Route>
 
