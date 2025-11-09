@@ -8,6 +8,7 @@ import com.yaldi.domain.project.entity.ProjectMemberRelation;
 import com.yaldi.domain.project.entity.ProjectMemberRole;
 import com.yaldi.domain.project.repository.ProjectMemberRelationRepository;
 import com.yaldi.domain.project.repository.ProjectRepository;
+import com.yaldi.domain.team.entity.Team;
 import com.yaldi.domain.team.repository.TeamRepository;
 import com.yaldi.domain.team.repository.UserTeamRelationRepository;
 import com.yaldi.global.exception.GeneralException;
@@ -45,11 +46,11 @@ public class ProjectService {
     @Transactional
     public ProjectResponse createProject(Integer userKey, CreateProjectRequest request) {
         // 팀 존재 여부 확인
-        com.yaldi.domain.team.entity.Team team = teamRepository.findActiveTeamById(request.teamKey())
+        Team team = teamRepository.findActiveTeamById(request.teamKey())
                 .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
 
         // 사용자가 해당 팀의 멤버인지 확인
-        if (userTeamRelationRepository.existsByUserKeyAndTeamKey(userKey, request.teamKey())) {
+        if (!userTeamRelationRepository.existsByUser_UserKeyAndTeam_TeamKey(userKey, request.teamKey())) {
             throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
         }
 
@@ -73,7 +74,7 @@ public class ProjectService {
         projectMemberRelationRepository.save(ownerRelation);
 
         // 팀 소유자를 프로젝트에 ADMIN으로 자동 추가 (생성자와 다른 경우에만)
-        Integer teamOwnerId = team.getOwnedBy();
+        Integer teamOwnerId = team.getOwner().getUserKey();
         if (!teamOwnerId.equals(userKey)) {
             ProjectMemberRelation adminRelation = ProjectMemberRelation.builder()
                     .projectKey(Math.toIntExact(project.getProjectKey()))
@@ -129,7 +130,7 @@ public class ProjectService {
                 .orElseThrow(() -> new GeneralException(ErrorStatus.TEAM_NOT_FOUND));
 
         // 사용자가 해당 팀의 멤버인지 확인
-        if (userTeamRelationRepository.existsByUserKeyAndTeamKey(userKey, teamKey)) {
+        if (!userTeamRelationRepository.existsByUser_UserKeyAndTeam_TeamKey(userKey, teamKey)) {
             throw new GeneralException(ErrorStatus.TEAM_FORBIDDEN);
         }
 
