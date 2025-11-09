@@ -13,7 +13,7 @@ import ZoomOut from './rightsidebar/ZoomOut';
 const RightSideBar: React.FC = () => {
   const [isMiniMapOpen, setIsMiniMapOpen] = useState(true);
   const [activePanel, setActivePanel] = useState<
-    'history' | 'comments' | 'ai' | null
+    'snapshot' | 'history' | 'comments' | 'ai' | null
   >(null);
   const [activeModalCount, setActiveModalCount] = useState(0);
 
@@ -26,13 +26,20 @@ const RightSideBar: React.FC = () => {
 
   const isDimmed = activeModalCount > 0;
 
-  const togglePanel = (panel: 'history' | 'comments' | 'ai') => {
+  const togglePanel = (
+    panel: 'snapshot' | 'history' | 'comments' | 'ai',
+  ) => {
     setActivePanel((prev) => (prev === panel ? null : panel));
   };
 
   return (
     <div className="w-12 bg-my-white border-l border-my-border flex flex-col items-center py-4 overflow-y-auto">
-      <SnapShot />
+      <SnapShot
+        isOpen={activePanel === 'snapshot'}
+        onToggle={() => togglePanel('snapshot')}
+        onClose={() => setActivePanel(null)}
+        dimmed={isDimmed}
+      />
       <Dto />
       <VersionSave onModalChange={handleModalChange} />
       <History
