@@ -448,6 +448,7 @@ const WorkspaceCanvas: React.FC = () => {
                 table={displayTable}
                 actions={tableActionButtons}
                 isSelected={selectedTableId === table.id}
+                isEditingDisabled={activeTool === 'hand'}
                 onSelect={(tableId) => setSelectedTableId(tableId)}
                 onUpdateName={updateTableName}
                 onUpdateIdentifier={updateTableIdentifier}
@@ -459,7 +460,8 @@ const WorkspaceCanvas: React.FC = () => {
                   void _bounds;
                   if (
                     activeTool !== 'multi-select' &&
-                    activeTool !== 'cursor'
+                    activeTool !== 'cursor' &&
+                    activeTool !== 'hand'
                   ) {
                     return;
                   }

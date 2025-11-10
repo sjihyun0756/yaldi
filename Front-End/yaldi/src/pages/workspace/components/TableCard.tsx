@@ -24,6 +24,7 @@ type TableCardProps = {
   isSelected: boolean;
   onSelect: (tableId: string) => void;
   actions: TableActionButton[];
+  isEditingDisabled?: boolean;
   onUpdateName: (tableId: string, name: string) => void;
   onUpdateIdentifier: (tableId: string, identifier: string) => void;
   onUpdateColumn: (
@@ -61,6 +62,7 @@ const TableCard: React.FC<TableCardProps> = ({
   isSelected,
   onSelect,
   actions,
+  isEditingDisabled = false,
   onUpdateName,
   onUpdateIdentifier,
   onUpdateColumn,
@@ -254,8 +256,12 @@ const TableCard: React.FC<TableCardProps> = ({
         <button
           key={key}
           type="button"
+          disabled={isEditingDisabled}
           onClick={(event) => {
             event.stopPropagation();
+            if (isEditingDisabled) {
+              return;
+            }
             if (key === 'change-color') {
               setIsPaletteOpen((prev) => !prev);
               return;
@@ -265,13 +271,15 @@ const TableCard: React.FC<TableCardProps> = ({
               onClick(table.id);
             }
           }}
-          className={`flex h-8 w-8 items-center justify-center rounded-md shadow ${bgClass}`}
+          className={`flex h-8 w-8 items-center justify-center rounded-md shadow ${bgClass} ${
+            isEditingDisabled ? 'cursor-not-allowed' : ''
+          }`}
           aria-label={label}
         >
           <Icon className="h-[20px] w-[20px]" />
         </button>
       )),
-    [actions, setIsPaletteOpen, table.id],
+    [actions, isEditingDisabled, setIsPaletteOpen, table.id],
   );
 
   const beginEditCell = useCallback(
@@ -286,18 +294,31 @@ const TableCard: React.FC<TableCardProps> = ({
         | 'defaultValue'
         | 'comment',
     ) => {
+      if (isEditingDisabled) {
+        return;
+      }
       setEditingCell({ columnId, field });
       setFocusedColumnId(columnId);
       const column = table.columns.find((item) => item.id === columnId);
       setCellValue(column ? (column[field] as string) : '');
     },
-    [table.columns],
+    [isEditingDisabled, table.columns],
   );
 
   const stopEditCell = useCallback(() => {
     setEditingCell(null);
     setCellValue('');
   }, []);
+
+  useEffect(() => {
+    if (!isEditingDisabled) {
+      return;
+    }
+    setIsEditingName(false);
+    setIsEditingIdentifier(false);
+    stopEditCell();
+    setIsPaletteOpen(false);
+  }, [isEditingDisabled, stopEditCell]);
 
   const handleColumnDragStart = useCallback(
     (event: React.MouseEvent<HTMLButtonElement>, columnId: string) => {
@@ -526,6 +547,9 @@ const TableCard: React.FC<TableCardProps> = ({
           <button
             type="button"
             onDoubleClick={() => {
+              if (isEditingDisabled) {
+                return;
+              }
               setIsEditingIdentifier(false);
               setIsEditingName(true);
             }}
@@ -550,6 +574,9 @@ const TableCard: React.FC<TableCardProps> = ({
             <button
               type="button"
               onDoubleClick={() => {
+                if (isEditingDisabled) {
+                  return;
+                }
                 setIsEditingName(false);
                 setIsEditingIdentifier(true);
               }}
@@ -660,12 +687,17 @@ const TableCard: React.FC<TableCardProps> = ({
                           onFocus={() => setFocusedColumnId(column.id)}
                           onClick={() => setFocusedColumnId(column.id)}
                           onDoubleClick={() => beginEditCell(column.id, field)}
-                          className="w-full text-left text-xs text-[#1c2a4a]"
+                          disabled={isEditingDisabled}
+                          className={`w-full text-left text-xs text-[#1c2a4a] ${
+                            isEditingDisabled ? 'cursor-not-allowed' : ''
+                          }`}
                         >
                           {column[field]}
                         </button>
                       )}
-                      {field === 'comment' && isRowFocused ? (
+                      {field === 'comment' &&
+                      isRowFocused &&
+                      !isEditingDisabled ? (
                         <button
                           type="button"
                           className="absolute right-[-32px] top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded bg-white shadow hover:bg-[#ffe5e5]"
