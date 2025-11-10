@@ -1,23 +1,23 @@
 import React, { useEffect, useRef, useState } from "react";
 
-import EditIcon from '../assets/icons/edit_icon.svg?react';
-import AddIcon from '../assets/icons/plus_icon.svg?react';
-import OwnerIcon from '../assets/icons/owner_icon.svg?react';
-import MailIcon from '../assets/icons/mail_icon.svg?react';
-import ProjectCard from "../components/common/ProjectCard";
+import EditIcon from '../../assets/icons/edit_icon.svg?react';
+import AddIcon from '../../assets/icons/plus_icon.svg?react';
+import OwnerIcon from '../../assets/icons/owner_icon.svg?react';
+import MailIcon from '../../assets/icons/mail_icon.svg?react';
+import ProjectCard from "../../components/common/ProjectCard";
 
-import { type Team, type TeamProject, type TeamMember, type ModalState, type Invitations, type PaginationInfo } from "../types/teams";
-import { type user } from "../types/auth"
+import { type Team, type TeamProject, type TeamMember, type ModalState, type Invitations, type PaginationInfo } from "../../types/teams";
+import { type user } from "../../types/auth"
 
-import InviteMember from "./teamModals/InviteMember";
-import DeleteProject from "./teamModals/DeleteProject";
-import CreateProject from "./teamModals/CreateProject";
-import EditTeam from "./teamModals/EditTeam";
-import RemoveMember from "./teamModals/RemoveMember";
-import TransferOwnership from "./teamModals/TransferOwnership";
-import MemberOption from "./teamModals/MemberOption";
-import InvitationOption from './teamModals/InvitationOption';
-import DeleteTeam from './teamModals/DeleteTeam';
+import InviteMember from "./InviteMember";
+import DeleteProject from "./DeleteProject";
+import CreateProject from "./CreateProject";
+import EditTeam from "./EditTeam";
+import RemoveMember from "./RemoveMember";
+import TransferOwnership from "./TransferOwnership";
+import MemberOption from "./MemberOption";
+import InvitationOption from './InvitationOption';
+import DeleteTeam from './DeleteTeam';
 import { useParams } from "react-router-dom";
 
 // import { useNavigate } from "react-router-dom";
