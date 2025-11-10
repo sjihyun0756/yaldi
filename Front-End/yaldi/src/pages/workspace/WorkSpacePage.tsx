@@ -4,6 +4,7 @@ import RightSideBar from './RightSideBar';
 import WorkspaceCanvas from './WorkspaceCanvas';
 import { WorkspaceProvider, useWorkspace } from './WorkSpace';
 import ImportModal from './components/ImportModal';
+import ExportModal from './components/ExportModal';
 
 const WorkspaceLayout: React.FC = () => {
   const { activeTool, setActiveTool } = useWorkspace();
@@ -12,7 +13,12 @@ const WorkspaceLayout: React.FC = () => {
     setActiveTool('cursor');
   }, [setActiveTool]);
 
+  const handleCloseExportModal = useCallback(() => {
+    setActiveTool('cursor');
+  }, [setActiveTool]);
+
   const isImportModalOpen = activeTool === 'import';
+  const isExportModalOpen = activeTool === 'export';
 
   return (
     <>
@@ -29,6 +35,10 @@ const WorkspaceLayout: React.FC = () => {
       <ImportModal
         isOpen={isImportModalOpen}
         onClose={handleCloseImportModal}
+      />
+      <ExportModal
+        isOpen={isExportModalOpen}
+        onClose={handleCloseExportModal}
       />
     </>
   );
