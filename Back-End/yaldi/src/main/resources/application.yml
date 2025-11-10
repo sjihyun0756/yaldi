@@ -136,6 +136,12 @@ aws:
       name: ${AWS_S3_BUCKET_NAME}
     region: ${AWS_S3_REGION:ap-northeast-2}
 
+# AI Server 설정
+ai:
+  server:
+    url: ${AI_SERVER_URL:http://localhost:8000}
+    timeout: 300000  # 5분
+
 logging:
   level:
     org.springframework.messaging: DEBUG
