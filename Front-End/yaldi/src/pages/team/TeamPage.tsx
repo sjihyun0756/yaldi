@@ -6,8 +6,9 @@ import OwnerIcon from '../../assets/icons/owner_icon.svg?react';
 import MailIcon from '../../assets/icons/mail_icon.svg?react';
 import ProjectCard from "../../components/common/ProjectCard";
 
-import { type Team, type TeamProject, type TeamMember, type ModalState, type Invitations, type PaginationInfo } from "../../types/teams";
+import type { Team, TeamProject, TeamMember, ModalState, Invitations } from "../../types/teams";
 import { type user } from "../../types/auth"
+import type { PaginationInfo } from "../../types/pagination";
 
 import InviteMember from "./InviteMember";
 import DeleteProject from "./DeleteProject";

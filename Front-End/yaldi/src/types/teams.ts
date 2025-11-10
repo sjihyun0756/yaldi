@@ -60,9 +60,9 @@ export interface CreateProjectData {
   thumbnail?: File;
 }
 
-export interface PaginationInfo {
-  currentPage: number;
-  size: number;
-  totalElements: number;
-  hasNext: boolean;
-}
+// export interface PaginationInfo {
+//   currentPage: number;
+//   size: number;
+//   totalElements: number;
+//   hasNext: boolean;
+// }

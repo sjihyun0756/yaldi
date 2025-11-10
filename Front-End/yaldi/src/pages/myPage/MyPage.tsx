@@ -6,7 +6,8 @@ import ProjectCard from "../../components/common/ProjectCard";
 import EditUserModal from "./EditUserModal";
 import CreateTeamModal from '../team/CreateTeamModal';
 import DeleteProjectModal from "../team/DeleteProject";
-import type { PaginationInfo, Team, TeamProject } from "../../types/teams";
+import type { Team, TeamProject } from "../../types/teams";
+import type { PaginationInfo } from "../../types/pagination";
 import type { user } from "../../types/auth";
 import { useNavigate } from "react-router-dom";
 
