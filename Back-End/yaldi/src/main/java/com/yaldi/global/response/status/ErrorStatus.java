@@ -167,6 +167,7 @@ public enum ErrorStatus {
     MOCK_DATA_GENERATION_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "MOCK5101", "Mock 데이터 생성에 실패했습니다."),
     MOCK_DATA_INVALID_ROW_COUNT(HttpStatus.BAD_REQUEST, "MOCK5102", "rowCount는 1-10000 사이여야 합니다."),
     MOCK_DATA_EMPTY_SCHEMA(HttpStatus.BAD_REQUEST, "MOCK5103", "스키마에 테이블이 없습니다."),
+    VERSION_MOCK_DATA_MISMATCH(HttpStatus.BAD_REQUEST, "MOCK5104", "Mock 데이터가 해당 버전에 속하지 않습니다."),
 
     /*
     =========================================================================
@@ -197,7 +198,23 @@ public enum ErrorStatus {
     LOCK_ABSENT(HttpStatus.BAD_REQUEST ,"LOCK5400", "해당 테이블에 대한 락이 없습니다."),
     LOCK_ALREADY_EXIST(HttpStatus.BAD_REQUEST ,"LOCK5401", "이미 테이블에 대한 락이 존재합니다."),
     UNMATCH_WITH_LOCK_OWNER(HttpStatus.UNAUTHORIZED ,"LOCK5402", "락 소유주가 아닙니다."),
-    FAIL_TO_UNLOCK(HttpStatus.BAD_REQUEST,"LOCK5403", "락 해제에 실패했습니다.");
+    FAIL_TO_UNLOCK(HttpStatus.BAD_REQUEST,"LOCK5403", "락 해제에 실패했습니다."),
+
+    /*
+    =========================================================================
+    Async Job (5450번대)
+    =========================================================================
+    */
+    JOB_NOT_FOUND(HttpStatus.NOT_FOUND, "JOB5450", "작업을 찾을 수 없습니다."),
+
+    /*
+    =========================================================================
+    S3 (5500번대)
+    =========================================================================
+    */
+    S3_UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "S3_5500", "파일 업로드에 실패했습니다."),
+    S3_PRESIGNED_URL_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "S3_5501", "다운로드 URL 생성에 실패했습니다."),
+    S3_INVALID_URL(HttpStatus.BAD_REQUEST, "S3_5502", "잘못된 S3 URL 형식입니다.");
 
     private final HttpStatus httpStatus;
     private final String code;
