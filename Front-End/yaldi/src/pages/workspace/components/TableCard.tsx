@@ -75,6 +75,7 @@ const TableCard: React.FC<TableCardProps> = ({
       | 'comment';
   } | null>(null);
   const [cellValue, setCellValue] = useState('');
+  const [focusedColumnId, setFocusedColumnId] = useState<string | null>(null);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
@@ -154,6 +155,12 @@ const TableCard: React.FC<TableCardProps> = ({
       document.removeEventListener('click', handleDocumentClick);
     };
   }, [isPaletteOpen]);
+
+  useEffect(() => {
+    if (!isSelected) {
+      setFocusedColumnId(null);
+    }
+  }, [isSelected]);
 
   const handleSelect = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
@@ -249,6 +256,7 @@ const TableCard: React.FC<TableCardProps> = ({
         | 'comment',
     ) => {
       setEditingCell({ columnId, field });
+      setFocusedColumnId(columnId);
       const column = table.columns.find((item) => item.id === columnId);
       setCellValue(column ? (column[field] as string) : '');
     },
@@ -428,49 +436,63 @@ const TableCard: React.FC<TableCardProps> = ({
           </colgroup>
           <thead className="bg-[#eef3ff] text-[11px] font-semibold uppercase tracking-wide" />
           <tbody>
-            {table.columns.map((column) => (
-              <tr key={column.id} className="bg-white">
-                <td className={`${cellBorderClass} px-1 py-2 text-center`}>
-                  {column.isKey ? (
-                    <PkIcon className="mx-auto h-5 w-5 text-[#d97706]" />
-                  ) : null}
-                </td>
-                {(
-                  [
-                    'logicalName',
-                    'physicalName',
-                    'domain',
-                    'dataType',
-                    'allowNull',
-                    'defaultValue',
-                    'comment',
-                  ] as const
-                ).map((field) => (
-                  <td key={field} className={`${cellBorderClass} px-3 py-2`}>
-                    {editingCell &&
-                    editingCell.columnId === column.id &&
-                    editingCell.field === field ? (
-                      <input
-                        ref={cellInputRef}
-                        value={cellValue}
-                        onChange={(event) => setCellValue(event.target.value)}
-                        onBlur={handleCellConfirm}
-                        onKeyDown={handleCellKeyDown}
-                        className="w-full rounded border border-[#A5B5E0] bg-white px-2 py-1 text-xs text-[#1c2a4a] outline-none focus:border-blue focus:ring-1 focus:ring-blue"
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        onDoubleClick={() => beginEditCell(column.id, field)}
-                        className="w-full text-left text-xs text-[#1c2a4a]"
-                      >
-                        {column[field]}
-                      </button>
-                    )}
+            {table.columns.map((column) => {
+              const isRowFocused =
+                focusedColumnId === column.id ||
+                editingCell?.columnId === column.id;
+              return (
+                <tr
+                  key={column.id}
+                  onMouseDown={() => setFocusedColumnId(column.id)}
+                  className={`transition-colors ${
+                    isRowFocused ? 'bg-[#f0f6ff]' : 'bg-white'
+                  }`}
+                >
+                  <td className={`${cellBorderClass} px-1 py-2 text-center`}>
+                    {column.isKey ? (
+                      <PkIcon className="mx-auto h-5 w-5 text-[#d97706]" />
+                    ) : null}
                   </td>
-                ))}
-              </tr>
-            ))}
+                  {(
+                    [
+                      'logicalName',
+                      'physicalName',
+                      'domain',
+                      'dataType',
+                      'allowNull',
+                      'defaultValue',
+                      'comment',
+                    ] as const
+                  ).map((field) => (
+                    <td key={field} className={`${cellBorderClass} px-3 py-2`}>
+                      {editingCell &&
+                      editingCell.columnId === column.id &&
+                      editingCell.field === field ? (
+                        <input
+                          ref={cellInputRef}
+                          value={cellValue}
+                          onChange={(event) => setCellValue(event.target.value)}
+                          onBlur={handleCellConfirm}
+                          onKeyDown={handleCellKeyDown}
+                          onFocus={() => setFocusedColumnId(column.id)}
+                          className="w-full rounded border border-[#A5B5E0] bg-white px-2 py-1 text-xs text-[#1c2a4a] outline-none focus:border-blue focus:ring-1 focus:ring-blue"
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          onFocus={() => setFocusedColumnId(column.id)}
+                          onClick={() => setFocusedColumnId(column.id)}
+                          onDoubleClick={() => beginEditCell(column.id, field)}
+                          className="w-full text-left text-xs text-[#1c2a4a]"
+                        >
+                          {column[field]}
+                        </button>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

@@ -148,7 +148,7 @@ const DataModelListPage: React.FC = () => {
             name="filterConditionSelect" id="filterConditionSelect"
             onChange={(e) => setFilterCondition(e.target.value)}
             disabled={dataModelList.length === 0}
-            >
+          >
             {/* value 값은 임의로 적음. */}
             <option value="all">전체</option>
             <option value="entity">Entity</option>
@@ -160,7 +160,16 @@ const DataModelListPage: React.FC = () => {
 
       {/* 목록 */}
       <div className="w-full border border-my-border rounded-2xl p-1">
-        <table className="w-full border-separate border-spacing-y-0.5">
+        <table className="w-full border-separate border-spacing-y-0.5 table-fixed">
+          <colgroup>
+            <col style={{ width: '10%' }} />  {/* 타입 */}
+            <col style={{ width: '15%' }} />  {/* 이름 */}
+            <col style={{ width: '35%' }} />  {/* 설명 */}
+            <col style={{ width: '20%' }} />  {/* 관련 엔티티 */}
+            <col style={{ width: '20%' }} />  {/* 생성일 */}
+          </colgroup>
+
+
           <thead className="text-md fond-semibold ">
             <tr>
               <th className="p-3 text-left border-b border-my-border" scope="col">타입</th>
@@ -179,11 +188,11 @@ const DataModelListPage: React.FC = () => {
             ) : (
               dataModelList.map((item) => (
                 <tr onClick={() => handleItemClick(item.dataModelKey)} key={item.dataModelKey} className="hover:bg-light-blue cursor-pointer">
-                  <td className="p-3 text-left rounded-l-xl">{item.type}</td>
-                  <td className="p-3 text-left">{item.name}</td>
-                  <td className="p-3 text-left">{item.description}</td>
-                  <td className="p-3 text-left">{item.relatedEntities.join(", ")}</td>
-                  <td className="p-3 text-left rounded-r-xl">{item.createAt.toLocaleDateString()}</td>
+                  <td className="p-3 text-left rounded-l-xl truncate">{item.type}</td>
+                  <td className="p-3 text-left truncate">{item.name}</td>
+                  <td className="p-3 text-left truncate">{item.description}</td>
+                  <td className="p-3 text-left truncate">{item.relatedEntities.join(", ")}</td>
+                  <td className="p-3 text-left rounded-r-xl truncate">{item.createAt.toLocaleDateString()}</td>
                 </tr>
               )
               ))}
