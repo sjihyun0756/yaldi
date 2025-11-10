@@ -123,7 +123,7 @@ const DataModelDetailPage: React.FC = () => {
     // 삭제 요청
     console.log(`[데이터 모델 삭제 요청] 데이터 모델 키: ${dataModelKey}`);
     // 목록 페이지로 이동
-    navigate(-1);
+    navigate(`/project/${projectKey}/data-model`, {replace: true});
   }
 
   const handleClickDelete = () => {
@@ -154,7 +154,7 @@ const DataModelDetailPage: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col w-10/12  max-w-[1187.5px] justify-self-center justify-center content-center items-center py-7 gap-6 text-my-black">
+    <div className="flex flex-col w-10/12  max-w-[1187.5px] justify-self-center justify-center content-center items-center py-7 gap-10 text-my-black">
 
       {/* 모달들 */}
       <DataModelEditModal
@@ -186,32 +186,23 @@ const DataModelDetailPage: React.FC = () => {
             <EditIcon />
           </button>
         </div>
-        <div className="text-sm text-gray-700">최종 수정일시: {dataModel?.updatedAt?.toLocaleString()}</div>
+        <div className="text-sm text-gray-500">최종 수정일시: {dataModel?.updatedAt?.toLocaleString()}</div>
       </div>
 
       {/* 목록 */}
       {/* 설명 부분 */}
       <div className="w-full flex flex-col gap-1">
-        <div className="w-full border-b border-my-border text-lg font-bold ">
+        <div className="w-full border-b border-my-border text-xl font-bold  py-2">
           설명
         </div>
         <div className="w-full py-4 text-my-black text-md">
           {dataModel ? dataModel.description : "데이터 모델 설명"}
         </div>
       </div>
-      {/* 버전 부분 */}
-      {/* <div className="w-full flex flex-col gap-1">
-        <div className="w-full border-b border-my-border text-lg font-bold ">
-          버전
-        </div>
-        <div className="w-full py-4 text-my-black text-md">
-          {dataModel ? dataModel.sourceVersion : "데이터 모델 버전"}
-        </div>
-      </div> */}
 
       {/* 코드 부분 */}
       <div className="w-full flex flex-col gap-3">
-        <div className="w-full border-b border-my-border text-lg font-bold ">
+        <div className="w-full border-b border-my-border text-xl font-bold  py-2">
           복사하기
         </div>
         {/* 타입 고르는 버튼 부분 */}
