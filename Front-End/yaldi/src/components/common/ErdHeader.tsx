@@ -65,11 +65,11 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
     }
 
     if (mode === 'ver') {
-      navigate('/version');
+      navigate(`/project/${projectKey}/version`);
       return;
     }
 
-    navigate('/workspace');
+    navigate(`/project/${projectKey}/workspace`);
   };
 
   const handleProjectNameEdit = () => {
