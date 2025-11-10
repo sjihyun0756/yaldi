@@ -57,10 +57,11 @@ public class CookieUtil {
     public static void addCookie(HttpServletResponse response, String name, String value, int maxAge, String path, String priority) {
         ResponseCookie cookie = ResponseCookie.from(name, value)
                 .path(path)
-                .httpOnly(true)  // XSS 방어
+                .httpOnly(true)      // XSS 방어
                 .maxAge(maxAge)
-                .secure(secureEnabled)  // HTTPS에서만 전송 (환경변수로 제어)
-                .sameSite("Lax")  // CSRF 방어
+                .secure(true)        // HTTPS 환경
+                .sameSite("None")    // 크로스 사이트 허용
+                .domain(".yaldi.kr")   // 서브도메인 공유
                 .build();
 
         // Priority 속성 추가 (Set-Cookie 헤더에 직접 추가)
