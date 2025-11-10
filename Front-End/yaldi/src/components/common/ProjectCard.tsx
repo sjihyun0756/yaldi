@@ -80,7 +80,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         {/* 프로젝트 마지막 수정일시 */}
         <div className="self-stretch flex justify-between items-center text-sm text-gray-500">
           <div className="font-normal">마지막 수정일</div>
-          <div className="font-medium">{updatedAt.getFullYear()}/{updatedAt.getMonth()}/{updatedAt.getDay()}</div>
+          {/* <div className="font-medium">{updatedAt.getFullYear()}/{updatedAt.getMonth()}/{updatedAt.getDay()}</div> */}
+          <div className="font-medium">{updatedAt.toLocaleDateString()}</div>
         </div>
       </div>
 

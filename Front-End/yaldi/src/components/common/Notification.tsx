@@ -102,7 +102,7 @@ type NotificationCode =
   | 'TEAM_MEMBER_REMOVED'
   | 'UNKNOWN';
 
-interface NotificationItem {
+export interface NotificationItem {
   id: string; // 각 알림 항목의 고유 ID
   type: NotificationCode; // 알림의 종류를 나타내는 코드
   content: string; // 알림 본문 내용

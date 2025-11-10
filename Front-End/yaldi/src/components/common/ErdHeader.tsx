@@ -15,9 +15,18 @@ import InputBox from './InputBox';
 
 // 모든 표준 HTML div 속성을 상속받도록 정의
 interface ErdHeaderProps extends React.ComponentPropsWithoutRef<'div'> {
+<<<<<<< HEAD
   // 알림 창의 열림/닫힘 상태를 토글하는 함수 (상위 컴포넌트에서 제어, optional)
   onToggleNotifications?: () => void;
   hasUnreadNotifications?: boolean;
+=======
+  // 페이지 이동 함수 (타겟 페이지를 인자로 받음)
+  onNavigate: (target: '/' | '/mypage' | '/login') => void;
+  // 알림 창의 열림/닫힘 상태를 토글하는 함수 (상위 컴포넌트에서 제어)
+  onToggleNotifications: () => void;
+  onLogout: () => void; // 로그아웃 전용 함수 추가
+  hasUnreadNotifications: boolean;
+>>>>>>> 2398dbe981bbc36ebb17e2269d1a3e27300b4521
 }
 
 const ErdHeader: React.FC<ErdHeaderProps> = ({
@@ -258,7 +267,11 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
 
             {/* 마이 페이지 버튼 */}
             <button
+<<<<<<< HEAD
               onClick={handleNavigateToMyPage}
+=======
+              onClick={() => onNavigate('/mypage')}
+>>>>>>> 2398dbe981bbc36ebb17e2269d1a3e27300b4521
               className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
               aria-label="마이 페이지"
             >
