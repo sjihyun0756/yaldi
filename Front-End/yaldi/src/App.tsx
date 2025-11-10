@@ -22,8 +22,8 @@ import MainHeader from './components/common/MainHeader';
 import Notification from './components/common/Notification';
 import { type NotificationItem } from './components/common/Notification';
 import ErdHeader from './components/common/ErdHeader';
-import DataModelListPage from './pages/datamodel/DataModelListPage';
 import DataModelDetailPage from './pages/datamodel/DataModelDetailPage';
+import DataModelListPage from './pages/datamodel/DataModelListPage';
 import VersionListPage from './pages/version/VersionListPage';
 import VersionDetailPage from './pages/version/VersionDetailPage';
 
