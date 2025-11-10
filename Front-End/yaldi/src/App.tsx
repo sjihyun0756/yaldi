@@ -1,30 +1,63 @@
-import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { BrowserRouter, Routes, Route, Outlet, useNavigate } from 'react-router-dom';
+import React, {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Outlet,
+  useNavigate,
+} from 'react-router-dom';
 import Login from './pages/login/Login';
 import SignUp from './pages/login/SignUp';
 import LandingPage from './pages/landing/LandingPage';
 import MyPage from './pages/myPage/MyPage';
 import TeamPage from './pages/team/TeamPage';
+import WorkSpacePage from './pages/workspace/WorkSpacePage';
 import MainHeader from './components/common/MainHeader';
 import Notification from './components/common/Notification';
 import { type NotificationItem } from './components/common/Notification';
 import ErdHeader from './components/common/ErdHeader';
 import DataModelListPage from './pages/datamodel/DataModelListPage';
 import DataModelDetailPage from './pages/datamodel/DataModelDetailPage';
+import VersionListPage from './pages/version/VersionListPage';
+import VersionDetailPage from './pages/version/VersionDetailPage';
 
+const dummyNotifications: NotificationItem[] = [
+  {
+    id: 'noti-101',
+    type: 'TEAM_INVITE',
+    content: '박수진',
+    readAt: undefined,
+  },
+  {
+    id: 'noti-102',
+    type: 'PROJECT_OWNER_CHANGED',
+    content: '공통PJT, 이지은',
+    readAt: '2025-11-06T14:30:00Z',
+  },
+  {
+    id: 'noti-103',
+    type: 'VERSION_UPDATED',
+    content: '특화프로젝트',
+    readAt: undefined,
+  },
+  {
+    id: 'noti-104',
+    type: 'PROJECT_ADD_MEMBER',
+    content: '개인프로젝트',
+    readAt: undefined,
+  },
+];
 
 // 💡 최상위 라우팅 로직을 포함하는 메인 컴포넌트
 const RootAppContent: React.FC = () => {
   // 1. 이제 useNavigate()는 BrowserRouter 컨텍스트 내에서 호출됩니다.
   const navigate = useNavigate();
-
-  // // 임시 더미 알림 데이터
-  const dummyNotifications: NotificationItem[] = [
-    { id: 'noti-101', type: 'TEAM_INVITE', content: '박수진', readAt: undefined },
-    { id: 'noti-102', type: 'PROJECT_OWNER_CHANGED', content: '공통PJT, 이지은', readAt: '2025-11-06T14:30:00Z' },
-    { id: 'noti-103', type: 'VERSION_UPDATED', content: '특화프로젝트', readAt: undefined },
-    { id: 'noti-104', type: 'PROJECT_ADD_MEMBER', content: '개인프로젝트', readAt: undefined },
-  ];
 
   // // const [notifications, setNotifications] = useState<NotificationItem[]>(dummyNotifications);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
@@ -33,12 +66,18 @@ const RootAppContent: React.FC = () => {
   // const [isAuthenticated, setIsAuthenticated] = useState(true);
 
   // // hasUnreadNotifications는 useMemo로 계산 (필요한 경우)
-  const hasUnreadNotifications = useMemo(() => dummyNotifications.some(n => !n.readAt), [dummyNotifications]);
-
+  const hasUnreadNotifications = useMemo(
+    () => dummyNotifications.some((n) => !n.readAt),
+    [],
+  );
 
   useEffect(() => {
-    const onDragStart = (e: DragEvent) => { e.preventDefault(); };
-    const onDrop = (e: DragEvent) => { e.preventDefault(); };
+    const onDragStart = (e: DragEvent) => {
+      e.preventDefault();
+    };
+    const onDrop = (e: DragEvent) => {
+      e.preventDefault();
+    };
 
     window.addEventListener('dragstart', onDragStart);
     window.addEventListener('drop', onDrop);
@@ -50,16 +89,19 @@ const RootAppContent: React.FC = () => {
   }, []);
 
   // // 페이지 이동 함수 (타겟 경로를 문자열로 받음)
-  const handleNavigate = useCallback((target: string) => {
-    // 검색어 초기화 로직 (다른 페이지로 이동 시)
-    setIsNotificationOpen(false); // 페이지 이동 시 알림창 닫기
+  const handleNavigate = useCallback(
+    (target: string) => {
+      // 검색어 초기화 로직 (다른 페이지로 이동 시)
+      setIsNotificationOpen(false); // 페이지 이동 시 알림창 닫기
 
-  //   // 라우팅 실행
-    navigate(target);
-  }, [navigate]);
+      //   // 라우팅 실행
+      navigate(target);
+    },
+    [navigate],
+  );
 
   const handleToggleNotifications = useCallback(() => {
-    setIsNotificationOpen(prev => !prev);
+    setIsNotificationOpen((prev) => !prev);
     // 알림창 열림/닫힘 시 상태 업데이트 로직이 필요하면 여기에 추가
   }, []);
 
@@ -68,7 +110,6 @@ const RootAppContent: React.FC = () => {
     handleNavigate('/login');
     console.log('로그아웃 로직 실행');
   }, [handleNavigate]);
-
 
   // // 알림 클릭 핸들러 (Notification 컴포넌트에 전달)
   const handleNotificationClick = useCallback((id: string) => {
@@ -86,7 +127,7 @@ const RootAppContent: React.FC = () => {
     // };
 
     return (
-      <div className='flex flex-col min-h-screen'>
+      <div className="flex flex-col min-h-screen">
         <MainHeader
         // {...commonProps}
         // isAuthenticated={isAuthenticated}
@@ -98,7 +139,7 @@ const RootAppContent: React.FC = () => {
           notifications={dummyNotifications}
           onNotificationClick={handleNotificationClick}
         /> */}
-        <div className='flex-1'>
+        <div className="flex-1">
           <Outlet />
         </div>
       </div>
@@ -111,15 +152,15 @@ const RootAppContent: React.FC = () => {
       onLogout: handleLogout,
       onToggleNotifications: handleToggleNotifications,
       onNavigate: handleNavigate,
-      hasUnreadNotifications: hasUnreadNotifications
+      hasUnreadNotifications: hasUnreadNotifications,
     };
 
     return (
-      <div className='flex flex-col min-h-screen'>
+      <div className="flex flex-col min-h-screen">
         <ErdHeader
           {...commonProps}
-        // isAuthenticated={isAuthenticated} 
-        // onLogin={handleLogin} 
+          // isAuthenticated={isAuthenticated}
+          // onLogin={handleLogin}
         />
         <Notification
           isOpen={isNotificationOpen}
@@ -127,13 +168,12 @@ const RootAppContent: React.FC = () => {
           notifications={dummyNotifications}
           onNotificationClick={handleNotificationClick}
         />
-        <div className='flex-1'>
+        <div className="flex-1">
           <Outlet />
         </div>
       </div>
     );
   };
-
 
   return (
     // 2. createBrowserRouter 대신 <Routes>를 사용합니다.
@@ -152,15 +192,40 @@ const RootAppContent: React.FC = () => {
 
       {/* 5. ErdHeader를 사용하는 특수 경로 그룹 (예: 캔버스 편집기) */}
       <Route element={<LayoutWithErdHeader />}>
-      <Route path="/project/:projectKey/data-model" element={<DataModelListPage />} />
-      <Route path="/project/:projectKey/data-model/:dataModelKey" element={<DataModelDetailPage />} />
+        <Route
+          path="/project/:projectKey/data-model"
+          element={<DataModelListPage />}
+        />
+        <Route
+          path="/project/:projectKey/data-model/:dataModelKey"
+          element={<DataModelDetailPage />}
+        />
+        <Route
+          path="/project/:projectKey/workspace"
+          element={<WorkSpacePage />}
+        />
+        <Route
+          path="/project/:projectKey/version"
+          element={<VersionListPage />}
+        />
+        <Route
+          path="/project/:projectKey/version/:versionKey"
+          element={<VersionDetailPage />}
+        />
+        <Route
+          path="/project/:projectKey/data-model"
+          element={<DataModelListPage />}
+        />
+        <Route
+          path="/project/:projectKey/data-model/:dataModelKey"
+          element={<DataModelDetailPage />}
+        />
       </Route>
 
       {/* { path: "*", element: <NotFoundPage /> }, */}
     </Routes>
   );
 };
-
 
 // 3. 최상위 App 컴포넌트는 BrowserRouter만 제공합니다.
 const App: React.FC = () => (
@@ -259,8 +324,6 @@ export default App;
 //     console.log(term, '검색하는 로직.');
 //   };
 
-
-
 //   const LayoutWithMainHeader = () => {
 
 //     return (
@@ -297,7 +360,6 @@ export default App;
 //     );
 //   };
 
-
 //   const router = createBrowserRouter([
 //     {
 //       element: <LayoutWithMainHeader />,
@@ -316,14 +378,11 @@ export default App;
 
 //   ]);
 
-
-
 //   return (
 //     <>
 //       <Suspense>
 //         <RouterProvider router={router} />
 //       </Suspense>
-
 
 //     </>
 //     // <BrowserRouter>

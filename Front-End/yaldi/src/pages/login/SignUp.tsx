@@ -9,18 +9,29 @@ const SignUp: React.FC = () => {
   const [nickname, setNickname] = useState('');
   const [email, setEmail] = useState('yaldi@example.com');
   const [isNicknameDuplicate, setIsNicknameDuplicate] = useState(false);
+  const [isNicknameTooLong, setIsNicknameTooLong] = useState(false);
   const [isEmailDuplicateModalOpen, setIsEmailDuplicateModalOpen] =
+    useState(false);
+  const [isNicknameEmptyModalOpen, setIsNicknameEmptyModalOpen] =
     useState(false);
 
   const handleNicknameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
+
+    // 길이 체크 - 10자 초과 시 입력 제한
+    if (value.length > 10) {
+      setIsNicknameTooLong(true);
+      setIsNicknameDuplicate(false);
+      return; // 10자 초과 입력 방지
+    }
+
     setNickname(value);
-    setIsNicknameDuplicate(false);
+    setIsNicknameTooLong(false);
   };
 
   // 닉네임 중복 체크 (디바운싱 적용)
   useEffect(() => {
-    if (!nickname.trim()) {
+    if (!nickname.trim() || nickname.length > 10) {
       setIsNicknameDuplicate(false);
       return;
     }
@@ -56,7 +67,13 @@ const SignUp: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (isNicknameDuplicate) {
+    // 닉네임이 비어있는지 확인
+    if (!nickname.trim()) {
+      setIsNicknameEmptyModalOpen(true);
+      return;
+    }
+
+    if (isNicknameDuplicate || isNicknameTooLong) {
       return;
     }
 
@@ -101,7 +118,7 @@ const SignUp: React.FC = () => {
   return (
     <>
       {/* SignUp 페이지 전용 블러 강화 스타일 */}
-      {isEmailDuplicateModalOpen && (
+      {(isEmailDuplicateModalOpen || isNicknameEmptyModalOpen) && (
         <style>{`
           div.fixed.inset-0.z-50.flex.items-center.justify-center {
             backdrop-filter: blur(12px) !important;
@@ -143,9 +160,8 @@ const SignUp: React.FC = () => {
                   value={nickname}
                   onChange={handleNicknameChange}
                   placeholder="닉네임을 입력해주세요."
-                  maxLength={10}
                   className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-1 transition-all duration-200 text-my-black placeholder:text-my-border ${
-                    isNicknameDuplicate
+                    isNicknameDuplicate || isNicknameTooLong
                       ? 'border-blue focus:border-blue focus:ring-blue'
                       : 'border-my-border focus:border-blue focus:ring-blue'
                   }`}
@@ -153,6 +169,11 @@ const SignUp: React.FC = () => {
                 {isNicknameDuplicate && (
                   <div className="text-sm text-my-black">
                     <span className="text-blue">*</span> 중복된 닉네임입니다.
+                  </div>
+                )}
+                {isNicknameTooLong && (
+                  <div className="text-sm text-my-black">
+                    <span className="text-blue">*</span> 최대 10글자입니다.
                   </div>
                 )}
               </div>
@@ -201,6 +222,25 @@ const SignUp: React.FC = () => {
             </p>
             <button
               onClick={handleModalConfirm}
+              className="px-8 py-3 bg-blue text-my-white rounded-lg font-semibold hover:bg-opacity-90 transition-all duration-200"
+            >
+              확인
+            </button>
+          </div>
+        </ModalSmall>
+
+        {/* 닉네임 미입력 모달 */}
+        <ModalSmall
+          isOpen={isNicknameEmptyModalOpen}
+          onClose={() => setIsNicknameEmptyModalOpen(false)}
+          title="입력 오류"
+        >
+          <div className="flex flex-col items-center gap-6 py-4">
+            <p className="text-my-black text-center">
+              닉네임을 입력해주세요.
+            </p>
+            <button
+              onClick={() => setIsNicknameEmptyModalOpen(false)}
               className="px-8 py-3 bg-blue text-my-white rounded-lg font-semibold hover:bg-opacity-90 transition-all duration-200"
             >
               확인
