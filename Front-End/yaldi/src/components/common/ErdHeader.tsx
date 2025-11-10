@@ -1,9 +1,8 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useMemo } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import YaldiLogo from '../../assets/images/yaldi-logo.svg?react';
 import EditIcon from '../../assets/icons/edit_icon.svg?react';
 import CheckIcon from '../../assets/icons/check_icon.svg?react';
-import SettingIcon from '../../assets/icons/setting_icon.svg?react';
 import NotificationIcon from '../../assets/icons/notification_icon.svg?react';
 import MyPageIcon from '../../assets/icons/my_page_icon.svg?react';
 import LogoutIcon from '../../assets/icons/logout_icon.svg?react';
@@ -15,37 +14,41 @@ import InputBox from './InputBox';
 
 // 모든 표준 HTML div 속성을 상속받도록 정의
 interface ErdHeaderProps extends React.ComponentPropsWithoutRef<'div'> {
-<<<<<<< HEAD
-  // 알림 창의 열림/닫힘 상태를 토글하는 함수 (상위 컴포넌트에서 제어, optional)
-  onToggleNotifications?: () => void;
-  hasUnreadNotifications?: boolean;
-=======
   // 페이지 이동 함수 (타겟 페이지를 인자로 받음)
-  onNavigate: (target: '/' | '/mypage' | '/login') => void;
+  onNavigate?: (target: '/' | '/mypage' | '/login') => void;
   // 알림 창의 열림/닫힘 상태를 토글하는 함수 (상위 컴포넌트에서 제어)
   onToggleNotifications: () => void;
-  onLogout: () => void; // 로그아웃 전용 함수 추가
+  onLogout?: () => void; // 로그아웃 전용 함수 추가
   hasUnreadNotifications: boolean;
->>>>>>> 2398dbe981bbc36ebb17e2269d1a3e27300b4521
+  onModeChange?: (mode: 'ver' | 'erd' | 'datamodel') => void;
+  projectKey?: string;
 }
 
 const ErdHeader: React.FC<ErdHeaderProps> = ({
+  onNavigate = () => {},
   onToggleNotifications,
-  hasUnreadNotifications = false,
+  onLogout = () => {},
+  hasUnreadNotifications,
+  onModeChange,
+  projectKey: projectKeyProp,
   className = '',
   ...rest
 }) => {
-  const navigate = useNavigate();
   const {
     currentMode,
     projectName,
     collaborators,
     setCurrentMode,
     setProjectName,
-    logout,
   } = useAuthStore();
   const [isEditingProjectName, setIsEditingProjectName] = useState(false);
   const [editedProjectName, setEditedProjectName] = useState(projectName);
+  const navigate = useNavigate();
+  const params = useParams<{ projectKey?: string }>();
+  const projectKey = useMemo(
+    () => projectKeyProp ?? params.projectKey ?? '1',
+    [projectKeyProp, params.projectKey],
+  );
 
   // projectName이 변경될 때 editedProjectName 동기화
   useEffect(() => {
@@ -54,36 +57,19 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
 
   const handleModeChange = (mode: 'ver' | 'erd' | 'datamodel') => {
     setCurrentMode(mode);
-    // 모드에 따라 해당 페이지로 이동
+    onModeChange?.(mode);
+
     if (mode === 'datamodel') {
-      navigate('/datamodel');
-    } else if (mode === 'erd') {
-      navigate('/workspace');
-    } else if (mode === 'ver') {
+      navigate(`/project/${projectKey}/data-model`);
+      return;
+    }
+
+    if (mode === 'ver') {
       navigate('/version');
+      return;
     }
-  };
 
-  const handleNavigateToMain = () => {
-    navigate('/');
-  };
-
-  const handleNavigateToMyPage = () => {
-    navigate('/mypage');
-  };
-
-  const handleLogout = () => {
-    logout();
-    navigate('/');
-  };
-
-  const handleToggleNotificationsClick = () => {
-    if (onToggleNotifications) {
-      onToggleNotifications();
-    } else {
-      // 기본 동작: 콘솔 로그 (나중에 알림 모달 구현 시 수정 가능)
-      console.log('알림 버튼 클릭');
-    }
+    navigate('/workspace');
   };
 
   const handleProjectNameEdit = () => {
@@ -131,6 +117,7 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
   };
 
   return (
+    // Tailwind 클래스 정리: sticky를 사용하여 헤더 고정 가능
     <div
       className={`sticky top-0 z-40 self-stretch h-[70px] min-w-96 px-6 flex items-center justify-center bg-my-white border-b border-my-border ${className}`}
       {...rest}
@@ -138,13 +125,9 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
       <div className="flex w-full max-w-[1392px] justify-between">
         {/* 왼쪽: 로고, 프로젝트 제목, 편집 버튼, 네비게이션 버튼 */}
         <div className="flex items-center gap-3">
-          <button
-            onClick={handleNavigateToMain}
-            className="flex items-center focus:outline-none transition-opacity hover:opacity-70"
-            aria-label="메인 페이지"
-          >
+          <div className="flex items-center">
             <YaldiLogo className="w-24 h-12" />
-          </button>
+          </div>
           <div className="flex items-center gap-2">
             {isEditingProjectName ? (
               <InputBox
@@ -239,21 +222,9 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
 
           {/* 2. 오른쪽 버튼 그룹 */}
           <div className="inline-flex justify-center items-center gap-4">
-            {/* 설정 버튼 */}
+            {/* 알림 버튼: 상위 컴포넌트의 토글 함수 호출 */}
             <button
-              onClick={() => {
-                console.log('설정 버튼 클릭');
-                // TODO: 설정 모달 열기 로직 구현
-              }}
-              className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
-              aria-label="설정"
-            >
-              <SettingIcon className="w-6 h-6 fill-current" />
-            </button>
-
-            {/* 알림 버튼 */}
-            <button
-              onClick={handleToggleNotificationsClick}
+              onClick={onToggleNotifications}
               className="relative p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
               aria-label="알림 확인"
             >
@@ -267,11 +238,7 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
 
             {/* 마이 페이지 버튼 */}
             <button
-<<<<<<< HEAD
-              onClick={handleNavigateToMyPage}
-=======
               onClick={() => onNavigate('/mypage')}
->>>>>>> 2398dbe981bbc36ebb17e2269d1a3e27300b4521
               className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
               aria-label="마이 페이지"
             >
@@ -280,7 +247,7 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
 
             {/* 로그아웃 버튼 */}
             <button
-              onClick={handleLogout}
+              onClick={onLogout}
               className="p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
               aria-label="로그아웃"
             >
