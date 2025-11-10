@@ -10,7 +10,7 @@ public record MockDataGenerateRequest(
         @Schema(description = "테이블당 생성할 행 수", example = "100")
         @NotNull(message = "행 수는 필수입니다")
         @Min(value = 1, message = "행 수는 최소 1 이상이어야 합니다")
-        @Max(value = 10000, message = "행 수는 최대 10000 이하여야 합니다")
+        @Max(value = 100, message = "행 수는 최대 100 이하여야 합니다")
         Integer rowCount
 ) {
 }
