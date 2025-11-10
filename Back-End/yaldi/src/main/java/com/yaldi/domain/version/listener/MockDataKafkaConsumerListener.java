@@ -1,7 +1,7 @@
 package com.yaldi.domain.version.listener;
 
 import com.yaldi.domain.version.client.MockDataAiClient;
-import com.yaldi.domain.version.dto.kafka.MockDataGenerateMessage;
+import com.yaldi.domain.version.dto.kafka.MockDataCreateMessage;
 import com.yaldi.domain.version.entity.MockData;
 import com.yaldi.domain.version.repository.MockDataRepository;
 import com.yaldi.global.entity.AsyncJob;
@@ -23,8 +23,12 @@ public class MockDataKafkaConsumerListener {
     private final MockDataRepository mockDataRepository;
     private final AsyncJobService asyncJobService;
 
-    @KafkaListener( topics = "yaldi.mockdata.create", groupId = "yaldi-mockdata-group")
-    public void consumeMockDataGenerateRequest(MockDataGenerateMessage message) {
+    @KafkaListener(
+            topics = "yaldi.mockdata.create",
+            groupId = "yaldi-mockdata-group",
+            containerFactory = "mockDataKafkaListenerContainerFactory"
+    )
+    public void consumeMockDataGenerateRequest(MockDataCreateMessage message) {
         log.info("Mock 데이터 생성 요청 수신 - JobId: {}, VersionKey: {}, RowCount: {}",
                 message.jobId(), message.versionKey(), message.rowCount());
 
@@ -37,7 +41,7 @@ public class MockDataKafkaConsumerListener {
 
             // AI 서버 호출
             log.info("AI 서버에 SQL 생성 요청 중...");
-            String sqlContent = mockDataAiClient.generateSql(
+            String sqlContent = mockDataAiClient.createSql(
                     message.schemaData(),
                     message.rowCount()
             );

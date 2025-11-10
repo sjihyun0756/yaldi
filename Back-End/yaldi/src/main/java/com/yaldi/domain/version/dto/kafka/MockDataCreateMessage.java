@@ -6,7 +6,7 @@ import java.util.Map;
 
 
 @Schema(description = "Mock 데이터 생성 Kafka 메시지")
-public record MockDataGenerateMessage(
+public record MockDataCreateMessage(
 
         @Schema(description = "작업 ID", example = "550e8400-e29b-41d4-a716-446655440000")
         String jobId,

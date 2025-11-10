@@ -1,6 +1,7 @@
 package com.yaldi.domain.version.entity;
 
 import com.yaldi.global.common.BaseSoftDeleteEntity;
+import com.yaldi.global.entity.AsyncJob;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,7 +18,7 @@ import org.hibernate.annotations.SQLRestriction;
     uniqueConstraints = {
         @UniqueConstraint(
             name = "uk_version_mock_name",
-            columnNames = {"version_key", "name"}
+            columnNames = {"version_key", "file_name"}
         )
     }
 )

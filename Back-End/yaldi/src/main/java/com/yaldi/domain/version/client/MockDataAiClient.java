@@ -32,7 +32,7 @@ public class MockDataAiClient {
         this.timeout = timeout;
     }
 
-    public String generateSql(Map<String, Object> schemaData, Integer rowCount) {
+    public String createSql (Map<String, Object> schemaData, Integer rowCount) {
 
         try {
             // Request Body 생성
