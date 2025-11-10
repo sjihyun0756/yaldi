@@ -577,5 +577,3 @@ INSERT INTO versions (
              NOW(),
              NOW()
          );
-
-select * from versions;
