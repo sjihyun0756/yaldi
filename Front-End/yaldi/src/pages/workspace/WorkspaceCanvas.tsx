@@ -188,7 +188,9 @@ const WorkspaceCanvas: React.FC = () => {
   }, [activeTool]);
 
   return (
-    <div className={`relative flex-1 bg-my-white overflow-hidden ${cursorClass}`}>
+    <div
+      className={`relative flex-1 bg-my-white overflow-hidden ${cursorClass}`}
+    >
       {isInputVisible && (
         <div className="absolute top-16 left-16 z-30 w-64 rounded-lg border border-my-border bg-my-white p-3 shadow-lg">
           <div className="mb-2 flex items-center justify-between">
@@ -308,4 +310,3 @@ const WorkspaceCanvas: React.FC = () => {
 };
 
 export default WorkspaceCanvas;
-

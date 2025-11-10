@@ -1,27 +1,18 @@
-import React, { useState } from 'react';
-import ErdHeader from '../../components/common/ErdHeader';
+import React from 'react';
 import LeftSideBar from './LeftSideBar';
 import RightSideBar from './RightSideBar';
 import WorkspaceCanvas from './WorkspaceCanvas';
 import { WorkspaceProvider } from './WorkSpace';
 
 const WorkSpacePage: React.FC = () => {
-  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
-
-  const handleToggleNotifications = () => {
-    setHasUnreadNotifications(false);
-  };
-
   return (
     <WorkspaceProvider>
-      <div className="flex h-screen w-full flex-col">
-        <ErdHeader
-          onToggleNotifications={handleToggleNotifications}
-          hasUnreadNotifications={hasUnreadNotifications}
-        />
-        <div className="flex flex-1 overflow-hidden">
+      <div className="flex w-full flex-col">
+        <div className="flex h-[calc(100vh-70px)] min-h-[calc(100vh-70px)] overflow-hidden bg-my-white">
           <LeftSideBar />
-          <WorkspaceCanvas />
+          <div className="flex min-h-0 flex-1 overflow-hidden">
+            <WorkspaceCanvas />
+          </div>
           <RightSideBar />
         </div>
       </div>
@@ -30,4 +21,3 @@ const WorkSpacePage: React.FC = () => {
 };
 
 export default WorkSpacePage;
-

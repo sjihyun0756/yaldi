@@ -26,9 +26,7 @@ const RightSideBar: React.FC = () => {
 
   const isDimmed = activeModalCount > 0;
 
-  const togglePanel = (
-    panel: 'snapshot' | 'history' | 'comments' | 'ai',
-  ) => {
+  const togglePanel = (panel: 'snapshot' | 'history' | 'comments' | 'ai') => {
     setActivePanel((prev) => (prev === panel ? null : panel));
   };
 
