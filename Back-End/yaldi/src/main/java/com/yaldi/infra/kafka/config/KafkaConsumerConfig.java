@@ -1,6 +1,7 @@
 package com.yaldi.infra.kafka.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yaldi.domain.version.dto.kafka.MockDataCreateMessage;
 import com.yaldi.infra.kafka.dto.ExampleEvent;
 import com.yaldi.infra.websocket.dto.CollaborationEvent;
 import lombok.RequiredArgsConstructor;
@@ -81,6 +82,32 @@ public class KafkaConsumerConfig {
         factory.getContainerProperties().setAckMode(
                 org.springframework.kafka.listener.ContainerProperties.AckMode.MANUAL
         );
+        return factory;
+    }
+
+    @Bean
+    public ConsumerFactory<String, MockDataCreateMessage> mockDataConsumerFactory() {
+        Map<String, Object> props = new HashMap<>();
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, "yaldi-mockdata-group");
+        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, true);
+
+        JsonDeserializer<MockDataCreateMessage> deserializer = new JsonDeserializer<>(MockDataCreateMessage.class, objectMapper);
+        deserializer.addTrustedPackages("*");
+
+        return new DefaultKafkaConsumerFactory<>(
+                props,
+                new StringDeserializer(),
+                deserializer
+        );
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, MockDataCreateMessage> mockDataKafkaListenerContainerFactory() {
+        ConcurrentKafkaListenerContainerFactory<String, MockDataCreateMessage> factory =
+                new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(mockDataConsumerFactory());
         return factory;
     }
 }

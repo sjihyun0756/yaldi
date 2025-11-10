@@ -36,7 +36,7 @@ public interface ProjectMemberRelationRepository extends JpaRepository<ProjectMe
     /**
      * 특정 프로젝트와 멤버의 관계 조회
      */
-    Optional<ProjectMemberRelation> findByProjectKeyAndMemberKey(Integer projectKey, Integer memberKey);
+    Optional<ProjectMemberRelation> findByProjectKeyAndMemberKey(Long projectKey, Integer memberKey);
 
     /**
      * 특정 멤버의 여러 프로젝트에 대한 관계 조회 (배치 조회)
