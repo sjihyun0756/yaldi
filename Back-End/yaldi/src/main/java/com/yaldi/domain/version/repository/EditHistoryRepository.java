@@ -1,7 +1,7 @@
 package com.yaldi.domain.version.repository;
 
-import com.yaldi.domain.version.EditHistoryActionType;
-import com.yaldi.domain.version.EditHistoryTargetType;
+import com.yaldi.domain.version.entity.EditHistoryActionType;
+import com.yaldi.domain.version.entity.EditHistoryTargetType;
 import com.yaldi.domain.version.entity.EditHistory;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

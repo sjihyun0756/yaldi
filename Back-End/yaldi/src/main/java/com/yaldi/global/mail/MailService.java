@@ -15,6 +15,9 @@ import org.springframework.stereotype.Service;
 public class MailService {
     private final JavaMailSender mailSender;
 
+    // S3 로고 이미지 URL
+    private static final String LOGO_URL = "https://yaldi-public-bucket.s3.ap-northeast-2.amazonaws.com/yaldi-logo.png";
+
     public void sendTeamInvitation(String toEmail, String teamName, String inviterNickname) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
@@ -33,7 +36,7 @@ public class MailService {
                             "</div>" +
 
                             "<div style='text-align: center; margin-bottom: 30px;'>" +
-                            "<img src='url여기여기' alt='Yaldi' style='max-width: 200px; height: auto;' />" +
+                            "<img src='" + LOGO_URL + "' alt='Yaldi' style='max-width: 200px; height: auto;' />" +
                             "</div>" +
 
                             "<div style='text-align: center; color: #333; margin-bottom: 30px;'>" +

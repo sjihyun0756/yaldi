@@ -1,6 +1,6 @@
 package com.yaldi.domain.version.repository;
 
-import com.yaldi.domain.version.DesignVerificationStatus;
+import com.yaldi.domain.version.entity.DesignVerificationStatus;
 import com.yaldi.domain.version.entity.Version;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
