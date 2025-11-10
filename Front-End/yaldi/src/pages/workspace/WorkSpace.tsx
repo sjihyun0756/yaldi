@@ -22,12 +22,25 @@ export type SidebarTool =
   | 'import'
   | 'export';
 
+export type WorkspaceTableColumn = {
+  id: string;
+  isKey: boolean;
+  logicalName: string;
+  physicalName: string;
+  domain: string;
+  dataType: string;
+  allowNull: string;
+  defaultValue: string;
+  comment: string;
+};
+
 export type WorkspaceTable = {
   id: string;
   name: string;
   identifier: string;
   x: number;
   y: number;
+  columns: WorkspaceTableColumn[];
 };
 
 interface WorkspaceContextValue {
@@ -37,6 +50,17 @@ interface WorkspaceContextValue {
   createTable: (name: string) => void;
   updateTableName: (tableId: string, name: string) => void;
   updateTableIdentifier: (tableId: string, identifier: string) => void;
+  addKeyColumn: (tableId: string) => void;
+  addColumn: (tableId: string) => void;
+  updateTableColumn: (
+    tableId: string,
+    columnId: string,
+    updates: Partial<WorkspaceTableColumn>,
+  ) => void;
+  updateTablePosition: (
+    tableId: string,
+    position: { x: number; y: number },
+  ) => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | undefined>(
@@ -69,6 +93,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
         identifier: DEFAULT_IDENTIFIER,
         x: 200 + prev.length * 32,
         y: 140 + prev.length * 32,
+        columns: [],
       },
     ]);
   }, []);
@@ -109,6 +134,102 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     [],
   );
 
+  const addKeyColumn = useCallback((tableId: string) => {
+    setTables((prev) =>
+      prev.map((table) =>
+        table.id === tableId
+          ? {
+              ...table,
+              columns: [
+                ...table.columns,
+                {
+                  id: `column-${Date.now()}`,
+                  isKey: true,
+                  logicalName: 'Logical Name(key)',
+                  physicalName: 'Physical Name(key)',
+                  domain: 'Domain',
+                  dataType: 'Type',
+                  allowNull: 'Allow null',
+                  defaultValue: 'Default value',
+                  comment: 'Comment',
+                },
+              ],
+            }
+          : table,
+      ),
+    );
+  }, []);
+
+  const updateTableColumn = useCallback(
+    (
+      tableId: string,
+      columnId: string,
+      updates: Partial<WorkspaceTableColumn>,
+    ) => {
+      setTables((prev) =>
+        prev.map((table) =>
+          table.id === tableId
+            ? {
+                ...table,
+                columns: table.columns.map((column) =>
+                  column.id === columnId
+                    ? {
+                        ...column,
+                        ...updates,
+                      }
+                    : column,
+                ),
+              }
+            : table,
+        ),
+      );
+    },
+    [],
+  );
+
+  const addColumn = useCallback((tableId: string) => {
+    setTables((prev) =>
+      prev.map((table) =>
+        table.id === tableId
+          ? {
+              ...table,
+              columns: [
+                ...table.columns,
+                {
+                  id: `column-${Date.now() + Math.random()}`,
+                  isKey: false,
+                  logicalName: 'Logical Name',
+                  physicalName: 'Physical Name',
+                  domain: 'Domain',
+                  dataType: 'Type',
+                  allowNull: 'Allow null',
+                  defaultValue: 'Default value',
+                  comment: 'Comment',
+                },
+              ],
+            }
+          : table,
+      ),
+    );
+  }, []);
+
+  const updateTablePosition = useCallback(
+    (tableId: string, position: { x: number; y: number }) => {
+      setTables((prev) =>
+        prev.map((table) =>
+          table.id === tableId
+            ? {
+                ...table,
+                x: position.x,
+                y: position.y,
+              }
+            : table,
+        ),
+      );
+    },
+    [],
+  );
+
   const value = useMemo(
     () => ({
       activeTool,
@@ -117,6 +238,10 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       createTable,
       updateTableName,
       updateTableIdentifier,
+      addKeyColumn,
+      addColumn,
+      updateTableColumn,
+      updateTablePosition,
     }),
     [
       activeTool,
@@ -125,6 +250,10 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       createTable,
       updateTableName,
       updateTableIdentifier,
+      addKeyColumn,
+      addColumn,
+      updateTableColumn,
+      updateTablePosition,
     ],
   );
 
@@ -142,4 +271,3 @@ export const useWorkspace = (): WorkspaceContextValue => {
   }
   return context;
 };
-

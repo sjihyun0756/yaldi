@@ -5,8 +5,14 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import AddKeyIcon from '../../assets/icons/add_key_icon.svg?react';
+import PlusIcon from '../../assets/icons/plus_icon.svg?react';
+import PalatteIcon from '../../assets/icons/palatte_icon.svg?react';
+import DeleteIcon from '../../assets/icons/delete_icon.svg?react';
+import CopyIcon from '../../assets/icons/copy_icon.svg?react';
 import MiniMap from './rightsidebar/MiniMap';
 import { useWorkspace } from './WorkSpace';
+import TableCard, { type TableActionButton } from './components/TableCard';
 
 const WorkspaceCanvas: React.FC = () => {
   const {
@@ -16,18 +22,23 @@ const WorkspaceCanvas: React.FC = () => {
     createTable,
     updateTableName,
     updateTableIdentifier,
+    addKeyColumn,
+    addColumn,
+    updateTableColumn,
+    updateTablePosition,
   } = useWorkspace();
   const [tableName, setTableName] = useState('');
   const [isInputVisible, setIsInputVisible] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [editingTableId, setEditingTableId] = useState<string | null>(null);
-  const [editingName, setEditingName] = useState('');
-  const editingInputRef = useRef<HTMLInputElement | null>(null);
-  const [editingIdentifierTableId, setEditingIdentifierTableId] = useState<
-    string | null
-  >(null);
-  const [editingIdentifier, setEditingIdentifier] = useState('');
-  const editingIdentifierInputRef = useRef<HTMLInputElement | null>(null);
+  const [selectedTableId, setSelectedTableId] = useState<string | null>(null);
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+  const [dragState, setDragState] = useState<{
+    tableId: string;
+    offsetX: number;
+    offsetY: number;
+    currentX: number;
+    currentY: number;
+  } | null>(null);
 
   useEffect(() => {
     if (activeTool === 'add-table') {
@@ -51,103 +62,11 @@ const WorkspaceCanvas: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [isInputVisible]);
 
-  useEffect(() => {
-    if (!editingTableId) {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      editingInputRef.current?.focus();
-      editingInputRef.current?.select();
-    }, 0);
-
-    return () => window.clearTimeout(timer);
-  }, [editingTableId]);
-
-  useEffect(() => {
-    if (!editingIdentifierTableId) {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      editingIdentifierInputRef.current?.focus();
-      editingIdentifierInputRef.current?.select();
-    }, 0);
-
-    return () => window.clearTimeout(timer);
-  }, [editingIdentifierTableId]);
-
   const closeInput = useCallback(() => {
     setIsInputVisible(false);
     setTableName('');
     setActiveTool('cursor');
   }, [setActiveTool]);
-
-  const stopEditing = useCallback(() => {
-    setEditingTableId(null);
-    setEditingName('');
-  }, []);
-
-  const stopEditingIdentifier = useCallback(() => {
-    setEditingIdentifierTableId(null);
-    setEditingIdentifier('');
-  }, []);
-
-  const handleEditConfirm = useCallback(() => {
-    if (!editingTableId) {
-      return;
-    }
-
-    const trimmed = editingName.trim();
-
-    if (!trimmed) {
-      stopEditing();
-      return;
-    }
-
-    updateTableName(editingTableId, trimmed);
-    stopEditing();
-  }, [editingName, editingTableId, stopEditing, updateTableName]);
-
-  const handleIdentifierConfirm = useCallback(() => {
-    if (!editingIdentifierTableId) {
-      return;
-    }
-
-    updateTableIdentifier(editingIdentifierTableId, editingIdentifier);
-    stopEditingIdentifier();
-  }, [
-    editingIdentifier,
-    editingIdentifierTableId,
-    stopEditingIdentifier,
-    updateTableIdentifier,
-  ]);
-
-  const handleEditKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        handleEditConfirm();
-      } else if (event.key === 'Escape') {
-        event.preventDefault();
-        stopEditing();
-      }
-    },
-    [handleEditConfirm, stopEditing],
-  );
-
-  const handleIdentifierKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        handleIdentifierConfirm();
-      } else if (event.key === 'Escape') {
-        event.preventDefault();
-        stopEditingIdentifier();
-      }
-    },
-    [handleIdentifierConfirm, stopEditingIdentifier],
-  );
 
   const handleConfirm = useCallback(() => {
     if (!tableName.trim()) {
@@ -186,6 +105,95 @@ const WorkspaceCanvas: React.FC = () => {
         return 'cursor-default';
     }
   }, [activeTool]);
+
+  const tableActionButtons = useMemo<TableActionButton[]>(
+    () => [
+      {
+        key: 'add-key',
+        Icon: AddKeyIcon,
+        bgClass: 'bg-key',
+        label: '키 추가',
+        onClick: addKeyColumn,
+      },
+      {
+        key: 'add-column',
+        Icon: PlusIcon,
+        bgClass: 'bg-light-blue',
+        label: '컬럼 추가',
+        onClick: addColumn,
+      },
+      {
+        key: 'change-color',
+        Icon: PalatteIcon,
+        bgClass: 'bg-custom',
+        label: '색상 변경',
+      },
+      {
+        key: 'delete',
+        Icon: DeleteIcon,
+        bgClass: 'bg-my-border',
+        label: '테이블 삭제',
+      },
+      {
+        key: 'duplicate',
+        Icon: CopyIcon,
+        bgClass: 'bg-my-border',
+        label: '테이블 복제',
+      },
+    ],
+    [addKeyColumn, addColumn],
+  );
+
+  useEffect(() => {
+    if (!dragState) {
+      return;
+    }
+
+    const previousUserSelect = document.body.style.userSelect;
+    document.body.style.userSelect = 'none';
+
+    const handleMouseMove = (event: MouseEvent) => {
+      const canvasElement = canvasRef.current;
+      if (!canvasElement) {
+        return;
+      }
+      const canvasRect = canvasElement.getBoundingClientRect();
+
+      const newX = event.clientX - canvasRect.left - dragState.offsetX;
+      const newY = event.clientY - canvasRect.top - dragState.offsetY;
+
+      // 드래그 중에는 로컬 state만 업데이트 (빠름!)
+      setDragState((prev) =>
+        prev
+          ? {
+              ...prev,
+              currentX: newX,
+              currentY: newY,
+            }
+          : null,
+      );
+    };
+
+    const handleMouseUp = () => {
+      // 드래그 끝날 때만 Context 업데이트
+      if (dragState) {
+        updateTablePosition(dragState.tableId, {
+          x: dragState.currentX,
+          y: dragState.currentY,
+        });
+      }
+      setDragState(null);
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.userSelect = previousUserSelect;
+    };
+  }, [dragState, updateTablePosition]);
 
   return (
     <div
@@ -242,66 +250,56 @@ const WorkspaceCanvas: React.FC = () => {
         </div>
       )}
 
-      <div className="relative h-full w-full">
-        {tables.map((table) => (
-          <div
-            key={table.id}
-            className="absolute w-[420px] overflow-hidden rounded-lg border border-[#2f4c92] bg-[#f8fbff] shadow-lg"
-            style={{ top: table.y, left: table.x }}
-          >
-            <div className="flex items-center justify-between border-b border-[#2f4c92] bg-[#dbe5ff] px-4 py-2">
-              {editingTableId === table.id ? (
-                <input
-                  ref={editingInputRef}
-                  value={editingName}
-                  onChange={(event) => setEditingName(event.target.value)}
-                  onBlur={handleEditConfirm}
-                  onKeyDown={handleEditKeyDown}
-                  className="w-full max-w-[200px] rounded border border-[#2f4c92] bg-white px-2 py-1 text-base font-semibold text-[#1c2a4a] outline-none focus:border-blue focus:ring-1 focus:ring-blue"
-                />
-              ) : (
-                <button
-                  type="button"
-                  onDoubleClick={() => {
-                    stopEditingIdentifier();
-                    setEditingTableId(table.id);
-                    setEditingName(table.name);
-                  }}
-                  className="text-left text-base font-semibold text-[#1c2a4a] focus:outline-none"
-                >
-                  {table.name}
-                </button>
-              )}
-              <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-[#1c2a4a]">
-                {editingIdentifierTableId === table.id ? (
-                  <input
-                    ref={editingIdentifierInputRef}
-                    value={editingIdentifier}
-                    onChange={(event) =>
-                      setEditingIdentifier(event.target.value)
-                    }
-                    onBlur={handleIdentifierConfirm}
-                    onKeyDown={handleIdentifierKeyDown}
-                    className="w-full max-w-[140px] rounded border border-[#2f4c92] bg-white px-2 py-1 text-xs font-semibold uppercase tracking-wide text-[#1c2a4a] outline-none focus:border-blue focus:ring-1 focus:ring-blue"
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    onDoubleClick={() => {
-                      stopEditing();
-                      setEditingIdentifierTableId(table.id);
-                      setEditingIdentifier(table.identifier);
-                    }}
-                    className="text-left font-semibold text-[#1c2a4a] focus:outline-none uppercase tracking-wide"
-                  >
-                    {table.identifier}
-                  </button>
-                )}
-              </div>
-            </div>
-            <div className="h-0 bg-white" />
-          </div>
-        ))}
+      <div
+        ref={canvasRef}
+        className="relative h-full w-full"
+        onClick={() => setSelectedTableId(null)}
+      >
+        {tables.map((table) => {
+          // 드래그 중인 테이블은 임시 위치 사용
+          const isDragging = dragState?.tableId === table.id;
+          const displayTable = isDragging
+            ? {
+                ...table,
+                x: dragState.currentX,
+                y: dragState.currentY,
+              }
+            : table;
+
+          return (
+            <TableCard
+              key={table.id}
+              table={displayTable}
+              actions={tableActionButtons}
+              isSelected={selectedTableId === table.id}
+              onSelect={(tableId) => setSelectedTableId(tableId)}
+              onUpdateName={updateTableName}
+              onUpdateIdentifier={updateTableIdentifier}
+              onUpdateColumn={updateTableColumn}
+              onDragStart={(event, currentTable, bounds) => {
+                if (activeTool !== 'cursor') {
+                  return;
+                }
+
+                // bounds가 없으면 드래그 시작하지 않음
+                if (!bounds) {
+                  return;
+                }
+
+                event.preventDefault();
+                setDragState({
+                  tableId: currentTable.id,
+                  // 마우스 클릭 위치 - 테이블의 절대 위치 = 테이블 내부에서의 클릭 오프셋
+                  offsetX: event.clientX - bounds.left,
+                  offsetY: event.clientY - bounds.top,
+                  currentX: currentTable.x,
+                  currentY: currentTable.y,
+                });
+                setSelectedTableId(currentTable.id);
+              }}
+            />
+          );
+        })}
       </div>
 
       <MiniMap />
