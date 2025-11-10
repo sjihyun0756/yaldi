@@ -9,8 +9,8 @@ import MainHeader from './components/common/MainHeader';
 import Notification from './components/common/Notification';
 import { type NotificationItem } from './components/common/Notification';
 import ErdHeader from './components/common/ErdHeader';
-import DataModelListPage from './pages/dataModel/DataModelListPage';
-import DataModelDetailPage from './pages/dataModel/DataModelDetailPage';
+import DataModelListPage from './pages/datamodel/DataModelListPage';
+import DataModelDetailPage from './pages/datamodel/DataModelDetailPage';
 
 
 // 💡 최상위 라우팅 로직을 포함하는 메인 컴포넌트
