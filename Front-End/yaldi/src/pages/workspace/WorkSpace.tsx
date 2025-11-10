@@ -76,6 +76,12 @@ interface WorkspaceContextValue {
     columnId: string,
     updates: Partial<WorkspaceTableColumn>,
   ) => void;
+  reorderTableColumn: (
+    tableId: string,
+    columnId: string,
+    targetIndex: number,
+  ) => void;
+  deleteTableColumn: (tableId: string, columnId: string) => void;
   updateTablePosition: (
     tableId: string,
     position: { x: number; y: number },
@@ -280,6 +286,56 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     [],
   );
 
+  const reorderTableColumn = useCallback(
+    (tableId: string, columnId: string, targetIndex: number) => {
+      setTables((prev) =>
+        prev.map((table) => {
+          if (table.id !== tableId) {
+            return table;
+          }
+
+          const currentIndex = table.columns.findIndex(
+            (column) => column.id === columnId,
+          );
+          if (currentIndex === -1 || table.columns.length <= 1) {
+            return table;
+          }
+
+          const nextColumns = [...table.columns];
+          const [movingColumn] = nextColumns.splice(currentIndex, 1);
+          if (!movingColumn) {
+            return table;
+          }
+
+          const clampedTarget = Math.max(
+            0,
+            Math.min(targetIndex, nextColumns.length),
+          );
+          nextColumns.splice(clampedTarget, 0, movingColumn);
+
+          return {
+            ...table,
+            columns: nextColumns,
+          };
+        }),
+      );
+    },
+    [],
+  );
+
+  const deleteTableColumn = useCallback((tableId: string, columnId: string) => {
+    setTables((prev) =>
+      prev.map((table) =>
+        table.id === tableId
+          ? {
+              ...table,
+              columns: table.columns.filter((column) => column.id !== columnId),
+            }
+          : table,
+      ),
+    );
+  }, []);
+
   const updateTablePosition = useCallback(
     (tableId: string, position: { x: number; y: number }) => {
       setTables((prev) =>
@@ -318,6 +374,8 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       addKeyColumn,
       addColumn,
       updateTableColumn,
+      reorderTableColumn,
+      deleteTableColumn,
       updateTablePosition,
       deleteTable,
     }),
@@ -337,6 +395,8 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       addKeyColumn,
       addColumn,
       updateTableColumn,
+      reorderTableColumn,
+      deleteTableColumn,
       updateTablePosition,
       deleteTable,
     ],

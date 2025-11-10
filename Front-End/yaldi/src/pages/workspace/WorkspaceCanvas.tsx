@@ -31,6 +31,8 @@ const WorkspaceCanvas: React.FC = () => {
     addKeyColumn,
     addColumn,
     updateTableColumn,
+    reorderTableColumn,
+    deleteTableColumn,
     updateTablePosition,
     deleteTable,
   } = useWorkspace();
@@ -450,6 +452,8 @@ const WorkspaceCanvas: React.FC = () => {
                 onUpdateName={updateTableName}
                 onUpdateIdentifier={updateTableIdentifier}
                 onUpdateColumn={updateTableColumn}
+                onReorderColumn={reorderTableColumn}
+                onDeleteColumn={deleteTableColumn}
                 onUpdateColor={updateTableColor}
                 onDragStart={(event, currentTable, _bounds) => {
                   void _bounds;

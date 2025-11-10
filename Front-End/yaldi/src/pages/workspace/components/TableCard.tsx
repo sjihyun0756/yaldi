@@ -8,6 +8,8 @@ import React, {
 import type { WorkspaceTable } from '../WorkSpace';
 import { theme } from '../../../styles/theme';
 import PkIcon from '../../../assets/icons/pk_icon.svg?react';
+import MoveColumnIcon from '../../../assets/icons/move_column_icon.svg?react';
+import DeleteIcon from '../../../assets/icons/delete_icon.svg?react';
 
 type TableActionButton = {
   key: string;
@@ -29,6 +31,12 @@ type TableCardProps = {
     columnId: string,
     updates: Partial<WorkspaceTable['columns'][number]>,
   ) => void;
+  onReorderColumn: (
+    tableId: string,
+    columnId: string,
+    targetIndex: number,
+  ) => void;
+  onDeleteColumn: (tableId: string, columnId: string) => void;
   onUpdateColor: (tableId: string, color: WorkspaceTable['color']) => void;
   onDragStart?: (
     event: React.MouseEvent<HTMLDivElement>,
@@ -56,6 +64,8 @@ const TableCard: React.FC<TableCardProps> = ({
   onUpdateName,
   onUpdateIdentifier,
   onUpdateColumn,
+  onReorderColumn,
+  onDeleteColumn,
   onUpdateColor,
   onDragStart,
 }) => {
@@ -77,10 +87,16 @@ const TableCard: React.FC<TableCardProps> = ({
   const [cellValue, setCellValue] = useState('');
   const [focusedColumnId, setFocusedColumnId] = useState<string | null>(null);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [draggingColumnId, setDraggingColumnId] = useState<string | null>(null);
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const identifierInputRef = useRef<HTMLInputElement | null>(null);
   const cellInputRef = useRef<HTMLInputElement | null>(null);
+  const tbodyRef = useRef<HTMLTableSectionElement | null>(null);
+  const rowRefs = useRef<Record<string, HTMLTableRowElement | null>>({});
+  const columnsRef = useRef(table.columns);
+  const lastTargetIndexRef = useRef<number | null>(null);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
   const paletteRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -90,6 +106,10 @@ const TableCard: React.FC<TableCardProps> = ({
   useEffect(() => {
     setIdentifierValue(table.identifier);
   }, [table.identifier]);
+
+  useEffect(() => {
+    columnsRef.current = table.columns;
+  }, [table.columns]);
 
   useEffect(() => {
     if (!isEditingName) {
@@ -159,8 +179,19 @@ const TableCard: React.FC<TableCardProps> = ({
   useEffect(() => {
     if (!isSelected) {
       setFocusedColumnId(null);
+      setDraggingColumnId(null);
     }
   }, [isSelected]);
+
+  useEffect(() => {
+    return () => {
+      if (dragCleanupRef.current) {
+        dragCleanupRef.current();
+      }
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+    };
+  }, []);
 
   const handleSelect = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
@@ -267,6 +298,113 @@ const TableCard: React.FC<TableCardProps> = ({
     setEditingCell(null);
     setCellValue('');
   }, []);
+
+  const handleColumnDragStart = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>, columnId: string) => {
+      if (event.button !== 0) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      if (dragCleanupRef.current) {
+        dragCleanupRef.current();
+      }
+
+      const initialColumns = columnsRef.current;
+      const initialIndex = initialColumns.findIndex(
+        (column) => column.id === columnId,
+      );
+      lastTargetIndexRef.current = initialIndex === -1 ? null : initialIndex;
+      setFocusedColumnId(columnId);
+      setDraggingColumnId(columnId);
+
+      const handleMouseMove = (moveEvent: MouseEvent) => {
+        moveEvent.preventDefault();
+
+        const currentColumns = columnsRef.current;
+        if (currentColumns.length <= 1) {
+          return;
+        }
+
+        const otherColumns = currentColumns.filter(
+          (column) => column.id !== columnId,
+        );
+        if (otherColumns.length === 0) {
+          return;
+        }
+
+        let targetIndex = otherColumns.length;
+        const pointerY = moveEvent.clientY;
+
+        for (let index = 0; index < otherColumns.length; index += 1) {
+          const targetColumn = otherColumns[index];
+          const rowElement = rowRefs.current[targetColumn.id];
+          if (!rowElement) {
+            continue;
+          }
+
+          const rect = rowElement.getBoundingClientRect();
+          if (pointerY < rect.top + rect.height / 2) {
+            targetIndex = index;
+            break;
+          }
+        }
+
+        const currentIndex = currentColumns.findIndex(
+          (column) => column.id === columnId,
+        );
+        if (currentIndex === -1) {
+          return;
+        }
+
+        const workingColumns = [...currentColumns];
+        const [movingColumn] = workingColumns.splice(currentIndex, 1);
+        if (!movingColumn) {
+          return;
+        }
+
+        const clampedTarget = Math.max(
+          0,
+          Math.min(targetIndex, workingColumns.length),
+        );
+
+        if (clampedTarget === currentIndex) {
+          return;
+        }
+
+        if (lastTargetIndexRef.current === clampedTarget) {
+          return;
+        }
+
+        workingColumns.splice(clampedTarget, 0, movingColumn);
+        columnsRef.current = workingColumns;
+        lastTargetIndexRef.current = clampedTarget;
+        onReorderColumn(table.id, columnId, clampedTarget);
+      };
+
+      const handleMouseUp = (upEvent: MouseEvent) => {
+        upEvent.preventDefault();
+        finalize();
+      };
+
+      const finalize = () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+        document.body.style.userSelect = '';
+        document.body.style.cursor = '';
+        setDraggingColumnId(null);
+        lastTargetIndexRef.current = null;
+        dragCleanupRef.current = null;
+      };
+
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      document.body.style.userSelect = 'none';
+      document.body.style.cursor = 'grabbing';
+      dragCleanupRef.current = finalize;
+    },
+    [onReorderColumn, table.id],
+  );
 
   const handleCellConfirm = useCallback(() => {
     if (!editingCell) {
@@ -435,20 +573,54 @@ const TableCard: React.FC<TableCardProps> = ({
             <col />
           </colgroup>
           <thead className="bg-[#eef3ff] text-[11px] font-semibold uppercase tracking-wide" />
-          <tbody>
+          <tbody ref={tbodyRef}>
             {table.columns.map((column) => {
               const isRowFocused =
                 focusedColumnId === column.id ||
-                editingCell?.columnId === column.id;
+                editingCell?.columnId === column.id ||
+                draggingColumnId === column.id;
+              const isDragging = draggingColumnId === column.id;
               return (
                 <tr
                   key={column.id}
-                  onMouseDown={() => setFocusedColumnId(column.id)}
+                  ref={(node) => {
+                    if (node) {
+                      rowRefs.current[column.id] = node;
+                    } else {
+                      delete rowRefs.current[column.id];
+                    }
+                  }}
+                  onMouseDown={() => {
+                    setFocusedColumnId(column.id);
+                  }}
                   className={`transition-colors ${
                     isRowFocused ? 'bg-[#f0f6ff]' : 'bg-white'
-                  }`}
+                  } ${isDragging ? 'cursor-grabbing opacity-90' : ''}`}
+                  style={
+                    isRowFocused
+                      ? {
+                          outline: '2px solid #1f3f9d',
+                          outlineOffset: '-2px',
+                          borderRadius: '6px',
+                        }
+                      : undefined
+                  }
                 >
-                  <td className={`${cellBorderClass} px-1 py-2 text-center`}>
+                  <td
+                    className={`${cellBorderClass} relative px-1 py-2 text-center`}
+                  >
+                    {isRowFocused ? (
+                      <button
+                        type="button"
+                        className="absolute left-[-32px] top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded bg-white shadow hover:bg-[#e0e9ff]"
+                        aria-label="컬럼 순서 이동"
+                        onMouseDown={(event) =>
+                          handleColumnDragStart(event, column.id)
+                        }
+                      >
+                        <MoveColumnIcon className="h-4 w-4 text-[#1f3f9d]" />
+                      </button>
+                    ) : null}
                     {column.isKey ? (
                       <PkIcon className="mx-auto h-5 w-5 text-[#d97706]" />
                     ) : null}
@@ -464,7 +636,12 @@ const TableCard: React.FC<TableCardProps> = ({
                       'comment',
                     ] as const
                   ).map((field) => (
-                    <td key={field} className={`${cellBorderClass} px-3 py-2`}>
+                    <td
+                      key={field}
+                      className={`${cellBorderClass} ${
+                        field === 'comment' ? 'relative' : ''
+                      } px-3 py-2`}
+                    >
                       {editingCell &&
                       editingCell.columnId === column.id &&
                       editingCell.field === field ? (
@@ -488,6 +665,20 @@ const TableCard: React.FC<TableCardProps> = ({
                           {column[field]}
                         </button>
                       )}
+                      {field === 'comment' && isRowFocused ? (
+                        <button
+                          type="button"
+                          className="absolute right-[-32px] top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded bg-white shadow hover:bg-[#ffe5e5]"
+                          aria-label="컬럼 삭제"
+                          onMouseDown={(event) => {
+                            event.stopPropagation();
+                            event.preventDefault();
+                            onDeleteColumn(table.id, column.id);
+                          }}
+                        >
+                          <DeleteIcon className="h-4 w-4 text-[#d92c2c]" />
+                        </button>
+                      ) : null}
                     </td>
                   ))}
                 </tr>
