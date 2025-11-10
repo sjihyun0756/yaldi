@@ -43,7 +43,7 @@ const ExportModal: React.FC<ExportModalProps> = ({
     if (onClickDownload) {
       onClickDownload(selectedDb);
     } else {
-      console.log('SQL Download 클릭', selectedDb);
+      console.log('SQL Copy 클릭', selectedDb);
     }
   };
 
@@ -91,7 +91,7 @@ const ExportModal: React.FC<ExportModalProps> = ({
             size="px-6 py-2.5"
           />
           <FilledButton
-            label={isDownloadLoading ? '다운로드 중...' : 'SQL Download'}
+            label={isDownloadLoading ? '복사 중...' : 'SQL Copy'}
             onClick={handleDownload}
             disabled={isDownloadLoading}
             size="px-6 py-2.5"
