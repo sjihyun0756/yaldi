@@ -1,12 +1,27 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import LeftSideBar from './LeftSideBar';
 import RightSideBar from './RightSideBar';
 import WorkspaceCanvas from './WorkspaceCanvas';
-import { WorkspaceProvider } from './WorkSpace';
+import { WorkspaceProvider, useWorkspace } from './WorkSpace';
+import ImportModal from './components/ImportModal';
+import ExportModal from './components/ExportModal';
 
-const WorkSpacePage: React.FC = () => {
+const WorkspaceLayout: React.FC = () => {
+  const { activeTool, setActiveTool } = useWorkspace();
+
+  const handleCloseImportModal = useCallback(() => {
+    setActiveTool('cursor');
+  }, [setActiveTool]);
+
+  const handleCloseExportModal = useCallback(() => {
+    setActiveTool('cursor');
+  }, [setActiveTool]);
+
+  const isImportModalOpen = activeTool === 'import';
+  const isExportModalOpen = activeTool === 'export';
+
   return (
-    <WorkspaceProvider>
+    <>
       <div className="flex w-full flex-col">
         <div className="flex h-[calc(100vh-70px)] min-h-[calc(100vh-70px)] overflow-hidden bg-my-white">
           <LeftSideBar />
@@ -16,6 +31,23 @@ const WorkSpacePage: React.FC = () => {
           <RightSideBar />
         </div>
       </div>
+
+      <ImportModal
+        isOpen={isImportModalOpen}
+        onClose={handleCloseImportModal}
+      />
+      <ExportModal
+        isOpen={isExportModalOpen}
+        onClose={handleCloseExportModal}
+      />
+    </>
+  );
+};
+
+const WorkSpacePage: React.FC = () => {
+  return (
+    <WorkspaceProvider>
+      <WorkspaceLayout />
     </WorkspaceProvider>
   );
 };

@@ -22,8 +22,8 @@ import MainHeader from './components/common/MainHeader';
 import Notification from './components/common/Notification';
 import { type NotificationItem } from './components/common/Notification';
 import ErdHeader from './components/common/ErdHeader';
-import DataModelListPage from './pages/dataModel/DataModelListPage';
-import DataModelDetailPage from './pages/dataModel/DataModelDetailPage';
+import DataModelListPage from './pages/datamodel/DataModelListPage';
+import DataModelDetailPage from './pages/datamodel/DataModelDetailPage';
 import VersionListPage from './pages/version/VersionListPage';
 import VersionDetailPage from './pages/version/VersionDetailPage';
 
@@ -159,8 +159,8 @@ const RootAppContent: React.FC = () => {
       <div className="flex flex-col min-h-screen">
         <ErdHeader
           {...commonProps}
-        // isAuthenticated={isAuthenticated}
-        // onLogin={handleLogin}
+          // isAuthenticated={isAuthenticated}
+          // onLogin={handleLogin}
         />
         <Notification
           isOpen={isNotificationOpen}
@@ -200,11 +200,26 @@ const RootAppContent: React.FC = () => {
           path="/project/:projectKey/data-model/:dataModelKey"
           element={<DataModelDetailPage />}
         />
-        <Route path="/project/:projectKey/workspace" element={<WorkSpacePage />} />
-        <Route path="/project/:projectKey/version" element={<VersionListPage />} />
-        <Route path="/project/:projectKey/version/:versionKey" element={<VersionDetailPage />} />
-        <Route path="/project/:projectKey/data-model" element={<DataModelListPage />} />
-        <Route path="/project/:projectKey/data-model/:dataModelKey" element={<DataModelDetailPage />} />
+        <Route
+          path="/project/:projectKey/workspace"
+          element={<WorkSpacePage />}
+        />
+        <Route
+          path="/project/:projectKey/version"
+          element={<VersionListPage />}
+        />
+        <Route
+          path="/project/:projectKey/version/:versionKey"
+          element={<VersionDetailPage />}
+        />
+        <Route
+          path="/project/:projectKey/data-model"
+          element={<DataModelListPage />}
+        />
+        <Route
+          path="/project/:projectKey/data-model/:dataModelKey"
+          element={<DataModelDetailPage />}
+        />
       </Route>
 
       {/* { path: "*", element: <NotFoundPage /> }, */}

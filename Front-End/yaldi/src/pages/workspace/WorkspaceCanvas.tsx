@@ -5,29 +5,135 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import AddKeyIcon from '../../assets/icons/add_key_icon.svg?react';
+import PlusIcon from '../../assets/icons/plus_icon.svg?react';
+import PalatteIcon from '../../assets/icons/palatte_icon.svg?react';
+import DeleteIcon from '../../assets/icons/delete_icon.svg?react';
+import CopyIcon from '../../assets/icons/copy_icon.svg?react';
 import MiniMap from './rightsidebar/MiniMap';
-import { useWorkspace } from './WorkSpace';
+import { useWorkspace, type SidebarTool } from './WorkSpace';
+import TableCard, { type TableActionButton } from './components/TableCard';
+
+const MULTI_SELECT_TOOL: SidebarTool = 'multi-select';
 
 const WorkspaceCanvas: React.FC = () => {
+  const workspace = useWorkspace();
   const {
-    activeTool,
     setActiveTool,
     tables,
+    zoom,
+    setZoom,
+    pan,
+    setPan,
     createTable,
+    duplicateTable,
     updateTableName,
     updateTableIdentifier,
-  } = useWorkspace();
+    updateTableColor,
+    addKeyColumn,
+    addColumn,
+    updateTableColumn,
+    reorderTableColumn,
+    deleteTableColumn,
+    updateTablePosition,
+    deleteTable,
+  } = workspace;
+  const activeTool = workspace.activeTool as string;
+  const CANVAS_SIZE = 5000;
+  const MIN_ZOOM = 0.1;
+  const MAX_ZOOM = 2;
   const [tableName, setTableName] = useState('');
   const [isInputVisible, setIsInputVisible] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [editingTableId, setEditingTableId] = useState<string | null>(null);
-  const [editingName, setEditingName] = useState('');
-  const editingInputRef = useRef<HTMLInputElement | null>(null);
-  const [editingIdentifierTableId, setEditingIdentifierTableId] = useState<
-    string | null
-  >(null);
-  const [editingIdentifier, setEditingIdentifier] = useState('');
-  const editingIdentifierInputRef = useRef<HTMLInputElement | null>(null);
+  const [selectedTableIds, setSelectedTableIds] = useState<string[]>([]);
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+  const [dragState, setDragState] = useState<{
+    tables: string[];
+    pointerStart: { worldX: number; worldY: number };
+    startPositions: Partial<Record<string, { x: number; y: number }>>;
+    currentPositions: Partial<Record<string, { x: number; y: number }>>;
+  } | null>(null);
+  const [isCanvasPanning, setIsCanvasPanning] = useState(false);
+  const panDragRef = useRef<{
+    startClientX: number;
+    startClientY: number;
+    startPanX: number;
+    startPanY: number;
+  } | null>(null);
+  const panMovedRef = useRef(false);
+  const [selectionRect, setSelectionRect] = useState<{
+    start: { x: number; y: number };
+    current: { x: number; y: number };
+  } | null>(null);
+
+  const updateSelectionByRect = useCallback(
+    (rect: {
+      start: { x: number; y: number };
+      current: { x: number; y: number };
+    }) => {
+      if (!canvasRef.current) {
+        return;
+      }
+      const canvasRect = canvasRef.current.getBoundingClientRect();
+      const left = Math.min(rect.start.x, rect.current.x);
+      const top = Math.min(rect.start.y, rect.current.y);
+      const right = Math.max(rect.start.x, rect.current.x);
+      const bottom = Math.max(rect.start.y, rect.current.y);
+
+      const selectedSet = new Set<string>();
+      tables.forEach((table) => {
+        const element = canvasRef.current?.querySelector<HTMLElement>(
+          `[data-table-id="${table.id}"]`,
+        );
+        if (!element) {
+          return;
+        }
+        const tableRect = element.getBoundingClientRect();
+        const tableLeft = tableRect.left - canvasRect.left;
+        const tableTop = tableRect.top - canvasRect.top;
+        const tableRight = tableLeft + tableRect.width;
+        const tableBottom = tableTop + tableRect.height;
+
+        const intersects =
+          tableRight >= left &&
+          tableLeft <= right &&
+          tableBottom >= top &&
+          tableTop <= bottom;
+
+        if (intersects) {
+          selectedSet.add(table.id);
+        }
+      });
+
+      const nextSelected = tables
+        .filter((table) => selectedSet.has(table.id))
+        .map((table) => table.id);
+
+      setSelectedTableIds((prev) => {
+        if (prev.length === nextSelected.length) {
+          const isSame = prev.every((id, index) => id === nextSelected[index]);
+          if (isSame) {
+            return prev;
+          }
+        }
+        return nextSelected;
+      });
+    },
+    [tables],
+  );
+
+  useEffect(() => {
+    if (activeTool === MULTI_SELECT_TOOL || selectedTableIds.length <= 1) {
+      return;
+    }
+    setSelectedTableIds((prev) => {
+      if (activeTool === MULTI_SELECT_TOOL || prev.length <= 1) {
+        return prev;
+      }
+      const lastSelected = prev[prev.length - 1];
+      return lastSelected ? [lastSelected] : [];
+    });
+  }, [activeTool, selectedTableIds.length]);
 
   useEffect(() => {
     if (activeTool === 'add-table') {
@@ -52,102 +158,63 @@ const WorkspaceCanvas: React.FC = () => {
   }, [isInputVisible]);
 
   useEffect(() => {
-    if (!editingTableId) {
+    if (!selectionRect) {
       return;
     }
 
-    const timer = window.setTimeout(() => {
-      editingInputRef.current?.focus();
-      editingInputRef.current?.select();
-    }, 0);
+    const previousUserSelect = document.body.style.userSelect;
+    document.body.style.userSelect = 'none';
 
-    return () => window.clearTimeout(timer);
-  }, [editingTableId]);
+    const handleMouseMove = (event: MouseEvent) => {
+      if (!canvasRef.current) {
+        return;
+      }
+      const canvasRect = canvasRef.current.getBoundingClientRect();
+      const localX = event.clientX - canvasRect.left;
+      const localY = event.clientY - canvasRect.top;
+      setSelectionRect((prev) => {
+        if (!prev) {
+          return prev;
+        }
+        const next = {
+          ...prev,
+          current: { x: localX, y: localY },
+        };
+        updateSelectionByRect(next);
+        return next;
+      });
+    };
+
+    const handleMouseUp = () => {
+      setSelectionRect((prev) => {
+        if (prev) {
+          updateSelectionByRect(prev);
+        }
+        return null;
+      });
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.userSelect = previousUserSelect;
+    };
+  }, [selectionRect, updateSelectionByRect]);
 
   useEffect(() => {
-    if (!editingIdentifierTableId) {
-      return;
+    if (activeTool !== MULTI_SELECT_TOOL && selectionRect) {
+      setSelectionRect(null);
     }
-
-    const timer = window.setTimeout(() => {
-      editingIdentifierInputRef.current?.focus();
-      editingIdentifierInputRef.current?.select();
-    }, 0);
-
-    return () => window.clearTimeout(timer);
-  }, [editingIdentifierTableId]);
+  }, [activeTool, selectionRect]);
 
   const closeInput = useCallback(() => {
     setIsInputVisible(false);
     setTableName('');
     setActiveTool('cursor');
   }, [setActiveTool]);
-
-  const stopEditing = useCallback(() => {
-    setEditingTableId(null);
-    setEditingName('');
-  }, []);
-
-  const stopEditingIdentifier = useCallback(() => {
-    setEditingIdentifierTableId(null);
-    setEditingIdentifier('');
-  }, []);
-
-  const handleEditConfirm = useCallback(() => {
-    if (!editingTableId) {
-      return;
-    }
-
-    const trimmed = editingName.trim();
-
-    if (!trimmed) {
-      stopEditing();
-      return;
-    }
-
-    updateTableName(editingTableId, trimmed);
-    stopEditing();
-  }, [editingName, editingTableId, stopEditing, updateTableName]);
-
-  const handleIdentifierConfirm = useCallback(() => {
-    if (!editingIdentifierTableId) {
-      return;
-    }
-
-    updateTableIdentifier(editingIdentifierTableId, editingIdentifier);
-    stopEditingIdentifier();
-  }, [
-    editingIdentifier,
-    editingIdentifierTableId,
-    stopEditingIdentifier,
-    updateTableIdentifier,
-  ]);
-
-  const handleEditKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        handleEditConfirm();
-      } else if (event.key === 'Escape') {
-        event.preventDefault();
-        stopEditing();
-      }
-    },
-    [handleEditConfirm, stopEditing],
-  );
-
-  const handleIdentifierKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        handleIdentifierConfirm();
-      } else if (event.key === 'Escape') {
-        event.preventDefault();
-        stopEditingIdentifier();
-      }
-    },
-    [handleIdentifierConfirm, stopEditingIdentifier],
-  );
 
   const handleConfirm = useCallback(() => {
     if (!tableName.trim()) {
@@ -170,13 +237,13 @@ const WorkspaceCanvas: React.FC = () => {
     [closeInput, handleConfirm],
   );
 
-  const cursorClass = useMemo(() => {
+  const baseCursorClass = useMemo(() => {
     switch (activeTool) {
       case 'cursor':
         return 'cursor-default';
       case 'hand':
         return 'cursor-grab';
-      case 'multi-select':
+      case MULTI_SELECT_TOOL:
         return 'cursor-crosshair';
       case 'add-table':
         return 'cursor-copy';
@@ -187,9 +254,269 @@ const WorkspaceCanvas: React.FC = () => {
     }
   }, [activeTool]);
 
+  const canvasCursorClass = isCanvasPanning
+    ? 'cursor-grabbing'
+    : baseCursorClass;
+
+  const handleDeleteTable = useCallback(
+    (tableId: string) => {
+      deleteTable(tableId);
+      setSelectedTableIds((prev) => prev.filter((id) => id !== tableId));
+      setDragState((prev) =>
+        prev && prev.tables.includes(tableId) ? null : prev,
+      );
+    },
+    [deleteTable],
+  );
+
+  const tableActionButtons = useMemo<TableActionButton[]>(
+    () => [
+      {
+        key: 'add-key',
+        Icon: AddKeyIcon,
+        bgClass: 'bg-key',
+        label: '키 추가',
+        onClick: addKeyColumn,
+      },
+      {
+        key: 'add-column',
+        Icon: PlusIcon,
+        bgClass: 'bg-light-blue',
+        label: '컬럼 추가',
+        onClick: addColumn,
+      },
+      {
+        key: 'change-color',
+        Icon: PalatteIcon,
+        bgClass: 'bg-custom',
+        label: '색상 변경',
+      },
+      {
+        key: 'delete',
+        Icon: DeleteIcon,
+        bgClass: 'bg-my-border',
+        label: '테이블 삭제',
+        onClick: handleDeleteTable,
+      },
+      {
+        key: 'duplicate',
+        Icon: CopyIcon,
+        bgClass: 'bg-my-border',
+        label: '테이블 복제',
+        onClick: duplicateTable,
+      },
+    ],
+    [addKeyColumn, addColumn, duplicateTable, handleDeleteTable],
+  );
+
+  const clampZoom = useCallback(
+    (value: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value)),
+    [],
+  );
+
+  const handleWheel = useCallback(
+    (event: React.WheelEvent<HTMLDivElement>) => {
+      const canvasElement = canvasRef.current;
+      if (!canvasElement) {
+        return;
+      }
+
+      if (event.ctrlKey) {
+        event.preventDefault();
+
+        const canvasRect = canvasElement.getBoundingClientRect();
+        const pointerX = event.clientX - canvasRect.left;
+        const pointerY = event.clientY - canvasRect.top;
+        const zoomMultiplier = event.deltaY < 0 ? 1.1 : 0.9;
+        const nextZoom = clampZoom(zoom * zoomMultiplier);
+
+        if (nextZoom === zoom) {
+          return;
+        }
+
+        const worldX = (pointerX - pan.x) / zoom;
+        const worldY = (pointerY - pan.y) / zoom;
+        const nextPanX = pointerX - worldX * nextZoom;
+        const nextPanY = pointerY - worldY * nextZoom;
+
+        setPan({ x: nextPanX, y: nextPanY });
+        setZoom(nextZoom);
+        return;
+      }
+
+      if (event.shiftKey) {
+        event.preventDefault();
+        const delta = event.deltaY !== 0 ? event.deltaY : event.deltaX;
+        if (delta === 0) {
+          return;
+        }
+        setPan((prev) => ({
+          x: prev.x - delta,
+          y: prev.y,
+        }));
+      }
+    },
+    [clampZoom, pan.x, pan.y, setPan, setZoom, zoom],
+  );
+
+  const handleCanvasMouseDown = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      if (event.button !== 0) {
+        return;
+      }
+      const target = event.target as HTMLElement;
+      if (target.closest('[data-table-id]')) {
+        return;
+      }
+      const canvasElement = canvasRef.current;
+      if (!canvasElement) {
+        return;
+      }
+
+      if (activeTool === MULTI_SELECT_TOOL) {
+        event.preventDefault();
+        const canvasRect = canvasElement.getBoundingClientRect();
+        const localX = event.clientX - canvasRect.left;
+        const localY = event.clientY - canvasRect.top;
+        const startPoint = { x: localX, y: localY };
+        setSelectionRect({ start: startPoint, current: startPoint });
+        setSelectedTableIds([]);
+        return;
+      }
+
+      if (activeTool !== 'hand' && activeTool !== 'cursor') {
+        return;
+      }
+
+      event.preventDefault();
+      panDragRef.current = {
+        startClientX: event.clientX,
+        startClientY: event.clientY,
+        startPanX: pan.x,
+        startPanY: pan.y,
+      };
+      panMovedRef.current = false;
+      setIsCanvasPanning(true);
+    },
+    [activeTool, pan.x, pan.y],
+  );
+
+  useEffect(() => {
+    if (!isCanvasPanning) {
+      return;
+    }
+
+    const previousUserSelect = document.body.style.userSelect;
+    document.body.style.userSelect = 'none';
+
+    const handleMouseMove = (event: MouseEvent) => {
+      if (!panDragRef.current) {
+        return;
+      }
+      const deltaX = event.clientX - panDragRef.current.startClientX;
+      const deltaY = event.clientY - panDragRef.current.startClientY;
+
+      if (
+        !panMovedRef.current &&
+        (Math.abs(deltaX) > 2 || Math.abs(deltaY) > 2)
+      ) {
+        panMovedRef.current = true;
+      }
+
+      setPan({
+        x: panDragRef.current.startPanX + deltaX,
+        y: panDragRef.current.startPanY + deltaY,
+      });
+    };
+
+    const handleMouseUp = () => {
+      setIsCanvasPanning(false);
+      panDragRef.current = null;
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.userSelect = previousUserSelect;
+      panDragRef.current = null;
+    };
+  }, [isCanvasPanning, setIsCanvasPanning, setPan]);
+
+  useEffect(() => {
+    if (!dragState) {
+      return;
+    }
+
+    const previousUserSelect = document.body.style.userSelect;
+    document.body.style.userSelect = 'none';
+
+    const handleMouseMove = (event: MouseEvent) => {
+      const canvasElement = canvasRef.current;
+      if (!canvasElement) {
+        return;
+      }
+
+      const canvasRect = canvasElement.getBoundingClientRect();
+      const pointerX = event.clientX - canvasRect.left;
+      const pointerY = event.clientY - canvasRect.top;
+      const worldX = (pointerX - pan.x) / zoom;
+      const worldY = (pointerY - pan.y) / zoom;
+
+      setDragState((prev) => {
+        if (!prev) {
+          return null;
+        }
+        const deltaX = worldX - prev.pointerStart.worldX;
+        const deltaY = worldY - prev.pointerStart.worldY;
+        const nextPositions: Partial<Record<string, { x: number; y: number }>> =
+          {};
+        prev.tables.forEach((tableId) => {
+          const start = prev.startPositions[tableId];
+          if (!start) {
+            return;
+          }
+          nextPositions[tableId] = {
+            x: start.x + deltaX,
+            y: start.y + deltaY,
+          };
+        });
+        return {
+          ...prev,
+          currentPositions: nextPositions,
+        };
+      });
+    };
+
+    const handleMouseUp = () => {
+      setDragState((prev) => {
+        if (prev) {
+          prev.tables.forEach((tableId) => {
+            const position = prev.currentPositions[tableId];
+            if (position) {
+              updateTablePosition(tableId, position);
+            }
+          });
+        }
+        return null;
+      });
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.userSelect = previousUserSelect;
+    };
+  }, [dragState, pan.x, pan.y, updateTablePosition, zoom]);
+
   return (
     <div
-      className={`relative flex-1 bg-my-white overflow-hidden ${cursorClass}`}
+      className={`relative flex-1 bg-my-white overflow-hidden ${canvasCursorClass}`}
     >
       {isInputVisible && (
         <div className="absolute top-16 left-16 z-30 w-64 rounded-lg border border-my-border bg-my-white p-3 shadow-lg">
@@ -242,66 +569,149 @@ const WorkspaceCanvas: React.FC = () => {
         </div>
       )}
 
-      <div className="relative h-full w-full">
-        {tables.map((table) => (
+      <div
+        ref={canvasRef}
+        data-workspace-canvas="true"
+        className="relative h-full w-full overflow-hidden"
+        onClick={() => {
+          if (panMovedRef.current) {
+            panMovedRef.current = false;
+            return;
+          }
+          setSelectedTableIds([]);
+        }}
+        onWheel={handleWheel}
+        onMouseDown={handleCanvasMouseDown}
+      >
+        {selectionRect && (
           <div
-            key={table.id}
-            className="absolute w-[420px] overflow-hidden rounded-lg border border-[#2f4c92] bg-[#f8fbff] shadow-lg"
-            style={{ top: table.y, left: table.x }}
-          >
-            <div className="flex items-center justify-between border-b border-[#2f4c92] bg-[#dbe5ff] px-4 py-2">
-              {editingTableId === table.id ? (
-                <input
-                  ref={editingInputRef}
-                  value={editingName}
-                  onChange={(event) => setEditingName(event.target.value)}
-                  onBlur={handleEditConfirm}
-                  onKeyDown={handleEditKeyDown}
-                  className="w-full max-w-[200px] rounded border border-[#2f4c92] bg-white px-2 py-1 text-base font-semibold text-[#1c2a4a] outline-none focus:border-blue focus:ring-1 focus:ring-blue"
-                />
-              ) : (
-                <button
-                  type="button"
-                  onDoubleClick={() => {
-                    stopEditingIdentifier();
-                    setEditingTableId(table.id);
-                    setEditingName(table.name);
-                  }}
-                  className="text-left text-base font-semibold text-[#1c2a4a] focus:outline-none"
-                >
-                  {table.name}
-                </button>
-              )}
-              <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-[#1c2a4a]">
-                {editingIdentifierTableId === table.id ? (
-                  <input
-                    ref={editingIdentifierInputRef}
-                    value={editingIdentifier}
-                    onChange={(event) =>
-                      setEditingIdentifier(event.target.value)
+            className="absolute z-40 pointer-events-none border border-blue/60 bg-blue/10"
+            style={{
+              left: Math.min(selectionRect.start.x, selectionRect.current.x),
+              top: Math.min(selectionRect.start.y, selectionRect.current.y),
+              width: Math.abs(selectionRect.current.x - selectionRect.start.x),
+              height: Math.abs(selectionRect.current.y - selectionRect.start.y),
+            }}
+          />
+        )}
+        <div
+          className="absolute left-0 top-0 bg-my-white"
+          style={{
+            width: `${CANVAS_SIZE}px`,
+            height: `${CANVAS_SIZE}px`,
+            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+            transformOrigin: '0 0',
+            willChange: 'transform',
+          }}
+        >
+          {tables.map((table) => {
+            // 드래그 중인 테이블은 임시 위치 사용
+            const overriddenPosition = dragState?.currentPositions[table.id];
+            const displayTable = overriddenPosition
+              ? {
+                  ...table,
+                  x: overriddenPosition.x,
+                  y: overriddenPosition.y,
+                }
+              : table;
+
+            return (
+              <TableCard
+                key={table.id}
+                table={displayTable}
+                actions={tableActionButtons}
+                isSelected={selectedTableIds.includes(table.id)}
+                isEditingDisabled={activeTool === 'hand'}
+                onSelect={(tableId) => {
+                  if (activeTool === MULTI_SELECT_TOOL) {
+                    setSelectedTableIds((prev) => {
+                      if (prev.includes(tableId)) {
+                        return prev.filter((id) => id !== tableId);
+                      }
+                      return [...prev, tableId];
+                    });
+                    return;
+                  }
+                  setSelectedTableIds([tableId]);
+                }}
+                onUpdateName={updateTableName}
+                onUpdateIdentifier={updateTableIdentifier}
+                onUpdateColumn={updateTableColumn}
+                onReorderColumn={reorderTableColumn}
+                onDeleteColumn={deleteTableColumn}
+                onUpdateColor={updateTableColor}
+                onDragStart={(event, currentTable, _bounds) => {
+                  void _bounds;
+                  if (
+                    activeTool !== MULTI_SELECT_TOOL &&
+                    activeTool !== 'cursor' &&
+                    activeTool !== 'hand'
+                  ) {
+                    return;
+                  }
+
+                  const canvasElement = canvasRef.current;
+                  if (!canvasElement) {
+                    return;
+                  }
+
+                  const canvasRect = canvasElement.getBoundingClientRect();
+                  const pointerX = event.clientX - canvasRect.left;
+                  const pointerY = event.clientY - canvasRect.top;
+                  const worldX = (pointerX - pan.x) / zoom;
+                  const worldY = (pointerY - pan.y) / zoom;
+
+                  event.preventDefault();
+                  let nextSelectedIds = selectedTableIds;
+                  if (activeTool !== MULTI_SELECT_TOOL) {
+                    nextSelectedIds = [currentTable.id];
+                  } else if (!nextSelectedIds.includes(currentTable.id)) {
+                    nextSelectedIds = [...nextSelectedIds, currentTable.id];
+                  }
+                  setSelectedTableIds(nextSelectedIds);
+
+                  const targetTableIds = nextSelectedIds;
+
+                  const startPositions = targetTableIds.reduce<
+                    Partial<Record<string, { x: number; y: number }>>
+                  >((acc, tableId) => {
+                    const original = tables.find((item) => item.id === tableId);
+                    if (original) {
+                      acc[tableId] = { x: original.x, y: original.y };
                     }
-                    onBlur={handleIdentifierConfirm}
-                    onKeyDown={handleIdentifierKeyDown}
-                    className="w-full max-w-[140px] rounded border border-[#2f4c92] bg-white px-2 py-1 text-xs font-semibold uppercase tracking-wide text-[#1c2a4a] outline-none focus:border-blue focus:ring-1 focus:ring-blue"
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    onDoubleClick={() => {
-                      stopEditing();
-                      setEditingIdentifierTableId(table.id);
-                      setEditingIdentifier(table.identifier);
-                    }}
-                    className="text-left font-semibold text-[#1c2a4a] focus:outline-none uppercase tracking-wide"
-                  >
-                    {table.identifier}
-                  </button>
-                )}
-              </div>
-            </div>
-            <div className="h-0 bg-white" />
-          </div>
-        ))}
+                    return acc;
+                  }, {});
+
+                  const availableTableIds = targetTableIds.filter(
+                    (tableId) => startPositions[tableId],
+                  );
+
+                  const currentPositions = availableTableIds.reduce<
+                    Partial<Record<string, { x: number; y: number }>>
+                  >((acc, tableId) => {
+                    const startPosition = startPositions[tableId];
+                    if (!startPosition) {
+                      return acc;
+                    }
+                    acc[tableId] = { ...startPosition };
+                    return acc;
+                  }, {});
+
+                  if (availableTableIds.length === 0) {
+                    return;
+                  }
+
+                  setDragState({
+                    tables: availableTableIds,
+                    pointerStart: { worldX, worldY },
+                    startPositions,
+                    currentPositions,
+                  });
+                }}
+              />
+            );
+          })}
+        </div>
       </div>
 
       <MiniMap />
