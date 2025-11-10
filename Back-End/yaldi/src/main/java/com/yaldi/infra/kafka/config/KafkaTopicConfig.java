@@ -39,4 +39,12 @@ public class KafkaTopicConfig {
                 .replicas(1)
                 .build();
     }
+
+    @Bean
+    public NewTopic mockDataCreateTopic() {
+        return TopicBuilder.name("yaldi.mockdata.create")
+                .partitions(3)
+                .replicas(1)
+                .build();
+    }
 }
