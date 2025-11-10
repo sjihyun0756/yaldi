@@ -1,6 +1,6 @@
 package com.yaldi.domain.version.controller;
 
-import com.yaldi.domain.version.dto.request.MockDataGenerateRequest;
+import com.yaldi.domain.version.dto.request.MockDataCreateRequest;
 import com.yaldi.domain.version.dto.response.MockDataResponse;
 import com.yaldi.domain.version.service.MockDataAsyncService;
 import com.yaldi.global.response.ApiResponse;
@@ -33,7 +33,7 @@ public class MockDataController {
             Authentication authentication,
             @PathVariable Long projectKey,
             @PathVariable Long versionKey,
-            @Valid @RequestBody MockDataGenerateRequest request
+            @Valid @RequestBody MockDataCreateRequest request
     ) {
         Integer userKey = (Integer) authentication.getPrincipal();
         MockDataResponse response = mockDataAsyncService.createMockData(userKey, projectKey, versionKey, request);

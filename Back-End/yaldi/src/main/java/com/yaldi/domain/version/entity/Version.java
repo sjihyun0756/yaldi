@@ -1,7 +1,5 @@
 package com.yaldi.domain.version.entity;
 
-import com.yaldi.domain.version.DesignVerificationStatus;
-import com.yaldi.domain.version.DesignVerificationStatusConverter;
 import com.yaldi.global.common.BaseSoftDeleteEntity;
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.*;

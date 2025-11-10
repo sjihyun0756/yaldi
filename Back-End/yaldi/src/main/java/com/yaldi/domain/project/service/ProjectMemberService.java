@@ -52,7 +52,7 @@ public class ProjectMemberService {
 
         // 사용자의 프로젝트 멤버십 확인
         projectMemberRelationRepository
-                .findByProjectKeyAndMemberKey(Math.toIntExact(projectKey), userKey)
+                .findByProjectKeyAndMemberKey(projectKey, userKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_FORBIDDEN));
 
         // 멤버 목록 조회 (페이징)
@@ -91,7 +91,7 @@ public class ProjectMemberService {
 
         // 요청자의 권한 확인 (OWNER 또는 ADMIN만 멤버 추가 가능)
         ProjectMemberRelation requesterRelation = projectMemberRelationRepository
-                .findByProjectKeyAndMemberKey(Math.toIntExact(projectKey), userKey)
+                .findByProjectKeyAndMemberKey(projectKey, userKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_FORBIDDEN));
 
         if (requesterRelation.getRole() != ProjectMemberRole.OWNER &&
@@ -178,7 +178,7 @@ public class ProjectMemberService {
     ) {
         // 요청자의 권한 확인 (OWNER만 역할 변경 가능)
         ProjectMemberRelation requesterRelation = projectMemberRelationRepository
-                .findByProjectKeyAndMemberKey(Math.toIntExact(projectKey), userKey)
+                .findByProjectKeyAndMemberKey(projectKey, userKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_FORBIDDEN));
 
         if (requesterRelation.getRole() != ProjectMemberRole.OWNER) {
@@ -187,7 +187,7 @@ public class ProjectMemberService {
 
         // 대상 멤버 조회
         ProjectMemberRelation targetRelation = projectMemberRelationRepository
-                .findByProjectKeyAndMemberKey(Math.toIntExact(projectKey), memberKey)
+                .findByProjectKeyAndMemberKey(projectKey, memberKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_MEMBER_NOT_FOUND));
 
         // 자기 자신의 OWNER 역할은 변경 불가
@@ -231,7 +231,7 @@ public class ProjectMemberService {
     public void leaveProject(Integer userKey, Long projectKey) {
         // 멤버 관계 조회
         ProjectMemberRelation memberRelation = projectMemberRelationRepository
-                .findByProjectKeyAndMemberKey(Math.toIntExact(projectKey), userKey)
+                .findByProjectKeyAndMemberKey(projectKey, userKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_FORBIDDEN));
 
         // 멤버 삭제
@@ -262,7 +262,7 @@ public class ProjectMemberService {
 
         // 요청자의 권한 확인
         ProjectMemberRelation requesterRelation = projectMemberRelationRepository
-                .findByProjectKeyAndMemberKey(Math.toIntExact(projectKey), userKey)
+                .findByProjectKeyAndMemberKey(projectKey, userKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_FORBIDDEN));
 
         if (requesterRelation.getRole() != ProjectMemberRole.OWNER &&
@@ -277,7 +277,7 @@ public class ProjectMemberService {
 
         // 대상 멤버 조회
         ProjectMemberRelation targetRelation = projectMemberRelationRepository
-                .findByProjectKeyAndMemberKey(Math.toIntExact(projectKey), memberKey)
+                .findByProjectKeyAndMemberKey(projectKey, memberKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_MEMBER_NOT_FOUND));
 
         // 멤버 삭제

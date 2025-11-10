@@ -313,6 +313,7 @@ CREATE TABLE IF NOT EXISTS mock_data (
     file_path      TEXT,
     row_counts     SMALLINT NOT NULL CHECK (row_counts > 0),
     created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     deleted_at     TIMESTAMPTZ,
     PRIMARY KEY (mock_data_key),
     CONSTRAINT fk_mock_data_async_job FOREIGN KEY (job_id) REFERENCES async_jobs(job_id)

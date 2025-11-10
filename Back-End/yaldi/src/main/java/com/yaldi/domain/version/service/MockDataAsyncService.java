@@ -3,8 +3,8 @@ package com.yaldi.domain.version.service;
 import com.yaldi.domain.project.entity.ProjectMemberRelation;
 import com.yaldi.domain.project.repository.ProjectMemberRelationRepository;
 import com.yaldi.domain.version.entity.DesignVerificationStatus;
-import com.yaldi.domain.version.dto.kafka.MockDataGenerateMessage;
-import com.yaldi.domain.version.dto.request.MockDataGenerateRequest;
+import com.yaldi.domain.version.dto.kafka.MockDataCreateMessage;
+import com.yaldi.domain.version.dto.request.MockDataCreateRequest;
 import com.yaldi.domain.version.dto.response.MockDataResponse;
 import com.yaldi.domain.version.entity.MockData;
 import com.yaldi.domain.version.entity.Version;
@@ -44,7 +44,7 @@ public class MockDataAsyncService {
             Integer userKey,
             Long projectKey,
             Long versionKey,
-            MockDataGenerateRequest request
+            MockDataCreateRequest request
     ) {
         validatePermission(userKey, projectKey);
 
@@ -68,7 +68,7 @@ public class MockDataAsyncService {
 
         MockData savedMockData = mockDataRepository.save(mockData);
 
-        MockDataGenerateMessage message = new MockDataGenerateMessage(
+        MockDataCreateMessage message = new MockDataCreateMessage(
                 asyncJob.getJobId(),
                 userKey,
                 versionKey,
@@ -132,6 +132,6 @@ public class MockDataAsyncService {
     private void validatePermission(Integer userKey, Long projectKey) {
         ProjectMemberRelation memberRelation = projectMemberRelationRepository
                 .findByProjectKeyAndMemberKey(projectKey, userKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_MEMBER));
+                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_FORBIDDEN));
     }
 }

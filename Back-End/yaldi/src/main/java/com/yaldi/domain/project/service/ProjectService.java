@@ -109,7 +109,7 @@ public class ProjectService {
 
         // 사용자의 프로젝트 멤버십 확인
         ProjectMemberRelation memberRelation = projectMemberRelationRepository
-                .findByProjectKeyAndMemberKey(Math.toIntExact(projectKey), userKey)
+                .findByProjectKeyAndMemberKey(projectKey, userKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_FORBIDDEN));
 
         return ProjectResponse.from(project, memberRelation.getRole());
@@ -139,7 +139,7 @@ public class ProjectService {
         return projectsPage.map(project -> {
             // 각 프로젝트에서 사용자의 역할 조회
             ProjectMemberRole role = projectMemberRelationRepository
-                    .findByProjectKeyAndMemberKey(Math.toIntExact(project.getProjectKey()), userKey)
+                    .findByProjectKeyAndMemberKey(project.getProjectKey(), userKey)
                     .map(ProjectMemberRelation::getRole)
                     .orElse(null);
 
@@ -196,7 +196,7 @@ public class ProjectService {
 
         // 사용자의 권한 확인 (OWNER 또는 ADMIN만 수정 가능)
         ProjectMemberRelation memberRelation = projectMemberRelationRepository
-                .findByProjectKeyAndMemberKey(Math.toIntExact(projectKey), userKey)
+                .findByProjectKeyAndMemberKey(projectKey, userKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_FORBIDDEN));
 
         if (memberRelation.getRole() != ProjectMemberRole.OWNER &&
@@ -235,7 +235,7 @@ public class ProjectService {
 
         // 사용자의 권한 확인 (OWNER만 삭제 가능)
         ProjectMemberRelation memberRelation = projectMemberRelationRepository
-                .findByProjectKeyAndMemberKey(Math.toIntExact(projectKey), userKey)
+                .findByProjectKeyAndMemberKey(projectKey, userKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_FORBIDDEN));
 
         if (memberRelation.getRole() != ProjectMemberRole.OWNER) {
@@ -267,7 +267,7 @@ public class ProjectService {
 
         // 사용자의 권한 확인 (OWNER만 삭제 가능)
         ProjectMemberRelation memberRelation = projectMemberRelationRepository
-                .findByProjectKeyAndMemberKey(Math.toIntExact(projectKey), userKey)
+                .findByProjectKeyAndMemberKey(projectKey, userKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_FORBIDDEN));
 
         if (memberRelation.getRole() != ProjectMemberRole.OWNER) {

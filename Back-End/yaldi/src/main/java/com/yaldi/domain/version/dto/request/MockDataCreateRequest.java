@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 @Schema(description = "Mock 데이터 생성 요청")
-public record MockDataGenerateRequest(
+public record MockDataCreateRequest(
         @Schema(description = "테이블당 생성할 행 수", example = "100")
         @NotNull(message = "행 수는 필수입니다")
         @Min(value = 1, message = "행 수는 최소 1 이상이어야 합니다")
