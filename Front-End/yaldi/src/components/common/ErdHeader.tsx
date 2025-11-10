@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import YaldiLogo from '../../assets/images/yaldi-logo.svg?react';
 import EditIcon from '../../assets/icons/edit_icon.svg?react';
 import CheckIcon from '../../assets/icons/check_icon.svg?react';
@@ -14,18 +15,22 @@ import InputBox from './InputBox';
 // 모든 표준 HTML div 속성을 상속받도록 정의
 interface ErdHeaderProps extends React.ComponentPropsWithoutRef<'div'> {
   // 페이지 이동 함수 (타겟 페이지를 인자로 받음)
-  onNavigate: (target: '/' | '/mypage' | '/login') => void;
+  onNavigate?: (target: '/' | '/mypage' | '/login') => void;
   // 알림 창의 열림/닫힘 상태를 토글하는 함수 (상위 컴포넌트에서 제어)
   onToggleNotifications: () => void;
-  onLogout: () => void; // 로그아웃 전용 함수 추가
+  onLogout?: () => void; // 로그아웃 전용 함수 추가
   hasUnreadNotifications: boolean;
+  onModeChange?: (mode: 'ver' | 'erd' | 'datamodel') => void;
+  projectKey?: string;
 }
 
 const ErdHeader: React.FC<ErdHeaderProps> = ({
-  onNavigate,
+  onNavigate = () => {},
   onToggleNotifications,
-  onLogout,
+  onLogout = () => {},
   hasUnreadNotifications,
+  onModeChange,
+  projectKey: projectKeyProp,
   className = '',
   ...rest
 }) => {
@@ -38,6 +43,12 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
   } = useAuthStore();
   const [isEditingProjectName, setIsEditingProjectName] = useState(false);
   const [editedProjectName, setEditedProjectName] = useState(projectName);
+  const navigate = useNavigate();
+  const params = useParams<{ projectKey?: string }>();
+  const projectKey = useMemo(
+    () => projectKeyProp ?? params.projectKey ?? '1',
+    [projectKeyProp, params.projectKey],
+  );
 
   // projectName이 변경될 때 editedProjectName 동기화
   useEffect(() => {
@@ -46,6 +57,19 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
 
   const handleModeChange = (mode: 'ver' | 'erd' | 'datamodel') => {
     setCurrentMode(mode);
+    onModeChange?.(mode);
+
+    if (mode === 'datamodel') {
+      navigate(`/project/${projectKey}/data-model`);
+      return;
+    }
+
+    if (mode === 'ver') {
+      navigate('/version');
+      return;
+    }
+
+    navigate('/workspace');
   };
 
   const handleProjectNameEdit = () => {
