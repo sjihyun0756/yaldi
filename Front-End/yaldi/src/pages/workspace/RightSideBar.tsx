@@ -11,7 +11,7 @@ import ZoomIn from './rightsidebar/ZoomIn';
 import ZoomOut from './rightsidebar/ZoomOut';
 
 const RightSideBar: React.FC = () => {
-  const [isMiniMapOpen, setIsMiniMapOpen] = useState(true);
+  const [isMiniMapOpen, setIsMiniMapOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<
     'snapshot' | 'history' | 'comments' | 'ai' | null
   >(null);
