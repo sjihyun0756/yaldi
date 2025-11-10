@@ -1,7 +1,5 @@
 package com.yaldi.domain.project.entity;
 
-import com.yaldi.domain.project.ProjectMemberActionType;
-import com.yaldi.domain.project.ProjectMemberActionTypeConverter;
 import com.yaldi.global.common.BaseCreateOnlyEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

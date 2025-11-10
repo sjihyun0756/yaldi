@@ -1,7 +1,9 @@
 package com.yaldi.domain.project.repository;
 
-import com.yaldi.domain.project.ProjectMemberActionType;
+import com.yaldi.domain.project.entity.ProjectMemberActionType;
 import com.yaldi.domain.project.entity.ProjectMemberHistory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -19,6 +21,11 @@ public interface ProjectMemberHistoryRepository extends JpaRepository<ProjectMem
      * 특정 프로젝트의 히스토리를 생성일 기준 내림차순 조회
      */
     List<ProjectMemberHistory> findByProjectKeyOrderByCreatedAtDesc(Long projectKey);
+
+    /**
+     * 특정 프로젝트의 히스토리를 생성일 기준 내림차순 조회 (페이징)
+     */
+    Page<ProjectMemberHistory> findByProjectKeyOrderByCreatedAtDesc(Long projectKey, Pageable pageable);
 
     /**
      * 특정 사용자가 행위자인 히스토리 조회

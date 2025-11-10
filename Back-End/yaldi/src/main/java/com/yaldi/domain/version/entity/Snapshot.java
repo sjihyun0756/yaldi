@@ -1,12 +1,13 @@
 package com.yaldi.domain.version.entity;
 
-import com.yaldi.global.common.BaseCreateOnlyEntity;
+import com.yaldi.global.common.BaseSoftDeleteEntity;
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.Type;
 
 import java.util.Map;
@@ -24,11 +25,12 @@ import java.util.Map;
         )
     }
 )
+@SQLRestriction("deleted_at IS NULL")
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Snapshot extends BaseCreateOnlyEntity {
+public class Snapshot extends BaseSoftDeleteEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

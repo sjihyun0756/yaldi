@@ -1,13 +1,13 @@
 package com.yaldi.domain.project.entity;
 
-import com.yaldi.domain.project.ProjectMemberRole;
-import com.yaldi.domain.project.ProjectMemberRoleConverter;
 import com.yaldi.global.common.BaseAuditEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /**
  * ProjectMemberRelation 엔티티
@@ -19,13 +19,13 @@ import lombok.NoArgsConstructor;
  */
 @Entity
 @Table(
-    name = "project_member_relations",
-    uniqueConstraints = {
-        @UniqueConstraint(
-            name = "uk_project_member",
-            columnNames = {"project_key", "member_key"}
-        )
-    }
+        name = "project_member_relations",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_project_member",
+                        columnNames = {"project_key", "member_key"}
+                )
+        }
 )
 @Getter
 @NoArgsConstructor
@@ -48,11 +48,12 @@ public class ProjectMemberRelation extends BaseAuditEntity {
      * PostgreSQL ENUM 타입: project_member_role_type
      * Java Enum: ProjectMemberRole
      *
-     * @Column의 columnDefinition으로 PostgreSQL ENUM 타입을 명시합니다.
+     * @JdbcTypeCode로 PostgreSQL ENUM 타입을 VARCHAR로 매핑합니다.
      * 실제 변환은 ProjectMemberRoleConverter가 처리합니다.
      */
     @Convert(converter = ProjectMemberRoleConverter.class)
-    @Column(name = "role", nullable = false, columnDefinition = "project_member_role_type")
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "role", nullable = false)
     private ProjectMemberRole role;
 
     /**

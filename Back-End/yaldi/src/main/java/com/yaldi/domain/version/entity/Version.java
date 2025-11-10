@@ -1,12 +1,15 @@
 package com.yaldi.domain.version.entity;
 
-import com.yaldi.global.common.BaseAuditEntity;
+import com.yaldi.domain.version.DesignVerificationStatus;
+import com.yaldi.domain.version.DesignVerificationStatusConverter;
+import com.yaldi.global.common.BaseSoftDeleteEntity;
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.Type;
 
 import java.util.Map;
@@ -16,11 +19,12 @@ import java.util.Map;
  */
 @Entity
 @Table(name = "versions")
+@SQLRestriction("deleted_at IS NULL")
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Version extends BaseAuditEntity {
+public class Version extends BaseSoftDeleteEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
