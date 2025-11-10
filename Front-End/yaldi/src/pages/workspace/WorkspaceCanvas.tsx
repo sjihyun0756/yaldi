@@ -11,12 +11,14 @@ import PalatteIcon from '../../assets/icons/palatte_icon.svg?react';
 import DeleteIcon from '../../assets/icons/delete_icon.svg?react';
 import CopyIcon from '../../assets/icons/copy_icon.svg?react';
 import MiniMap from './rightsidebar/MiniMap';
-import { useWorkspace } from './WorkSpace';
+import { useWorkspace, type SidebarTool } from './WorkSpace';
 import TableCard, { type TableActionButton } from './components/TableCard';
 
+const MULTI_SELECT_TOOL: SidebarTool = 'multi-select';
+
 const WorkspaceCanvas: React.FC = () => {
+  const workspace = useWorkspace();
   const {
-    activeTool,
     setActiveTool,
     tables,
     zoom,
@@ -35,21 +37,21 @@ const WorkspaceCanvas: React.FC = () => {
     deleteTableColumn,
     updateTablePosition,
     deleteTable,
-  } = useWorkspace();
+  } = workspace;
+  const activeTool = workspace.activeTool as string;
   const CANVAS_SIZE = 5000;
   const MIN_ZOOM = 0.1;
   const MAX_ZOOM = 2;
   const [tableName, setTableName] = useState('');
   const [isInputVisible, setIsInputVisible] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [selectedTableId, setSelectedTableId] = useState<string | null>(null);
+  const [selectedTableIds, setSelectedTableIds] = useState<string[]>([]);
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const [dragState, setDragState] = useState<{
-    tableId: string;
-    offsetX: number;
-    offsetY: number;
-    currentX: number;
-    currentY: number;
+    tables: string[];
+    pointerStart: { worldX: number; worldY: number };
+    startPositions: Partial<Record<string, { x: number; y: number }>>;
+    currentPositions: Partial<Record<string, { x: number; y: number }>>;
   } | null>(null);
   const [isCanvasPanning, setIsCanvasPanning] = useState(false);
   const panDragRef = useRef<{
@@ -59,6 +61,79 @@ const WorkspaceCanvas: React.FC = () => {
     startPanY: number;
   } | null>(null);
   const panMovedRef = useRef(false);
+  const [selectionRect, setSelectionRect] = useState<{
+    start: { x: number; y: number };
+    current: { x: number; y: number };
+  } | null>(null);
+
+  const updateSelectionByRect = useCallback(
+    (rect: {
+      start: { x: number; y: number };
+      current: { x: number; y: number };
+    }) => {
+      if (!canvasRef.current) {
+        return;
+      }
+      const canvasRect = canvasRef.current.getBoundingClientRect();
+      const left = Math.min(rect.start.x, rect.current.x);
+      const top = Math.min(rect.start.y, rect.current.y);
+      const right = Math.max(rect.start.x, rect.current.x);
+      const bottom = Math.max(rect.start.y, rect.current.y);
+
+      const selectedSet = new Set<string>();
+      tables.forEach((table) => {
+        const element = canvasRef.current?.querySelector<HTMLElement>(
+          `[data-table-id="${table.id}"]`,
+        );
+        if (!element) {
+          return;
+        }
+        const tableRect = element.getBoundingClientRect();
+        const tableLeft = tableRect.left - canvasRect.left;
+        const tableTop = tableRect.top - canvasRect.top;
+        const tableRight = tableLeft + tableRect.width;
+        const tableBottom = tableTop + tableRect.height;
+
+        const intersects =
+          tableRight >= left &&
+          tableLeft <= right &&
+          tableBottom >= top &&
+          tableTop <= bottom;
+
+        if (intersects) {
+          selectedSet.add(table.id);
+        }
+      });
+
+      const nextSelected = tables
+        .filter((table) => selectedSet.has(table.id))
+        .map((table) => table.id);
+
+      setSelectedTableIds((prev) => {
+        if (prev.length === nextSelected.length) {
+          const isSame = prev.every((id, index) => id === nextSelected[index]);
+          if (isSame) {
+            return prev;
+          }
+        }
+        return nextSelected;
+      });
+    },
+    [tables],
+  );
+
+  useEffect(() => {
+    if (activeTool === MULTI_SELECT_TOOL || selectedTableIds.length <= 1) {
+      return;
+    }
+    setSelectedTableIds((prev) => {
+      if (activeTool === MULTI_SELECT_TOOL || prev.length <= 1) {
+        return prev;
+      }
+      const lastSelected = prev[prev.length - 1];
+      return lastSelected ? [lastSelected] : [];
+    });
+  }, [activeTool, selectedTableIds.length]);
 
   useEffect(() => {
     if (activeTool === 'add-table') {
@@ -81,6 +156,59 @@ const WorkspaceCanvas: React.FC = () => {
 
     return () => window.clearTimeout(timer);
   }, [isInputVisible]);
+
+  useEffect(() => {
+    if (!selectionRect) {
+      return;
+    }
+
+    const previousUserSelect = document.body.style.userSelect;
+    document.body.style.userSelect = 'none';
+
+    const handleMouseMove = (event: MouseEvent) => {
+      if (!canvasRef.current) {
+        return;
+      }
+      const canvasRect = canvasRef.current.getBoundingClientRect();
+      const localX = event.clientX - canvasRect.left;
+      const localY = event.clientY - canvasRect.top;
+      setSelectionRect((prev) => {
+        if (!prev) {
+          return prev;
+        }
+        const next = {
+          ...prev,
+          current: { x: localX, y: localY },
+        };
+        updateSelectionByRect(next);
+        return next;
+      });
+    };
+
+    const handleMouseUp = () => {
+      setSelectionRect((prev) => {
+        if (prev) {
+          updateSelectionByRect(prev);
+        }
+        return null;
+      });
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.userSelect = previousUserSelect;
+    };
+  }, [selectionRect, updateSelectionByRect]);
+
+  useEffect(() => {
+    if (activeTool !== MULTI_SELECT_TOOL && selectionRect) {
+      setSelectionRect(null);
+    }
+  }, [activeTool, selectionRect]);
 
   const closeInput = useCallback(() => {
     setIsInputVisible(false);
@@ -115,7 +243,7 @@ const WorkspaceCanvas: React.FC = () => {
         return 'cursor-default';
       case 'hand':
         return 'cursor-grab';
-      case 'multi-select':
+      case MULTI_SELECT_TOOL:
         return 'cursor-crosshair';
       case 'add-table':
         return 'cursor-copy';
@@ -133,8 +261,10 @@ const WorkspaceCanvas: React.FC = () => {
   const handleDeleteTable = useCallback(
     (tableId: string) => {
       deleteTable(tableId);
-      setSelectedTableId((prev) => (prev === tableId ? null : prev));
-      setDragState((prev) => (prev?.tableId === tableId ? null : prev));
+      setSelectedTableIds((prev) => prev.filter((id) => id !== tableId));
+      setDragState((prev) =>
+        prev && prev.tables.includes(tableId) ? null : prev,
+      );
     },
     [deleteTable],
   );
@@ -234,11 +364,27 @@ const WorkspaceCanvas: React.FC = () => {
       if (event.button !== 0) {
         return;
       }
-      if (activeTool !== 'hand' && activeTool !== 'cursor') {
-        return;
-      }
       const target = event.target as HTMLElement;
       if (target.closest('[data-table-id]')) {
+        return;
+      }
+      const canvasElement = canvasRef.current;
+      if (!canvasElement) {
+        return;
+      }
+
+      if (activeTool === MULTI_SELECT_TOOL) {
+        event.preventDefault();
+        const canvasRect = canvasElement.getBoundingClientRect();
+        const localX = event.clientX - canvasRect.left;
+        const localY = event.clientY - canvasRect.top;
+        const startPoint = { x: localX, y: localY };
+        setSelectionRect({ start: startPoint, current: startPoint });
+        setSelectedTableIds([]);
+        return;
+      }
+
+      if (activeTool !== 'hand' && activeTool !== 'cursor') {
         return;
       }
 
@@ -252,7 +398,7 @@ const WorkspaceCanvas: React.FC = () => {
       panMovedRef.current = false;
       setIsCanvasPanning(true);
     },
-    [activeTool, pan.x, pan.y, setIsCanvasPanning],
+    [activeTool, pan.x, pan.y],
   );
 
   useEffect(() => {
@@ -319,23 +465,39 @@ const WorkspaceCanvas: React.FC = () => {
       const worldX = (pointerX - pan.x) / zoom;
       const worldY = (pointerY - pan.y) / zoom;
 
-      setDragState((prev) =>
-        prev
-          ? {
-              ...prev,
-              currentX: worldX - prev.offsetX,
-              currentY: worldY - prev.offsetY,
-            }
-          : null,
-      );
+      setDragState((prev) => {
+        if (!prev) {
+          return null;
+        }
+        const deltaX = worldX - prev.pointerStart.worldX;
+        const deltaY = worldY - prev.pointerStart.worldY;
+        const nextPositions: Partial<Record<string, { x: number; y: number }>> =
+          {};
+        prev.tables.forEach((tableId) => {
+          const start = prev.startPositions[tableId];
+          if (!start) {
+            return;
+          }
+          nextPositions[tableId] = {
+            x: start.x + deltaX,
+            y: start.y + deltaY,
+          };
+        });
+        return {
+          ...prev,
+          currentPositions: nextPositions,
+        };
+      });
     };
 
     const handleMouseUp = () => {
       setDragState((prev) => {
         if (prev) {
-          updateTablePosition(prev.tableId, {
-            x: prev.currentX,
-            y: prev.currentY,
+          prev.tables.forEach((tableId) => {
+            const position = prev.currentPositions[tableId];
+            if (position) {
+              updateTablePosition(tableId, position);
+            }
           });
         }
         return null;
@@ -416,11 +578,22 @@ const WorkspaceCanvas: React.FC = () => {
             panMovedRef.current = false;
             return;
           }
-          setSelectedTableId(null);
+          setSelectedTableIds([]);
         }}
         onWheel={handleWheel}
         onMouseDown={handleCanvasMouseDown}
       >
+        {selectionRect && (
+          <div
+            className="absolute z-40 pointer-events-none border border-blue/60 bg-blue/10"
+            style={{
+              left: Math.min(selectionRect.start.x, selectionRect.current.x),
+              top: Math.min(selectionRect.start.y, selectionRect.current.y),
+              width: Math.abs(selectionRect.current.x - selectionRect.start.x),
+              height: Math.abs(selectionRect.current.y - selectionRect.start.y),
+            }}
+          />
+        )}
         <div
           className="absolute left-0 top-0 bg-my-white"
           style={{
@@ -433,12 +606,12 @@ const WorkspaceCanvas: React.FC = () => {
         >
           {tables.map((table) => {
             // 드래그 중인 테이블은 임시 위치 사용
-            const isDragging = dragState?.tableId === table.id;
-            const displayTable = isDragging
+            const overriddenPosition = dragState?.currentPositions[table.id];
+            const displayTable = overriddenPosition
               ? {
                   ...table,
-                  x: dragState.currentX,
-                  y: dragState.currentY,
+                  x: overriddenPosition.x,
+                  y: overriddenPosition.y,
                 }
               : table;
 
@@ -447,9 +620,20 @@ const WorkspaceCanvas: React.FC = () => {
                 key={table.id}
                 table={displayTable}
                 actions={tableActionButtons}
-                isSelected={selectedTableId === table.id}
+                isSelected={selectedTableIds.includes(table.id)}
                 isEditingDisabled={activeTool === 'hand'}
-                onSelect={(tableId) => setSelectedTableId(tableId)}
+                onSelect={(tableId) => {
+                  if (activeTool === MULTI_SELECT_TOOL) {
+                    setSelectedTableIds((prev) => {
+                      if (prev.includes(tableId)) {
+                        return prev.filter((id) => id !== tableId);
+                      }
+                      return [...prev, tableId];
+                    });
+                    return;
+                  }
+                  setSelectedTableIds([tableId]);
+                }}
                 onUpdateName={updateTableName}
                 onUpdateIdentifier={updateTableIdentifier}
                 onUpdateColumn={updateTableColumn}
@@ -459,7 +643,7 @@ const WorkspaceCanvas: React.FC = () => {
                 onDragStart={(event, currentTable, _bounds) => {
                   void _bounds;
                   if (
-                    activeTool !== 'multi-select' &&
+                    activeTool !== MULTI_SELECT_TOOL &&
                     activeTool !== 'cursor' &&
                     activeTool !== 'hand'
                   ) {
@@ -478,14 +662,51 @@ const WorkspaceCanvas: React.FC = () => {
                   const worldY = (pointerY - pan.y) / zoom;
 
                   event.preventDefault();
+                  let nextSelectedIds = selectedTableIds;
+                  if (activeTool !== MULTI_SELECT_TOOL) {
+                    nextSelectedIds = [currentTable.id];
+                  } else if (!nextSelectedIds.includes(currentTable.id)) {
+                    nextSelectedIds = [...nextSelectedIds, currentTable.id];
+                  }
+                  setSelectedTableIds(nextSelectedIds);
+
+                  const targetTableIds = nextSelectedIds;
+
+                  const startPositions = targetTableIds.reduce<
+                    Partial<Record<string, { x: number; y: number }>>
+                  >((acc, tableId) => {
+                    const original = tables.find((item) => item.id === tableId);
+                    if (original) {
+                      acc[tableId] = { x: original.x, y: original.y };
+                    }
+                    return acc;
+                  }, {});
+
+                  const availableTableIds = targetTableIds.filter(
+                    (tableId) => startPositions[tableId],
+                  );
+
+                  const currentPositions = availableTableIds.reduce<
+                    Partial<Record<string, { x: number; y: number }>>
+                  >((acc, tableId) => {
+                    const startPosition = startPositions[tableId];
+                    if (!startPosition) {
+                      return acc;
+                    }
+                    acc[tableId] = { ...startPosition };
+                    return acc;
+                  }, {});
+
+                  if (availableTableIds.length === 0) {
+                    return;
+                  }
+
                   setDragState({
-                    tableId: currentTable.id,
-                    offsetX: worldX - currentTable.x,
-                    offsetY: worldY - currentTable.y,
-                    currentX: currentTable.x,
-                    currentY: currentTable.y,
+                    tables: availableTableIds,
+                    pointerStart: { worldX, worldY },
+                    startPositions,
+                    currentPositions,
                   });
-                  setSelectedTableId(currentTable.id);
                 }}
               />
             );
