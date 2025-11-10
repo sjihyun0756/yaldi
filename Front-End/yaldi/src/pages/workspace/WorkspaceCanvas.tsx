@@ -19,14 +19,24 @@ const WorkspaceCanvas: React.FC = () => {
     activeTool,
     setActiveTool,
     tables,
+    zoom,
+    setZoom,
+    pan,
+    setPan,
     createTable,
+    duplicateTable,
     updateTableName,
     updateTableIdentifier,
+    updateTableColor,
     addKeyColumn,
     addColumn,
     updateTableColumn,
     updateTablePosition,
+    deleteTable,
   } = useWorkspace();
+  const CANVAS_SIZE = 5000;
+  const MIN_ZOOM = 0.1;
+  const MAX_ZOOM = 2;
   const [tableName, setTableName] = useState('');
   const [isInputVisible, setIsInputVisible] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -39,6 +49,14 @@ const WorkspaceCanvas: React.FC = () => {
     currentX: number;
     currentY: number;
   } | null>(null);
+  const [isCanvasPanning, setIsCanvasPanning] = useState(false);
+  const panDragRef = useRef<{
+    startClientX: number;
+    startClientY: number;
+    startPanX: number;
+    startPanY: number;
+  } | null>(null);
+  const panMovedRef = useRef(false);
 
   useEffect(() => {
     if (activeTool === 'add-table') {
@@ -89,7 +107,7 @@ const WorkspaceCanvas: React.FC = () => {
     [closeInput, handleConfirm],
   );
 
-  const cursorClass = useMemo(() => {
+  const baseCursorClass = useMemo(() => {
     switch (activeTool) {
       case 'cursor':
         return 'cursor-default';
@@ -105,6 +123,19 @@ const WorkspaceCanvas: React.FC = () => {
         return 'cursor-default';
     }
   }, [activeTool]);
+
+  const canvasCursorClass = isCanvasPanning
+    ? 'cursor-grabbing'
+    : baseCursorClass;
+
+  const handleDeleteTable = useCallback(
+    (tableId: string) => {
+      deleteTable(tableId);
+      setSelectedTableId((prev) => (prev === tableId ? null : prev));
+      setDragState((prev) => (prev?.tableId === tableId ? null : prev));
+    },
+    [deleteTable],
+  );
 
   const tableActionButtons = useMemo<TableActionButton[]>(
     () => [
@@ -133,16 +164,138 @@ const WorkspaceCanvas: React.FC = () => {
         Icon: DeleteIcon,
         bgClass: 'bg-my-border',
         label: '테이블 삭제',
+        onClick: handleDeleteTable,
       },
       {
         key: 'duplicate',
         Icon: CopyIcon,
         bgClass: 'bg-my-border',
         label: '테이블 복제',
+        onClick: duplicateTable,
       },
     ],
-    [addKeyColumn, addColumn],
+    [addKeyColumn, addColumn, duplicateTable, handleDeleteTable],
   );
+
+  const clampZoom = useCallback(
+    (value: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value)),
+    [],
+  );
+
+  const handleWheel = useCallback(
+    (event: React.WheelEvent<HTMLDivElement>) => {
+      const canvasElement = canvasRef.current;
+      if (!canvasElement) {
+        return;
+      }
+
+      if (event.ctrlKey) {
+        event.preventDefault();
+
+        const canvasRect = canvasElement.getBoundingClientRect();
+        const pointerX = event.clientX - canvasRect.left;
+        const pointerY = event.clientY - canvasRect.top;
+        const zoomMultiplier = event.deltaY < 0 ? 1.1 : 0.9;
+        const nextZoom = clampZoom(zoom * zoomMultiplier);
+
+        if (nextZoom === zoom) {
+          return;
+        }
+
+        const worldX = (pointerX - pan.x) / zoom;
+        const worldY = (pointerY - pan.y) / zoom;
+        const nextPanX = pointerX - worldX * nextZoom;
+        const nextPanY = pointerY - worldY * nextZoom;
+
+        setPan({ x: nextPanX, y: nextPanY });
+        setZoom(nextZoom);
+        return;
+      }
+
+      if (event.shiftKey) {
+        event.preventDefault();
+        const delta = event.deltaY !== 0 ? event.deltaY : event.deltaX;
+        if (delta === 0) {
+          return;
+        }
+        setPan((prev) => ({
+          x: prev.x - delta,
+          y: prev.y,
+        }));
+      }
+    },
+    [clampZoom, pan.x, pan.y, setPan, setZoom, zoom],
+  );
+
+  const handleCanvasMouseDown = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      if (event.button !== 0) {
+        return;
+      }
+      if (activeTool !== 'hand' && activeTool !== 'cursor') {
+        return;
+      }
+      const target = event.target as HTMLElement;
+      if (target.closest('[data-table-id]')) {
+        return;
+      }
+
+      event.preventDefault();
+      panDragRef.current = {
+        startClientX: event.clientX,
+        startClientY: event.clientY,
+        startPanX: pan.x,
+        startPanY: pan.y,
+      };
+      panMovedRef.current = false;
+      setIsCanvasPanning(true);
+    },
+    [activeTool, pan.x, pan.y, setIsCanvasPanning],
+  );
+
+  useEffect(() => {
+    if (!isCanvasPanning) {
+      return;
+    }
+
+    const previousUserSelect = document.body.style.userSelect;
+    document.body.style.userSelect = 'none';
+
+    const handleMouseMove = (event: MouseEvent) => {
+      if (!panDragRef.current) {
+        return;
+      }
+      const deltaX = event.clientX - panDragRef.current.startClientX;
+      const deltaY = event.clientY - panDragRef.current.startClientY;
+
+      if (
+        !panMovedRef.current &&
+        (Math.abs(deltaX) > 2 || Math.abs(deltaY) > 2)
+      ) {
+        panMovedRef.current = true;
+      }
+
+      setPan({
+        x: panDragRef.current.startPanX + deltaX,
+        y: panDragRef.current.startPanY + deltaY,
+      });
+    };
+
+    const handleMouseUp = () => {
+      setIsCanvasPanning(false);
+      panDragRef.current = null;
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.userSelect = previousUserSelect;
+      panDragRef.current = null;
+    };
+  }, [isCanvasPanning, setIsCanvasPanning, setPan]);
 
   useEffect(() => {
     if (!dragState) {
@@ -157,32 +310,34 @@ const WorkspaceCanvas: React.FC = () => {
       if (!canvasElement) {
         return;
       }
+
       const canvasRect = canvasElement.getBoundingClientRect();
+      const pointerX = event.clientX - canvasRect.left;
+      const pointerY = event.clientY - canvasRect.top;
+      const worldX = (pointerX - pan.x) / zoom;
+      const worldY = (pointerY - pan.y) / zoom;
 
-      const newX = event.clientX - canvasRect.left - dragState.offsetX;
-      const newY = event.clientY - canvasRect.top - dragState.offsetY;
-
-      // 드래그 중에는 로컬 state만 업데이트 (빠름!)
       setDragState((prev) =>
         prev
           ? {
               ...prev,
-              currentX: newX,
-              currentY: newY,
+              currentX: worldX - prev.offsetX,
+              currentY: worldY - prev.offsetY,
             }
           : null,
       );
     };
 
     const handleMouseUp = () => {
-      // 드래그 끝날 때만 Context 업데이트
-      if (dragState) {
-        updateTablePosition(dragState.tableId, {
-          x: dragState.currentX,
-          y: dragState.currentY,
-        });
-      }
-      setDragState(null);
+      setDragState((prev) => {
+        if (prev) {
+          updateTablePosition(prev.tableId, {
+            x: prev.currentX,
+            y: prev.currentY,
+          });
+        }
+        return null;
+      });
     };
 
     document.addEventListener('mousemove', handleMouseMove);
@@ -193,11 +348,11 @@ const WorkspaceCanvas: React.FC = () => {
       document.removeEventListener('mouseup', handleMouseUp);
       document.body.style.userSelect = previousUserSelect;
     };
-  }, [dragState, updateTablePosition]);
+  }, [dragState, pan.x, pan.y, updateTablePosition, zoom]);
 
   return (
     <div
-      className={`relative flex-1 bg-my-white overflow-hidden ${cursorClass}`}
+      className={`relative flex-1 bg-my-white overflow-hidden ${canvasCursorClass}`}
     >
       {isInputVisible && (
         <div className="absolute top-16 left-16 z-30 w-64 rounded-lg border border-my-border bg-my-white p-3 shadow-lg">
@@ -252,54 +407,84 @@ const WorkspaceCanvas: React.FC = () => {
 
       <div
         ref={canvasRef}
-        className="relative h-full w-full"
-        onClick={() => setSelectedTableId(null)}
+        data-workspace-canvas="true"
+        className="relative h-full w-full overflow-hidden"
+        onClick={() => {
+          if (panMovedRef.current) {
+            panMovedRef.current = false;
+            return;
+          }
+          setSelectedTableId(null);
+        }}
+        onWheel={handleWheel}
+        onMouseDown={handleCanvasMouseDown}
       >
-        {tables.map((table) => {
-          // 드래그 중인 테이블은 임시 위치 사용
-          const isDragging = dragState?.tableId === table.id;
-          const displayTable = isDragging
-            ? {
-                ...table,
-                x: dragState.currentX,
-                y: dragState.currentY,
-              }
-            : table;
-
-          return (
-            <TableCard
-              key={table.id}
-              table={displayTable}
-              actions={tableActionButtons}
-              isSelected={selectedTableId === table.id}
-              onSelect={(tableId) => setSelectedTableId(tableId)}
-              onUpdateName={updateTableName}
-              onUpdateIdentifier={updateTableIdentifier}
-              onUpdateColumn={updateTableColumn}
-              onDragStart={(event, currentTable, bounds) => {
-                if (activeTool !== 'cursor') {
-                  return;
+        <div
+          className="absolute left-0 top-0 bg-my-white"
+          style={{
+            width: `${CANVAS_SIZE}px`,
+            height: `${CANVAS_SIZE}px`,
+            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+            transformOrigin: '0 0',
+            willChange: 'transform',
+          }}
+        >
+          {tables.map((table) => {
+            // 드래그 중인 테이블은 임시 위치 사용
+            const isDragging = dragState?.tableId === table.id;
+            const displayTable = isDragging
+              ? {
+                  ...table,
+                  x: dragState.currentX,
+                  y: dragState.currentY,
                 }
+              : table;
 
-                // bounds가 없으면 드래그 시작하지 않음
-                if (!bounds) {
-                  return;
-                }
+            return (
+              <TableCard
+                key={table.id}
+                table={displayTable}
+                actions={tableActionButtons}
+                isSelected={selectedTableId === table.id}
+                onSelect={(tableId) => setSelectedTableId(tableId)}
+                onUpdateName={updateTableName}
+                onUpdateIdentifier={updateTableIdentifier}
+                onUpdateColumn={updateTableColumn}
+                onUpdateColor={updateTableColor}
+                onDragStart={(event, currentTable, _bounds) => {
+                  void _bounds;
+                  if (
+                    activeTool !== 'multi-select' &&
+                    activeTool !== 'cursor'
+                  ) {
+                    return;
+                  }
 
-                event.preventDefault();
-                setDragState({
-                  tableId: currentTable.id,
-                  // 마우스 클릭 위치 - 테이블의 절대 위치 = 테이블 내부에서의 클릭 오프셋
-                  offsetX: event.clientX - bounds.left,
-                  offsetY: event.clientY - bounds.top,
-                  currentX: currentTable.x,
-                  currentY: currentTable.y,
-                });
-                setSelectedTableId(currentTable.id);
-              }}
-            />
-          );
-        })}
+                  const canvasElement = canvasRef.current;
+                  if (!canvasElement) {
+                    return;
+                  }
+
+                  const canvasRect = canvasElement.getBoundingClientRect();
+                  const pointerX = event.clientX - canvasRect.left;
+                  const pointerY = event.clientY - canvasRect.top;
+                  const worldX = (pointerX - pan.x) / zoom;
+                  const worldY = (pointerY - pan.y) / zoom;
+
+                  event.preventDefault();
+                  setDragState({
+                    tableId: currentTable.id,
+                    offsetX: worldX - currentTable.x,
+                    offsetY: worldY - currentTable.y,
+                    currentX: currentTable.x,
+                    currentY: currentTable.y,
+                  });
+                  setSelectedTableId(currentTable.id);
+                }}
+              />
+            );
+          })}
+        </div>
       </div>
 
       <MiniMap />

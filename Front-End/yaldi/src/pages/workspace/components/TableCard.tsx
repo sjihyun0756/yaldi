@@ -6,6 +6,7 @@ import React, {
   useState,
 } from 'react';
 import type { WorkspaceTable } from '../WorkSpace';
+import { theme } from '../../../styles/theme';
 import PkIcon from '../../../assets/icons/pk_icon.svg?react';
 
 type TableActionButton = {
@@ -28,12 +29,24 @@ type TableCardProps = {
     columnId: string,
     updates: Partial<WorkspaceTable['columns'][number]>,
   ) => void;
+  onUpdateColor: (tableId: string, color: WorkspaceTable['color']) => void;
   onDragStart?: (
     event: React.MouseEvent<HTMLDivElement>,
     table: WorkspaceTable,
     bounds: DOMRect | null,
   ) => void;
 };
+
+const TABLE_COLOR_OPTIONS = [
+  { key: 'myBlue', value: theme.myBlue as WorkspaceTable['color'] },
+  { key: 'user2', value: theme.user2 as WorkspaceTable['color'] },
+  { key: 'user3', value: theme.user3 as WorkspaceTable['color'] },
+  { key: 'user4', value: theme.user4 as WorkspaceTable['color'] },
+  { key: 'user5', value: theme.user5 as WorkspaceTable['color'] },
+  { key: 'user6', value: theme.user6 as WorkspaceTable['color'] },
+  { key: 'user7', value: theme.user7 as WorkspaceTable['color'] },
+  { key: 'user8', value: theme.user8 as WorkspaceTable['color'] },
+] as const;
 
 const TableCard: React.FC<TableCardProps> = ({
   table,
@@ -43,6 +56,7 @@ const TableCard: React.FC<TableCardProps> = ({
   onUpdateName,
   onUpdateIdentifier,
   onUpdateColumn,
+  onUpdateColor,
   onDragStart,
 }) => {
   const [isEditingName, setIsEditingName] = useState(false);
@@ -61,10 +75,12 @@ const TableCard: React.FC<TableCardProps> = ({
       | 'comment';
   } | null>(null);
   const [cellValue, setCellValue] = useState('');
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const identifierInputRef = useRef<HTMLInputElement | null>(null);
   const cellInputRef = useRef<HTMLInputElement | null>(null);
+  const paletteRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setNameValue(table.name);
@@ -112,6 +128,32 @@ const TableCard: React.FC<TableCardProps> = ({
 
     return () => window.clearTimeout(timer);
   }, [editingCell]);
+
+  useEffect(() => {
+    if (!isSelected && isPaletteOpen) {
+      setIsPaletteOpen(false);
+    }
+  }, [isPaletteOpen, isSelected]);
+
+  useEffect(() => {
+    if (!isPaletteOpen) {
+      return;
+    }
+
+    const handleDocumentClick = (event: MouseEvent) => {
+      if (
+        paletteRef.current &&
+        !paletteRef.current.contains(event.target as Node)
+      ) {
+        setIsPaletteOpen(false);
+      }
+    };
+
+    document.addEventListener('click', handleDocumentClick);
+    return () => {
+      document.removeEventListener('click', handleDocumentClick);
+    };
+  }, [isPaletteOpen]);
 
   const handleSelect = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
@@ -176,6 +218,11 @@ const TableCard: React.FC<TableCardProps> = ({
           type="button"
           onClick={(event) => {
             event.stopPropagation();
+            if (key === 'change-color') {
+              setIsPaletteOpen((prev) => !prev);
+              return;
+            }
+            setIsPaletteOpen(false);
             if (onClick) {
               onClick(table.id);
             }
@@ -186,7 +233,7 @@ const TableCard: React.FC<TableCardProps> = ({
           <Icon className="h-[20px] w-[20px]" />
         </button>
       )),
-    [actions, table.id],
+    [actions, setIsPaletteOpen, table.id],
   );
 
   const beginEditCell = useCallback(
@@ -248,21 +295,63 @@ const TableCard: React.FC<TableCardProps> = ({
   const headerBorderClass = isSelected
     ? 'border-b-[0.5px] border-[#1f3f9d]'
     : 'border-b-[0.5px] border-[#9fb4ec]';
+  const lightBackgroundColors: WorkspaceTable['color'][] = [
+    'user3',
+    'user5',
+    'user6',
+    'user7',
+  ];
+  const isLightBackground = lightBackgroundColors.includes(table.color);
+  const headerBgClass = `bg-${table.color}`;
+  const headerTextClass = isLightBackground ? 'text-[#1c2a4a]' : 'text-white';
+  const subTextClass = isLightBackground ? 'text-[#1c2a4a]' : 'text-white/80';
 
   return (
     <div
       ref={cardRef}
+      data-table-id={table.id}
       onClick={handleSelect}
       className={`absolute min-w-fit overflow-visible rounded-lg bg-white transition-all ${outerBorderClass}`}
       style={{ top: table.y, left: table.x }}
     >
       {isSelected && actions.length > 0 && (
-        <div className="absolute -top-10 left-2 z-40 flex gap-1">
-          {actionButtons}
+        <div className="absolute -top-10 left-2 z-40">
+          <div className="relative flex gap-1">
+            {actionButtons}
+            {isPaletteOpen ? (
+              <div
+                ref={paletteRef}
+                className="absolute top-10 left-0 grid grid-cols-4 gap-2 rounded-lg border border-my-border bg-white p-2 shadow-lg"
+                onClick={(event) => event.stopPropagation()}
+              >
+                {TABLE_COLOR_OPTIONS.map(({ key, value }) => {
+                  const isActive = table.color === value;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      title={key}
+                      aria-label={`${key} 색상 선택`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onUpdateColor(table.id, value);
+                        setIsPaletteOpen(false);
+                      }}
+                      className={`h-8 w-8 rounded-md border-2 transition-transform duration-150 ${
+                        isActive
+                          ? 'scale-105 border-blue'
+                          : 'border-transparent hover:scale-105'
+                      } bg-${value}`}
+                    />
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
         </div>
       )}
       <div
-        className={`flex items-center justify-between rounded-t-lg bg-[#dbe5ff] px-5 py-3 ${headerBorderClass}`}
+        className={`flex items-center justify-between rounded-t-lg px-5 py-3 ${headerBorderClass} ${headerBgClass} ${headerTextClass}`}
         onMouseDown={(event) => {
           if (event.button !== 0) {
             return;
@@ -294,12 +383,14 @@ const TableCard: React.FC<TableCardProps> = ({
               setIsEditingIdentifier(false);
               setIsEditingName(true);
             }}
-            className="text-left text-base font-semibold text-[#1c2a4a] focus:outline-none"
+            className={`text-left text-base font-semibold focus:outline-none ${headerTextClass}`}
           >
             {table.name}
           </button>
         )}
-        <div className="flex items-center gap-2 text-sm tracking-wide text-[#1c2a4a]">
+        <div
+          className={`flex items-center gap-2 text-sm tracking-wide ${subTextClass}`}
+        >
           {isEditingIdentifier ? (
             <input
               ref={identifierInputRef}
@@ -316,7 +407,7 @@ const TableCard: React.FC<TableCardProps> = ({
                 setIsEditingName(false);
                 setIsEditingIdentifier(true);
               }}
-              className="text-left font-semibold tracking-wide text-[#1c2a4a] focus:outline-none"
+              className={`text-left font-semibold tracking-wide focus:outline-none ${subTextClass}`}
             >
               {table.identifier}
             </button>

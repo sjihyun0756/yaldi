@@ -5,6 +5,8 @@ import React, {
   useContext,
   useMemo,
   useState,
+  type Dispatch,
+  type SetStateAction,
 } from 'react';
 
 export type SidebarTool =
@@ -34,12 +36,23 @@ export type WorkspaceTableColumn = {
   comment: string;
 };
 
+export type WorkspaceTableColor =
+  | 'blue'
+  | 'user2'
+  | 'user3'
+  | 'user4'
+  | 'user5'
+  | 'user6'
+  | 'user7'
+  | 'user8';
+
 export type WorkspaceTable = {
   id: string;
   name: string;
   identifier: string;
   x: number;
   y: number;
+  color: WorkspaceTableColor;
   columns: WorkspaceTableColumn[];
 };
 
@@ -47,9 +60,15 @@ interface WorkspaceContextValue {
   activeTool: SidebarTool;
   setActiveTool: (tool: SidebarTool) => void;
   tables: WorkspaceTable[];
+  zoom: number;
+  setZoom: Dispatch<SetStateAction<number>>;
+  pan: { x: number; y: number };
+  setPan: Dispatch<SetStateAction<{ x: number; y: number }>>;
   createTable: (name: string) => void;
+  duplicateTable: (tableId: string) => void;
   updateTableName: (tableId: string, name: string) => void;
   updateTableIdentifier: (tableId: string, identifier: string) => void;
+  updateTableColor: (tableId: string, color: WorkspaceTableColor) => void;
   addKeyColumn: (tableId: string) => void;
   addColumn: (tableId: string) => void;
   updateTableColumn: (
@@ -61,6 +80,7 @@ interface WorkspaceContextValue {
     tableId: string,
     position: { x: number; y: number },
   ) => void;
+  deleteTable: (tableId: string) => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | undefined>(
@@ -74,6 +94,8 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [activeTool, setActiveToolState] = useState<SidebarTool>('cursor');
   const [tables, setTables] = useState<WorkspaceTable[]>([]);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const setActiveTool = useCallback((tool: SidebarTool) => {
     setActiveToolState(tool);
@@ -93,9 +115,38 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
         identifier: DEFAULT_IDENTIFIER,
         x: 200 + prev.length * 32,
         y: 140 + prev.length * 32,
+        color: 'blue',
         columns: [],
       },
     ]);
+  }, []);
+
+  const duplicateTable = useCallback((tableId: string) => {
+    setTables((prev) => {
+      const source = prev.find((table) => table.id === tableId);
+      if (!source) {
+        return prev;
+      }
+
+      const timestamp = Date.now();
+      const newTableId = `table-${timestamp}-${Math.random()}`;
+      const duplicatedColumns = source.columns.map((column, index) => ({
+        ...column,
+        id: `column-${timestamp}-${index}-${Math.random()}`,
+      }));
+
+      return [
+        ...prev,
+        {
+          ...source,
+          id: newTableId,
+          name: `Copy of ${source.name}`,
+          x: source.x + 32,
+          y: source.y + 32,
+          columns: duplicatedColumns,
+        },
+      ];
+    });
   }, []);
 
   const updateTableName = useCallback((tableId: string, name: string) => {
@@ -213,6 +264,22 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     );
   }, []);
 
+  const updateTableColor = useCallback(
+    (tableId: string, color: WorkspaceTableColor) => {
+      setTables((prev) =>
+        prev.map((table) =>
+          table.id === tableId
+            ? {
+                ...table,
+                color,
+              }
+            : table,
+        ),
+      );
+    },
+    [],
+  );
+
   const updateTablePosition = useCallback(
     (tableId: string, position: { x: number; y: number }) => {
       setTables((prev) =>
@@ -230,30 +297,48 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     [],
   );
 
+  const deleteTable = useCallback((tableId: string) => {
+    setTables((prev) => prev.filter((table) => table.id !== tableId));
+  }, []);
+
   const value = useMemo(
     () => ({
       activeTool,
       setActiveTool,
       tables,
+      zoom,
+      setZoom,
+      pan,
+      setPan,
       createTable,
+      duplicateTable,
       updateTableName,
       updateTableIdentifier,
+      updateTableColor,
       addKeyColumn,
       addColumn,
       updateTableColumn,
       updateTablePosition,
+      deleteTable,
     }),
     [
       activeTool,
       setActiveTool,
       tables,
+      zoom,
+      setZoom,
+      pan,
+      setPan,
       createTable,
+      duplicateTable,
       updateTableName,
       updateTableIdentifier,
+      updateTableColor,
       addKeyColumn,
       addColumn,
       updateTableColumn,
       updateTablePosition,
+      deleteTable,
     ],
   );
 
