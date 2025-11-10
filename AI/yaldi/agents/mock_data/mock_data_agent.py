@@ -192,7 +192,7 @@ class MockDataAgent:
 
     def _format_schema_description(self, tables: list[TableSchema]) -> str:
         """
-        스키마 정보를 LLM이 이해하기 쉬운 형태로 포맷팅
+        스키마 정보를 LLM이 이해하기 쉬운 형태로 포맷팅 (Spring schemaData 형식)
 
         Args:
             tables: 테이블 스키마 목록
@@ -203,17 +203,42 @@ class MockDataAgent:
         schema_lines = []
 
         for table in tables:
-            schema_lines.append(f"\n테이블: {table.name}")
+            # Spring 형식: physicalName, logicalName
+            schema_lines.append(f"\n테이블: {table.physicalName} ({table.logicalName})")
             schema_lines.append("컬럼:")
 
             for column in table.columns:
-                constraints_str = ", ".join(column.constraints) if column.constraints else "없음"
-                column_desc = f"  - {column.name}: {column.type} (제약조건: {constraints_str})"
+                # Spring 형식에서 제약조건 추출
+                constraints = []
+                if column.isPrimaryKey:
+                    constraints.append("PRIMARY KEY")
+                if column.isUnique:
+                    constraints.append("UNIQUE")
+                if not column.isNullable:
+                    constraints.append("NOT NULL")
+                if column.isForeignKey:
+                    constraints.append("FOREIGN KEY")
+                if column.isIncremental:
+                    constraints.append("AUTO_INCREMENT")
 
-                # ENUM 값이 있으면 추가
-                if column.enum_values:
-                    enum_str = ", ".join(f"'{v}'" for v in column.enum_values)
-                    column_desc += f" [허용값: {enum_str}]"
+                constraints_str = ", ".join(constraints) if constraints else "없음"
+
+                # dataType + dataDetail (예: VARCHAR(100), ENUM 값)
+                data_type_full = column.dataType
+                if column.dataDetail:
+                    if column.dataType == "ENUM":
+                        # ENUM 타입: dataDetail에 허용값 목록
+                        enum_str = ", ".join(f"'{v}'" for v in column.dataDetail)
+                        data_type_full += f"({enum_str})"
+                    elif column.dataType in ["VARCHAR", "CHAR"]:
+                        # VARCHAR, CHAR: dataDetail[0]이 크기
+                        data_type_full += f"({column.dataDetail[0]})"
+
+                column_desc = f"  - {column.physicalName} ({column.logicalName}): {data_type_full} (제약조건: {constraints_str})"
+
+                # 기본값이 있으면 추가
+                if column.defaultValue:
+                    column_desc += f" [기본값: {column.defaultValue}]"
 
                 schema_lines.append(column_desc)
 

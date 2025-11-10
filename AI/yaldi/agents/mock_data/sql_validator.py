@@ -153,65 +153,82 @@ class MockDataSQLValidator:
                     conn.close()
 
     def _generate_ddl_postgres(self, schema_data: SchemaData) -> List[str]:
-        """PostgreSQL용 CREATE TABLE DDL 생성"""
+        """PostgreSQL용 CREATE TABLE DDL 생성 (Spring schemaData 형식)"""
         ddl_statements = []
 
         for table in schema_data.tables:
             columns_def = []
 
             for column in table.columns:
-                # 컬럼 타입
-                col_type = column.type
+                # 컬럼 타입 (dataType + dataDetail)
+                col_type = column.dataType
+
+                # VARCHAR, CHAR 등 크기가 있는 경우
+                if column.dataDetail and column.dataType in ["VARCHAR", "CHAR"]:
+                    col_type = f"{column.dataType}({column.dataDetail[0]})"
+                elif column.dataType == "ENUM" and column.dataDetail:
+                    # ENUM은 PostgreSQL에서 TEXT로 처리
+                    col_type = "TEXT"
 
                 # AUTO_INCREMENT → SERIAL/BIGSERIAL
-                if "AUTO_INCREMENT" in column.constraints:
-                    if "BIGINT" in col_type.upper():
+                if column.isIncremental:
+                    if "BIGINT" in column.dataType.upper():
                         col_type = "BIGSERIAL"
                     else:
                         col_type = "SERIAL"
 
-                col_def = f"{column.name} {col_type}"
+                col_def = f"{column.physicalName} {col_type}"
 
-                # 제약조건
-                if column.constraints:
-                    if "NOT NULL" in column.constraints and "AUTO_INCREMENT" not in column.constraints:
-                        col_def += " NOT NULL"
-                    if "UNIQUE" in column.constraints:
-                        col_def += " UNIQUE"
-                    if "PRIMARY KEY" in column.constraints and "AUTO_INCREMENT" not in column.constraints:
-                        col_def += " PRIMARY KEY"
+                # 제약조건 (Spring 형식)
+                if not column.isNullable and not column.isIncremental:
+                    col_def += " NOT NULL"
+                if column.isUnique:
+                    col_def += " UNIQUE"
+                if column.isPrimaryKey and not column.isIncremental:
+                    col_def += " PRIMARY KEY"
 
                 columns_def.append(col_def)
 
-            ddl = f"CREATE TABLE {table.name} (\n  " + ",\n  ".join(columns_def) + "\n);"
+            ddl = f"CREATE TABLE {table.physicalName} (\n  " + ",\n  ".join(columns_def) + "\n);"
             ddl_statements.append(ddl)
 
         return ddl_statements
 
     def _generate_ddl_mysql(self, schema_data: SchemaData) -> List[str]:
-        """MySQL용 CREATE TABLE DDL 생성"""
+        """MySQL용 CREATE TABLE DDL 생성 (Spring schemaData 형식)"""
         ddl_statements = []
 
         for table in schema_data.tables:
             columns_def = []
 
             for column in table.columns:
-                col_def = f"{column.name} {column.type}"
+                # 컬럼 타입 (dataType + dataDetail)
+                col_type = column.dataType
 
-                # 제약조건
-                if column.constraints:
-                    if "AUTO_INCREMENT" in column.constraints:
-                        col_def += " AUTO_INCREMENT"
-                    if "NOT NULL" in column.constraints:
-                        col_def += " NOT NULL"
-                    if "UNIQUE" in column.constraints:
-                        col_def += " UNIQUE"
-                    if "PRIMARY KEY" in column.constraints:
-                        col_def += " PRIMARY KEY"
+                # VARCHAR, CHAR 등 크기가 있는 경우
+                if column.dataDetail:
+                    if column.dataType in ["VARCHAR", "CHAR"]:
+                        col_type = f"{column.dataType}({column.dataDetail[0]})"
+                    elif column.dataType == "ENUM":
+                        # ENUM 타입: dataDetail에 허용값 목록
+                        enum_values = ", ".join(f"'{v}'" for v in column.dataDetail)
+                        col_type = f"ENUM({enum_values})"
+
+                col_def = f"{column.physicalName} {col_type}"
+
+                # 제약조건 (Spring 형식)
+                if column.isIncremental:
+                    col_def += " AUTO_INCREMENT"
+                if not column.isNullable:
+                    col_def += " NOT NULL"
+                if column.isUnique:
+                    col_def += " UNIQUE"
+                if column.isPrimaryKey:
+                    col_def += " PRIMARY KEY"
 
                 columns_def.append(col_def)
 
-            ddl = f"CREATE TABLE {table.name} (\n  " + ",\n  ".join(columns_def) + "\n);"
+            ddl = f"CREATE TABLE {table.physicalName} (\n  " + ",\n  ".join(columns_def) + "\n);"
             ddl_statements.append(ddl)
 
         return ddl_statements
