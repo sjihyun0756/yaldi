@@ -24,7 +24,7 @@ import { type NotificationItem } from './components/common/Notification';
 import ErdHeader from './components/common/ErdHeader';
 import DataModelListPage from './pages/dataModel/DataModelListPage';
 import DataModelDetailPage from './pages/dataModel/DataModelDetailPage';
-import VersionListPage from './pages/version/VersionListPage';
+// import VersionListPage from './pages/version/VersionListPage';
 
 const dummyNotifications: NotificationItem[] = [
   {
@@ -200,7 +200,7 @@ const RootAppContent: React.FC = () => {
           element={<DataModelDetailPage />}
         />
         <Route path="/project/:projectKey/workspace" element={<WorkSpacePage />} />
-        <Route path="/project/:projectKey/version" element={<VersionListPage />} />
+        {/* <Route path="/project/:projectKey/version" element={<VersionListPage />} /> */}
         <Route path="/project/:projectKey/data-model" element={<DataModelListPage />} />
         <Route path="/project/:projectKey/data-model/:dataModelKey" element={<DataModelDetailPage />} />
         {/* <Route path="/project/:projectKey/version/:versionKey" element={<VersionDetailPage />} /> */}
