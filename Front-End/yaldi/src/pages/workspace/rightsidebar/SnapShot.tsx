@@ -99,72 +99,67 @@ const SnapShot: React.FC<SnapShotProps> = ({
       >
         <div className="flex flex-col gap-4">
           {snapshots.length > 0 ? (
-            <>
-              <p className="text-sm text-my-gray-500 font-pretendard">
-                저장된 스냅샷을 선택해 롤백하거나 확대해 확인할 수 있습니다.
-              </p>
-              <ul className="flex flex-col gap-3">
-                {snapshots.map((snapshot) => (
-                  <li
-                    key={snapshot.id}
-                    className="border border-my-border rounded-xl overflow-hidden"
-                  >
-                    <div className="h-28 bg-my-gray-100 flex items-center justify-center text-xs text-my-gray-400 font-pretendard overflow-hidden">
-                      {snapshot.previewDataUrl ? (
-                        <img
-                          src={snapshot.previewDataUrl}
-                          alt={`${snapshot.name} 미리보기`}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <span>미리보기 생성 중...</span>
-                      )}
-                    </div>
-                    <div className="p-3 flex flex-col gap-2">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1">
-                          <p className="text-sm font-semibold text-my-black font-pretendard">
-                            {snapshot.name}
-                          </p>
-                          <p className="text-xs text-my-gray-400 font-pretendard">
-                            {snapshot.createdBy?.name ?? '알 수 없음'} ·{' '}
-                            {formatTimestamp(snapshot.createdAt)}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-1 text-my-gray-500">
-                          <button
-                            type="button"
-                            className="w-8 h-8 flex items-center justify-center border border-my-border rounded-lg hover:bg-gray-50 transition-colors"
-                            aria-label={`${snapshot.name} 롤백`}
-                            onClick={() => restoreSnapshot(snapshot.id)}
-                          >
-                            <RestoreIcon className="w-4 h-4 text-my-black" />
-                          </button>
-                          <button
-                            type="button"
-                            className="w-8 h-8 flex items-center justify-center border border-my-border rounded-lg hover:bg-gray-50 transition-colors"
-                            aria-label={`${snapshot.name} 확대`}
-                          >
-                            <ZoomInIcon className="w-4 h-4 text-my-black" />
-                          </button>
-                          <button
-                            type="button"
-                            className="w-8 h-8 flex items-center justify-center border border-my-border rounded-lg hover:bg-gray-50 transition-colors text-my-red-500"
-                            aria-label={`${snapshot.name} 삭제`}
-                            onClick={() => handleDeleteClick(snapshot.id)}
-                          >
-                            <DeleteIcon className="w-4 h-4 text-my-red-500" />
-                          </button>
-                        </div>
+            <ul className="flex flex-col gap-3">
+              {snapshots.map((snapshot) => (
+                <li
+                  key={snapshot.id}
+                  className="border border-my-border rounded-xl overflow-hidden"
+                >
+                  <div className="h-28 bg-my-gray-100 flex items-center justify-center text-xs text-my-gray-400 font-pretendard overflow-hidden">
+                    {snapshot.previewDataUrl ? (
+                      <img
+                        src={snapshot.previewDataUrl}
+                        alt={`${snapshot.name} 미리보기`}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span>미리보기 생성 중...</span>
+                    )}
+                  </div>
+                  <div className="p-3 flex flex-col gap-2">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1">
+                        <p className="text-sm font-semibold text-my-black font-pretendard">
+                          {snapshot.name}
+                        </p>
+                        <p className="text-xs text-my-gray-400 font-pretendard">
+                          {snapshot.createdBy?.name ?? '알 수 없음'} ·{' '}
+                          {formatTimestamp(snapshot.createdAt)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 text-my-gray-500">
+                        <button
+                          type="button"
+                          className="w-8 h-8 flex items-center justify-center border border-my-border rounded-lg hover:bg-gray-50 transition-colors"
+                          aria-label={`${snapshot.name} 롤백`}
+                          onClick={() => restoreSnapshot(snapshot.id)}
+                        >
+                          <RestoreIcon className="w-4 h-4 text-my-black" />
+                        </button>
+                        <button
+                          type="button"
+                          className="w-8 h-8 flex items-center justify-center border border-my-border rounded-lg hover:bg-gray-50 transition-colors"
+                          aria-label={`${snapshot.name} 확대`}
+                        >
+                          <ZoomInIcon className="w-4 h-4 text-my-black" />
+                        </button>
+                        <button
+                          type="button"
+                          className="w-8 h-8 flex items-center justify-center border border-my-border rounded-lg hover:bg-gray-50 transition-colors text-my-red-500"
+                          aria-label={`${snapshot.name} 삭제`}
+                          onClick={() => handleDeleteClick(snapshot.id)}
+                        >
+                          <DeleteIcon className="w-4 h-4 text-my-red-500" />
+                        </button>
                       </div>
                     </div>
-                  </li>
-                ))}
-              </ul>
-            </>
+                  </div>
+                </li>
+              ))}
+            </ul>
           ) : (
             <p className="text-sm text-my-gray-400 font-pretendard">
-              아직 저장된 스냅샷이 없습니다. 새 스냅샷을 만들어 보세요.
+              아직 저장된 스냅샷이 없습니다.
             </p>
           )}
         </div>
