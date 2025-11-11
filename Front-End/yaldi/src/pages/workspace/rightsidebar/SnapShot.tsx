@@ -5,6 +5,7 @@ import ZoomInIcon from '../../../assets/icons/zoom-in-icon.svg?react';
 import DeleteIcon from '../../../assets/icons/delete_icon.svg?react';
 import ChatBox from '../../../components/common/ChatBox';
 import ModalSmall from '../../../components/common/ModalSmall';
+import ModalLarge from '../../../components/common/ModalLarge';
 import { useWorkspace } from '../WorkSpace';
 
 interface SnapShotProps {
@@ -24,9 +25,17 @@ const SnapShot: React.FC<SnapShotProps> = ({
     useWorkspace();
   const [snapshotToDelete, setSnapshotToDelete] = useState<string | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [previewSnapshotId, setPreviewSnapshotId] = useState<string | null>(
+    null,
+  );
   const snapshotToDeleteData = useMemo(
     () => snapshots.find((snapshot) => snapshot.id === snapshotToDelete),
     [snapshotToDelete, snapshots],
+  );
+  const previewSnapshot = useMemo(
+    () =>
+      snapshots.find((snapshot) => snapshot.id === previewSnapshotId) ?? null,
+    [previewSnapshotId, snapshots],
   );
 
   const formatTimestamp = useCallback((timestamp: number) => {
@@ -56,6 +65,10 @@ const SnapShot: React.FC<SnapShotProps> = ({
   const handleDeleteClick = (snapshotId: string) => {
     setSnapshotToDelete(snapshotId);
     setIsDeleteModalOpen(true);
+  };
+
+  const handlePreview = (snapshotId: string) => {
+    setPreviewSnapshotId(snapshotId);
   };
 
   const handleCancelDelete = () => {
@@ -132,6 +145,7 @@ const SnapShot: React.FC<SnapShotProps> = ({
                           type="button"
                           className="w-8 h-8 flex items-center justify-center border border-my-border rounded-lg hover:bg-gray-50 transition-colors"
                           aria-label={`${snapshot.name} 확대`}
+                          onClick={() => handlePreview(snapshot.id)}
                         >
                           <ZoomInIcon className="w-4 h-4 text-my-black" />
                         </button>
@@ -186,6 +200,34 @@ const SnapShot: React.FC<SnapShotProps> = ({
           </div>
         </div>
       </ModalSmall>
+
+      <ModalLarge
+        isOpen={Boolean(previewSnapshot)}
+        onClose={() => setPreviewSnapshotId(null)}
+        title={previewSnapshot?.name ?? '스냅샷 미리보기'}
+      >
+        <div className="flex flex-col gap-4">
+          {previewSnapshot?.previewDataUrl ? (
+            <div className="w-full max-h-[70vh] overflow-auto rounded-lg border border-my-border bg-my-gray-50">
+              <img
+                src={previewSnapshot.previewDataUrl}
+                alt={`${previewSnapshot.name} 전체 미리보기`}
+                className="w-full h-full object-contain"
+              />
+            </div>
+          ) : (
+            <p className="text-sm text-my-gray-500 font-pretendard">
+              미리보기 이미지를 불러오는 중입니다...
+            </p>
+          )}
+          {previewSnapshot ? (
+            <div className="text-xs text-my-gray-400 font-pretendard">
+              {previewSnapshot.createdBy?.name ?? '알 수 없음'} ·{' '}
+              {formatTimestamp(previewSnapshot.createdAt)}
+            </div>
+          ) : null}
+        </div>
+      </ModalLarge>
     </>
   );
 };
