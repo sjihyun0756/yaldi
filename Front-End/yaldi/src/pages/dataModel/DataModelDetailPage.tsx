@@ -1,14 +1,14 @@
-import React, { Fragment, type ReactNode } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import React, { Fragment, type ReactNode } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 
-import DataModelEditModal from "./EditDataModelModal";
-import DeleteDataModelModal from "./DeleteDataModelModal";
+import DataModelEditModal from './EditDataModelModal';
+import DeleteDataModelModal from './DeleteDataModelModal';
 
-import EditIcon from "../../assets/icons/edit_icon.svg?react";
-import FilledButton from "../../components/common/FilledButton";
-import LinedButton from "../../components/common/LinedButton";
-import CopyIcon from "../../assets/icons/copy_icon.svg?react";
-import CheckIcon from "../../assets/icons/check_icon.svg?react";
+import EditIcon from '../../assets/icons/edit_icon.svg?react';
+import FilledButton from '../../components/common/FilledButton';
+import LinedButton from '../../components/common/LinedButton';
+import CopyIcon from '../../assets/icons/copy_icon.svg?react';
+import CheckIcon from '../../assets/icons/check_icon.svg?react';
 
 interface DataModelItem {
   // 임의로 적은 것.
@@ -25,7 +25,6 @@ interface DataModelItem {
 }
 
 const DataModelDetailPage: React.FC = () => {
-
   const navigate = useNavigate();
   const projectKey = useParams().projectKey || 0;
   const dataModelKey = useParams().dataModelKey || 0;
@@ -53,7 +52,7 @@ const DataModelDetailPage: React.FC = () => {
     relatedEntities: ['UserSession', 'UserProfile', 'Team'],
     createAt: new Date('2025-05-01T10:00:00Z'),
     updatedAt: new Date('2025-11-01T12:00:00Z'),
-  }
+  };
 
   // 줄바꿈 문자를 <br/>로 변환하는 함수
   const renderWithLineBreaks = (text: string | null | undefined): ReactNode => {
@@ -76,26 +75,27 @@ const DataModelDetailPage: React.FC = () => {
     ));
   };
 
-
   // 타입에 따라 완성된 Tailwind 클래스를 반환하는 함수
   const getBackgroundColorClass = (dataType: string): string => {
     switch (dataType) {
-      case "entity":
-        return "bg-purple-100";
-      case "requestDto":
-        return "bg-green-100";
-      case "responseDto":
-        return "bg-orange-100";
+      case 'entity':
+        return 'bg-purple-100';
+      case 'requestDto':
+        return 'bg-green-100';
+      case 'responseDto':
+        return 'bg-orange-100';
       default:
-        return "bg-gray-100";
+        return 'bg-gray-100';
     }
   };
 
-
   const [dataModel, setDataModel] = React.useState<DataModelItem>();
   const [isOpenEditModal, setIsOpenEditModal] = React.useState<boolean>(false);
-  const [isOpenDeleteModal, setIsOpenDeleteModal] = React.useState<boolean>(false);
-  const [selectedLanguage, setSelectedLanguage] = React.useState<'java' | 'typeScript'>('typeScript');
+  const [isOpenDeleteModal, setIsOpenDeleteModal] =
+    React.useState<boolean>(false);
+  const [selectedLanguage, setSelectedLanguage] = React.useState<
+    'java' | 'typeScript'
+  >('typeScript');
   const [buttonText, setButtonText] = React.useState(<CopyIcon />);
 
   React.useEffect(() => {
@@ -109,32 +109,33 @@ const DataModelDetailPage: React.FC = () => {
 
   const typeClass = dataModel
     ? getBackgroundColorClass(dataModel.type)
-    : "bg-gray-100 text-gray-800";
-
+    : 'bg-gray-100 text-gray-800';
 
   const handelEditSubmit = (name: string, description: string) => {
     // 수정 요청
     console.log(`[데이터 모델 수정 요청] 이름: ${name}, 설명: ${description}`);
     // setDataModel(수정_결과);
-    setDataModel(prev => prev ? { ...prev, name, description, updatedAt: new Date() } : prev);
-  }
+    setDataModel((prev) =>
+      prev ? { ...prev, name, description, updatedAt: new Date() } : prev,
+    );
+  };
 
   const handleDeleteConfirm = () => {
     // 삭제 요청
     console.log(`[데이터 모델 삭제 요청] 데이터 모델 키: ${dataModelKey}`);
     // 목록 페이지로 이동
-    navigate(`/project/${projectKey}/data-model`, {replace: true});
-  }
+    navigate(`/project/${projectKey}/data-model`, { replace: true });
+  };
 
   const handleClickDelete = () => {
     setIsOpenDeleteModal(true);
-  }
+  };
 
   const contentToCopy = !dataModel
-    ? ""
+    ? ''
     : selectedLanguage === 'typeScript'
-      ? dataModel.typeScript
-      : dataModel.java;
+    ? dataModel.typeScript
+    : dataModel.java;
 
   // 텍스트 복사 핸들러
   const handleCopy = async () => {
@@ -146,21 +147,19 @@ const DataModelDetailPage: React.FC = () => {
       setTimeout(() => {
         setButtonText(<CopyIcon />);
       }, 1500);
-
     } catch (err) {
       setButtonText(<CopyIcon />);
-      console.error("텍스트 복사 실패:", err);
+      console.error('텍스트 복사 실패:', err);
     }
   };
 
   return (
     <div className="flex flex-col w-10/12  max-w-[1187.5px] justify-self-center justify-center content-center items-center py-7 gap-10 text-my-black">
-
       {/* 모달들 */}
       <DataModelEditModal
         isOpen={isOpenEditModal}
-        name={dataModel ? dataModel.name : ""}
-        description={dataModel ? dataModel.description : ""}
+        name={dataModel ? dataModel.name : ''}
+        description={dataModel ? dataModel.description : ''}
         onClose={() => setIsOpenEditModal(false)}
         onSubmit={handelEditSubmit}
         onClickDelete={handleClickDelete}
@@ -169,24 +168,26 @@ const DataModelDetailPage: React.FC = () => {
         isOpen={isOpenDeleteModal}
         onClose={() => setIsOpenDeleteModal(false)}
         onConfirm={handleDeleteConfirm}
-        />
+      />
 
       {/* 상단 제목 */}
       <div className="flex flex-col w-full gap-1">
-        <div className={`w-fit rounded-lg px-2 py-1 text-sm font-semibold ${typeClass}`}>
-          {dataModel ? dataModel.type : "데이터 모델 타입"}
+        <div
+          className={`w-fit rounded-lg px-2 py-1 text-sm font-semibold ${typeClass}`}
+        >
+          {dataModel ? dataModel.type : '데이터 모델 타입'}
         </div>
         <div className="flex w-full justify-start gap-[5px]">
           <div className="text-2xl font-bold">
-            {dataModel ? dataModel.name : "데이터 모델 이름"}
+            {dataModel ? dataModel.name : '데이터 모델 이름'}
           </div>
-          <button
-            onClick={() => setIsOpenEditModal(true)}
-          >
+          <button onClick={() => setIsOpenEditModal(true)}>
             <EditIcon />
           </button>
         </div>
-        <div className="text-sm text-gray-500">최종 수정일시: {dataModel?.updatedAt?.toLocaleString()}</div>
+        <div className="text-sm text-gray-500">
+          최종 수정일시: {dataModel?.updatedAt?.toLocaleString()}
+        </div>
       </div>
 
       {/* 목록 */}
@@ -196,7 +197,7 @@ const DataModelDetailPage: React.FC = () => {
           설명
         </div>
         <div className="w-full py-4 text-my-black text-md">
-          {dataModel ? dataModel.description : "데이터 모델 설명"}
+          {dataModel ? dataModel.description : '데이터 모델 설명'}
         </div>
       </div>
 
@@ -233,15 +234,17 @@ const DataModelDetailPage: React.FC = () => {
               size="px-3 py-2 text-xs"
             />
           )}
-
         </div>
         {/* 코드 보여주고 복사하는 부분 */}
         <div className="relative flex w-full">
           <code className="bg-gray-200 rounded-xl p-4 w-full text-my-black text-md">
-            {!dataModel ? "코드" : selectedLanguage === 'typeScript' ? renderWithLineBreaks(dataModel.typeScript) : renderWithLineBreaks(dataModel.java)}
+            {!dataModel
+              ? '코드'
+              : selectedLanguage === 'typeScript'
+              ? renderWithLineBreaks(dataModel.typeScript)
+              : renderWithLineBreaks(dataModel.java)}
           </code>
-          <button className="absolute top-3 right-3"
-            onClick={handleCopy}>
+          <button className="absolute top-3 right-3" onClick={handleCopy}>
             {buttonText}
           </button>
         </div>
@@ -249,12 +252,8 @@ const DataModelDetailPage: React.FC = () => {
 
       {/* 하단 버튼 */}
       <div className="w-full justify-start">
-        <FilledButton
-          label="목록으로"
-          onClick={() => navigate(-1)}
-        />
+        <FilledButton label="목록으로" onClick={() => navigate(-1)} />
       </div>
-
     </div>
   );
 };
