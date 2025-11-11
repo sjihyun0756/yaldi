@@ -24,8 +24,6 @@ const SnapShot: React.FC<SnapShotProps> = ({
     useWorkspace();
   const [snapshotToDelete, setSnapshotToDelete] = useState<string | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [snapshotName, setSnapshotName] = useState('');
   const snapshotToDeleteData = useMemo(
     () => snapshots.find((snapshot) => snapshot.id === snapshotToDelete),
     [snapshotToDelete, snapshots],
@@ -49,7 +47,7 @@ const SnapShot: React.FC<SnapShotProps> = ({
     <button
       type="button"
       className="w-full h-10 bg-blue text-my-white rounded-lg font-pretendard text-sm font-semibold hover:bg-my-gray-800 transition-colors"
-      onClick={() => setIsCreateModalOpen(true)}
+      onClick={() => createSnapshot()}
     >
       새 스냅샷 만들기
     </button>
@@ -72,12 +70,6 @@ const SnapShot: React.FC<SnapShotProps> = ({
 
     deleteSnapshot(snapshotToDeleteData.id);
     handleCancelDelete();
-  };
-
-  const handleCreateSnapshot = () => {
-    createSnapshot(snapshotName);
-    setSnapshotName('');
-    setIsCreateModalOpen(false);
   };
 
   return (
@@ -190,58 +182,6 @@ const SnapShot: React.FC<SnapShotProps> = ({
               className="px-4 py-2 rounded-lg text-sm font-pretendard font-semibold text-white bg-red-500 hover:bg-red-600 transition-colors"
             >
               삭제
-            </button>
-          </div>
-        </div>
-      </ModalSmall>
-
-      <ModalSmall
-        isOpen={isCreateModalOpen}
-        onClose={() => {
-          setIsCreateModalOpen(false);
-          setSnapshotName('');
-        }}
-        title="새 스냅샷 생성"
-        className="w-[420px]"
-      >
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="snapshot-name-input"
-              className="text-sm font-pretendard text-my-gray-500"
-            >
-              스냅샷 이름
-            </label>
-            <input
-              id="snapshot-name-input"
-              value={snapshotName}
-              onChange={(event) => setSnapshotName(event.target.value)}
-              placeholder="설명을 입력하세요 (선택사항)"
-              className="w-full rounded-lg border border-my-border px-3 py-2 text-sm font-pretendard text-my-black outline-none focus:border-blue focus:ring-1 focus:ring-blue"
-            />
-            <p className="text-xs text-my-gray-400 font-pretendard">
-              현재 작업 상태(테이블, 위치, 줌)를 저장해 언제든지 복원할 수
-              있습니다.
-            </p>
-          </div>
-
-          <div className="flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setIsCreateModalOpen(false);
-                setSnapshotName('');
-              }}
-              className="px-4 py-2 border border-my-border rounded-lg text-sm font-pretendard hover:bg-gray-50 transition-colors"
-            >
-              취소
-            </button>
-            <button
-              type="button"
-              onClick={handleCreateSnapshot}
-              className="px-4 py-2 rounded-lg text-sm font-pretendard font-semibold text-white bg-blue hover:bg-my-gray-800 transition-colors"
-            >
-              저장
             </button>
           </div>
         </div>
