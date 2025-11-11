@@ -8,6 +8,8 @@ import FilledButton from './FilledButton';
 import type { NotificationItem } from './Notification';
 import { useNavigate } from 'react-router-dom';
 import Notification from './Notification';
+import { useSearchQuery } from '../../hooks/useSearchQuery';
+
 
 // 모든 표준 HTML div 속성을 상속받도록 정의
 // interface HeaderProps extends React.ComponentPropsWithoutRef<'div'> {
@@ -23,22 +25,17 @@ import Notification from './Notification';
 interface CenterSearchInputProps {
   searchTerm: string;
   onSearchChange: (term: string) => void;
-  onSearchSubmit: (term: string) => void;
+  onSearchSubmit: () => void;
 }
 
 // 💡 별도의 검색 컴포넌트 정의 (중앙 입력 필드 역할)
 const CenterSearchInput: React.FC<CenterSearchInputProps> = ({ searchTerm, onSearchChange, onSearchSubmit }) => {
 
-  const handleSearchSubmit = (term: string) => {
-    onSearchSubmit(searchTerm);
-    console.log(term, '검색하는 로직.');
-  };
-
   // 엔터 키 처리
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
-      onSearchSubmit(searchTerm);
-      // 2. 포커스 해제 (Blur)
+      onSearchSubmit();
+      // 포커스 해제 (Blur)
       e.currentTarget.blur();
     }
   };
@@ -56,7 +53,7 @@ const CenterSearchInput: React.FC<CenterSearchInputProps> = ({ searchTerm, onSea
       />
       {/* 검색 아이콘 (입력 필드 내부에 고정) */}
       <button
-        onClick={() => handleSearchSubmit(searchTerm)}
+        onClick={onSearchSubmit}
         className="absolute left-2 p-1 text-gray-400 hover:text-gray-600 transition-colors"
         aria-label="검색 실행"
       >
@@ -66,10 +63,10 @@ const CenterSearchInput: React.FC<CenterSearchInputProps> = ({ searchTerm, onSea
   );
 };
 
-const MainHeader: React.FC = ({
-}) => {
+const MainHeader: React.FC = () => {
 
   const navigate = useNavigate();
+  const { query, setQuery } = useSearchQuery();
 
   // 임시 더미 알림 데이터
   const dummyNotifications: NotificationItem[] = [
@@ -79,48 +76,67 @@ const MainHeader: React.FC = ({
     { id: 'noti-104', type: 'PROJECT_ADD_MEMBER', content: '개인프로젝트', readAt: undefined },
   ];
 
+
   // const [notifications, setNotifications] = useState<NotificationItem[]>(dummyNotifications);
   const [isNotificationOpen, setIsNotificationOpen] = React.useState(false);
   const [isAuthenticated, setIsAuthenticated] = React.useState(true);
+  const [searchTerm, setSearchTerm] = React.useState<string>(query);
+
 
   // hasUnreadNotifications는 useMemo로 계산 (필요한 경우)
-  const hasUnreadNotifications = React.useMemo(() => dummyNotifications.some(n => !n.readAt), [dummyNotifications]);
+  const hasUnreadNotifications = React.useMemo(() => dummyNotifications.some(n => !n.readAt), []);
   const handleToggleNotifications = React.useCallback(() => {
     setIsNotificationOpen(prev => !prev);
     // 알림창 열림/닫힘 시 상태 업데이트 로직이 필요하면 여기에 추가
   }, []);
 
+
+  // URL 쿼리와 로컬 state 동기화
+  React.useEffect(() => {
+    setSearchTerm(query);
+  }, [query]);
+
   // 페이지 이동 함수 (타겟 경로를 문자열로 받음)
   const handleNavigate = React.useCallback((target: string) => {
     // 검색어 초기화 로직 (다른 페이지로 이동 시)
     setIsNotificationOpen(false); // 페이지 이동 시 알림창 닫기
-    setSearchTerm('');    
+    if (target !== '/search') {
+      setSearchTerm('');
+      setQuery('');
+    }
     navigate(target);
-  }, [navigate]);
+  }, [navigate, setQuery]);
+
 
   const handleLogout = React.useCallback(() => {
     setIsAuthenticated(false);
     setSearchTerm('');
+    setQuery('');
     handleNavigate('/login');
     console.log('로그아웃 로직 실행');
-  }, [handleNavigate]);
+  }, [handleNavigate, setQuery]);
+
 
   // 알림 클릭 핸들러 (Notification 컴포넌트에 전달)
-  const handleNotificationClick =React.useCallback((id: string) => {
+  const handleNotificationClick = React.useCallback((id: string) => {
     // 여기에 알림 읽음 처리 및 관련 페이지 이동 로직 추가
     console.log(`알림 ${id} 클릭됨`);
   }, []);
 
 
+  // 검색어 입력하고 제출하면 검색 결과 페이지로 이동, 쿼리 파라미터로 검색어 전달.
+  const handleSearchSubmit = React.useCallback(() => {
+    if (searchTerm.trim()) {
+      setQuery(searchTerm.trim());
+      navigate(`/search?keyword=${searchTerm.trim()}`);
+    }
+  }, [searchTerm, navigate, setQuery]);
 
-  const [searchTerm, setSearchTerm] = React.useState('');
+
   const handleSearchChange = (term: string) => {
     setSearchTerm(term);
   };
-  const handleSearchSubmit = (term: string) => {
-    alert(`${searchTerm} 검색`);
-    console.log(term, '검색하는 로직.');
-  };
+
 
   return (
     <div

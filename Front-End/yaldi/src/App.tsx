@@ -22,10 +22,11 @@ import MainHeader from './components/common/MainHeader';
 import Notification from './components/common/Notification';
 import { type NotificationItem } from './components/common/Notification';
 import ErdHeader from './components/common/ErdHeader';
-import DataModelListPage from './pages/dataModel/DataModelListPage';
 import DataModelDetailPage from './pages/dataModel/DataModelDetailPage';
+import DataModelListPage from './pages/dataModel/DataModelListPage';
 import VersionListPage from './pages/version/VersionListPage';
 import VersionDetailPage from './pages/version/VersionDetailPage';
+import SearchRestultsPage from './pages/search/SearchPage';
 
 const dummyNotifications: NotificationItem[] = [
   {
@@ -128,17 +129,7 @@ const RootAppContent: React.FC = () => {
 
     return (
       <div className="flex flex-col min-h-screen">
-        <MainHeader
-        // {...commonProps}
-        // isAuthenticated={isAuthenticated}
-        // onNavigateProp은 MainHeader에서 'main'/'my'/'login' 등을 문자열로 받도록 정의해야 함
-        />
-        {/* <Notification
-          isOpen={isNotificationOpen}
-          onClose={handleToggleNotifications}
-          notifications={dummyNotifications}
-          onNotificationClick={handleNotificationClick}
-        /> */}
+        <MainHeader />
         <div className="flex-1">
           <Outlet />
         </div>
@@ -184,10 +175,10 @@ const RootAppContent: React.FC = () => {
 
       {/* 4. MainHeader를 사용하는 경로 그룹 */}
       <Route element={<LayoutWithMainHeader />}>
-        <Route index element={<LandingPage />} /> {/* / 경로 */}
+        <Route index element={<LandingPage />} />
         <Route path="/mypage" element={<MyPage />} />
         <Route path="/teampage/:teamKey" element={<TeamPage />} />
-        {/* 여기에 다른 일반 페이지 경로 추가 */}
+        <Route path="/search" element={<SearchRestultsPage />} />
       </Route>
 
       {/* 5. ErdHeader를 사용하는 특수 경로 그룹 (예: 캔버스 편집기) */}
@@ -238,162 +229,3 @@ const App: React.FC = () => (
 
 export default App;
 
-// import React, { Suspense, useEffect, useState } from 'react';
-// import { BrowserRouter, Routes, Route, Outlet, RouterProvider, createBrowserRouter, useNavigate } from 'react-router-dom';
-// import Login from './pages/login/Login';
-// import SignUp from './pages/login/SignUp';
-// import LandingPage from './pages/landing/LandingPage';
-// import MyPage from './pages/MyPage';
-// import MainHeader from './components/common/MainHeader';
-// import Notification from './components/common/Notification';
-// import { type NotificationItem } from './components/common/Notification';
-// import ErdHeader from './components/common/ErdHeader';
-
-// const App: React.FC = () => {
-//   useEffect(() => {
-//     const onDragStart = (e: DragEvent) => {
-//       e.preventDefault(); // 텍스트 드래그 시작 차단
-//     };
-
-//     const onDrop = (e: DragEvent) => {
-//       e.preventDefault(); // 드롭 차단
-//     };
-
-//     window.addEventListener('dragstart', onDragStart);
-//     window.addEventListener('drop', onDrop);
-
-//     return () => {
-//       window.removeEventListener('dragstart', onDragStart);
-//       window.removeEventListener('drop', onDrop);
-//     };
-//   }, []);
-
-//   // 임시 더미 알림 데이터
-//   const dummyNotifications: NotificationItem[] = [
-//     {
-//       id: 'noti-101',
-//       type: 'TEAM_INVITE',
-//       content: '박수진', // 박수진님이 초대했다는 내용
-//       readAt: undefined, // 읽지 않음 (unread)
-//     },
-//     {
-//       id: 'noti-102',
-//       type: 'PROJECT_OWNER_CHANGED',
-//       content: '공통PJT, 이지은', // 프로젝트 이름과 새 리더 이름
-//       readAt: '2025-11-06T14:30:00Z', // 읽음 (read)
-//     },
-//     {
-//       id: 'noti-103',
-//       type: 'VERSION_UPDATED',
-//       content: '특화프로젝트', // 프로젝트 이름
-//       readAt: undefined, // 읽지 않음 (unread)
-//     },
-//     {
-//       id: 'noti-104',
-//       type: 'PROJECT_ADD_MEMBER',
-//       content: '개인프로젝트', // 프로젝트 이름
-//       readAt: undefined, // 읽지 않음 (unread)
-//     },
-//   ];
-
-//   const [notifications, setNotificatinos] = React.useState<NotificationItem[]>(dummyNotifications);
-//   const [isNotificationOpen, setIsNotificationOpen] = React.useState(false);
-
-//   const navigate = useNavigate();
-//   const [searchTerm, setSearchTerm] = useState('');
-//   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
-
-//   const handleNavigate = (target: '/' | '/mypage' | '/login') => {
-//     console.log(`[네비게이션] ${target} 페이지로 이동합니다.`);
-//     navigate(target);
-//   };
-
-//   const handleToggleNotifications = () => {
-//     setHasUnreadNotifications(false);
-//   };
-
-//   const handleLogout = () => {
-//     console.log('로그아웃');
-//   };
-
-//   const handleSearchChange = (term: string) => {
-//     setSearchTerm(term);
-//   };
-
-//   const handleSearchSubmit = (term: string) => {
-//     console.log(term, '검색하는 로직.');
-//   };
-
-//   const LayoutWithMainHeader = () => {
-
-//     return (
-//       <>
-//         <div
-//           className='flex flex-col'
-//         // style={{ height: "100vh", display: "flex", flexDirection: "column" }}
-//         >
-//           <MainHeader searchTerm={searchTerm} onToggleNotifications={handleToggleNotifications} onNavigate={handleNavigate} onLogout={handleLogout} onSearchChange={handleSearchChange} onSearchSubmit={handleSearchSubmit} hasUnreadNotifications={notifications.length !== 0} />
-//           <Notification isOpen={isNotificationOpen} onClose={() => setIsNotificationOpen(false)} notifications={notifications} onNotificationClick={() => console.log("알림 클릭")} />/
-//           <div className='flex-1'>
-//             <Outlet />
-//           </div>
-//         </div>
-//       </>
-//     );
-//   };
-
-//   const LayoutWithErdHeader = () => {
-
-//     return (
-//       <>
-//         <div
-//           className='flex flex-col'
-//         // style={{ height: "100vh", display: "flex", flexDirection: "column" }}
-//         >
-//           <ErdHeader onLogout={handleLogout} onToggleNotifications={handleToggleNotifications} onNavigate={handleNavigate} hasUnreadNotifications={notifications.length !== 0} />
-//           <Notification isOpen={isNotificationOpen} onClose={() => setIsNotificationOpen(false)} notifications={notifications} onNotificationClick={() => console.log("알림 클릭")} />/
-//           <div className='flex-1'>
-//             <Outlet />
-//           </div>
-//         </div>
-//       </>
-//     );
-//   };
-
-//   const router = createBrowserRouter([
-//     {
-//       element: <LayoutWithMainHeader />,
-//       children: [
-//         { path: "/mypage", element: <MyPage /> },
-//         { path: "/", element: <LandingPage /> },
-//       ],
-//     },
-//     {
-//       element: <LayoutWithErdHeader />,
-//       children: [
-//       ],
-//     },    { path: "/login", element: <Login /> },
-//     { path: "/signup", element: <SignUp /> },
-//     // { path: "*", element: <NotFoundPage /> },
-
-//   ]);
-
-//   return (
-//     <>
-//       <Suspense>
-//         <RouterProvider router={router} />
-//       </Suspense>
-
-//     </>
-//     // <BrowserRouter>
-//     //   <Routes>
-//     //     {/* 공개 페이지 (로그인 불필요) */}
-//     //     <Route path="/" element={<LandingPage />} />
-//     //     <Route path="/login" element={<Login />} />
-//     //     <Route path="/signup" element={<SignUp />} />
-//     //     <Route path="/mypage" element={<MyPage />} />
-//     //   </Routes>
-//     // </BrowserRouter>
-//   );
-// };
-// export default App;

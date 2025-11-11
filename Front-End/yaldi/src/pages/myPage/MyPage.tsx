@@ -1,12 +1,11 @@
-// import React, { useEffect } from 'react';
 import React, { useEffect, useState } from "react";
 import EditIcon from '../../assets/icons/edit_icon.svg?react';
 import AddIcon from '../../assets/icons/plus_icon.svg?react';
 import ProjectCard from "../../components/common/ProjectCard";
 import EditUserModal from "./EditUserModal";
 import CreateTeamModal from '../team/CreateTeamModal';
-import DeleteProjectModal from "../team/DeleteProject";
-import type { PaginationInfo, Team, TeamProject } from "../../types/teams";
+import type { Team, TeamProject } from "../../types/teams";
+import type { PaginationInfo } from "../../types/pagination";
 import type { user } from "../../types/auth";
 import { useNavigate } from "react-router-dom";
 
@@ -32,7 +31,6 @@ const MyPage: React.FC = () => {
 
   const [isEditUserModalOpen, setIsEditUserModalOpen] = useState(false);
   const [isCreateTeamModalOpen, setIsCreateTeamModalOpen] = useState(false);
-  const [isDeleteProjectModalOpen, setIsDeleteProjectModalOpen] = useState(false);
 
 
   const dummyUser: user = {
@@ -145,7 +143,6 @@ const MyPage: React.FC = () => {
   const [user, setUser] = useState(dummyUser);
   const [teams, setTeams] = useState(dummyTeams);
   const [projects, setProjects] = useState(dummyProjects);
-  const [selectedProject, setSelectedProject] = useState<number | null>(null);
   const [pagination, setPagination] = useState<PaginationInfo>(dummyPagination);
 
 
@@ -154,32 +151,6 @@ const MyPage: React.FC = () => {
     navigate(`/teampage/${teamKey}`);
   }
 
-  const navigateProjectPage = (projectKey: number) => {
-    console.log(`${projectKey} 프로젝트 페이지로 이동`);
-  }
-
-
-  const onClickDeleteProject = (projectKey: number) => {
-    setSelectedProject(projectKey);
-    setIsDeleteProjectModalOpen(true);
-  }
-
-  // 💡 1. 삭제 로직 구현: API 호출 및 상태 업데이트
-  const handleDeleteProject = (projectId: number) => {
-
-    // [2] API 요청 (예시)
-    // deleteProjectApi(projectId)
-    //     .then(() => {
-    // [3] 요청 성공 시: 프로젝트 목록 상태에서 해당 항목 제거
-    setProjects(prev => prev.filter(p => p.projectKey !== projectId));
-    console.log(`프로젝트 ${projectId} 삭제 성공 및 목록 업데이트.`);
-    setIsDeleteProjectModalOpen(false);
-    setSelectedProject(null);
-    //     })
-    //     .catch(error => {
-    //         console.error("삭제 실패:", error);
-    //     });
-  };
 
   const onCreateNewTeam = (newTeamName: string) => {
     console.log(`$${newTeamName} 팀을 생성함.`);
@@ -198,9 +169,10 @@ const MyPage: React.FC = () => {
 
   return (
     <div className="flex flex-col w-10/12  max-w-[1187.5px] justify-self-center justify-center content-center items-center py-7 gap-6 text-my-black">
+      {/* 모달들 */}
       <EditUserModal isOpen={isEditUserModalOpen} onClose={() => setIsEditUserModalOpen(false)} onSuccess={(newName) => setUser(prev => ({ ...prev, ["nickname"]: newName }))} nickname={user.nickname} />
       <CreateTeamModal isOpen={isCreateTeamModalOpen} onClose={() => setIsCreateTeamModalOpen(false)} onCreate={onCreateNewTeam} />
-      <DeleteProjectModal isOpen={isDeleteProjectModalOpen} onClose={() => setIsDeleteProjectModalOpen(false)} projectKey={selectedProject} onConfirm={handleDeleteProject} />
+
       {/* 상단 블럭 */}
       <div className="flex flex-col w-full p-2 border border-my-border rounded-xl">
         {/* 제목 */}
@@ -270,11 +242,14 @@ const MyPage: React.FC = () => {
               projects.map((item) => (
                 <ProjectCard
                   key={item.projectKey}
+                  projectKey={item.projectKey}
                   name={item.name}
                   updatedAt={item.updatedAt}
+                  imageUrl={item.imageUrl || undefined}
                   isOwner={item.projectMemberRole === "OWNER"}
-                  onCardClick={() => navigateProjectPage(item.projectKey)}
-                  onDeleteClick={() => onClickDeleteProject(item.projectKey)}
+                  onProjectDeleted={(projectKey) => {
+                    setProjects(prev => prev.filter(p => p.projectKey !== projectKey));
+                  }}
                 />
               ))
             ) : (
@@ -285,7 +260,6 @@ const MyPage: React.FC = () => {
             {pagination.hasNext && <button className="w-full justify-center">
               더보기
             </button>}
-
           </div>
 
         </div>

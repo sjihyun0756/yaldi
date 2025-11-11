@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Pagination from "../../components/common/Pagination";
-import type { PaginationInfo } from "../../types/teams";
+import type { PaginationInfo } from "../../types/pagination";
 import ToggleButton from "../../components/common/ToggleButton";
 
 interface VersionItem {
