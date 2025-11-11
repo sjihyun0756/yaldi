@@ -2,7 +2,7 @@ import React from "react";
 import FilterIcon from "../../assets/icons/filter_icon.svg?react";
 import { useNavigate, useParams } from "react-router-dom";
 import Pagination from "../../components/common/Pagination";
-import type { PaginationInfo } from "../../types/teams";
+import type { PaginationInfo } from "../../types/pagination";
 
 interface DataModelItem {
   // 임의로 적은 것.

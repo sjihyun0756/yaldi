@@ -1,49 +1,61 @@
 import React from 'react';
 import DeleteIcon from '../../assets/icons/delete_icon.svg?react';
+import { useDeleteProject } from '../../hooks/useDeleteProject';
+import DeleteProject from '../../pages/team/DeleteProject';
+import { useNavigate } from 'react-router-dom';
 
 // 모든 표준 HTML div 속성을 상속받도록 정의
 interface ProjectCardProps extends React.ComponentPropsWithoutRef<'div'> {
+  projectKey: number;
   name: string;
   // ownedBy: number;
   imageUrl?: string;
   updatedAt: Date;
   isOwner: boolean;
-  onCardClick: () => void;
-  onDeleteClick: () => void;
+  onProjectDeleted?: (projectKey: number) => void;
 }
 
 
 const ProjectCard: React.FC<ProjectCardProps> = ({
+  projectKey,
   name,
   imageUrl,
   updatedAt,
   isOwner,
-  onCardClick, // 추가된 Prop
-  onDeleteClick,
+  onProjectDeleted,
   className,   // 기존 className을 받아 루트 요소에 적용
   ...rest
 }) => {
 
+  const navigate = useNavigate();
+
+  const { isDeleteModalOpen, projectKeyToDelete, openDeleteModal, closeDeleteModal, confirmDelete } = useDeleteProject(onProjectDeleted);
 
   // 💡 조건부 클래스 정의: OWNER가 아닐 때만 "hidden" 클래스 반환
   const deleteButtonHiddenClass = isOwner ? "" : "hidden";
 
+  // 카드 클릭 핸들러 - workspace로 이동
+  const handleCardClick = () => {
+    navigate(`/project/${projectKey}/workspace`);
+  };
+
   // 💡 onCardClick 이벤트와의 충돌 방지 핸들러
   const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation(); // 카드 전체 클릭 이벤트가 버튼 클릭 시 실행되는 것을 방지
-    onDeleteClick();
+    openDeleteModal(projectKey);
   };
 
   return (
-    // 1. 루트 요소를 클릭 가능하게 만듦 (onCardClick, cursor-pointer, role="button")
+    <>
+    {/* 프로젝트 카드 */}
     <div
       className={`w-72 rounded-[10px] border border-my-border inline-flex flex-col justify-start items-center overflow-hidden cursor-pointer transition-shadow hover:shadow-md relative ${className}`}
-      onClick={onCardClick}
+      onClick={handleCardClick}
       role="button"
       tabIndex={0} // 키보드 접근성 활성화
       onKeyDown={(e) => { // 엔터/스페이스 키로도 클릭 가능하게 설정
         if (e.key === 'Enter' || e.key === ' ') {
-          onCardClick();
+          handleCardClick();
         }
       }}
       {...rest}
@@ -86,6 +98,15 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
       </div>
 
     </div>
+
+    {/* 삭제 확인 모달 */}
+    <DeleteProject
+      projectKey={projectKeyToDelete}
+      isOpen={isDeleteModalOpen}
+      onClose={closeDeleteModal}
+      onConfirm={confirmDelete}
+    />
+  </>
   );
 };
 

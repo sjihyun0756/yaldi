@@ -11,3 +11,10 @@ export interface ApiErrorResponse {
 
 // Axios 에러 타입
 export type ApiError = AxiosError<ApiErrorResponse>;
+
+// export interface ApiResponseData {
+//   isSuccess: boolean;
+//   code: string;
+//   message: string;
+//   result?: any;
+// }
