@@ -11,7 +11,6 @@ import { type user } from "../../types/auth"
 import type { PaginationInfo } from "../../types/pagination";
 
 import InviteMember from "./InviteMember";
-import DeleteProject from "./DeleteProject";
 import CreateProject from "./CreateProject";
 import EditTeam from "./EditTeam";
 import RemoveMember from "./RemoveMember";
@@ -397,20 +396,6 @@ const TeamPage: React.FC = () => {
     setInvitations(prev => prev.filter(i => i.invitationKey !== invitationKey));
   }
 
-  const onClickDeleteProject = (projectKey: number) => {
-    openModal("deleteProject", { isOpen: true, projectKey: projectKey });
-  }
-
-  const handleConfirmDeleteProject = (projectKey: number | null) => {
-    if (!projectKey) {
-      console.log("프로젝트 번호가 없어요.");
-      return;
-    }
-    console.log(`${projectKey} 프로젝트 삭제`);
-    // Delete Project 요청 및 projects 업데이트
-    setProjects(prev => prev.filter(p => p.projectKey !== projectKey));
-    closeModal("deleteProject");
-  };
 
   const onClickCreateProject = () => {
     openModal("createProject");
@@ -428,11 +413,6 @@ const TeamPage: React.FC = () => {
     closeModal("editTeam");
   }
 
-  const navigateProjectPage = (projectKey: number) => {
-    console.log(`${projectKey} 프로젝트 페이지로 이동`);
-    // navigate(`/project/${projectKey}`);
-  }
-
 
   return (
     <div className="flex flex-col w-10/12  max-w-[1187.5px] justify-self-center justify-center content-center items-center py-7 gap-6 text-my-black">
@@ -443,12 +423,6 @@ const TeamPage: React.FC = () => {
         teamKey={dummyTeam.teamKey!}
         onClose={() => closeModal('inviteMember')}
         onSuccess={handleMemberInvited}
-      />
-      <DeleteProject
-        projectKey={modals.deleteProject.projectKey}
-        isOpen={modals.deleteProject.isOpen}
-        onClose={() => closeModal('deleteProject')}
-        onConfirm={handleConfirmDeleteProject}
       />
       <CreateProject
         userKey={dummyUser.userKey}
@@ -557,11 +531,14 @@ const TeamPage: React.FC = () => {
               projects.map((item) => (
                 <ProjectCard
                   key={item.projectKey}
+                  projectKey={item.projectKey}
                   name={item.name}
                   updatedAt={item.updatedAt}
+                  imageUrl={item.imageUrl || undefined}
                   isOwner={item.projectMemberRole === "OWNER"}
-                  onCardClick={() => navigateProjectPage(item.projectKey)}
-                  onDeleteClick={() => onClickDeleteProject(item.projectKey)}
+                  onProjectDeleted={(projectKey) => {
+                    setProjects(prev => prev.filter(p => p.projectKey !== projectKey));
+                  }}
                 />
               ))
             ) : (
