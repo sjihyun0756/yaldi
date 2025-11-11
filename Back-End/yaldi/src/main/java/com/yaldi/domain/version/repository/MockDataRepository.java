@@ -5,10 +5,13 @@ import com.yaldi.global.entity.AsyncJob;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface MockDataRepository extends JpaRepository<MockData, Long> {
 
     Optional<MockData> findByAsyncJob(AsyncJob asyncJob);
+
+    List<MockData> findByVersionKeyOrderByCreatedAtDesc(Long versionKey);
 }

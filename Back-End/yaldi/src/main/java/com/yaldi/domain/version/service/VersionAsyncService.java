@@ -1,0 +1,117 @@
+package com.yaldi.domain.version.service;
+
+import com.yaldi.domain.project.entity.Project;
+import com.yaldi.domain.project.repository.ProjectMemberRelationRepository;
+import com.yaldi.domain.project.repository.ProjectRepository;
+import com.yaldi.domain.version.dto.kafka.VersionProcessingMessage;
+import com.yaldi.domain.version.dto.request.CreateVersionRequest;
+import com.yaldi.domain.version.dto.response.VersionListResponse;
+import com.yaldi.domain.version.dto.response.VersionResponse;
+import com.yaldi.domain.version.entity.Version;
+import com.yaldi.domain.version.repository.VersionRepository;
+import com.yaldi.global.entity.AsyncJob;
+import com.yaldi.global.exception.GeneralException;
+import com.yaldi.global.response.status.ErrorStatus;
+import com.yaldi.global.service.AsyncJobService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class VersionAsyncService {
+
+    private static final String JOB_TYPE_VERSION_VERIFICATION = "VERSION_VERIFICATION";
+
+    private final VersionRepository versionRepository;
+    private final ProjectRepository projectRepository;
+    private final ProjectMemberRelationRepository projectMemberRelationRepository;
+    private final AsyncJobService asyncJobService;
+    private final VersionProcessingProducerService verificationProducerService;
+
+    @Transactional
+    public VersionResponse createVersion(Integer userKey, Long projectKey, CreateVersionRequest request) {
+        Project project = projectRepository.findById(projectKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
+
+        validateProjectMember(userKey, projectKey);
+
+        Version version = Version.builder()
+                .projectKey(projectKey)
+                .name(request.name())
+                .description(request.description() != null ? request.description() : "")
+                .schemaData(request.schemaData())
+                .isPublic(request.isPublic() != null ? request.isPublic() : false)
+                .build();
+
+        version = versionRepository.save(version);
+
+        log.info("Version created: versionKey={}, projectKey={}, name={}, status={}",
+                version.getVersionKey(), projectKey, version.getName(), version.getDesignVerificationStatus());
+
+        AsyncJob asyncJob = asyncJobService.createJob(
+                JOB_TYPE_VERSION_VERIFICATION,
+                userKey,
+                version.getVersionKey()
+        );
+
+        version.updateAsyncJob(asyncJob);
+        version = versionRepository.save(version);
+
+        // Kafka 메시지 발행
+        VersionProcessingMessage message = new VersionProcessingMessage(
+                asyncJob.getJobId(),
+                version.getVersionKey(),
+                projectKey,
+                project.getName(),
+                project.getDescription() != null ? project.getDescription() : "",
+                version.getName(),
+                version.getDescription() != null ? version.getDescription() : "",
+                version.getSchemaData()
+        );
+
+        verificationProducerService.publishVersionVerificationRequest(message);
+
+        return VersionResponse.from(version);
+    }
+
+    @Transactional(readOnly = true)
+    public List<VersionListResponse> getVersions(Integer userKey, Long projectKey) {
+        projectRepository.findById(projectKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
+
+        validateProjectMember(userKey, projectKey);
+
+        List<Version> versions = versionRepository.findByProjectKeyOrderByCreatedAtDesc(projectKey);
+
+        return versions.stream()
+                .map(VersionListResponse::from)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public VersionResponse getVersion(Integer userKey, Long projectKey, Long versionKey) {
+        projectRepository.findById(projectKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
+
+        validateProjectMember(userKey, projectKey);
+
+        Version version = versionRepository.findById(versionKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
+
+        if (!version.getProjectKey().equals(projectKey)) throw new GeneralException(ErrorStatus.VERSION_NOT_FOUND);
+
+        return VersionResponse.from(version);
+    }
+
+    private void validateProjectMember(Integer userKey, Long projectKey) {
+        if (!projectMemberRelationRepository.existsByProjectKeyAndMemberKey(projectKey, userKey)) {
+            throw new GeneralException(ErrorStatus.PROJECT_FORBIDDEN);
+        }
+    }
+}

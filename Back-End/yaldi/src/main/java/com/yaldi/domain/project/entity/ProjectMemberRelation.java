@@ -39,7 +39,7 @@ public class ProjectMemberRelation extends BaseAuditEntity {
     private Long projectMemberRelationKey;
 
     @Column(name = "project_key", nullable = false)
-    private Integer projectKey;
+    private Long projectKey;
 
     @Column(name = "member_key", nullable = false)
     private Integer memberKey;
