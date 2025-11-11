@@ -88,6 +88,10 @@ const ModalLarge: React.FC<ModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? "modal-title" : undefined}
+        style={{
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
+        }}
       >
         {/* 모달 헤더 */}
         <div className="self-stretch p-2.5 flex border-b border-my-border justify-between items-center">
