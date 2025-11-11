@@ -98,12 +98,13 @@ export const fetchSearchResults = async (keyword: string, page?: number, size?: 
               "createdAt": new Date(),
               "updatedAt": new Date(),
               "isMember": true,
-            },],
+            },
+          ],
           meta: {
-            "totalElements": 8,
+            "totalElements": 30,
             "currentPage": 0,
             "size": 15,
-            "hasNext": false
+            "hasNext": true
           }
         }
       }

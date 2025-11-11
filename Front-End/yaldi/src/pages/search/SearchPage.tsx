@@ -1,65 +1,45 @@
 import React from "react";
 import { useSearchQuery } from "../../hooks/useSearchQuery";
-import type { Project, PageInfo, SearchResultResponse } from "../../types/search";
-import { fetchSearchResults } from "../../apis/searchApi";
+import { useSearchResults } from "../../hooks/useSearchResult";
+// import type { Project, PageInfo, SearchResultResponse } from "../../types/search";
+// import { fetchSearchResults } from "../../apis/searchApi";
 import ProjectCard from "../../components/common/ProjectCard";
+import Pagination from "../../components/common/Pagination";
+import { useNavigate } from "react-router-dom";
+
 
 const SearchPage: React.FC = () => {
 
   const PAGE_SIZE = 8;
 
+  const navigate = useNavigate();
+
   const { query } = useSearchQuery();
-  // const [currentPage, setCurrentPage] = React.useState<number>(0);
-  const [searchResults, setSearchResults] = React.useState<Project[]>([]);
-  const [pageInfo, setPagiInfo] = React.useState<PageInfo | null>(null);
-  const [isLoading, setIsLoading] = React.useState<boolean>(false);
-  const [error, setError] = React.useState<string | null>(null);
+  const [currentPage, setCurrentPage] = React.useState<number>(0);
+
+  const {
+    isLoading,
+    data,
+    error
+  } = useSearchResults(query, currentPage, PAGE_SIZE);
+
+  const searchResults = data?.data || [];
+  const pageInfo = data?.meta || null;
+
+  // totalPages 계산 시 안전하게 처리
+  const totalPages = pageInfo?.totalElements && pageInfo.size > 0
+    ? Math.ceil(pageInfo.totalElements / pageInfo.size)
+    : 0;
 
   React.useEffect(() => {
-    const loadResults = async () => {
-      try {
-        setIsLoading(true);
-        setError(null);
-        const results: SearchResultResponse = await fetchSearchResults(query, pageInfo ? pageInfo.currentPage : 0, pageInfo ? pageInfo.size : PAGE_SIZE);
-        setSearchResults(prev => prev ? [...prev, ...results.data] : prev);
-        setPagiInfo(results.meta);
-        console.log("새 데이터 불러오기 완료");
-      } catch (err) {
-        setError("검색 결과를 불러오는 데 실패했습니다.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    if (query && query.trim() !== "") {
-      loadResults();
-    } else {
-      setSearchResults([]);
-    }
+    // 검색어가 변경되면 페이지를 0으로 리셋
+    setCurrentPage(0);
   }, [query]);
 
-  React.useEffect(() => {
-    const loadResults = async () => {
-      try {
-        setIsLoading(true);
-        setError(null);
-        const results: SearchResultResponse = await fetchSearchResults(query, pageInfo ? pageInfo.currentPage : 0, pageInfo ? pageInfo.size : PAGE_SIZE);
-        setSearchResults(prev => prev ? [...prev, ...results.data] : prev);
-        setPagiInfo(results.meta);
-        console.log("새 데이터 불러오기 완료");
-      } catch (err) {
-        setError("검색 결과를 불러오는 데 실패했습니다.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page - 1); // API는 0-based, UI는 1-based
+  };
 
-    if (query && query.trim() !== "") {
-      loadResults();
-    } else {
-      setSearchResults([]);
-    }
-  }, [pageInfo?.currentPage]);
 
   return (
     <div className="flex flex-col w-10/12 max-w-[1187.5px] min-w-[300px] justify-self-center justify-center content-center items-center py-4 gap-6 text-my-black font-pretendard">
@@ -84,17 +64,24 @@ const SearchPage: React.FC = () => {
       ) : (
         <div className="flex flex-col w-full justify-center items-center gap-5">
           <div className="w-full flex gap-x-2 gap-y-4 overflow-auto flex-wrap">
-            {searchResults.map((result) => (
+            {searchResults.map((item) => (
               <ProjectCard
-                key={result.projectKey}
-                name={result.name}
-                updatedAt={result.updatedAt}
-                onCardClick={() => { console.log(`프로젝트 ${result.projectKey} 클릭됨`); }}
-                isOwner={result.role === "OWNER"}
-                onDeleteClick={() => { console.log(`프로젝트 ${result.projectKey} 삭제 클릭됨`); }}
+                key={item.projectKey}
+                name={item.name}
+                updatedAt={item.updatedAt}
+                  onCardClick={() => navigate(`/project/${item.projectKey}/workspace`)}
+                isOwner={item.role === "OWNER"}
+                onDeleteClick={() => { console.log(`프로젝트 ${item.projectKey} 삭제 클릭됨`); }}
               />
             ))}
           </div>
+          {totalPages > 0 && (
+            <Pagination
+              currentPage={currentPage + 1} // API는 0-based, UI는 1-based
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+            />
+          )}
         </div>
       )}
     </div>
