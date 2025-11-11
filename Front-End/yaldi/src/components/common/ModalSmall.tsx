@@ -84,7 +84,7 @@ const ModalSmall: React.FC<ModalProps> = ({
     >
       {/* 모달 본체: 흰색 배경, 그림자 */}
       <div
-        className={`w-[500px] px-5 py-2.5 relative bg-my-white rounded-[20px] inline-flex flex-col justify-start items-start gap-2.5 shadow-2xl max-h-[90vh] overflow-y-auto transform transition-all ${className}`}
+        className={`w-[500px] px-5 pb-2.5 relative bg-my-white rounded-[20px] inline-flex flex-col justify-start items-start gap-2.5 shadow-2xl max-h-[90vh] overflow-y-auto transform transition-all ${className}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? "modal-title" : undefined}
@@ -94,7 +94,7 @@ const ModalSmall: React.FC<ModalProps> = ({
         }}
       >
         {/* 모달 헤더 */}
-        <div className="self-stretch p-2.5 flex border-b border-my-border justify-between items-center">
+        <div className="sticky top-0 right-0 left-0 self-stretch pt-5 pb-2.5 flex border-b border-my-border justify-between items-center bg-my-white ">
           <h3 id="modal-title" className="justify-center text-my-black text-2xl font-bold font-['Pretendard']">
             {title || '모달 제목'}
           </h3>
