@@ -1,4 +1,5 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import SnapShot from './rightsidebar/SnapShot';
 import Dto from './rightsidebar/Dto';
 import VersionSave from './rightsidebar/VersionSave';
@@ -10,6 +11,137 @@ import MiniMap, { MiniMapOverlay } from './rightsidebar/MiniMap';
 import ZoomIn from './rightsidebar/ZoomIn';
 import ZoomOut from './rightsidebar/ZoomOut';
 import { useWorkspace } from './WorkSpace';
+import ModalSmall from '../../components/common/ModalSmall';
+import { useDataModelStore } from '../../stores/dataModelStore';
+import { useDtoSelectionStore } from '../../stores/dtoSelectionStore';
+import type { DtoColumnInfo } from '../../types/dataModel';
+
+type DtoKind = 'requestDto' | 'responseDto';
+
+const toPascalCase = (value: string): string => {
+  return value
+    .split(/[\s_-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+};
+
+const toCamelCase = (value: string): string => {
+  const pascal = toPascalCase(value);
+  if (!pascal) {
+    return pascal;
+  }
+  return pascal.charAt(0).toLowerCase() + pascal.slice(1);
+};
+
+const ensureDtoName = (name: string): string => {
+  const trimmed = name.trim();
+  if (!trimmed) {
+    return 'NewDto';
+  }
+  const pascal = toPascalCase(trimmed);
+  return pascal.endsWith('Dto') ? pascal : `${pascal}Dto`;
+};
+
+const mapTypeScriptType = (dataType: string): string => {
+  const normalized = dataType?.toLowerCase() ?? '';
+  if (normalized.includes('int') || normalized.includes('number')) {
+    return 'number';
+  }
+  if (
+    normalized.includes('decimal') ||
+    normalized.includes('float') ||
+    normalized.includes('double')
+  ) {
+    return 'number';
+  }
+  if (normalized.includes('bool')) {
+    return 'boolean';
+  }
+  if (normalized.includes('json')) {
+    return 'Record<string, unknown>';
+  }
+  if (normalized.includes('date') || normalized.includes('time')) {
+    return 'string';
+  }
+  return 'string';
+};
+
+const mapJavaType = (dataType: string): string => {
+  const normalized = dataType?.toLowerCase() ?? '';
+  if (normalized.includes('bigint')) {
+    return 'Long';
+  }
+  if (normalized.includes('int')) {
+    return 'Integer';
+  }
+  if (
+    normalized.includes('decimal') ||
+    normalized.includes('double') ||
+    normalized.includes('float')
+  ) {
+    return 'Double';
+  }
+  if (normalized.includes('bool')) {
+    return 'Boolean';
+  }
+  if (normalized.includes('date') || normalized.includes('time')) {
+    return 'String';
+  }
+  return 'String';
+};
+
+const generateTypeScriptDto = (
+  dtoName: string,
+  columns: DtoColumnInfo[],
+): string => {
+  const interfaceName = ensureDtoName(dtoName);
+  const body = columns
+    .map((column) => {
+      const comment = column.logicalName
+        ? `  /** ${column.logicalName} */\n`
+        : '';
+      const propertyName = toCamelCase(column.physicalName || column.id);
+      const tsType = mapTypeScriptType(column.dataType);
+      const isRequired =
+        column.allowNull?.toLowerCase().includes('not null') ?? false;
+      const optionalSuffix = isRequired ? '' : '?';
+      return `${comment}  ${propertyName}${optionalSuffix}: ${tsType};`;
+    })
+    .join('\n\n');
+
+  return `export interface ${interfaceName} {\n${body}\n}\n`;
+};
+
+const generateJavaDto = (dtoName: string, columns: DtoColumnInfo[]): string => {
+  const className = ensureDtoName(dtoName);
+
+  const fieldLines = columns
+    .map((column) => {
+      const javaType = mapJavaType(column.dataType);
+      const fieldName = toCamelCase(column.physicalName || column.id);
+      const comment = column.logicalName
+        ? `    // ${column.logicalName}\n`
+        : '';
+      return `${comment}    private ${javaType} ${fieldName};`;
+    })
+    .join('\n\n');
+
+  const accessorLines = columns
+    .map((column) => {
+      const javaType = mapJavaType(column.dataType);
+      const fieldName = toCamelCase(column.physicalName || column.id);
+      const pascalField = toPascalCase(fieldName);
+      const getterName =
+        javaType === 'Boolean' ? `is${pascalField}` : `get${pascalField}`;
+      const setterName = `set${pascalField}`;
+
+      return `    public ${javaType} ${getterName}() {\n        return ${fieldName};\n    }\n\n    public void ${setterName}(${javaType} ${fieldName}) {\n        this.${fieldName} = ${fieldName};\n    }`;
+    })
+    .join('\n\n');
+
+  return `public class ${className} {\n\n${fieldLines}\n\n${accessorLines}\n}\n`;
+};
 
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 2;
@@ -18,19 +150,43 @@ const ZOOM_OUT_FACTOR = 0.9;
 const ZOOM_EPSILON = 0.0001;
 
 const RightSideBar: React.FC = () => {
-  const { zoom, setZoom, setPan } = useWorkspace();
+  const { zoom, setZoom, setPan, tables } = useWorkspace();
   const [isMiniMapOpen, setIsMiniMapOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<
     'snapshot' | 'history' | 'comments' | 'ai' | null
   >(null);
   const [activeModalCount, setActiveModalCount] = useState(0);
+  const [isDtoResultModalOpen, setIsDtoResultModalOpen] = useState(false);
+  const [lastGeneratedDtoCount, setLastGeneratedDtoCount] = useState(0);
+  const [lastGeneratedDtoNames, setLastGeneratedDtoNames] = useState<string[]>(
+    [],
+  );
+  const [lastGeneratedFieldCount, setLastGeneratedFieldCount] = useState(0);
+  const [dtoNameInput, setDtoNameInput] = useState('');
+  const [dtoType, setDtoType] = useState<DtoKind>('responseDto');
 
-  const handleModalChange = (isOpen: boolean) => {
+  const isDtoSelecting = useDtoSelectionStore((state) => state.isSelecting);
+  const startDtoSelection = useDtoSelectionStore(
+    (state) => state.startSelection,
+  );
+  const cancelDtoSelection = useDtoSelectionStore(
+    (state) => state.cancelSelection,
+  );
+  const selectedDtoColumns = useDtoSelectionStore(
+    (state) => state.selectedColumns,
+  );
+
+  const addDataModels = useDataModelStore((state) => state.addDataModels);
+  const getNextKey = useDataModelStore((state) => state.getNextKey);
+  const navigate = useNavigate();
+  const { projectKey } = useParams();
+
+  const handleModalChange = useCallback((isOpen: boolean) => {
     setActiveModalCount((prev) => {
       const next = prev + (isOpen ? 1 : -1);
       return next < 0 ? 0 : next;
     });
-  };
+  }, []);
 
   const isDimmed = activeModalCount > 0;
 
@@ -95,47 +251,279 @@ const RightSideBar: React.FC = () => {
     [handleZoomChange],
   );
 
+  const closeDtoResultModal = useCallback(() => {
+    setIsDtoResultModalOpen(false);
+    handleModalChange(false);
+  }, [handleModalChange]);
+
+  const handleNavigateToDataModel = () => {
+    closeDtoResultModal();
+    if (!projectKey) {
+      return;
+    }
+    navigate(`/project/${projectKey}/data-model`);
+  };
+
+  useEffect(() => {
+    if (!isDtoSelecting) {
+      setDtoNameInput('');
+      setDtoType('responseDto');
+      return;
+    }
+
+    if (!dtoNameInput) {
+      const baseName = tables[0]?.name ?? 'SelectedColumns';
+      setDtoNameInput(ensureDtoName(baseName));
+    }
+  }, [dtoNameInput, isDtoSelecting, tables]);
+
+  const selectedColumnCount = useMemo(() => {
+    if (!isDtoSelecting) {
+      return 0;
+    }
+    return Object.keys(selectedDtoColumns).length;
+  }, [isDtoSelecting, selectedDtoColumns]);
+
+  const handleCancelSelection = useCallback(() => {
+    cancelDtoSelection();
+    setDtoNameInput('');
+    setDtoType('responseDto');
+  }, [cancelDtoSelection]);
+
+  const handleDtoButtonClick = useCallback(() => {
+    if (isDtoSelecting) {
+      handleCancelSelection();
+      return;
+    }
+    setActivePanel(null);
+    setDtoNameInput('');
+    setDtoType('responseDto');
+    startDtoSelection();
+  }, [
+    handleCancelSelection,
+    isDtoSelecting,
+    setActivePanel,
+    startDtoSelection,
+  ]);
+
+  const handleCompleteSelection = useCallback(() => {
+    if (selectedColumnCount === 0) {
+      return;
+    }
+
+    const selectedColumns: DtoColumnInfo[] = [];
+    tables.forEach((table) => {
+      table.columns.forEach((column) => {
+        const key = `${table.id}:${column.id}`;
+        if (selectedDtoColumns[key]) {
+          selectedColumns.push({
+            ...column,
+            sourceTableId: table.id,
+            sourceTableName: table.name,
+            sourceTableIdentifier: table.identifier,
+          });
+        }
+      });
+    });
+
+    if (selectedColumns.length === 0) {
+      return;
+    }
+
+    const fallbackBase = tables[0]?.name ?? 'SelectedColumns';
+    const safeName = ensureDtoName(dtoNameInput || fallbackBase);
+    const relatedEntities = Array.from(
+      new Set(selectedColumns.map((column) => column.sourceTableName)),
+    );
+    const descriptionBase = relatedEntities.length
+      ? `${relatedEntities.join(', ')} 테이블 컬럼 기반 자동 생성 DTO`
+      : '워크스페이스 컬럼 기반 자동 생성 DTO';
+
+    const dataModelKey = getNextKey();
+
+    addDataModels([
+      {
+        dataModelKey,
+        name: safeName,
+        type: dtoType,
+        description: descriptionBase,
+        relatedEntities,
+        createAt: new Date(),
+        updatedAt: new Date(),
+        typeScript: generateTypeScriptDto(safeName, selectedColumns),
+        java: generateJavaDto(safeName, selectedColumns),
+        sourceTableName:
+          relatedEntities.length === 1 ? relatedEntities[0] : undefined,
+        fields: selectedColumns,
+      },
+    ]);
+
+    setLastGeneratedDtoCount(1);
+    setLastGeneratedDtoNames([safeName]);
+    setLastGeneratedFieldCount(selectedColumns.length);
+    cancelDtoSelection();
+    setDtoNameInput('');
+    setDtoType('responseDto');
+    setIsDtoResultModalOpen(true);
+    handleModalChange(true);
+  }, [
+    addDataModels,
+    cancelDtoSelection,
+    dtoNameInput,
+    dtoType,
+    getNextKey,
+    handleModalChange,
+    selectedColumnCount,
+    selectedDtoColumns,
+    tables,
+  ]);
+
   const isZoomInDisabled = zoom >= MAX_ZOOM - ZOOM_EPSILON;
   const isZoomOutDisabled = zoom <= MIN_ZOOM + ZOOM_EPSILON;
 
   return (
-    <div className="w-12 bg-my-white border-l border-my-border flex flex-col items-center py-4 overflow-y-auto">
-      <SnapShot
-        isOpen={activePanel === 'snapshot'}
-        onToggle={() => togglePanel('snapshot')}
-        onClose={() => setActivePanel(null)}
-        dimmed={isDimmed}
-      />
-      <Dto />
-      <VersionSave onModalChange={handleModalChange} />
-      <History
-        isOpen={activePanel === 'history'}
-        onToggle={() => togglePanel('history')}
-        onClose={() => setActivePanel(null)}
-        dimmed={isDimmed}
-      />
-      <Chat
-        isOpen={activePanel === 'comments'}
-        onToggle={() => togglePanel('comments')}
-        onClose={() => setActivePanel(null)}
-        dimmed={isDimmed}
-      />
-      <Share onModalChange={handleModalChange} />
-      <AiChat
-        isOpen={activePanel === 'ai'}
-        onToggle={() => togglePanel('ai')}
-        onClose={() => setActivePanel(null)}
-        dimmed={isDimmed}
-      />
+    <>
+      {isDtoSelecting ? (
+        <div className="fixed right-20 top-28 z-50 w-80 rounded-2xl border border-my-border bg-white p-5 shadow-2xl">
+          <div className="flex flex-col gap-4">
+            <h3 className="text-base font-semibold text-my-black">DTO 설정</h3>
 
-      <div className="flex-grow" />
+            <div className="flex flex-col gap-2">
+              <label
+                className="text-xs font-medium text-my-gray-600"
+                htmlFor="dto-name-input"
+              >
+                DTO 이름
+              </label>
+              <input
+                id="dto-name-input"
+                value={dtoNameInput}
+                onChange={(event) => setDtoNameInput(event.target.value)}
+                placeholder="예: UserResponseDto"
+                className="w-full rounded-lg border border-my-border px-3 py-2 text-sm focus:border-blue focus:outline-none"
+              />
+            </div>
 
-      <MiniMap onClick={() => setIsMiniMapOpen((prev) => !prev)} />
-      <ZoomIn onClick={handleZoomIn} disabled={isZoomInDisabled} />
-      <ZoomOut onClick={handleZoomOut} disabled={isZoomOutDisabled} />
+            <div className="flex flex-col gap-2">
+              <label
+                className="text-xs font-medium text-my-gray-600"
+                htmlFor="dto-type-select"
+              >
+                DTO 타입
+              </label>
+              <select
+                id="dto-type-select"
+                value={dtoType}
+                onChange={(event) => setDtoType(event.target.value as DtoKind)}
+                className="w-full rounded-lg border border-my-border px-3 py-2 text-sm focus:border-blue focus:outline-none"
+              >
+                <option value="responseDto">Response DTO</option>
+                <option value="requestDto">Request DTO</option>
+              </select>
+            </div>
 
-      <MiniMapOverlay isOpen={isMiniMapOpen} />
-    </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={handleCancelSelection}
+                className="rounded-lg border border-my-border px-4 py-2 text-sm text-my-gray-600 hover:bg-gray-50 transition-colors"
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                onClick={handleCompleteSelection}
+                disabled={selectedColumnCount === 0}
+                className={`rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors ${
+                  selectedColumnCount === 0
+                    ? 'bg-my-gray-300 cursor-not-allowed'
+                    : 'bg-blue hover:bg-blue/90'
+                }`}
+              >
+                완료
+              </button>
+            </div>
+
+            <p className="text-[11px] text-my-gray-400 leading-relaxed">
+              워크스페이스 캔버스의 컬럼 체크박스를 사용해 DTO에 포함할 필드를
+              고른 뒤 완료를 눌러주세요.
+            </p>
+          </div>
+        </div>
+      ) : null}
+      <div className="w-12 bg-my-white border-l border-my-border flex flex-col items-center py-4 overflow-y-auto">
+        <SnapShot
+          isOpen={activePanel === 'snapshot'}
+          onToggle={() => togglePanel('snapshot')}
+          onClose={() => setActivePanel(null)}
+          dimmed={isDimmed}
+        />
+        <Dto onClick={handleDtoButtonClick} isActive={isDtoSelecting} />
+        <VersionSave onModalChange={handleModalChange} />
+        <History
+          isOpen={activePanel === 'history'}
+          onToggle={() => togglePanel('history')}
+          onClose={() => setActivePanel(null)}
+          dimmed={isDimmed}
+        />
+        <Chat
+          isOpen={activePanel === 'comments'}
+          onToggle={() => togglePanel('comments')}
+          onClose={() => setActivePanel(null)}
+          dimmed={isDimmed}
+        />
+        <Share onModalChange={handleModalChange} />
+        <AiChat
+          isOpen={activePanel === 'ai'}
+          onToggle={() => togglePanel('ai')}
+          onClose={() => setActivePanel(null)}
+          dimmed={isDimmed}
+        />
+
+        <div className="flex-grow" />
+
+        <MiniMap onClick={() => setIsMiniMapOpen((prev) => !prev)} />
+        <ZoomIn onClick={handleZoomIn} disabled={isZoomInDisabled} />
+        <ZoomOut onClick={handleZoomOut} disabled={isZoomOutDisabled} />
+
+        <MiniMapOverlay isOpen={isMiniMapOpen} />
+
+        <ModalSmall
+          isOpen={isDtoResultModalOpen}
+          onClose={closeDtoResultModal}
+          title="DTO 추출 완료"
+        >
+          <div className="flex flex-col gap-6">
+            <p className="text-sm text-my-gray-600">
+              총 {lastGeneratedDtoCount}개의 DTO를 데이터 모델에 추가했습니다.
+            </p>
+            <p className="text-xs text-my-gray-400">
+              {lastGeneratedDtoNames.join(', ')} · 컬럼{' '}
+              {lastGeneratedFieldCount}개
+            </p>
+            <p className="text-xs text-my-gray-400">
+              데이터 모델 페이지에서 내용을 확인하고 편집할 수 있습니다.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={closeDtoResultModal}
+                className="px-4 py-2 border border-my-border rounded-lg text-sm hover:bg-gray-50 transition-colors"
+              >
+                워크스페이스에 남기
+              </button>
+              <button
+                type="button"
+                onClick={handleNavigateToDataModel}
+                className="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue hover:bg-blue/90 transition-colors"
+              >
+                데이터 모델로 이동
+              </button>
+            </div>
+          </div>
+        </ModalSmall>
+      </div>
+    </>
   );
 };
 
