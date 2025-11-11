@@ -64,6 +64,7 @@ interface WorkspaceContextValue {
   setZoom: Dispatch<SetStateAction<number>>;
   pan: { x: number; y: number };
   setPan: Dispatch<SetStateAction<{ x: number; y: number }>>;
+  replaceTables: (tables: WorkspaceTable[]) => void;
   createTable: (name: string) => void;
   duplicateTable: (tableId: string) => void;
   updateTableName: (tableId: string, name: string) => void;
@@ -105,6 +106,12 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const setActiveTool = useCallback((tool: SidebarTool) => {
     setActiveToolState(tool);
+  }, []);
+
+  const replaceTables = useCallback((nextTables: WorkspaceTable[]) => {
+    setTables(nextTables);
+    setPan({ x: 0, y: 0 });
+    setZoom(1);
   }, []);
 
   const createTable = useCallback((name: string) => {
@@ -366,6 +373,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       setZoom,
       pan,
       setPan,
+      replaceTables,
       createTable,
       duplicateTable,
       updateTableName,
@@ -387,6 +395,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       setZoom,
       pan,
       setPan,
+      replaceTables,
       createTable,
       duplicateTable,
       updateTableName,
