@@ -13,6 +13,7 @@ import CopyIcon from '../../assets/icons/copy_icon.svg?react';
 import MiniMap from './rightsidebar/MiniMap';
 import { useWorkspace, type SidebarTool } from './WorkSpace';
 import TableCard, { type TableActionButton } from './components/TableCard';
+import { useDtoSelectionStore } from '../../stores/dtoSelectionStore';
 
 const MULTI_SELECT_TOOL: SidebarTool = 'multi-select';
 
@@ -37,6 +38,7 @@ const WorkspaceCanvas: React.FC = () => {
     deleteTableColumn,
     updateTablePosition,
     deleteTable,
+    registerWorkspaceCanvas,
   } = workspace;
   const activeTool = workspace.activeTool as string;
   const CANVAS_SIZE = 5000;
@@ -46,6 +48,7 @@ const WorkspaceCanvas: React.FC = () => {
   const [isInputVisible, setIsInputVisible] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [selectedTableIds, setSelectedTableIds] = useState<string[]>([]);
+  const isDtoSelecting = useDtoSelectionStore((state) => state.isSelecting);
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const [dragState, setDragState] = useState<{
     tables: string[];
@@ -134,6 +137,13 @@ const WorkspaceCanvas: React.FC = () => {
       return lastSelected ? [lastSelected] : [];
     });
   }, [activeTool, selectedTableIds.length]);
+
+  useEffect(() => {
+    registerWorkspaceCanvas(canvasRef.current);
+    return () => {
+      registerWorkspaceCanvas(null);
+    };
+  }, [registerWorkspaceCanvas]);
 
   useEffect(() => {
     if (activeTool === 'add-table') {
@@ -621,7 +631,7 @@ const WorkspaceCanvas: React.FC = () => {
                 table={displayTable}
                 actions={tableActionButtons}
                 isSelected={selectedTableIds.includes(table.id)}
-                isEditingDisabled={activeTool === 'hand'}
+                isEditingDisabled={activeTool === 'hand' || isDtoSelecting}
                 onSelect={(tableId) => {
                   if (activeTool === MULTI_SELECT_TOOL) {
                     setSelectedTableIds((prev) => {

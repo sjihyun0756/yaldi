@@ -9,50 +9,18 @@ import FilledButton from '../../components/common/FilledButton';
 import LinedButton from '../../components/common/LinedButton';
 import CopyIcon from '../../assets/icons/copy_icon.svg?react';
 import CheckIcon from '../../assets/icons/check_icon.svg?react';
-
-interface DataModelItem {
-  // 임의로 적은 것.
-  dataModelKey: number;
-  name: string;
-  type: string;
-  description: string;
-  // sourceVersion: string;
-  typeScript: string;
-  java: string;
-  relatedEntities: string[];
-  createAt: Date;
-  updatedAt?: Date;
-}
-
+import { useDataModelStore } from '../../stores/dataModelStore';
 const DataModelDetailPage: React.FC = () => {
   const navigate = useNavigate();
   const projectKey = useParams().projectKey || 0;
-  const dataModelKey = useParams().dataModelKey || 0;
+  const dataModelKeyParam = useParams().dataModelKey || 0;
+  const dataModelKey = Number(dataModelKeyParam);
 
-  // 더미 데이터
-  const dummyDataModelItem: DataModelItem = {
-    dataModelKey: 101,
-    name: 'UserAccount',
-    type: 'entity',
-    // sourceVersion: '1.0.0',
-    typeScript: `interface UserProfile {
-        id: number;
-      username: string;
-      email: string;
-      isVerified: boolean;
-     bio : string;
-  }`,
-    java: `public class UserSummaryDto {
-    private Long userId;
-    private String nickname;
-    private String profileImageUrl;
-    private boolean hasUnreadNotifications;
-}`,
-    description: '사용자 인증 및 기본 프로필 정보를 저장합니다.',
-    relatedEntities: ['UserSession', 'UserProfile', 'Team'],
-    createAt: new Date('2025-05-01T10:00:00Z'),
-    updatedAt: new Date('2025-11-01T12:00:00Z'),
-  };
+  const dataModel = useDataModelStore((state) =>
+    state.dataModels.find((item) => item.dataModelKey === dataModelKey),
+  );
+  const updateDataModel = useDataModelStore((state) => state.updateDataModel);
+  const deleteDataModel = useDataModelStore((state) => state.deleteDataModel);
 
   // 줄바꿈 문자를 <br/>로 변환하는 함수
   const renderWithLineBreaks = (text: string | null | undefined): ReactNode => {
@@ -89,7 +57,6 @@ const DataModelDetailPage: React.FC = () => {
     }
   };
 
-  const [dataModel, setDataModel] = React.useState<DataModelItem>();
   const [isOpenEditModal, setIsOpenEditModal] = React.useState<boolean>(false);
   const [isOpenDeleteModal, setIsOpenDeleteModal] =
     React.useState<boolean>(false);
@@ -98,32 +65,30 @@ const DataModelDetailPage: React.FC = () => {
   >('typeScript');
   const [buttonText, setButtonText] = React.useState(<CopyIcon />);
 
-  React.useEffect(() => {
-    setDataModel(dummyDataModelItem);
-  }, [projectKey, dataModelKey]);
-
-  React.useEffect(() => {
-    // dataModelKey로 상세 정보 요청
-    // setDataModel(요청_결과);
-  }, []);
-
   const typeClass = dataModel
     ? getBackgroundColorClass(dataModel.type)
     : 'bg-gray-100 text-gray-800';
 
   const handelEditSubmit = (name: string, description: string) => {
+    if (!dataModel) {
+      return;
+    }
     // 수정 요청
     console.log(`[데이터 모델 수정 요청] 이름: ${name}, 설명: ${description}`);
-    // setDataModel(수정_결과);
-    setDataModel((prev) =>
-      prev ? { ...prev, name, description, updatedAt: new Date() } : prev,
-    );
+    updateDataModel(dataModel.dataModelKey, {
+      name,
+      description,
+      updatedAt: new Date(),
+    });
   };
 
   const handleDeleteConfirm = () => {
+    if (!dataModel) {
+      return;
+    }
     // 삭제 요청
     console.log(`[데이터 모델 삭제 요청] 데이터 모델 키: ${dataModelKey}`);
-    // 목록 페이지로 이동
+    deleteDataModel(dataModel.dataModelKey);
     navigate(`/project/${projectKey}/data-model`, { replace: true });
   };
 

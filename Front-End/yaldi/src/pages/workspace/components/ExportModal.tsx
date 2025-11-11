@@ -79,7 +79,7 @@ const ExportModal: React.FC<ExportModalProps> = ({
         <textarea
           readOnly
           value={sqlPreview ?? ''}
-          placeholder="선택한 데이터베이스 형식에 맞춰 생성된 SQL이 이 영역에 표시됩니다."
+          placeholder="선택한 데이터베이스 형식에 맞춰 생성된 SQL이 표시됩니다."
           className="h-72 w-full resize-none rounded-[15px] border border-my-border bg-my-white p-4 text-base text-my-black placeholder:text-my-black/40 focus:outline-none"
         />
 

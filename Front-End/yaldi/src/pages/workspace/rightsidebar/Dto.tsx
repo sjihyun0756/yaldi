@@ -3,9 +3,10 @@ import DtoIcon from '../../../assets/icons/dto_icon.svg?react';
 
 interface DtoProps {
   onClick?: () => void;
+  isActive?: boolean;
 }
 
-const Dto: React.FC<DtoProps> = ({ onClick }) => {
+const Dto: React.FC<DtoProps> = ({ onClick, isActive = false }) => {
   const handleClick = () => {
     if (onClick) {
       onClick();
@@ -17,10 +18,17 @@ const Dto: React.FC<DtoProps> = ({ onClick }) => {
   return (
     <button
       onClick={handleClick}
-      className="w-8 h-8 flex items-center justify-center mb-2 hover:bg-ai-chat rounded transition-colors"
+      className={`w-8 h-8 flex items-center justify-center mb-2 rounded transition-colors border ${
+        isActive
+          ? 'bg-blue/10 border-blue text-blue'
+          : 'border-transparent hover:bg-ai-chat text-my-black'
+      }`}
       aria-label="DTO"
+      aria-pressed={isActive}
     >
-      <DtoIcon className="w-5 h-5 text-my-black" />
+      <DtoIcon
+        className={`w-5 h-5 ${isActive ? 'text-blue' : 'text-my-black'}`}
+      />
     </button>
   );
 };

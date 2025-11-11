@@ -8,6 +8,8 @@ import React, {
   type Dispatch,
   type SetStateAction,
 } from 'react';
+import { toPng } from 'html-to-image';
+import { useAuthStore } from '../../stores/authStore';
 
 export type SidebarTool =
   | 'cursor'
@@ -56,6 +58,21 @@ export type WorkspaceTable = {
   columns: WorkspaceTableColumn[];
 };
 
+export type WorkspaceSnapshot = {
+  id: string;
+  name: string;
+  createdAt: number;
+  tables: WorkspaceTable[];
+  pan: { x: number; y: number };
+  zoom: number;
+  previewDataUrl: string | null;
+  createdBy: {
+    id: string;
+    name: string;
+    avatarColor?: string;
+  } | null;
+};
+
 interface WorkspaceContextValue {
   activeTool: SidebarTool;
   setActiveTool: (tool: SidebarTool) => void;
@@ -64,6 +81,10 @@ interface WorkspaceContextValue {
   setZoom: Dispatch<SetStateAction<number>>;
   pan: { x: number; y: number };
   setPan: Dispatch<SetStateAction<{ x: number; y: number }>>;
+  replaceTables: (
+    tables: WorkspaceTable[],
+    options?: { resetView?: boolean },
+  ) => void;
   createTable: (name: string) => void;
   duplicateTable: (tableId: string) => void;
   updateTableName: (tableId: string, name: string) => void;
@@ -87,6 +108,11 @@ interface WorkspaceContextValue {
     position: { x: number; y: number },
   ) => void;
   deleteTable: (tableId: string) => void;
+  snapshots: WorkspaceSnapshot[];
+  createSnapshot: (name?: string) => WorkspaceSnapshot | null;
+  restoreSnapshot: (snapshotId: string) => void;
+  deleteSnapshot: (snapshotId: string) => void;
+  registerWorkspaceCanvas: (element: HTMLDivElement | null) => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | undefined>(
@@ -95,6 +121,12 @@ const WorkspaceContext = createContext<WorkspaceContextValue | undefined>(
 
 const DEFAULT_IDENTIFIER = 'Untitled';
 
+const cloneTables = (tables: WorkspaceTable[]): WorkspaceTable[] =>
+  tables.map((table) => ({
+    ...table,
+    columns: table.columns.map((column) => ({ ...column })),
+  }));
+
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
@@ -102,10 +134,30 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
   const [tables, setTables] = useState<WorkspaceTable[]>([]);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [snapshots, setSnapshots] = useState<WorkspaceSnapshot[]>([]);
+  const [workspaceCanvas, setWorkspaceCanvas] = useState<HTMLDivElement | null>(
+    null,
+  );
+  const currentUser = useAuthStore((state) => state.currentUser);
 
   const setActiveTool = useCallback((tool: SidebarTool) => {
     setActiveToolState(tool);
   }, []);
+
+  const replaceTables = useCallback(
+    (
+      nextTables: WorkspaceTable[],
+      options: { resetView?: boolean } = { resetView: true },
+    ) => {
+      const shouldReset = options.resetView ?? true;
+      setTables(cloneTables(nextTables));
+      if (shouldReset) {
+        setPan({ x: 0, y: 0 });
+        setZoom(1);
+      }
+    },
+    [],
+  );
 
   const createTable = useCallback((name: string) => {
     const trimmed = name.trim();
@@ -357,6 +409,92 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     setTables((prev) => prev.filter((table) => table.id !== tableId));
   }, []);
 
+  const createSnapshot = useCallback(
+    (name?: string) => {
+      const trimmedName = name?.trim();
+      const snapshotId = `snapshot-${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2, 10)}`;
+      const snapshot: WorkspaceSnapshot = {
+        id: snapshotId,
+        name:
+          trimmedName && trimmedName.length > 0
+            ? trimmedName
+            : `스냅샷 ${snapshots.length + 1}`,
+        createdAt: Date.now(),
+        tables: cloneTables(tables),
+        pan: { ...pan },
+        zoom,
+        previewDataUrl: null,
+        createdBy: currentUser
+          ? {
+              id: currentUser.id,
+              name: currentUser.name,
+              avatarColor: currentUser.avatarColor,
+            }
+          : null,
+      };
+      setSnapshots((prev) => [snapshot, ...prev]);
+      const canvasElement = workspaceCanvas;
+      if (canvasElement) {
+        window.setTimeout(() => {
+          toPng(canvasElement, {
+            cacheBust: true,
+            pixelRatio: window.devicePixelRatio ?? 1,
+          })
+            .then((dataUrl: string) => {
+              setSnapshots((prev: WorkspaceSnapshot[]) => {
+                const typedPrev: WorkspaceSnapshot[] = prev;
+                for (let index = 0; index < typedPrev.length; index += 1) {
+                  const item: WorkspaceSnapshot = typedPrev[index];
+                  if (item.id === snapshotId) {
+                    const next = [...typedPrev];
+                    next[index] = {
+                      ...item,
+                      previewDataUrl: dataUrl,
+                    };
+                    return next;
+                  }
+                }
+                return typedPrev;
+              });
+            })
+            .catch((error: unknown) => {
+              console.error('스냅샷 미리보기 생성 실패', error);
+            });
+        }, 0);
+      }
+      return snapshot;
+    },
+    [currentUser, pan, snapshots.length, tables, workspaceCanvas, zoom],
+  );
+
+  const restoreSnapshot = useCallback(
+    (snapshotId: string) => {
+      const snapshot = snapshots.find((item) => item.id === snapshotId);
+      if (!snapshot) {
+        return;
+      }
+      setTables(cloneTables(snapshot.tables));
+      setPan({ ...snapshot.pan });
+      setZoom(snapshot.zoom);
+    },
+    [snapshots],
+  );
+
+  const deleteSnapshot = useCallback((snapshotId: string) => {
+    setSnapshots((prev) =>
+      prev.filter((snapshot) => snapshot.id !== snapshotId),
+    );
+  }, []);
+
+  const registerWorkspaceCanvas = useCallback(
+    (element: HTMLDivElement | null) => {
+      setWorkspaceCanvas(element);
+    },
+    [],
+  );
+
   const value = useMemo(
     () => ({
       activeTool,
@@ -366,6 +504,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       setZoom,
       pan,
       setPan,
+      replaceTables,
       createTable,
       duplicateTable,
       updateTableName,
@@ -378,6 +517,11 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       deleteTableColumn,
       updateTablePosition,
       deleteTable,
+      snapshots,
+      createSnapshot,
+      restoreSnapshot,
+      deleteSnapshot,
+      registerWorkspaceCanvas,
     }),
     [
       activeTool,
@@ -387,6 +531,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       setZoom,
       pan,
       setPan,
+      replaceTables,
       createTable,
       duplicateTable,
       updateTableName,
@@ -399,6 +544,11 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       deleteTableColumn,
       updateTablePosition,
       deleteTable,
+      snapshots,
+      createSnapshot,
+      restoreSnapshot,
+      deleteSnapshot,
+      registerWorkspaceCanvas,
     ],
   );
 

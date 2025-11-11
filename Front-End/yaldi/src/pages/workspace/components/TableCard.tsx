@@ -1,6 +1,7 @@
 import React, {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -10,6 +11,7 @@ import { theme } from '../../../styles/theme';
 import PkIcon from '../../../assets/icons/pk_icon.svg?react';
 import MoveColumnIcon from '../../../assets/icons/move_column_icon.svg?react';
 import DeleteIcon from '../../../assets/icons/delete_icon.svg?react';
+import { useDtoSelectionStore } from '../../../stores/dtoSelectionStore';
 
 type TableActionButton = {
   key: string;
@@ -71,6 +73,38 @@ const TableCard: React.FC<TableCardProps> = ({
   onUpdateColor,
   onDragStart,
 }) => {
+  const isDtoSelecting = useDtoSelectionStore((state) => state.isSelecting);
+  const selectedDtoColumns = useDtoSelectionStore(
+    (state) => state.selectedColumns,
+  );
+  const setColumnSelection = useDtoSelectionStore(
+    (state) => state.setColumnSelection,
+  );
+
+  const [rowPositions, setRowPositions] = useState<
+    Record<string, { top: number; height: number }>
+  >({});
+
+  useLayoutEffect(() => {
+    if (!isDtoSelecting || !tbodyRef.current) {
+      setRowPositions({});
+      return;
+    }
+
+    const nextPositions: Record<string, { top: number; height: number }> = {};
+
+    Object.entries(rowRefs.current).forEach(([columnId, node]) => {
+      if (node) {
+        nextPositions[columnId] = {
+          top: node.offsetTop,
+          height: node.offsetHeight,
+        };
+      }
+    });
+
+    setRowPositions(nextPositions);
+  }, [isDtoSelecting, table.columns]);
+
   const [isEditingName, setIsEditingName] = useState(false);
   const [nameValue, setNameValue] = useState(table.name);
   const [isEditingIdentifier, setIsEditingIdentifier] = useState(false);
@@ -587,7 +621,7 @@ const TableCard: React.FC<TableCardProps> = ({
           )}
         </div>
       </div>
-      <div className="rounded-b-lg bg-white">
+      <div className="rounded-b-lg bg-white relative">
         <table className="table-fixed border-collapse text-xs text-[#1c2a4a]">
           <colgroup>
             <col style={{ width: '40px' }} />
@@ -603,9 +637,10 @@ const TableCard: React.FC<TableCardProps> = ({
           <tbody ref={tbodyRef}>
             {table.columns.map((column) => {
               const isRowFocused =
-                focusedColumnId === column.id ||
-                editingCell?.columnId === column.id ||
-                draggingColumnId === column.id;
+                !isDtoSelecting &&
+                (focusedColumnId === column.id ||
+                  editingCell?.columnId === column.id ||
+                  draggingColumnId === column.id);
               const isDragging = draggingColumnId === column.id;
               return (
                 <tr
@@ -618,6 +653,9 @@ const TableCard: React.FC<TableCardProps> = ({
                     }
                   }}
                   onMouseDown={() => {
+                    if (isDtoSelecting) {
+                      return;
+                    }
                     setFocusedColumnId(column.id);
                   }}
                   className={`transition-colors ${
@@ -636,7 +674,7 @@ const TableCard: React.FC<TableCardProps> = ({
                   <td
                     className={`${cellBorderClass} relative px-1 py-2 text-center`}
                   >
-                    {isRowFocused ? (
+                    {!isDtoSelecting && isRowFocused ? (
                       <button
                         type="button"
                         className="absolute left-[-32px] top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded bg-white shadow hover:bg-[#e0e9ff]"
@@ -669,7 +707,8 @@ const TableCard: React.FC<TableCardProps> = ({
                         field === 'comment' ? 'relative' : ''
                       } px-3 py-2`}
                     >
-                      {editingCell &&
+                      {!isDtoSelecting &&
+                      editingCell &&
                       editingCell.columnId === column.id &&
                       editingCell.field === field ? (
                         <input
@@ -718,6 +757,40 @@ const TableCard: React.FC<TableCardProps> = ({
             })}
           </tbody>
         </table>
+        {isDtoSelecting ? (
+          <div className="pointer-events-none absolute left-[-40px] top-0 h-full w-8">
+            {table.columns.map((column) => {
+              const position = rowPositions[column.id];
+              if (!position) {
+                return null;
+              }
+              const checkboxTop = position.top + position.height / 2;
+              return (
+                <label
+                  key={column.id}
+                  className="pointer-events-auto absolute left-1/2 flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+                  style={{ top: `${checkboxTop}px` }}
+                >
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-blue"
+                    checked={Boolean(
+                      selectedDtoColumns[`${table.id}:${column.id}`],
+                    )}
+                    onChange={(event) =>
+                      setColumnSelection(
+                        table.id,
+                        column.id,
+                        event.target.checked,
+                      )
+                    }
+                    onClick={(event) => event.stopPropagation()}
+                  />
+                </label>
+              );
+            })}
+          </div>
+        ) : null}
       </div>
     </div>
   );
