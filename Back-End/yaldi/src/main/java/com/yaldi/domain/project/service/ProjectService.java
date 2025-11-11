@@ -66,7 +66,7 @@ public class ProjectService {
 
         // 프로젝트 생성자를 OWNER로 추가
         ProjectMemberRelation ownerRelation = ProjectMemberRelation.builder()
-                .projectKey(Math.toIntExact(project.getProjectKey()))
+                .projectKey(project.getProjectKey())
                 .memberKey(userKey)
                 .role(ProjectMemberRole.OWNER)
                 .build();
@@ -77,7 +77,7 @@ public class ProjectService {
         Integer teamOwnerId = team.getOwner().getUserKey();
         if (!teamOwnerId.equals(userKey)) {
             ProjectMemberRelation adminRelation = ProjectMemberRelation.builder()
-                    .projectKey(Math.toIntExact(project.getProjectKey()))
+                    .projectKey(project.getProjectKey())
                     .memberKey(teamOwnerId)
                     .role(ProjectMemberRole.ADMIN)
                     .build();
@@ -160,12 +160,12 @@ public class ProjectService {
         Page<Project> projectsPage = projectRepository.findByMemberKey(userKey, pageable);
 
         // 각 프로젝트에 대한 사용자 역할 조회 (배치 조회)
-        List<Integer> projectKeys = projectsPage.getContent().stream()
-                .map(p -> Math.toIntExact(p.getProjectKey()))
+        List<Long> projectKeys = projectsPage.getContent().stream()
+                .map(Project::getProjectKey)
                 .collect(Collectors.toList());
 
         // 해당 사용자의 프로젝트별 역할만 조회
-        java.util.Map<Integer, ProjectMemberRole> roleMap = new java.util.HashMap<>();
+        java.util.Map<Long, ProjectMemberRole> roleMap = new java.util.HashMap<>();
         if (!projectKeys.isEmpty()) {
             List<ProjectMemberRelation> relations = projectMemberRelationRepository
                     .findByMemberKeyAndProjectKeyIn(userKey, projectKeys);
@@ -176,7 +176,7 @@ public class ProjectService {
         }
 
         return projectsPage.map(project -> {
-            ProjectMemberRole role = roleMap.get(Math.toIntExact(project.getProjectKey()));
+            ProjectMemberRole role = roleMap.get(project.getProjectKey());
             return ProjectResponse.from(project, role);
         });
     }

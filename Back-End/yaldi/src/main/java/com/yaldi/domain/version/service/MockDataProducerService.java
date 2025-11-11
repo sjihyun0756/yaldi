@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MockDataKafkaProducerService {
+public class MockDataProducerService {
 
     private final KafkaProducerService kafkaProducerService;
 

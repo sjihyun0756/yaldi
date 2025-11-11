@@ -258,14 +258,14 @@ INSERT INTO replies (comment_key, user_key, content, created_at, updated_at) VAL
 -- 14. VERSIONS
 -- =====================================================
 
-INSERT INTO versions (project_key, name, schema_data, description, design_verification_status, is_public, created_at, updated_at) VALUES
-(1, 'v1.0.0', '{"tables": [], "relations": []}', '이커머스 초기 스키마 설계', 'SUCCESS', true, now() - interval '19 days', now() - interval '19 days'),
-(1, 'v1.1.0', '{"tables": [], "relations": []}', '결제 테이블 및 PG연동 추가', 'SUCCESS', true, now() - interval '18 days', now() - interval '18 days'),
-(1, 'v1.2.0', '{"tables": [], "relations": []}', '주문 상태 관리 개선', 'RUNNING', false, now() - interval '2 days', now() - interval '1 day'),
-(3, 'v1.0.0', '{"tables": [], "relations": []}', '실시간 분석 초기 버전', 'SUCCESS', true, now() - interval '16 days', now() - interval '16 days'),
-(3, 'v2.0.0', '{"tables": [], "relations": []}', '대용량 데이터 처리 로직 추가', 'WARNING', false, now() - interval '5 days', now() - interval '1 day'),
-(5, 'v1.0.0', '{"tables": [], "relations": []}', 'SNS 플랫폼 초기 설계', 'SUCCESS', true, now() - interval '15 days', now() - interval '15 days'),
-(5, 'v1.1.0', '{"tables": [], "relations": []}', '팔로우/팔로워 기능 추가', 'QUEUED', false, now() - interval '4 days', now() - interval '4 days');
+INSERT INTO versions (project_key, job_id, name, schema_data, description, design_verification_status, verification_result, is_public, vector, created_at, updated_at) VALUES
+(1, NULL, 'v1.0.0', '{"tables": [], "relations": []}', '이커머스 초기 스키마 설계', 'SUCCESS', NULL, true, NULL, now() - interval '19 days', now() - interval '19 days'),
+(1, NULL, 'v1.1.0', '{"tables": [], "relations": []}', '결제 테이블 및 PG연동 추가', 'SUCCESS', NULL, true, NULL, now() - interval '18 days', now() - interval '18 days'),
+(1, NULL, 'v1.2.0', '{"tables": [], "relations": []}', '주문 상태 관리 개선', 'RUNNING', NULL, false, NULL, now() - interval '2 days', now() - interval '1 day'),
+(3, NULL, 'v1.0.0', '{"tables": [], "relations": []}', '실시간 분석 초기 버전', 'SUCCESS', NULL, true, NULL, now() - interval '16 days', now() - interval '16 days'),
+(3, NULL, 'v2.0.0', '{"tables": [], "relations": []}', '대용량 데이터 처리 로직 추가', 'WARNING', '{"errors": [], "warnings": ["대용량 테이블에 인덱스가 필요합니다"], "message": "스키마 검증 완료, 경고 사항 있음", "suggestions": ["events 테이블에 created_at 인덱스 추가 권장"]}', false, NULL, now() - interval '5 days', now() - interval '1 day'),
+(5, NULL, 'v1.0.0', '{"tables": [], "relations": []}', 'SNS 플랫폼 초기 설계', 'SUCCESS', NULL, true, NULL, now() - interval '15 days', now() - interval '15 days'),
+(5, NULL, 'v1.1.0', '{"tables": [], "relations": []}', '팔로우/팔로워 기능 추가', 'QUEUED', NULL, false, NULL, now() - interval '4 days', now() - interval '4 days');
 
 -- =====================================================
 -- 15. SNAPSHOTS
@@ -389,15 +389,19 @@ INSERT INTO agent_interactions (request_key, response, created_at) VALUES
 
 INSERT INTO versions (
     project_key,
+    job_id,
     name,
     schema_data,
     description,
     design_verification_status,
+    verification_result,
     is_public,
+    vector,
     created_at,
     updated_at
 ) VALUES (
              1,
+             NULL,
              'v1.0.0-test',
              '{
                "tables": [
@@ -573,10 +577,12 @@ INSERT INTO versions (
              }'::jsonb,
              '블로그 시스템 테스트 스키마',
              'SUCCESS',
+             NULL,
              false,
+             NULL,
              NOW(),
              NOW()
          );
 
 
-select * from versions;
+select * from teams;

@@ -47,4 +47,12 @@ public class KafkaTopicConfig {
                 .replicas(1)
                 .build();
     }
+
+    @Bean
+    public NewTopic versionVerificationTopic() {
+        return TopicBuilder.name("yaldi.version.verification")
+                .partitions(3)
+                .replicas(1)
+                .build();
+    }
 }

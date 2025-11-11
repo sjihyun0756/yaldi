@@ -45,8 +45,8 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
 
     // SecurityConfig의 CORS 설정과 동일하게 유지
     private static final List<String> ALLOWED_ORIGINS = List.of(
-        "http://localhost:5173",
-        "https://yaldi.kr"
+            "http://localhost:5173",
+            "https://yaldi.kr"
     );
 
     /**

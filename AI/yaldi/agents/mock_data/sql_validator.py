@@ -11,7 +11,7 @@ import asyncpg
 import aiomysql
 from config.settings import settings
 import logging
-from models.requests.version_requests import SchemaData, TableSchema, ColumnSchema
+from models.schema_models import SchemaData, TableSchema, ColumnSchema
 
 logger = logging.getLogger(__name__)
 

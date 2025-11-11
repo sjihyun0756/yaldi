@@ -5,8 +5,8 @@ from models.responses.erd_responses import (
     Schema,
     Suggestion
 )
-from agents.erd.sql_validator import sql_validator
-from agents.erd.erd_import_agent import erd_import_agent
+from agents.erd_import.sql_validator import sql_validator
+from agents.erd_import.erd_import_agent import erd_import_agent
 from utils.sql_parser import sql_parser
 from utils.prompt_loader import prompt_loader
 from core.llm.openai_client import openai_client

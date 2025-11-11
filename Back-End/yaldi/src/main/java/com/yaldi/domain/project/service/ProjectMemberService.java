@@ -131,13 +131,13 @@ public class ProjectMemberService {
                 .orElseThrow(() -> new GeneralException(ErrorStatus.USER_NOT_FOUND));
 
         // 이미 멤버인지 확인
-        if (projectMemberRelationRepository.existsByProjectKeyAndMemberKey(Math.toIntExact(projectKey), memberToAdd.memberKey())) {
+        if (projectMemberRelationRepository.existsByProjectKeyAndMemberKey(projectKey, memberToAdd.memberKey())) {
             throw new GeneralException(ErrorStatus.PROJECT_DUPLICATE_MEMBER);
         }
 
         // 멤버 추가
         ProjectMemberRelation newMember = ProjectMemberRelation.builder()
-                .projectKey(Math.toIntExact(projectKey))
+                .projectKey(projectKey)
                 .memberKey(memberToAdd.memberKey())
                 .role(memberToAdd.role())
                 .build();

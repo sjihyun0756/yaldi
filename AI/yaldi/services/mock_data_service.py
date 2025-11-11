@@ -1,4 +1,4 @@
-from models.requests.version_requests import MockDataCreateRequest
+from models.requests.mockdata_requests import MockDataCreateRequest
 from agents.mock_data import mock_data_agent
 import logging
 

@@ -3,6 +3,9 @@ package com.yaldi.domain.version.repository;
 import com.yaldi.domain.version.entity.DesignVerificationStatus;
 import com.yaldi.domain.version.entity.Version;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -34,4 +37,11 @@ public interface VersionRepository extends JpaRepository<Version, Long> {
      * 프로젝트의 버전 개수 조회
      */
     long countByProjectKey(Long projectKey);
+
+    /**
+     * Vector 업데이트 (pgvector 타입 캐스팅)
+     */
+    @Modifying
+    @Query(value = "UPDATE versions SET vector = CAST(:vectorString AS vector) WHERE version_key = :versionKey", nativeQuery = true)
+    void updateVector(@Param("versionKey") Long versionKey, @Param("vectorString") String vectorString);
 }
