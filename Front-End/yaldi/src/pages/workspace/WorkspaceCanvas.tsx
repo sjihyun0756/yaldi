@@ -37,6 +37,7 @@ const WorkspaceCanvas: React.FC = () => {
     deleteTableColumn,
     updateTablePosition,
     deleteTable,
+    registerWorkspaceCanvas,
   } = workspace;
   const activeTool = workspace.activeTool as string;
   const CANVAS_SIZE = 5000;
@@ -134,6 +135,13 @@ const WorkspaceCanvas: React.FC = () => {
       return lastSelected ? [lastSelected] : [];
     });
   }, [activeTool, selectedTableIds.length]);
+
+  useEffect(() => {
+    registerWorkspaceCanvas(canvasRef.current);
+    return () => {
+      registerWorkspaceCanvas(null);
+    };
+  }, [registerWorkspaceCanvas]);
 
   useEffect(() => {
     if (activeTool === 'add-table') {
