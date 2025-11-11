@@ -48,6 +48,13 @@ export type WorkspaceTableColor =
   | 'user7'
   | 'user8';
 
+export type WorkspaceNote = {
+  id: string;
+  x: number;
+  y: number;
+  content: string;
+};
+
 export type WorkspaceTable = {
   id: string;
   name: string;
@@ -63,6 +70,7 @@ export type WorkspaceSnapshot = {
   name: string;
   createdAt: number;
   tables: WorkspaceTable[];
+  notes: WorkspaceNote[];
   pan: { x: number; y: number };
   zoom: number;
   previewDataUrl: string | null;
@@ -108,6 +116,10 @@ interface WorkspaceContextValue {
     position: { x: number; y: number },
   ) => void;
   deleteTable: (tableId: string) => void;
+  notes: WorkspaceNote[];
+  createNote: (position: { x: number; y: number }) => WorkspaceNote;
+  updateNote: (noteId: string, updates: Partial<WorkspaceNote>) => void;
+  deleteNote: (noteId: string) => void;
   snapshots: WorkspaceSnapshot[];
   createSnapshot: (name?: string) => WorkspaceSnapshot | null;
   restoreSnapshot: (snapshotId: string) => void;
@@ -127,11 +139,15 @@ const cloneTables = (tables: WorkspaceTable[]): WorkspaceTable[] =>
     columns: table.columns.map((column) => ({ ...column })),
   }));
 
+const cloneNotes = (notes: WorkspaceNote[]): WorkspaceNote[] =>
+  notes.map((note) => ({ ...note }));
+
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [activeTool, setActiveToolState] = useState<SidebarTool>('cursor');
   const [tables, setTables] = useState<WorkspaceTable[]>([]);
+  const [notes, setNotes] = useState<WorkspaceNote[]>([]);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [snapshots, setSnapshots] = useState<WorkspaceSnapshot[]>([]);
@@ -151,6 +167,9 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     ) => {
       const shouldReset = options.resetView ?? true;
       setTables(cloneTables(nextTables));
+      if (shouldReset) {
+        setNotes([]);
+      }
       if (shouldReset) {
         setPan({ x: 0, y: 0 });
         setZoom(1);
@@ -409,6 +428,37 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     setTables((prev) => prev.filter((table) => table.id !== tableId));
   }, []);
 
+  const createNote = useCallback((position: { x: number; y: number }) => {
+    const note: WorkspaceNote = {
+      id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      x: position.x,
+      y: position.y,
+      content: '',
+    };
+    setNotes((prev) => [...prev, note]);
+    return note;
+  }, []);
+
+  const updateNote = useCallback(
+    (noteId: string, updates: Partial<WorkspaceNote>) => {
+      setNotes((prev) =>
+        prev.map((note) =>
+          note.id === noteId
+            ? {
+                ...note,
+                ...updates,
+              }
+            : note,
+        ),
+      );
+    },
+    [],
+  );
+
+  const deleteNote = useCallback((noteId: string) => {
+    setNotes((prev) => prev.filter((note) => note.id !== noteId));
+  }, []);
+
   const createSnapshot = useCallback(
     (name?: string) => {
       const trimmedName = name?.trim();
@@ -423,6 +473,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
             : `스냅샷 ${snapshots.length + 1}`,
         createdAt: Date.now(),
         tables: cloneTables(tables),
+        notes: cloneNotes(notes),
         pan: { ...pan },
         zoom,
         previewDataUrl: null,
@@ -466,7 +517,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       }
       return snapshot;
     },
-    [currentUser, pan, snapshots.length, tables, workspaceCanvas, zoom],
+    [currentUser, notes, pan, snapshots.length, tables, workspaceCanvas, zoom],
   );
 
   const restoreSnapshot = useCallback(
@@ -476,6 +527,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
         return;
       }
       setTables(cloneTables(snapshot.tables));
+      setNotes(cloneNotes(snapshot.notes));
       setPan({ ...snapshot.pan });
       setZoom(snapshot.zoom);
     },
@@ -517,6 +569,10 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       deleteTableColumn,
       updateTablePosition,
       deleteTable,
+      notes,
+      createNote,
+      updateNote,
+      deleteNote,
       snapshots,
       createSnapshot,
       restoreSnapshot,
@@ -544,6 +600,10 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       deleteTableColumn,
       updateTablePosition,
       deleteTable,
+      notes,
+      createNote,
+      updateNote,
+      deleteNote,
       snapshots,
       createSnapshot,
       restoreSnapshot,
