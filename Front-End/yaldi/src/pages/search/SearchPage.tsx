@@ -1,18 +1,13 @@
 import React from "react";
 import { useSearchQuery } from "../../hooks/useSearchQuery";
 import { useSearchResults } from "../../hooks/useSearchResult";
-// import type { Project, PageInfo, SearchResultResponse } from "../../types/search";
-// import { fetchSearchResults } from "../../apis/searchApi";
 import ProjectCard from "../../components/common/ProjectCard";
 import Pagination from "../../components/common/Pagination";
-import { useNavigate } from "react-router-dom";
 
 
 const SearchPage: React.FC = () => {
 
   const PAGE_SIZE = 8;
-
-  const navigate = useNavigate();
 
   const { query } = useSearchQuery();
   const [currentPage, setCurrentPage] = React.useState<number>(0);
@@ -67,11 +62,12 @@ const SearchPage: React.FC = () => {
             {searchResults.map((item) => (
               <ProjectCard
                 key={item.projectKey}
+                projectKey={item.projectKey}
                 name={item.name}
                 updatedAt={item.updatedAt}
-                  onCardClick={() => navigate(`/project/${item.projectKey}/workspace`)}
-                isOwner={item.role === "OWNER"}
-                onDeleteClick={() => { console.log(`프로젝트 ${item.projectKey} 삭제 클릭됨`); }}
+                imageUrl={item.imageUrl || undefined}
+                isOwner={false}
+                onProjectDeleted={(projectKey) => { console.log(projectKey) }}
               />
             ))}
           </div>
