@@ -28,6 +28,20 @@ export interface Invitations {
   createdAt: Date;
 }
 
+export interface InvitationReaction {
+    invitationKey: number;
+    teamKey: number;
+    action: string;
+    message: string;
+  }
+
+export interface SearchForInvitationItem {
+  userKey: number;
+  nickname: string;
+  email: string;
+  status: string;
+}
+
 export interface TeamProject {
   projectKey: number;
   teamKey: number;
@@ -52,6 +66,22 @@ export interface ModalState {
   memberOption: { isOpen: boolean; userKey: number | null };
   invitationOption: { isOpen: boolean; invitationKey: number | null };
 }
+
+// export type ModalDataMap = {
+//   editTeam: boolean;
+//   deleteTeam: boolean;
+//   inviteMember: boolean;
+//   removeMember: { isOpen: boolean; userKey: number | null };
+//   transferOwnership: { isOpen: boolean; userKey: number | null };
+//   createProject: boolean;
+//   deleteProject: { isOpen: boolean; projectKey: number | null };
+//   memberOption: { isOpen: boolean; userKey: number | null };
+//   invitationOption: { isOpen: boolean; invitationKey: number | null };
+// };
+
+
+// export type ModalName = keyof ModalDataMap;
+
 
 export interface CreateProjectData {
   name: string;

@@ -16,7 +16,6 @@ interface DataModelItem {
   name: string;
   type: string;
   description: string;
-  // sourceVersion: string;
   typeScript: string;
   java: string;
   relatedEntities: string[];
