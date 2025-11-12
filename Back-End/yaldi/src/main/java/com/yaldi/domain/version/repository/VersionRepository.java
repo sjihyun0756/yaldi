@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -41,6 +42,7 @@ public interface VersionRepository extends JpaRepository<Version, Long> {
     /**
      * Vector 업데이트 (pgvector 타입 캐스팅)
      */
+    @Transactional
     @Modifying
     @Query(value = "UPDATE versions SET vector = CAST(:vectorString AS vector) WHERE version_key = :versionKey", nativeQuery = true)
     void updateVector(@Param("versionKey") Long versionKey, @Param("vectorString") String vectorString);
