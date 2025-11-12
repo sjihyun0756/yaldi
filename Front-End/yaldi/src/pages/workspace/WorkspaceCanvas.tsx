@@ -10,6 +10,7 @@ import PlusIcon from '../../assets/icons/plus_icon.svg?react';
 import PalatteIcon from '../../assets/icons/palatte_icon.svg?react';
 import DeleteIcon from '../../assets/icons/delete_icon.svg?react';
 import CopyIcon from '../../assets/icons/copy_icon.svg?react';
+import MemoIcon from '../../assets/icons/memo_icon.svg?react';
 import MiniMap from './rightsidebar/MiniMap';
 import { useWorkspace, type SidebarTool } from './WorkSpace';
 import TableCard, { type TableActionButton } from './components/TableCard';
@@ -326,6 +327,21 @@ const WorkspaceCanvas: React.FC = () => {
     [deleteTable],
   );
 
+  const handleCreateMemo = useCallback(
+    (tableId: string) => {
+      const table = tables.find((item) => item.id === tableId);
+      if (!table) {
+        return;
+      }
+      const note = createNote({
+        x: Math.max(0, table.x + 240),
+        y: Math.max(0, table.y),
+      });
+      setEditingNoteId(note.id);
+    },
+    [createNote, tables],
+  );
+
   const tableActionButtons = useMemo<TableActionButton[]>(
     () => [
       {
@@ -362,8 +378,21 @@ const WorkspaceCanvas: React.FC = () => {
         label: '테이블 복제',
         onClick: duplicateTable,
       },
+      {
+        key: 'create-memo',
+        Icon: MemoIcon,
+        bgClass: 'bg-[#f6e58d]',
+        label: '메모 추가',
+        onClick: handleCreateMemo,
+      },
     ],
-    [addKeyColumn, addColumn, duplicateTable, handleDeleteTable],
+    [
+      addKeyColumn,
+      addColumn,
+      duplicateTable,
+      handleCreateMemo,
+      handleDeleteTable,
+    ],
   );
 
   const clampZoom = useCallback(

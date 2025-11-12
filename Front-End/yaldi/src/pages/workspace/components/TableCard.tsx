@@ -294,9 +294,19 @@ const TableCard: React.FC<TableCardProps> = ({
     [handleIdentifierConfirm, table.identifier],
   );
 
+  const memoAction = useMemo(
+    () => actions.find((action) => action.key === 'create-memo'),
+    [actions],
+  );
+
+  const otherActions = useMemo(
+    () => actions.filter((action) => action.key !== 'create-memo'),
+    [actions],
+  );
+
   const actionButtons = useMemo(
     () =>
-      actions.map(({ key, Icon, bgClass, label, onClick }) => (
+      otherActions.map(({ key, Icon, bgClass, label, onClick }) => (
         <button
           key={key}
           type="button"
@@ -323,7 +333,7 @@ const TableCard: React.FC<TableCardProps> = ({
           <Icon className="h-[20px] w-[20px]" />
         </button>
       )),
-    [actions, isEditingDisabled, setIsPaletteOpen, table.id],
+    [otherActions, isEditingDisabled, setIsPaletteOpen, table.id],
   );
 
   const beginEditCell = useCallback(
@@ -578,6 +588,28 @@ const TableCard: React.FC<TableCardProps> = ({
           </div>
         </div>
       )}
+      {isSelected && memoAction ? (
+        <div className="absolute -top-10 right-2 z-40">
+          <button
+            type="button"
+            disabled={isEditingDisabled}
+            onClick={(event) => {
+              event.stopPropagation();
+              if (isEditingDisabled) {
+                return;
+              }
+              memoAction.onClick?.(table.id);
+            }}
+            className={`flex h-8 w-8 items-center justify-center rounded-md shadow ${
+              memoAction.bgClass
+            } ${isEditingDisabled ? 'cursor-not-allowed' : ''}`}
+            aria-label={memoAction.label}
+            title={memoAction.label}
+          >
+            <memoAction.Icon className="h-[20px] w-[20px]" />
+          </button>
+        </div>
+      ) : null}
       <div
         className={`flex items-center justify-between rounded-t-lg px-5 py-3 ${headerBorderClass} ${headerBgClass} ${headerTextClass}`}
         onMouseDown={(event) => {
