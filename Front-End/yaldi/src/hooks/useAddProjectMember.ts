@@ -1,3 +1,13 @@
+// project에 member 초대하는 훅.
+// `/api/v1/projects/{projectKey}/members`으로 post 요청.
+// 데이터는 members 넘김.
+//   "members": [
+//     {
+//       "memberKey": 2,
+//       "role": "EDITOR"
+//     }
+//   ]
+
 import { useState } from 'react';
 import { apiController } from "../apis/apiController";
 import type { addProjectMemberRequest } from "../types/project";
@@ -5,20 +15,20 @@ import type { ApiError } from '../types/api';
 
 interface UseAddProjectMemberReturn {
   addMembers: (projectKey: number, members: addProjectMemberRequest) => Promise<void>;
-  isAdding: boolean;
-  addError?: string | null;
+  isLoading: boolean;
+  error?: string | null;
 }
 
 export const useAddProjectMember = (): UseAddProjectMemberReturn => {
-  const [isAdding, setIsAdding] = useState(false);
-  const [addError, setAddError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const addMembers = async (
     projectKey: number,
-    members: addProjectMemberRequest
+    members: addProjectMemberRequest,
   ): Promise<void> => {
-    setIsAdding(true);
-    setAddError(null);
+    setIsLoading(true);
+    setError(null);
 
     try {
       console.log('📨 [useAddProjectMember] Adding members to project:', projectKey, members);
@@ -58,17 +68,17 @@ export const useAddProjectMember = (): UseAddProjectMemberReturn => {
         errorMessage = error.message;
       }
 
-      setAddError(errorMessage);
+      setError(errorMessage);
       throw new Error(errorMessage);
 
     } finally {
-      setIsAdding(false);
+      setIsLoading(false);
     }
   };
 
   return {
     addMembers,
-    isAdding,
-    addError,
+    isLoading,
+    error,
   };
 };

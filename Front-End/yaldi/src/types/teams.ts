@@ -60,6 +60,13 @@ export interface CreateProjectData {
   thumbnail?: File;
 }
 
+
+export interface getTeamMemberListResponse {
+  "userKey": number;
+  "nickName": string;
+  "isOwner": boolean;
+
+}
 // export interface PaginationInfo {
 //   currentPage: number;
 //   size: number;

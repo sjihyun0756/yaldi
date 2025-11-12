@@ -168,12 +168,7 @@ const CreateProject: React.FC<modalProps> = ({
       // 성공 후 처리
       handleClose();
 
-      // AI assistant 사용 설정이 켜져있으면 쿼리 파라미터로 전달
-      const workspaceUrl = aiAssistant
-        ? `/project/${newProject.projectKey}/workspace?openAI=true`
-        : `/project/${newProject.projectKey}/workspace`;
-
-      navigate(workspaceUrl);
+      navigate(`/project/${newProject.projectKey}/workspace`);
     } catch (error) {
       console.error('프로젝트 생성 실패:', error);
       alert('프로젝트 생성에 실패했습니다. 다시 시도해주세요.');

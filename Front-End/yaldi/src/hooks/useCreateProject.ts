@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { apiController } from "../apis/apiController";
-// import type { createProjectRequest } from "../types/project";
 import type { Project } from "../types/search";
 import type { ApiError } from '../types/api';
 
