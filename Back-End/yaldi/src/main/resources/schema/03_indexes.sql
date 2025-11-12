@@ -47,6 +47,8 @@ CREATE INDEX idx_user_team_history_team_key ON user_team_history(team_key);
 CREATE INDEX idx_project_member_history_project_key ON project_member_history(project_key);
 CREATE INDEX idx_agent_requests_user_key ON agent_requests(user_key);
 CREATE INDEX idx_data_models_project_key ON data_models(project_key);
+CREATE INDEX idx_data_models_source_table_key ON data_models(source_table_key);
+CREATE INDEX idx_data_models_last_synced_at ON data_models(last_synced_at);
 CREATE INDEX idx_mock_data_version_key ON mock_data(version_key);
 
 -- Timestamp-based indexes for queries sorted by creation/update time

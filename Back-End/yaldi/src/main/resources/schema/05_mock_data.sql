@@ -275,14 +275,17 @@ INSERT INTO edit_history (user_key, version_key, target_key, target_type, action
 -- 17. DATA MODELS
 -- =====================================================
 
-INSERT INTO data_models (project_key, name, type, created_at, updated_at) VALUES
-(1, 'MemberEntity', 'ENTITY', now() - interval '18 days', now() - interval '18 days'),
-(1, 'OrderEntity', 'ENTITY', now() - interval '18 days', now() - interval '18 days'),
-(1, 'CreateOrderRequest', 'DTO_REQUEST', now() - interval '17 days', now() - interval '17 days'),
-(1, 'OrderResponse', 'DTO_RESPONSE', now() - interval '17 days', now() - interval '17 days'),
-(3, 'EventEntity', 'ENTITY', now() - interval '16 days', now() - interval '16 days'),
-(5, 'PostEntity', 'ENTITY', now() - interval '15 days', now() - interval '15 days'),
-(5, 'CreatePostRequest', 'DTO_REQUEST', now() - interval '14 days', now() - interval '14 days');
+INSERT INTO data_models (project_key, name, type, source_table_key, last_synced_at, created_at, updated_at) VALUES
+-- 프로젝트 1 (이커머스 플랫폼)
+(1, 'MemberEntity', 'ENTITY', 1, now() - interval '18 days', now() - interval '18 days', now() - interval '18 days'),
+(1, 'OrderEntity', 'ENTITY', 2, now() - interval '18 days', now() - interval '18 days', now() - interval '18 days'),
+(1, 'CreateOrderRequest', 'DTO_REQUEST', NULL, now() - interval '17 days', now() - interval '17 days', now() - interval '17 days'),
+(1, 'OrderResponse', 'DTO_RESPONSE', NULL, now() - interval '17 days', now() - interval '17 days', now() - interval '17 days'),
+-- 프로젝트 3 (실시간 분석 대시보드)
+(3, 'EventEntity', 'ENTITY', 6, now() - interval '16 days', now() - interval '16 days', now() - interval '16 days'),
+-- 프로젝트 5 (SNS 플랫폼)
+(5, 'PostEntity', 'ENTITY', 10, now() - interval '15 days', now() - interval '15 days', now() - interval '15 days'),
+(5, 'CreatePostRequest', 'DTO_REQUEST', NULL, now() - interval '14 days', now() - interval '14 days', now() - interval '14 days');
 
 -- =====================================================
 -- 18. MODEL COLUMN RELATIONS

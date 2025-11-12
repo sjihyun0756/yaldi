@@ -269,6 +269,8 @@ CREATE TABLE IF NOT EXISTS data_models (
     project_key      BIGINT NOT NULL,
     name             VARCHAR(500) NOT NULL,
     type             VARCHAR(50) NOT NULL CHECK (type IN ('ENTITY', 'DTO_REQUEST', 'DTO_RESPONSE')),
+    source_table_key BIGINT,
+    last_synced_at   TIMESTAMPTZ,
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
     deleted_at       TIMESTAMPTZ,

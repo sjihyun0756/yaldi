@@ -10,6 +10,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.SQLRestriction;
 
+import java.time.OffsetDateTime;
+
 /**
  * DataModel 엔티티
  */
@@ -45,8 +47,11 @@ public class DataModel extends BaseSoftDeleteEntity {
     @Column(name = "type", length = 50, nullable = false)
     private DataModelType type;
 
-    @Column(name = "description", columnDefinition = "TEXT")
-    private String description;
+    @Column(name = "source_table_key")
+    private Long sourceTableKey;
+
+    @Column(name = "last_synced_at")
+    private OffsetDateTime lastSyncedAt;
 
     // 비즈니스 로직
     public void updateName(String name) {
@@ -57,7 +62,7 @@ public class DataModel extends BaseSoftDeleteEntity {
         this.type = type;
     }
 
-    public void updateDescription(String description) {
-        this.description = description;
+    public void updateLastSyncedAt(OffsetDateTime lastSyncedAt) {
+        this.lastSyncedAt = lastSyncedAt;
     }
 }

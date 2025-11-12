@@ -1,14 +1,14 @@
 package com.yaldi.domain.datamodel.dto.response;
 
 import com.yaldi.domain.datamodel.DataModelType;
-import com.yaldi.domain.datamodel.entity.DataModel;
+import com.yaldi.domain.datamodel.SyncStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.OffsetDateTime;
 import java.util.List;
 
 /**
- * 데이터 모델 응답 DTO
+ * 데이터 모델 응답 DTO (목록 조회용)
  */
 @Schema(description = "데이터 모델 응답")
 public record DataModelResponse(
@@ -25,11 +25,20 @@ public record DataModelResponse(
         @Schema(description = "모델 타입", example = "ENTITY")
         DataModelType type,
 
-        @Schema(description = "설명", example = "사용자 인증 및 기본 프로필 정보를 저장합니다.")
-        String description,
+        @Schema(description = "동기화 상태", example = "IN_SYNC")
+        SyncStatus syncStatus,
 
-        @Schema(description = "포함된 컬럼 키 목록", example = "[1, 2, 3]")
-        List<Long> columnKeys,
+        @Schema(description = "동기화 메시지", example = "동기화됨")
+        String syncMessage,
+
+        @Schema(description = "마지막 동기화 시각")
+        OffsetDateTime lastSyncedAt,
+
+        @Schema(description = "관련 테이블 목록")
+        List<TableInfo> relatedTables,
+
+        @Schema(description = "포함된 컬럼 개수", example = "5")
+        Integer columnCount,
 
         @Schema(description = "생성 시각")
         OffsetDateTime createdAt,
@@ -38,18 +47,27 @@ public record DataModelResponse(
         OffsetDateTime updatedAt
 ) {
     /**
-     * DataModel Entity를 DataModelResponse DTO로 변환
+     * 테이블 정보
      */
-    public static DataModelResponse from(DataModel dataModel, List<Long> columnKeys) {
-        return new DataModelResponse(
-                dataModel.getModelKey(),
-                dataModel.getProjectKey(),
-                dataModel.getName(),
-                dataModel.getType(),
-                dataModel.getDescription(),
-                columnKeys,
-                dataModel.getCreatedAt(),
-                dataModel.getUpdatedAt()
-        );
+    @Schema(description = "테이블 정보")
+    public record TableInfo(
+            @Schema(description = "테이블 키")
+            Long tableKey,
+
+            @Schema(description = "물리명", example = "users")
+            String physicalName,
+
+            @Schema(description = "논리명", example = "사용자")
+            String logicalName
+    ) {
+        /**
+         * 표시용 이름: "users (사용자)"
+         */
+        public String getDisplayName() {
+            if (logicalName != null && !logicalName.isBlank()) {
+                return physicalName + " (" + logicalName + ")";
+            }
+            return physicalName;
+        }
     }
 }
