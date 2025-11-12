@@ -34,7 +34,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
   collaborators: [
     { id: 'user1', name: '김은비', avatarColor: 'user2' },
     { id: 'user2', name: '연지윤', avatarColor: 'user3' },
-    { id: 'user3', name: '김서원원', avatarColor: 'user4' },
+    { id: 'user3', name: '김서원', avatarColor: 'user4' },
   ],
   // Actions
   setProjectName: (name) => set({ projectName: name }),
