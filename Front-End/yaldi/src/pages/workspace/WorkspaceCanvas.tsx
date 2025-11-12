@@ -14,6 +14,7 @@ import MiniMap from './rightsidebar/MiniMap';
 import { useWorkspace, type SidebarTool } from './WorkSpace';
 import TableCard, { type TableActionButton } from './components/TableCard';
 import { useDtoSelectionStore } from '../../stores/dtoSelectionStore';
+import { useEntitySelectionStore } from '../../stores/entitySelectionStore';
 import NoteCard from './components/NoteCard';
 
 const MULTI_SELECT_TOOL: SidebarTool = 'multi-select';
@@ -58,6 +59,9 @@ const WorkspaceCanvas: React.FC = () => {
   const [selectedTableIds, setSelectedTableIds] = useState<string[]>([]);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const isDtoSelecting = useDtoSelectionStore((state) => state.isSelecting);
+  const isEntitySelecting = useEntitySelectionStore(
+    (state) => state.isSelecting,
+  );
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const [dragState, setDragState] = useState<{
     tables: string[];
@@ -687,7 +691,9 @@ const WorkspaceCanvas: React.FC = () => {
                 table={displayTable}
                 actions={tableActionButtons}
                 isSelected={selectedTableIds.includes(table.id)}
-                isEditingDisabled={activeTool === 'hand' || isDtoSelecting}
+                isEditingDisabled={
+                  activeTool === 'hand' || isDtoSelecting || isEntitySelecting
+                }
                 onSelect={(tableId) => {
                   if (activeTool === MULTI_SELECT_TOOL) {
                     setSelectedTableIds((prev) => {

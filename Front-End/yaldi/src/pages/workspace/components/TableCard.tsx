@@ -12,6 +12,7 @@ import PkIcon from '../../../assets/icons/pk_icon.svg?react';
 import MoveColumnIcon from '../../../assets/icons/move_column_icon.svg?react';
 import DeleteIcon from '../../../assets/icons/delete_icon.svg?react';
 import { useDtoSelectionStore } from '../../../stores/dtoSelectionStore';
+import { useEntitySelectionStore } from '../../../stores/entitySelectionStore';
 
 type TableActionButton = {
   key: string;
@@ -79,6 +80,15 @@ const TableCard: React.FC<TableCardProps> = ({
   );
   const setColumnSelection = useDtoSelectionStore(
     (state) => state.setColumnSelection,
+  );
+  const isEntitySelecting = useEntitySelectionStore(
+    (state) => state.isSelecting,
+  );
+  const selectedEntityTableId = useEntitySelectionStore(
+    (state) => state.selectedTableId,
+  );
+  const setSelectedEntityTable = useEntitySelectionStore(
+    (state) => state.setSelectedTable,
   );
 
   const [rowPositions, setRowPositions] = useState<
@@ -515,6 +525,23 @@ const TableCard: React.FC<TableCardProps> = ({
       className={`absolute min-w-fit overflow-visible rounded-lg bg-white transition-all ${outerBorderClass}`}
       style={{ top: table.y, left: table.x }}
     >
+      {isEntitySelecting ? (
+        <label
+          className="absolute -left-6 top-4 z-30 flex h-5 w-5 -translate-x-full items-center justify-center"
+          onMouseDown={(event) => event.stopPropagation()}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-blue"
+            checked={selectedEntityTableId === table.id}
+            onChange={(event) =>
+              setSelectedEntityTable(event.target.checked ? table.id : null)
+            }
+            onClick={(event) => event.stopPropagation()}
+          />
+        </label>
+      ) : null}
       {isSelected && actions.length > 0 && (
         <div className="absolute -top-10 left-2 z-40">
           <div className="relative flex gap-1">

@@ -15,6 +15,7 @@ import { useWorkspace } from './WorkSpace';
 import ModalSmall from '../../components/common/ModalSmall';
 import { useDataModelStore } from '../../stores/dataModelStore';
 import { useDtoSelectionStore } from '../../stores/dtoSelectionStore';
+import { useEntitySelectionStore } from '../../stores/entitySelectionStore';
 import type { DtoColumnInfo } from '../../types/dataModel';
 
 type DtoKind = 'requestDto' | 'responseDto';
@@ -165,6 +166,11 @@ const RightSideBar: React.FC = () => {
   const [lastGeneratedFieldCount, setLastGeneratedFieldCount] = useState(0);
   const [dtoNameInput, setDtoNameInput] = useState('');
   const [dtoType, setDtoType] = useState<DtoKind>('responseDto');
+  const [isEntityConfirmModalOpen, setIsEntityConfirmModalOpen] =
+    useState(false);
+  const [selectedEntityInfo, setSelectedEntityInfo] = useState<{
+    name: string;
+  } | null>(null);
 
   const isDtoSelecting = useDtoSelectionStore((state) => state.isSelecting);
   const startDtoSelection = useDtoSelectionStore(
@@ -175,6 +181,18 @@ const RightSideBar: React.FC = () => {
   );
   const selectedDtoColumns = useDtoSelectionStore(
     (state) => state.selectedColumns,
+  );
+  const isEntitySelecting = useEntitySelectionStore(
+    (state) => state.isSelecting,
+  );
+  const startEntitySelection = useEntitySelectionStore(
+    (state) => state.startSelection,
+  );
+  const cancelEntitySelection = useEntitySelectionStore(
+    (state) => state.cancelSelection,
+  );
+  const selectedEntityTableId = useEntitySelectionStore(
+    (state) => state.selectedTableId,
   );
 
   const addDataModels = useDataModelStore((state) => state.addDataModels);
@@ -190,6 +208,13 @@ const RightSideBar: React.FC = () => {
   }, []);
 
   const isDimmed = activeModalCount > 0;
+
+  const selectedEntityTable = useMemo(() => {
+    if (!selectedEntityTableId) {
+      return null;
+    }
+    return tables.find((table) => table.id === selectedEntityTableId) ?? null;
+  }, [selectedEntityTableId, tables]);
 
   const togglePanel = (panel: 'snapshot' | 'history' | 'comments' | 'ai') => {
     setActivePanel((prev) => (prev === panel ? null : panel));
@@ -296,13 +321,18 @@ const RightSideBar: React.FC = () => {
       handleCancelSelection();
       return;
     }
+    if (isEntitySelecting) {
+      cancelEntitySelection();
+    }
     setActivePanel(null);
     setDtoNameInput('');
     setDtoType('responseDto');
     startDtoSelection();
   }, [
+    cancelEntitySelection,
     handleCancelSelection,
     isDtoSelecting,
+    isEntitySelecting,
     setActivePanel,
     startDtoSelection,
   ]);
@@ -379,11 +409,103 @@ const RightSideBar: React.FC = () => {
     tables,
   ]);
 
+  const handleEntityButtonClick = useCallback(() => {
+    if (isEntitySelecting) {
+      cancelEntitySelection();
+      return;
+    }
+    if (isDtoSelecting) {
+      handleCancelSelection();
+    }
+    setActivePanel(null);
+    startEntitySelection();
+  }, [
+    cancelEntitySelection,
+    handleCancelSelection,
+    isDtoSelecting,
+    isEntitySelecting,
+    setActivePanel,
+    startEntitySelection,
+  ]);
+
+  const handleEntityCancel = useCallback(() => {
+    cancelEntitySelection();
+  }, [cancelEntitySelection]);
+
+  const handleEntityConfirm = useCallback(() => {
+    if (!selectedEntityTable) {
+      return;
+    }
+    setSelectedEntityInfo({
+      name: selectedEntityTable.name,
+    });
+    cancelEntitySelection();
+    setIsEntityConfirmModalOpen(true);
+    handleModalChange(true);
+  }, [cancelEntitySelection, handleModalChange, selectedEntityTable]);
+
+  const closeEntityConfirmModal = useCallback(() => {
+    setIsEntityConfirmModalOpen(false);
+    setSelectedEntityInfo(null);
+    handleModalChange(false);
+  }, [handleModalChange]);
+
+  const handleEntityStay = useCallback(() => {
+    closeEntityConfirmModal();
+  }, [closeEntityConfirmModal]);
+
+  const handleEntityNavigate = useCallback(() => {
+    closeEntityConfirmModal();
+    if (!projectKey) {
+      return;
+    }
+    navigate(`/project/${projectKey}/data-model`);
+  }, [closeEntityConfirmModal, navigate, projectKey]);
+
   const isZoomInDisabled = zoom >= MAX_ZOOM - ZOOM_EPSILON;
   const isZoomOutDisabled = zoom <= MIN_ZOOM + ZOOM_EPSILON;
 
   return (
     <>
+      {isEntitySelecting ? (
+        <div className="fixed right-20 top-28 z-50 w-72 rounded-2xl border border-my-border bg-white p-5 shadow-2xl">
+          <div className="flex flex-col gap-4">
+            <h3 className="text-base font-semibold text-my-black">
+              Entity 선택
+            </h3>
+            <p className="text-xs leading-relaxed text-my-gray-500">
+              체크박스를 사용해 엔티티로 만들 테이블을 한 개만 선택하세요.
+            </p>
+            <div className="rounded-lg border border-dashed border-my-border px-3 py-2">
+              <span className="text-xs text-my-gray-500">선택된 테이블</span>
+              <span className="block text-sm font-semibold text-my-black">
+                {selectedEntityTable ? selectedEntityTable.name : '없음'}
+              </span>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={handleEntityCancel}
+                className="rounded-lg border border-my-border px-4 py-2 text-sm text-my-gray-600 transition-colors hover:bg-gray-50"
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                onClick={handleEntityConfirm}
+                disabled={!selectedEntityTable}
+                className={`rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors ${
+                  selectedEntityTable
+                    ? 'bg-blue hover:bg-blue/90'
+                    : 'bg-light-blue'
+                } disabled:cursor-not-allowed`}
+              >
+                확인
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       {isDtoSelecting ? (
         <div className="fixed right-20 top-28 z-50 w-80 rounded-2xl border border-my-border bg-white p-5 shadow-2xl">
           <div className="flex flex-col gap-4">
@@ -437,9 +559,9 @@ const RightSideBar: React.FC = () => {
                 disabled={selectedColumnCount === 0}
                 className={`rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors ${
                   selectedColumnCount === 0
-                    ? 'bg-my-gray-300 cursor-not-allowed'
+                    ? 'bg-light-blue'
                     : 'bg-blue hover:bg-blue/90'
-                }`}
+                } disabled:cursor-not-allowed`}
               >
                 완료
               </button>
@@ -460,7 +582,10 @@ const RightSideBar: React.FC = () => {
           dimmed={isDimmed}
         />
         <Dto onClick={handleDtoButtonClick} isActive={isDtoSelecting} />
-        <Entity />
+        <Entity
+          onClick={handleEntityButtonClick}
+          isActive={isEntitySelecting}
+        />
         <VersionSave onModalChange={handleModalChange} />
         <History
           isOpen={activePanel === 'history'}
@@ -489,6 +614,41 @@ const RightSideBar: React.FC = () => {
         <ZoomOut onClick={handleZoomOut} disabled={isZoomOutDisabled} />
 
         <MiniMapOverlay isOpen={isMiniMapOpen} />
+
+        <ModalSmall
+          isOpen={isEntityConfirmModalOpen}
+          onClose={closeEntityConfirmModal}
+          title="Entity 선택 완료"
+        >
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-1">
+              <p className="text-sm font-semibold text-my-black">
+                {selectedEntityInfo
+                  ? selectedEntityInfo.name
+                  : '선택된 테이블이 없습니다.'}
+              </p>
+              <p className="text-xs text-my-gray-500">
+                데이터 모델 페이지로 이동해 엔티티를 이어서 편집할 수 있습니다.
+              </p>
+            </div>
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={handleEntityStay}
+                className="rounded-lg border border-my-border px-4 py-2 text-sm transition-colors hover:bg-gray-50"
+              >
+                워크스페이스에 남기
+              </button>
+              <button
+                type="button"
+                onClick={handleEntityNavigate}
+                className="rounded-lg bg-blue px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue/90"
+              >
+                데이터 모델로 이동
+              </button>
+            </div>
+          </div>
+        </ModalSmall>
 
         <ModalSmall
           isOpen={isDtoResultModalOpen}
