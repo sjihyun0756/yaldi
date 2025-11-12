@@ -45,7 +45,7 @@ public class ProjectMemberService {
      * @return 멤버 목록 (페이징)
      */
     @Transactional(readOnly = true)
-    public Page<ProjectMemberResponse> getProjectMembers(Integer userKey, Long projectKey, Pageable pageable) {
+    public List<ProjectMemberResponse> getProjectMembers(Integer userKey, Long projectKey) {
         // 프로젝트 존재 여부 확인
         projectRepository.findById(projectKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
@@ -55,24 +55,26 @@ public class ProjectMemberService {
                 .findByProjectKeyAndMemberKey(projectKey, userKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_FORBIDDEN));
 
-        // 멤버 목록 조회 (페이징)
-        Page<ProjectMemberRelation> membersPage = projectMemberRelationRepository.findByProjectKey(projectKey, pageable);
+        // 멤버 목록 조회
+        List<ProjectMemberRelation> members = projectMemberRelationRepository.findByProjectKey(projectKey);
 
         // 사용자 정보 조회
-        List<Integer> userKeys = membersPage.getContent().stream()
+        List<Integer> userKeys = members.stream()
                 .map(ProjectMemberRelation::getMemberKey)
                 .collect(Collectors.toList());
 
         Map<Integer, User> userMap = userRepository.findAllById(userKeys).stream()
                 .collect(Collectors.toMap(User::getUserKey, user -> user));
 
-        return membersPage.map(member -> {
-            User user = userMap.get(member.getMemberKey());
-            if (user != null) {
-                return ProjectMemberResponse.from(member, user.getNickname(), user.getEmail());
-            }
-            return ProjectMemberResponse.from(member);
-        });
+        return members.stream()
+                .map(member -> {
+                    User user = userMap.get(member.getMemberKey());
+                    if (user != null) {
+                        return ProjectMemberResponse.from(member, user.getNickname(), user.getEmail());
+                    }
+                    return ProjectMemberResponse.from(member);
+                })
+                .collect(Collectors.toList());
     }
 
     /**

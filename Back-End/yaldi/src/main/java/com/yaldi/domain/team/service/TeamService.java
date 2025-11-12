@@ -5,13 +5,7 @@ import com.yaldi.domain.project.repository.ProjectRepository;
 import com.yaldi.domain.team.dto.request.CreateTeamRequest;
 import com.yaldi.domain.team.dto.request.InviteTeamMemberRequest;
 import com.yaldi.domain.team.dto.request.UpdateTeamNameRequest;
-import com.yaldi.domain.team.dto.response.InvitationActionResponse;
-import com.yaldi.domain.team.dto.response.PendingInvitationListResponse;
-import com.yaldi.domain.team.dto.response.TeamInvitationResponse;
-import com.yaldi.domain.team.dto.response.TeamListResponse;
-import com.yaldi.domain.team.dto.response.TeamMemberListResponse;
-import com.yaldi.domain.team.dto.response.TeamResponse;
-import com.yaldi.domain.team.dto.response.UserSearchResult;
+import com.yaldi.domain.team.dto.response.*;
 import com.yaldi.domain.team.entity.Team;
 import com.yaldi.domain.team.entity.UserTeamActionType;
 import com.yaldi.domain.team.entity.UserTeamHistory;
@@ -26,7 +20,6 @@ import com.yaldi.global.mail.MailService;
 import com.yaldi.global.response.status.ErrorStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -51,15 +44,18 @@ public class TeamService {
     private final ProjectRepository projectRepository;
     private final MailService mailService;
 
-    public TeamListResponse getUserTeams(Integer userKey, Pageable pageable) {
-        Page<UserTeamRelation> userTeamRelationsPage = userTeamRelationRepository.findByUser_UserKey(userKey, pageable);
+    public List<TeamResponse> getUserTeams(Integer userKey) {
+        List<UserTeamRelation> userTeamRelations = userTeamRelationRepository.findByUser_UserKey(userKey);
 
-        List<Integer> teamKeys = userTeamRelationsPage.getContent().stream()
+        List<Integer> teamKeys = userTeamRelations.stream()
                 .map(relation -> relation.getTeam().getTeamKey())
                 .collect(Collectors.toList());
 
         List<Team> teams = teamRepository.findActiveTeamsByIds(teamKeys);
-        return TeamListResponse.from(userTeamRelationsPage, teams);
+
+        return teams.stream()
+                .map(TeamResponse::from)
+                .collect(Collectors.toList());
     }
 
     public List<TeamResponse> getOwnedTeams(Integer userKey) {
@@ -131,19 +127,16 @@ public class TeamService {
         log.info("팀 삭제 완료 :: 팀키={}, 팀명={}, 삭제된 프로젝트 수={}", team.getTeamKey(), team.getName(), projects.size());
     }
 
-    public TeamMemberListResponse getTeamMembers(Integer userKey, Integer teamKey, Pageable pageable) {
+    public List<TeamMemberResponse> getTeamMembers(Integer userKey, Integer teamKey) {
         Team team = getTeamWithMembershipCheck(teamKey, userKey);
 
-        Page<UserTeamRelation> userTeamRelationsPage = userTeamRelationRepository.findByTeam_TeamKeyWithUser(teamKey, pageable);
+        List<UserTeamRelation> userTeamRelations = userTeamRelationRepository.findByTeam_TeamKeyWithUser(teamKey);
 
-        Map<Integer, User> userMap = userTeamRelationsPage.getContent().stream()
-                .collect(Collectors.toMap(
-                        relation -> relation.getUser().getUserKey(),
-                        relation -> relation.getUser()
-                ));
-
-        return TeamMemberListResponse.from(userTeamRelationsPage, team, userMap);
+        return userTeamRelations.stream()
+                .map(relation -> TeamMemberResponse.from(relation, team, relation.getUser()))
+                .collect(Collectors.toList());
     }
+
 
     @Transactional
     public void expelTeamMember(Integer userKey, Integer teamKey, Integer targetUserKey) {
