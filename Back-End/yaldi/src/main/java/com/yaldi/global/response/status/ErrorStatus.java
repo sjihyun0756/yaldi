@@ -215,7 +215,14 @@ public enum ErrorStatus {
     */
     S3_UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "S3_5500", "파일 업로드에 실패했습니다."),
     S3_PRESIGNED_URL_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "S3_5501", "다운로드 URL 생성에 실패했습니다."),
-    S3_INVALID_URL(HttpStatus.BAD_REQUEST, "S3_5502", "잘못된 S3 URL 형식입니다.");
+    S3_INVALID_URL(HttpStatus.BAD_REQUEST, "S3_5502", "잘못된 S3 URL 형식입니다."),
+
+    /*
+    =========================================================================
+    SSE (5600번대)
+    =========================================================================
+    */
+    SSEEMITTER_NOT_FOUND(HttpStatus.BAD_REQUEST,"SSE_5600","해당 사용자는 현재 접속중이지 않습니다.");
 
     private final HttpStatus httpStatus;
     private final String code;

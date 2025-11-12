@@ -25,6 +25,8 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
      */
     long countByUserKeyAndReadAtIsNull(Integer userKey);
 
+    List<Notification> findTop20ByUserKeyOrderByCreatedAtDesc(Integer userKey);
+
     /**
      * 특정 타입의 알림 조회
      */
