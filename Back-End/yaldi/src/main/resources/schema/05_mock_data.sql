@@ -229,7 +229,7 @@ INSERT INTO erd_relations (project_key, from_table_key, to_table_key, relation_t
 (5, 10, 9, 'STRICT_ONE_TO_MANY', 'fk_posts_user_id', 'CASCADE', 'CASCADE', now() - interval '15 days', now() - interval '4 days'),
 (5, 11, 10, 'STRICT_ONE_TO_MANY', 'fk_comments_post_id', 'CASCADE', 'CASCADE', now() - interval '15 days', now() - interval '4 days'),
 (5, 11, 9, 'STRICT_ONE_TO_MANY', 'fk_comments_user_id', 'CASCADE', 'CASCADE', now() - interval '15 days', now() - interval '4 days'),
-(5, 12, 9, 'MANY_TO_MANY', 'fk_follows_user_id', 'CASCADE', 'CASCADE', now() - interval '14 days', now() - interval '4 days');
+(5, 12, 9, 'OPTIONAL_ONE_TO_MANY', 'fk_follows_user_id', 'CASCADE', 'CASCADE', now() - interval '14 days', now() - interval '4 days');
 
 -- =====================================================
 -- 12. COMMENTS
@@ -271,12 +271,12 @@ INSERT INTO versions (project_key, job_id, name, schema_data, description, desig
 -- 15. SNAPSHOTS
 -- =====================================================
 
-INSERT INTO snapshots (project_key, created_by, name, schema_data, created_at) VALUES
-(1, 1, '결제모듈 통합 전', '{"tables": [{"name": "members"}, {"name": "orders"}, {"name": "products"}], "relations": []}', now() - interval '18 days'),
-(1, 1, '결제모듈 통합 후', '{"tables": [{"name": "members"}, {"name": "orders"}, {"name": "products"}, {"name": "payments"}], "relations": []}', now() - interval '17 days'),
-(3, 2, '초기 설계안', '{"tables": [{"name": "events"}, {"name": "sessions"}], "relations": []}', now() - interval '16 days'),
-(5, 3, '기본 소셜 기능', '{"tables": [{"name": "users"}, {"name": "posts"}, {"name": "comments"}], "relations": []}', now() - interval '15 days'),
-(5, 3, '팔로우 시스템 추가', '{"tables": [{"name": "users"}, {"name": "posts"}, {"name": "comments"}, {"name": "follows"}], "relations": []}', now() - interval '14 days');
+INSERT INTO snapshots (project_key, created_by, name, schema_data, created_at, updated_at) VALUES
+(1, 1, '결제모듈 통합 전', '{"tables": [{"name": "members"}, {"name": "orders"}, {"name": "products"}], "relations": []}', now() - interval '18 days', now() - interval '18 days'),
+(1, 1, '결제모듈 통합 후', '{"tables": [{"name": "members"}, {"name": "orders"}, {"name": "products"}, {"name": "payments"}], "relations": []}', now() - interval '17 days', now() - interval '17 days'),
+(3, 2, '초기 설계안', '{"tables": [{"name": "events"}, {"name": "sessions"}], "relations": []}', now() - interval '16 days', now() - interval '16 days'),
+(5, 3, '기본 소셜 기능', '{"tables": [{"name": "users"}, {"name": "posts"}, {"name": "comments"}], "relations": []}', now() - interval '15 days', now() - interval '15 days'),
+(5, 3, '팔로우 시스템 추가', '{"tables": [{"name": "users"}, {"name": "posts"}, {"name": "comments"}, {"name": "follows"}], "relations": []}', now() - interval '14 days', now() - interval '14 days');
 
 -- =====================================================
 -- 16. EDIT HISTORY
