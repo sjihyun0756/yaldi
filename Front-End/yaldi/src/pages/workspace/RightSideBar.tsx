@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import SnapShot from './rightsidebar/SnapShot';
 import Dto from './rightsidebar/Dto';
+import Entity from './rightsidebar/Entity';
 import VersionSave from './rightsidebar/VersionSave';
 import History from './rightsidebar/History';
 import Chat from './rightsidebar/Chat';
@@ -459,6 +460,7 @@ const RightSideBar: React.FC = () => {
           dimmed={isDimmed}
         />
         <Dto onClick={handleDtoButtonClick} isActive={isDtoSelecting} />
+        <Entity />
         <VersionSave onModalChange={handleModalChange} />
         <History
           isOpen={activePanel === 'history'}
