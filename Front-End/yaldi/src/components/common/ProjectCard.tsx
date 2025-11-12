@@ -1,7 +1,7 @@
 import React from 'react';
 import DeleteIcon from '../../assets/icons/delete_icon.svg?react';
 import { useDeleteProject } from '../../hooks/useDeleteProject';
-import DeleteProject from '../../pages/team/DeleteProject';
+import DeleteProject from '../../pages/project/DeleteProject';
 import { useNavigate } from 'react-router-dom';
 
 // 모든 표준 HTML div 속성을 상속받도록 정의

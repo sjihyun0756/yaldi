@@ -11,7 +11,7 @@ import { type user } from "../../types/auth"
 import type { PaginationInfo } from "../../types/pagination";
 
 import InviteMember from "./InviteMember";
-import CreateProject from "./CreateProject";
+import CreateProject from "../project/CreateProjectModal";
 import EditTeam from "./EditTeam";
 import RemoveMember from "./RemoveMember";
 import TransferOwnership from "./TransferOwnership";
@@ -420,16 +420,16 @@ const TeamPage: React.FC = () => {
       {/* 모달들 */}
       <InviteMember
         isOpen={modals.inviteMember}
-        teamKey={dummyTeam.teamKey!}
+        teamKey={team.teamKey!}
         onClose={() => closeModal('inviteMember')}
         onSuccess={handleMemberInvited}
       />
       <CreateProject
         userKey={dummyUser.userKey}
+        teamKey={team.teamKey}
         teamMembers={members}
         isOpen={modals.createProject}
         onClose={() => closeModal('createProject')}
-        onSubmit={() => console.log("제출합니다")}
       />
       <EditTeam
         isOpen={modals.editTeam}

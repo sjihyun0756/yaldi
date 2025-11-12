@@ -3,7 +3,7 @@ import ModalSmall from "../../components/common/ModalSmall";
 import FilledButton from "../../components/common/FilledButton";
 import InputBox from "../../components/common/InputBox";
 import { useUserSearch, type SearchedUser } from '../../hooks/useUserSearch';
-import { useInviteMember } from '../../hooks/useInviteMember';
+import { useInviteMember } from '../../hooks/useInviteTeamMember';
 import { type TeamMember } from "../../types/teams";
 
 
