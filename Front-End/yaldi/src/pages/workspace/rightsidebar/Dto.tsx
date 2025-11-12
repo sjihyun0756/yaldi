@@ -1,5 +1,5 @@
 import React from 'react';
-import DtoIcon from '../../../assets/icons/dto_icon.svg?react';
+import DtoIcon from '../../../assets/icons/dto-icon.svg?react';
 
 interface DtoProps {
   onClick?: () => void;

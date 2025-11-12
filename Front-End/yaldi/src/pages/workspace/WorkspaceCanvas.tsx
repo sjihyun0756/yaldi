@@ -14,14 +14,21 @@ import MiniMap from './rightsidebar/MiniMap';
 import { useWorkspace, type SidebarTool } from './WorkSpace';
 import TableCard, { type TableActionButton } from './components/TableCard';
 import { useDtoSelectionStore } from '../../stores/dtoSelectionStore';
+import { useEntitySelectionStore } from '../../stores/entitySelectionStore';
+import NoteCard from './components/NoteCard';
 
 const MULTI_SELECT_TOOL: SidebarTool = 'multi-select';
 
+const DEFAULT_NOTE_WIDTH = 200;
+const DEFAULT_NOTE_HEIGHT = 160;
+
 const WorkspaceCanvas: React.FC = () => {
   const workspace = useWorkspace();
+  const activeTool = workspace.activeTool as string;
   const {
     setActiveTool,
     tables,
+    notes,
     zoom,
     setZoom,
     pan,
@@ -38,9 +45,11 @@ const WorkspaceCanvas: React.FC = () => {
     deleteTableColumn,
     updateTablePosition,
     deleteTable,
+    createNote,
+    updateNote,
+    deleteNote,
     registerWorkspaceCanvas,
   } = workspace;
-  const activeTool = workspace.activeTool as string;
   const CANVAS_SIZE = 5000;
   const MIN_ZOOM = 0.1;
   const MAX_ZOOM = 2;
@@ -48,7 +57,11 @@ const WorkspaceCanvas: React.FC = () => {
   const [isInputVisible, setIsInputVisible] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [selectedTableIds, setSelectedTableIds] = useState<string[]>([]);
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const isDtoSelecting = useDtoSelectionStore((state) => state.isSelecting);
+  const isEntitySelecting = useEntitySelectionStore(
+    (state) => state.isSelecting,
+  );
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const [dragState, setDragState] = useState<{
     tables: string[];
@@ -219,6 +232,40 @@ const WorkspaceCanvas: React.FC = () => {
       setSelectionRect(null);
     }
   }, [activeTool, selectionRect]);
+
+  const handleCanvasClick = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      if (panMovedRef.current) {
+        panMovedRef.current = false;
+        return;
+      }
+
+      if (activeTool === 'memo') {
+        const target = event.target as HTMLElement;
+        if (target.closest('[data-note-id]')) {
+          return;
+        }
+        const canvasElement = canvasRef.current;
+        if (!canvasElement) {
+          return;
+        }
+        const canvasRect = canvasElement.getBoundingClientRect();
+        const pointerX = event.clientX - canvasRect.left;
+        const pointerY = event.clientY - canvasRect.top;
+        const worldX = (pointerX - pan.x) / zoom;
+        const worldY = (pointerY - pan.y) / zoom;
+        const note = createNote({
+          x: Math.max(0, worldX - DEFAULT_NOTE_WIDTH / 2),
+          y: Math.max(0, worldY - DEFAULT_NOTE_HEIGHT / 2),
+        });
+        setEditingNoteId(note.id);
+        return;
+      }
+
+      setSelectedTableIds([]);
+    },
+    [activeTool, createNote, pan.x, pan.y, setSelectedTableIds, zoom],
+  );
 
   const closeInput = useCallback(() => {
     setIsInputVisible(false);
@@ -583,13 +630,7 @@ const WorkspaceCanvas: React.FC = () => {
         ref={canvasRef}
         data-workspace-canvas="true"
         className="relative h-full w-full overflow-hidden"
-        onClick={() => {
-          if (panMovedRef.current) {
-            panMovedRef.current = false;
-            return;
-          }
-          setSelectedTableIds([]);
-        }}
+        onClick={handleCanvasClick}
         onWheel={handleWheel}
         onMouseDown={handleCanvasMouseDown}
       >
@@ -614,6 +655,25 @@ const WorkspaceCanvas: React.FC = () => {
             willChange: 'transform',
           }}
         >
+          {notes.map((note) => (
+            <NoteCard
+              key={note.id}
+              note={note}
+              autoFocus={editingNoteId === note.id}
+              onChangeContent={(noteId, content) => {
+                updateNote(noteId, { content });
+                if (editingNoteId === noteId) {
+                  setEditingNoteId(null);
+                }
+              }}
+              onDelete={(noteId) => {
+                deleteNote(noteId);
+                if (editingNoteId === noteId) {
+                  setEditingNoteId(null);
+                }
+              }}
+            />
+          ))}
           {tables.map((table) => {
             // 드래그 중인 테이블은 임시 위치 사용
             const overriddenPosition = dragState?.currentPositions[table.id];
@@ -631,7 +691,9 @@ const WorkspaceCanvas: React.FC = () => {
                 table={displayTable}
                 actions={tableActionButtons}
                 isSelected={selectedTableIds.includes(table.id)}
-                isEditingDisabled={activeTool === 'hand' || isDtoSelecting}
+                isEditingDisabled={
+                  activeTool === 'hand' || isDtoSelecting || isEntitySelecting
+                }
                 onSelect={(tableId) => {
                   if (activeTool === MULTI_SELECT_TOOL) {
                     setSelectedTableIds((prev) => {
