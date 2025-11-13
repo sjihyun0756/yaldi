@@ -62,7 +62,7 @@ public class CommentController {
     }
 
     @Operation(summary = "댓글 삭제")
-    @PatchMapping("/{commentKey}")
+    @PatchMapping("/delete/{commentKey}")
     public ApiResponse<?> deleteComment(
             @PathVariable Long commentKey
     ) {

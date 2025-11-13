@@ -9,6 +9,7 @@ import com.yaldi.domain.team.repository.UserTeamRelationRepository;
 import com.yaldi.domain.user.repository.UserRepository;
 import com.yaldi.global.exception.GeneralException;
 import com.yaldi.global.response.status.ErrorStatus;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -21,8 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class CommentService {
     private final CommentRepository commentRepository;
-    private final TableRepository tableRepository;
-    private final UserRepository userRepository;
     private final UserTeamRelationRepository userTeamRelationRepository;
 
 
@@ -61,8 +60,8 @@ public class CommentService {
             Long projectKey,
             String content,
             String colorHex,
-            Double xPosition,
-            Double yPosition
+            BigDecimal xPosition,
+            BigDecimal yPosition
     ) {
         boolean isBelong = userTeamRelationRepository.existsByUser_UserKeyAndTeam_TeamKey(userKey, teamKey);
 
@@ -112,7 +111,7 @@ public class CommentService {
 
     @Transactional(readOnly = true)
     public List<CommentResponse> getCommentsByProject(Long projectKey) {
-        List<Comment> comments = commentRepository.findAllByProjectKeyAndDeletedAtIsNull(projectKey);
+        List<Comment> comments = commentRepository.findAllByProjectKeyAndDeletedAtIsNullAndIsResolvedFalse(projectKey);
 
         if (comments.isEmpty()) {
             throw new GeneralException(ErrorStatus.COMMENT_NOT_FOUND);

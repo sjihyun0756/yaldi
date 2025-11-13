@@ -32,7 +32,7 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     @Query(value = "SELECT * FROM comments", nativeQuery = true)
     List<Comment> findAllIncludingDeleted();
 
-    List<Comment> findAllByProjectKeyAndDeletedAtIsNull(Long projectKey);
+    List<Comment> findAllByProjectKeyAndDeletedAtIsNullAndIsResolvedFalse(Long projectKey);
     /**
      * 삭제된 댓글 포함 ID로 조회
      */

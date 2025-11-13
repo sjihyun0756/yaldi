@@ -3,6 +3,7 @@ package com.yaldi.domain.comment.dto;
 import com.yaldi.domain.comment.entity.Comment;
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
 @Schema(description = "댓글 목록 조회 응답 DTO")
@@ -24,10 +25,10 @@ public record CommentResponse(
         String colorHex,
 
         @Schema(description = "X 좌표", example = "320.5")
-        Double xPosition,
+        BigDecimal xPosition,
 
         @Schema(description = "Y 좌표", example = "480.25")
-        Double yPosition,
+        BigDecimal yPosition,
 
         @Schema(description = "해결 여부", example = "false")
         Boolean isResolved,

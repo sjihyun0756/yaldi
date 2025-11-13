@@ -2,12 +2,10 @@ package com.yaldi.domain.comment.dto;
 
 import com.yaldi.domain.comment.entity.Comment;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 
 @Schema(description = "워크스페이스에 메모(댓글) 생성 응답 DTO")
-@AllArgsConstructor
 public record CreateCommentWithoutTableResponse(
 
         @Schema(description = "댓글 키", example = "123")
@@ -26,10 +24,10 @@ public record CreateCommentWithoutTableResponse(
         String colorHex,
 
         @Schema(description = "X 좌표", example = "320.50")
-        Double xPosition,
+        BigDecimal xPosition,
 
         @Schema(description = "Y 좌표", example = "480.25")
-        Double yPosition,
+        BigDecimal yPosition,
 
         @Schema(description = "생성 시각", example = "2025-11-13T14:30:00Z")
         OffsetDateTime createdAt

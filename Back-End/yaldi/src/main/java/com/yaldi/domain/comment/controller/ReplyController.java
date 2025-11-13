@@ -15,7 +15,7 @@ import java.util.List;
 
 @Tag(name = "Reply", description = "대댓글 API")
 @RestController
-@RequestMapping("/api/replies")
+@RequestMapping("/api/v1/replies")
 @RequiredArgsConstructor
 public class ReplyController {
 
@@ -45,7 +45,7 @@ public class ReplyController {
     }
 
     @Operation(summary = "대댓글 삭제")
-    @DeleteMapping("/{replyKey}")
+    @PatchMapping("/delete/{replyKey}")
     public ApiResponse<?> deleteReply(
             @PathVariable Long replyKey
     ) {

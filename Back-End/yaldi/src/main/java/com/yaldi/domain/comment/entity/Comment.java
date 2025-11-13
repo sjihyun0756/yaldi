@@ -2,6 +2,7 @@ package com.yaldi.domain.comment.entity;
 
 import com.yaldi.global.common.BaseSoftDeleteEntity;
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -42,10 +43,10 @@ public class Comment extends BaseSoftDeleteEntity {
     private String colorHex;
 
     @Column(name = "x_position", precision = 10, scale = 2)
-    private Double xPosition;
+    private BigDecimal xPosition;
 
     @Column(name = "y_position", precision = 10, scale = 2)
-    private Double yPosition;
+    private BigDecimal  yPosition;
 
     @Column(name = "is_resolved", nullable = false)
     @Builder.Default

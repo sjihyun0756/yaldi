@@ -1,6 +1,7 @@
 package com.yaldi.domain.comment.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.math.BigDecimal;
 
 @Schema(description = "워크스페이스에 메모(댓글) 생성 요청 DTO")
 public record CreateCommentWithoutTableRequest(
@@ -17,9 +18,9 @@ public record CreateCommentWithoutTableRequest(
         String colorHex,
 
         @Schema(description = "X 좌표", example = "320.50")
-        Double xPosition,
+        BigDecimal xPosition,
 
         @Schema(description = "Y 좌표", example = "480.25")
-        Double yPosition
+        BigDecimal yPosition
 ) {
 }
