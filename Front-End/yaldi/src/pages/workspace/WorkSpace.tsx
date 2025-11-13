@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 import { toPng } from 'html-to-image';
 import { useAuthStore } from '../../stores/authStore';
+import { DEFAULT_NOTE_COLOR } from './constants/colorOptions';
 
 export type SidebarTool =
   | 'cursor'
@@ -53,6 +54,7 @@ export type WorkspaceNote = {
   x: number;
   y: number;
   content: string;
+  color: WorkspaceTableColor;
 };
 
 export type WorkspaceTable = {
@@ -140,7 +142,10 @@ const cloneTables = (tables: WorkspaceTable[]): WorkspaceTable[] =>
   }));
 
 const cloneNotes = (notes: WorkspaceNote[]): WorkspaceNote[] =>
-  notes.map((note) => ({ ...note }));
+  notes.map((note) => ({
+    ...note,
+    color: note.color ?? DEFAULT_NOTE_COLOR,
+  }));
 
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -434,6 +439,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       x: position.x,
       y: position.y,
       content: '',
+      color: DEFAULT_NOTE_COLOR,
     };
     setNotes((prev) => [...prev, note]);
     return note;
