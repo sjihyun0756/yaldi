@@ -66,6 +66,10 @@ public class ErdColumn extends BaseSoftDeleteEntity {
     @Column(name = "comment", length = 500)
     private String comment;
 
+    @Column(name = "column_order", nullable = false)
+    @Builder.Default
+    private Integer columnOrder = 0;
+
     // 비즈니스 로직
     public void updateLogicalName(String logicalName) {
         this.logicalName = logicalName;

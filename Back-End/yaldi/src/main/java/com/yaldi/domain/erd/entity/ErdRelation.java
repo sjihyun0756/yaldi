@@ -31,8 +31,14 @@ public class ErdRelation extends BaseSoftDeleteEntity {
     @Column(name = "from_table_key", nullable = false)
     private Long fromTableKey;
 
+    @Column(name = "from_column_key")
+    private Long fromColumnKey;
+
     @Column(name = "to_table_key", nullable = false)
     private Long toTableKey;
+
+    @Column(name = "to_column_key")
+    private Long toColumnKey;
 
     @Convert(converter = RelationTypeConverter.class)
     @Column(name = "relation_type", nullable = false, columnDefinition = "relation_type")
