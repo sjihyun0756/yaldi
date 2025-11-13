@@ -252,12 +252,12 @@ INSERT INTO versions (project_key, name, schema_data, description, design_verifi
 -- 15. SNAPSHOTS
 -- =====================================================
 
-INSERT INTO snapshots (project_key, created_by, name, schema_data, created_at) VALUES
-(1, 1, '결제모듈 통합 전', '{"tables": [{"name": "members"}, {"name": "orders"}, {"name": "products"}], "relations": []}', now() - interval '18 days'),
-(1, 1, '결제모듈 통합 후', '{"tables": [{"name": "members"}, {"name": "orders"}, {"name": "products"}, {"name": "payments"}], "relations": []}', now() - interval '17 days'),
-(3, 2, '초기 설계안', '{"tables": [{"name": "events"}, {"name": "sessions"}], "relations": []}', now() - interval '16 days'),
-(5, 3, '기본 소셜 기능', '{"tables": [{"name": "users"}, {"name": "posts"}, {"name": "comments"}], "relations": []}', now() - interval '15 days'),
-(5, 3, '팔로우 시스템 추가', '{"tables": [{"name": "users"}, {"name": "posts"}, {"name": "comments"}, {"name": "follows"}], "relations": []}', now() - interval '14 days');
+INSERT INTO snapshots (project_key, created_by, name, schema_data, created_at, updated_at) VALUES
+(1, 1, '결제모듈 통합 전', '{"tables": [{"name": "members"}, {"name": "orders"}, {"name": "products"}], "relations": []}', now() - interval '18 days', now() - interval '18 days'),
+(1, 1, '결제모듈 통합 후', '{"tables": [{"name": "members"}, {"name": "orders"}, {"name": "products"}, {"name": "payments"}], "relations": []}', now() - interval '17 days', now() - interval '17 days'),
+(3, 2, '초기 설계안', '{"tables": [{"name": "events"}, {"name": "sessions"}], "relations": []}', now() - interval '16 days', now() - interval '16 days'),
+(5, 3, '기본 소셜 기능', '{"tables": [{"name": "users"}, {"name": "posts"}, {"name": "comments"}], "relations": []}', now() - interval '15 days', now() - interval '15 days'),
+(5, 3, '팔로우 시스템 추가', '{"tables": [{"name": "users"}, {"name": "posts"}, {"name": "comments"}, {"name": "follows"}], "relations": []}', now() - interval '14 days', now() - interval '14 days');
 
 -- =====================================================
 -- 16. EDIT HISTORY
@@ -291,31 +291,31 @@ INSERT INTO data_models (project_key, name, type, source_table_key, last_synced_
 -- 18. MODEL COLUMN RELATIONS
 -- =====================================================
 
-INSERT INTO data_model_erd_column_relations (column_key, model_key, created_at) VALUES
+INSERT INTO data_model_erd_column_relations (column_key, model_key, created_at, updated_at) VALUES
 -- MemberEntity 관계
-(1, 1, now() - interval '18 days'),
-(2, 1, now() - interval '18 days'),
-(3, 1, now() - interval '18 days'),
-(5, 1, now() - interval '18 days'),
+(1, 1, now() - interval '18 days', now() - interval '18 days'),
+(2, 1, now() - interval '18 days', now() - interval '18 days'),
+(3, 1, now() - interval '18 days', now() - interval '18 days'),
+(5, 1, now() - interval '18 days', now() - interval '18 days'),
 -- OrderEntity 관계
-(6, 2, now() - interval '18 days'),
-(7, 2, now() - interval '18 days'),
-(8, 2, now() - interval '18 days'),
-(9, 2, now() - interval '18 days'),
-(10, 2, now() - interval '18 days');
+(6, 2, now() - interval '18 days', now() - interval '18 days'),
+(7, 2, now() - interval '18 days', now() - interval '18 days'),
+(8, 2, now() - interval '18 days', now() - interval '18 days'),
+(9, 2, now() - interval '18 days', now() - interval '18 days'),
+(10, 2, now() - interval '18 days', now() - interval '18 days');
 
 -- =====================================================
 -- 19. MOCK DATA
 -- =====================================================
 
-INSERT INTO mock_data (version_key, name, file_path, row_counts, created_at) VALUES
-(1, '회원_샘플데이터.csv', '/data/mock/v1/members_sample.csv', 100, now() - interval '17 days'),
-(1, '주문_샘플데이터.csv', '/data/mock/v1/orders_sample.csv', 250, now() - interval '17 days'),
-(1, '상품_샘플데이터.csv', '/data/mock/v1/products_sample.csv', 50, now() - interval '17 days'),
-(2, '결제_샘플데이터.csv', '/data/mock/v1.1/payments_sample.csv', 200, now() - interval '16 days'),
-(4, '이벤트_샘플데이터.json', '/data/mock/analytics/events_sample.json', 1000, now() - interval '15 days'),
-(6, '게시글_샘플데이터.csv', '/data/mock/social/posts_sample.csv', 500, now() - interval '14 days'),
-(6, '팔로우_샘플데이터.csv', '/data/mock/social/follows_sample.csv', 300, now() - interval '13 days');
+INSERT INTO mock_data (version_key, name, file_path, row_counts, created_at, updated_at) VALUES
+(1, '회원_샘플데이터.csv', '/data/mock/v1/members_sample.csv', 100, now() - interval '17 days', now() - interval '17 days'),
+(1, '주문_샘플데이터.csv', '/data/mock/v1/orders_sample.csv', 250, now() - interval '17 days', now() - interval '17 days'),
+(1, '상품_샘플데이터.csv', '/data/mock/v1/products_sample.csv', 50, now() - interval '17 days', now() - interval '17 days'),
+(2, '결제_샘플데이터.csv', '/data/mock/v1.1/payments_sample.csv', 200, now() - interval '16 days', now() - interval '16 days'),
+(4, '이벤트_샘플데이터.json', '/data/mock/analytics/events_sample.json', 1000, now() - interval '15 days', now() - interval '15 days'),
+(6, '게시글_샘플데이터.csv', '/data/mock/social/posts_sample.csv', 500, now() - interval '14 days', now() - interval '14 days'),
+(6, '팔로우_샘플데이터.csv', '/data/mock/social/follows_sample.csv', 300, now() - interval '13 days', now() - interval '13 days');
 
 -- =====================================================
 -- 20. NOTIFICATIONS
