@@ -79,31 +79,31 @@ public enum ErrorStatus {
     PROJECT_PERMISSION_DENIED(HttpStatus.FORBIDDEN, "PROJECT4206", "이 작업을 수행할 권한이 없습니다."),
     /*
     =========================================================================
-    Table (4300번대)
+    ERD Table (4300번대)
     =========================================================================
     */
-    TABLE_NOT_FOUND(HttpStatus.NOT_FOUND, "TABLE4300", "테이블을 찾을 수 없습니다."),
-    TABLE_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "TABLE4301", "중복된 물리명입니다."),
-    TABLE_INVALID_POSITION(HttpStatus.BAD_REQUEST, "TABLE4302", "유효하지 않은 위치입니다."),
+    ERD_TABLE_NOT_FOUND(HttpStatus.NOT_FOUND, "ERD_TABLE4300", "ERD 테이블을 찾을 수 없습니다."),
+    ERD_TABLE_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "ERD_TABLE4301", "중복된 물리명입니다."),
+    ERD_TABLE_INVALID_POSITION(HttpStatus.BAD_REQUEST, "ERD_TABLE4302", "유효하지 않은 위치입니다."),
 
     /*
     =========================================================================
-    Column (4400번대)
+    ERD Column (4400번대)
     =========================================================================
     */
-    COLUMN_NOT_FOUND(HttpStatus.NOT_FOUND, "COLUMN4400", "컬럼을 찾을 수 없습니다."),
-    COLUMN_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "COLUMN4401", "중복된 컬럼 물리명입니다."),
-    COLUMN_INVALID_DATA_TYPE(HttpStatus.BAD_REQUEST, "COLUMN4402", "유효하지 않은 데이터 타입입니다."),
-    COLUMN_PRIMARY_KEY_CONSTRAINT(HttpStatus.BAD_REQUEST, "COLUMN4403", "Primary Key 수정 시 제약사항 검증 필요합니다."),
+    ERD_COLUMN_NOT_FOUND(HttpStatus.NOT_FOUND, "ERD_COLUMN4400", "ERD 컬럼을 찾을 수 없습니다."),
+    ERD_COLUMN_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "ERD_COLUMN4401", "중복된 컬럼 물리명입니다."),
+    ERD_COLUMN_INVALID_DATA_TYPE(HttpStatus.BAD_REQUEST, "ERD_COLUMN4402", "유효하지 않은 데이터 타입입니다."),
+    ERD_COLUMN_PRIMARY_KEY_CONSTRAINT(HttpStatus.BAD_REQUEST, "ERD_COLUMN4403", "Primary Key 수정 시 제약사항 검증 필요합니다."),
 
     /*
     =========================================================================
-    Relation (4500번대)
+    ERD Relation (4500번대)
     =========================================================================
     */
-    RELATION_NOT_FOUND(HttpStatus.NOT_FOUND, "RELATION4500", "관계를 찾을 수 없습니다."),
-    RELATION_INVALID_TYPE(HttpStatus.BAD_REQUEST, "RELATION4501", "유효하지 않은 관계 타입입니다."),
-    RELATION_CIRCULAR_REFERENCE(HttpStatus.BAD_REQUEST, "RELATION4502", "순환 참조는 허용되지 않습니다."),
+    ERD_RELATION_NOT_FOUND(HttpStatus.NOT_FOUND, "ERD_RELATION4500", "ERD 관계를 찾을 수 없습니다."),
+    ERD_RELATION_INVALID_TYPE(HttpStatus.BAD_REQUEST, "ERD_RELATION4501", "유효하지 않은 관계 타입입니다."),
+    ERD_RELATION_CIRCULAR_REFERENCE(HttpStatus.BAD_REQUEST, "ERD_RELATION4502", "순환 참조는 허용되지 않습니다."),
 
     /*
     =========================================================================
