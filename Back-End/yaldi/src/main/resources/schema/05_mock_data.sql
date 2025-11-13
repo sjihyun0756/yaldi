@@ -151,10 +151,10 @@ INSERT INTO project_member_history (project_key, actor_key, target_key, action_t
 
 INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at) VALUES
 -- 이커머스 플랫폼 테이블
-(1, '회원', 'members', 100.00, 100.00, 'FF6B6B', now() - interval '19 days', now() - interval '2 days'),
-(1, '주문', 'orders', 400.00, 100.00, '4ECDC4', now() - interval '19 days', now() - interval '2 days'),
-(1, '상품', 'products', 700.00, 100.00, 'FFE66D', now() - interval '19 days', now() - interval '2 days'),
-(1, '주문상세', 'order_items', 550.00, 300.00, '95E1D3', now() - interval '18 days', now() - interval '2 days'),
+(1, '회원', 'members', 100.00, 100.00, 'FF6B6B', now() - interval '19 days', now() - interval '19 days'),
+(1, '주문', 'orders', 400.00, 100.00, '4ECDC4', now() - interval '19 days', now() - interval '19 days'),
+(1, '상품', 'products', 700.00, 100.00, 'FFE66D', now() - interval '19 days', now() - interval '19 days'),
+(1, '주문상세', 'order_items', 550.00, 300.00, '95E1D3', now() - interval '18 days', now() - interval '18 days'),
 (1, '결제', 'payments', 400.00, 450.00, 'FFA07A', now() - interval '18 days', now() - interval '2 days'),
 -- 실시간 분석 대시보드 테이블
 (3, '이벤트', 'events', 150.00, 150.00, '667EEA', now() - interval '16 days', now() - interval '1 day'),
@@ -172,29 +172,29 @@ INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_
 
 INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, data_detail, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, created_at, updated_at) VALUES
 -- members 테이블 (table_key=1) 컬럼
-(1, '회원ID', 'member_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '회원 고유 식별자', now() - interval '19 days', now() - interval '2 days'),
-(1, '이메일', 'email', 'VARCHAR', ARRAY['255'], false, false, false, true, false, NULL, '회원 이메일 주소', now() - interval '19 days', now() - interval '2 days'),
-(1, '이름', 'name', 'VARCHAR', ARRAY['50'], false, false, false, false, false, NULL, '회원 이름', now() - interval '19 days', now() - interval '2 days'),
-(1, '휴대폰번호', 'phone', 'VARCHAR', ARRAY['20'], true, false, false, false, false, NULL, '휴대폰 번호 (010-xxxx-xxxx)', now() - interval '19 days', now() - interval '2 days'),
-(1, '가입일시', 'created_at', 'TIMESTAMP', NULL, false, false, false, false, false, 'CURRENT_TIMESTAMP', '가입 일시', now() - interval '19 days', now() - interval '2 days'),
+(1, '회원ID', 'member_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '회원 고유 식별자', now() - interval '19 days', now() - interval '19 days'),
+(1, '이메일', 'email', 'VARCHAR', ARRAY['255'], false, false, false, true, false, NULL, '회원 이메일 주소', now() - interval '19 days', now() - interval '19 days'),
+(1, '이름', 'name', 'VARCHAR', ARRAY['50'], false, false, false, false, false, NULL, '회원 이름', now() - interval '19 days', now() - interval '19 days'),
+(1, '휴대폰번호', 'phone', 'VARCHAR', ARRAY['20'], true, false, false, false, false, NULL, '휴대폰 번호 (010-xxxx-xxxx)', now() - interval '19 days', now() - interval '19 days'),
+(1, '가입일시', 'created_at', 'TIMESTAMP', NULL, false, false, false, false, false, 'CURRENT_TIMESTAMP', '가입 일시', now() - interval '19 days', now() - interval '19 days'),
 -- orders 테이블 (table_key=2) 컬럼
-(2, '주문ID', 'order_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '주문 고유 식별자', now() - interval '19 days', now() - interval '2 days'),
-(2, '회원ID', 'member_id', 'BIGINT', NULL, false, false, true, false, false, NULL, '주문한 회원 ID', now() - interval '19 days', now() - interval '2 days'),
-(2, '주문일시', 'order_date', 'TIMESTAMP', NULL, false, false, false, false, false, 'CURRENT_TIMESTAMP', '주문 일시', now() - interval '19 days', now() - interval '2 days'),
-(2, '총금액', 'total_amount', 'DECIMAL', ARRAY['12', '0'], false, false, false, false, false, '0', '주문 총 금액 (원)', now() - interval '19 days', now() - interval '2 days'),
-(2, '주문상태', 'status', 'VARCHAR', ARRAY['20'], false, false, false, false, false, '주문접수', '주문 상태 (주문접수/배송중/배송완료/취소)', now() - interval '19 days', now() - interval '2 days'),
+(2, '주문ID', 'order_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '주문 고유 식별자', now() - interval '19 days', now() - interval '19 days'),
+(2, '회원ID', 'member_id', 'BIGINT', NULL, false, false, true, false, false, NULL, '주문한 회원 ID', now() - interval '19 days', now() - interval '19 days'),
+(2, '주문일시', 'order_date', 'TIMESTAMP', NULL, false, false, false, false, false, 'CURRENT_TIMESTAMP', '주문 일시', now() - interval '19 days', now() - interval '19 days'),
+(2, '총금액', 'total_amount', 'DECIMAL', ARRAY['12', '0'], false, false, false, false, false, '0', '주문 총 금액 (원)', now() - interval '19 days', now() - interval '19 days'),
+(2, '주문상태', 'status', 'VARCHAR', ARRAY['20'], false, false, false, false, false, '주문접수', '주문 상태 (주문접수/배송중/배송완료/취소)', now() - interval '19 days', now() - interval '19 days'),
 -- products 테이블 (table_key=3) 컬럼
-(3, '상품ID', 'product_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '상품 고유 식별자', now() - interval '19 days', now() - interval '2 days'),
-(3, '상품명', 'product_name', 'VARCHAR', ARRAY['200'], false, false, false, false, false, NULL, '상품 이름', now() - interval '19 days', now() - interval '2 days'),
-(3, '판매가격', 'price', 'DECIMAL', ARRAY['12', '0'], false, false, false, false, false, '0', '판매 가격 (원)', now() - interval '19 days', now() - interval '2 days'),
-(3, '재고수량', 'stock', 'INTEGER', NULL, false, false, false, false, false, '0', '현재 재고 수량', now() - interval '19 days', now() - interval '2 days'),
-(3, '카테고리', 'category', 'VARCHAR', ARRAY['50'], true, false, false, false, false, NULL, '상품 카테고리', now() - interval '19 days', now() - interval '2 days'),
+(3, '상품ID', 'product_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '상품 고유 식별자', now() - interval '19 days', now() - interval '19 days'),
+(3, '상품명', 'product_name', 'VARCHAR', ARRAY['200'], false, false, false, false, false, NULL, '상품 이름', now() - interval '19 days', now() - interval '19 days'),
+(3, '판매가격', 'price', 'DECIMAL', ARRAY['12', '0'], false, false, false, false, false, '0', '판매 가격 (원)', now() - interval '19 days', now() - interval '19 days'),
+(3, '재고수량', 'stock', 'INTEGER', NULL, false, false, false, false, false, '0', '현재 재고 수량', now() - interval '19 days', now() - interval '19 days'),
+(3, '카테고리', 'category', 'VARCHAR', ARRAY['50'], true, false, false, false, false, NULL, '상품 카테고리', now() - interval '19 days', now() - interval '19 days'),
 -- order_items 테이블 (table_key=4) 컬럼
-(4, '주문상세ID', 'order_item_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '주문 상세 고유 식별자', now() - interval '18 days', now() - interval '2 days'),
-(4, '주문ID', 'order_id', 'BIGINT', NULL, false, false, true, false, false, NULL, '주문 ID', now() - interval '18 days', now() - interval '2 days'),
-(4, '상품ID', 'product_id', 'BIGINT', NULL, false, false, true, false, false, NULL, '상품 ID', now() - interval '18 days', now() - interval '2 days'),
-(4, '수량', 'quantity', 'INTEGER', NULL, false, false, false, false, false, '1', '주문 수량', now() - interval '18 days', now() - interval '2 days'),
-(4, '단가', 'unit_price', 'DECIMAL', ARRAY['12', '0'], false, false, false, false, false, '0', '주문 당시 단가 (원)', now() - interval '18 days', now() - interval '2 days');
+(4, '주문상세ID', 'order_item_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '주문 상세 고유 식별자', now() - interval '18 days', now() - interval '18 days'),
+(4, '주문ID', 'order_id', 'BIGINT', NULL, false, false, true, false, false, NULL, '주문 ID', now() - interval '18 days', now() - interval '18 days'),
+(4, '상품ID', 'product_id', 'BIGINT', NULL, false, false, true, false, false, NULL, '상품 ID', now() - interval '18 days', now() - interval '18 days'),
+(4, '수량', 'quantity', 'INTEGER', NULL, false, false, false, false, false, '1', '주문 수량', now() - interval '18 days', now() - interval '18 days'),
+(4, '단가', 'unit_price', 'DECIMAL', ARRAY['12', '0'], false, false, false, false, false, '0', '주문 당시 단가 (원)', now() - interval '18 days', now() - interval '18 days');
 
 -- =====================================================
 -- 11. RELATIONS
@@ -285,24 +285,30 @@ INSERT INTO data_models (project_key, name, type, source_table_key, last_synced_
 (3, 'EventEntity', 'ENTITY', 6, now() - interval '16 days', now() - interval '16 days', now() - interval '16 days'),
 -- 프로젝트 5 (SNS 플랫폼)
 (5, 'PostEntity', 'ENTITY', 10, now() - interval '15 days', now() - interval '15 days', now() - interval '15 days'),
-(5, 'CreatePostRequest', 'DTO_REQUEST', NULL, now() - interval '14 days', now() - interval '14 days', now() - interval '14 days');
+(5, 'CreatePostRequest', 'DTO_REQUEST', NULL, now() - interval '14 days', now() - interval '14 days', now() - interval '14 days'),
+-- 프로젝트 1 (INVALID 상태 테스트용 - 컬럼이 삭제된 모델)
+(1, 'InvalidProductDto', 'DTO_RESPONSE', 3, now() - interval '16 days', now() - interval '16 days', now() - interval '16 days');
 
 -- =====================================================
 -- 18. MODEL COLUMN RELATIONS
 -- =====================================================
 
 INSERT INTO data_model_erd_column_relations (column_key, model_key, created_at, updated_at) VALUES
--- MemberEntity 관계
+-- MemberEntity 관계 (model_key=1)
 (1, 1, now() - interval '18 days', now() - interval '18 days'),
 (2, 1, now() - interval '18 days', now() - interval '18 days'),
 (3, 1, now() - interval '18 days', now() - interval '18 days'),
 (5, 1, now() - interval '18 days', now() - interval '18 days'),
--- OrderEntity 관계
+-- OrderEntity 관계 (model_key=2)
 (6, 2, now() - interval '18 days', now() - interval '18 days'),
 (7, 2, now() - interval '18 days', now() - interval '18 days'),
 (8, 2, now() - interval '18 days', now() - interval '18 days'),
 (9, 2, now() - interval '18 days', now() - interval '18 days'),
-(10, 2, now() - interval '18 days', now() - interval '18 days');
+(10, 2, now() - interval '18 days', now() - interval '18 days'),
+-- InvalidProductDto 관계 (model_key=8) - 존재하지 않는 컬럼 참조 (INVALID 상태)
+(999, 8, now() - interval '16 days', now() - interval '16 days'),  -- 삭제된 컬럼 1
+(998, 8, now() - interval '16 days', now() - interval '16 days'),  -- 삭제된 컬럼 2
+(997, 8, now() - interval '16 days', now() - interval '16 days');  -- 삭제된 컬럼 3
 
 -- =====================================================
 -- 19. MOCK DATA

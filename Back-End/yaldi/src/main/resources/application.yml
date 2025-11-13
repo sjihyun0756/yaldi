@@ -28,7 +28,7 @@ spring:
         prepStmtCacheSqlLimit: 2048
   jpa:
     hibernate:
-      ddl-auto: create
+      ddl-auto: update
     show-sql: false
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
