@@ -77,6 +77,8 @@ public enum ErrorStatus {
     PROJECT_DUPLICATE_MEMBER(HttpStatus.BAD_REQUEST, "PROJECT4204", "이미 프로젝트에 속한 멤버입니다."),
     PROJECT_INVALID_ROLE(HttpStatus.BAD_REQUEST, "PROJECT4205", "유효하지 않은 역할입니다."),
     PROJECT_PERMISSION_DENIED(HttpStatus.FORBIDDEN, "PROJECT4206", "이 작업을 수행할 권한이 없습니다."),
+    CHANGE_PROJECT_OWNER_FIRST(HttpStatus.BAD_REQUEST,"PROJECT4207","프로젝트 오너를 먼저 위임하세요."),
+    PROJECT_OWNER_DUPLICATE(HttpStatus.BAD_REQUEST,"PROJECT4207","프로젝트 오너는 한 명만 존재할 수 있습니다."),
     /*
     =========================================================================
     Table (4300번대)
