@@ -235,12 +235,12 @@ INSERT INTO erd_relations (project_key, from_table_key, to_table_key, relation_t
 -- 12. COMMENTS
 -- =====================================================
 
-INSERT INTO comments (user_key, table_key, content, is_resolved, created_at, updated_at) VALUES
-(1, 1, '이메일 필드에 인덱스 추가하면 조회 속도가 빨라질 것 같아요', false, now() - interval '10 days', now() - interval '10 days'),
-(2, 2, '주문 상태에 ENUM 타입 사용하는게 어떨까요? 오타 방지에 좋을 듯', true, now() - interval '9 days', now() - interval '5 days'),
-(3, 3, '판매가격 필드에 CHECK 제약조건으로 0원 이상만 허용하도록 하면 좋겠습니다', false, now() - interval '8 days', now() - interval '8 days'),
-(1, 4, '주문상세 테이블에 (order_id, product_id) 복합 인덱스 필요할 것 같습니다', false, now() - interval '7 days', now() - interval '7 days'),
-(5, 9, '사용자 테이블에 프로필 이미지 URL 필드 추가하면 좋겠어요', false, now() - interval '6 days', now() - interval '6 days');
+INSERT INTO comments (user_key, table_key, project_key, content, color_hex, x_position, y_position, is_resolved, created_at, updated_at) VALUES
+(1, 1, 1, '이메일 필드에 인덱스 추가하면 조회 속도가 빨라질 것 같아요', 'FF5733', 120.50, 80.25, false, now() - interval '10 days', now() - interval '10 days'),
+(2, 2, 1, '주문 상태에 ENUM 타입 사용하는게 어떨까요? 오타 방지에 좋을 듯', '33B5FF', 220.30, 140.60, true, now() - interval '9 days', now() - interval '5 days'),
+(3, 3, 1, '판매가격 필드에 CHECK 제약조건으로 0원 이상만 허용하도록 하면 좋겠습니다', '8D33FF', 310.80, 200.45, false, now() - interval '8 days', now() - interval '8 days'),
+(1, 4, 1, '주문상세 테이블에 (order_id, product_id) 복합 인덱스 필요할 것 같습니다', '33FF57', 410.90, 250.70, false, now() - interval '7 days', now() - interval '7 days'),
+(5, 9, 1, '사용자 테이블에 프로필 이미지 URL 필드 추가하면 좋겠어요', 'FFC300', 520.40, 320.80, false, now() - interval '6 days', now() - interval '6 days');
 
 -- =====================================================
 -- 13. REPLIES

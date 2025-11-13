@@ -31,9 +31,21 @@ public class Comment extends BaseSoftDeleteEntity {
     @Column(name = "table_key")
     private Long tableKey;
 
+    @Column(name = "project_key")
+    private Long projectKey;
+
     @Column(name = "content", length = 1000, nullable = false)
     @Builder.Default
     private String content = "";
+
+    @Column(name = "color_hex", length = 6)
+    private String colorHex;
+
+    @Column(name = "x_position", precision = 10, scale = 2)
+    private Double xPosition;
+
+    @Column(name = "y_position", precision = 10, scale = 2)
+    private Double yPosition;
 
     @Column(name = "is_resolved", nullable = false)
     @Builder.Default
