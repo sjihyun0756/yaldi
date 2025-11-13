@@ -11,6 +11,11 @@ import { theme } from '../../../styles/theme';
 import PkIcon from '../../../assets/icons/pk_icon.svg?react';
 import MoveColumnIcon from '../../../assets/icons/move_column_icon.svg?react';
 import DeleteIcon from '../../../assets/icons/delete_icon.svg?react';
+import CircleCheckIcon from '../../../assets/icons/circle-check-icon.svg?react';
+import CloseIcon from '../../../assets/icons/close_icon.svg?react';
+import SendIcon from '../../../assets/icons/send-icon.svg?react';
+import UnsendIcon from '../../../assets/icons/unsend-icon.svg?react';
+import MoreIcon from '../../../assets/icons/more_icon.svg?react';
 import { useDtoSelectionStore } from '../../../stores/dtoSelectionStore';
 import { useEntitySelectionStore } from '../../../stores/entitySelectionStore';
 
@@ -20,6 +25,14 @@ type TableActionButton = {
   Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   bgClass: string;
   onClick?: (tableId: string) => void;
+};
+
+type TableComment = {
+  id: string;
+  author: string;
+  content: string;
+  createdAt: string;
+  avatarInitial?: string;
 };
 
 type TableCardProps = {
@@ -47,6 +60,13 @@ type TableCardProps = {
     table: WorkspaceTable,
     bounds: DOMRect | null,
   ) => void;
+  comments?: TableComment[];
+  isCommentOpen?: boolean;
+  onToggleComments?: (tableId: string) => void;
+  onCloseComments?: () => void;
+  onSubmitComment?: (tableId: string, content: string) => void;
+  isCommentResolved?: boolean;
+  onToggleCommentResolved?: (tableId: string) => void;
 };
 
 const TABLE_COLOR_OPTIONS = [
@@ -73,6 +93,13 @@ const TableCard: React.FC<TableCardProps> = ({
   onDeleteColumn,
   onUpdateColor,
   onDragStart,
+  comments = [],
+  isCommentOpen = false,
+  onToggleComments,
+  onCloseComments,
+  onSubmitComment,
+  isCommentResolved = false,
+  onToggleCommentResolved,
 }) => {
   const isDtoSelecting = useDtoSelectionStore((state) => state.isSelecting);
   const selectedDtoColumns = useDtoSelectionStore(
@@ -134,6 +161,7 @@ const TableCard: React.FC<TableCardProps> = ({
   const [focusedColumnId, setFocusedColumnId] = useState<string | null>(null);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [draggingColumnId, setDraggingColumnId] = useState<string | null>(null);
+  const [commentValue, setCommentValue] = useState('');
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const identifierInputRef = useRef<HTMLInputElement | null>(null);
@@ -144,6 +172,8 @@ const TableCard: React.FC<TableCardProps> = ({
   const lastTargetIndexRef = useRef<number | null>(null);
   const dragCleanupRef = useRef<(() => void) | null>(null);
   const paletteRef = useRef<HTMLDivElement | null>(null);
+  const commentPanelRef = useRef<HTMLDivElement | null>(null);
+  const memoButtonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setNameValue(table.name);
@@ -226,8 +256,12 @@ const TableCard: React.FC<TableCardProps> = ({
     if (!isSelected) {
       setFocusedColumnId(null);
       setDraggingColumnId(null);
+      setCommentValue('');
+      if (isCommentOpen) {
+        onCloseComments?.();
+      }
     }
-  }, [isSelected]);
+  }, [isCommentOpen, isSelected, onCloseComments]);
 
   useEffect(() => {
     return () => {
@@ -238,6 +272,28 @@ const TableCard: React.FC<TableCardProps> = ({
       document.body.style.cursor = '';
     };
   }, []);
+
+  useEffect(() => {
+    if (!isCommentOpen) {
+      return;
+    }
+
+    const handleDocumentMouseDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (commentPanelRef.current && commentPanelRef.current.contains(target)) {
+        return;
+      }
+      if (memoButtonRef.current && memoButtonRef.current.contains(target)) {
+        return;
+      }
+      onCloseComments?.();
+    };
+
+    document.addEventListener('mousedown', handleDocumentMouseDown);
+    return () => {
+      document.removeEventListener('mousedown', handleDocumentMouseDown);
+    };
+  }, [isCommentOpen, onCloseComments]);
 
   const handleSelect = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
@@ -335,6 +391,124 @@ const TableCard: React.FC<TableCardProps> = ({
       )),
     [otherActions, isEditingDisabled, setIsPaletteOpen, table.id],
   );
+
+  const handleCommentSubmit = useCallback(() => {
+    const trimmed = commentValue.trim();
+    if (!trimmed) {
+      return;
+    }
+    onSubmitComment?.(table.id, trimmed);
+    setCommentValue('');
+  }, [commentValue, onSubmitComment, table.id]);
+
+  const isCommentReady = commentValue.trim().length > 0;
+
+  const commentFooter = (
+    <div className="flex items-center gap-2.5 rounded-2xl bg-[#f5f6f8] px-3.5 py-2">
+      <input
+        value={commentValue}
+        onChange={(event) => setCommentValue(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            handleCommentSubmit();
+          }
+        }}
+        className="flex-1 bg-transparent text-sm text-my-black placeholder:text-my-gray-400 focus:outline-none"
+        placeholder="Reply"
+      />
+      <button
+        type="button"
+        onClick={handleCommentSubmit}
+        className="flex h-9 w-9 items-center justify-center disabled:cursor-not-allowed"
+        disabled={!isCommentReady}
+        aria-label="댓글 등록"
+      >
+        {isCommentReady ? (
+          <SendIcon className="h-[30px] w-[30px]" />
+        ) : (
+          <UnsendIcon className="h-[30px] w-[30px]" />
+        )}
+      </button>
+    </div>
+  );
+
+  const commentPanel = isCommentOpen ? (
+    <div
+      ref={commentPanelRef}
+      className="absolute top-0 left-full ml-3 z-50 w-80 rounded-[20px] bg-white shadow-[0_20px_40px_-20px_rgba(15,23,42,0.18)]"
+    >
+      <div className="flex items-center justify-between border-b border-my-border/50 px-4 py-3">
+        <h3 className="text-base font-semibold text-my-black">댓글</h3>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggleCommentResolved?.(table.id);
+            }}
+            className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+              isCommentResolved
+                ? 'bg-green-100 text-green-600'
+                : 'text-my-gray-500 hover:bg-gray-100 hover:text-my-black'
+            }`}
+            aria-label="해결 여부"
+          >
+            <CircleCheckIcon className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onCloseComments?.();
+            }}
+            className="flex h-8 w-8 items-center justify-center rounded-full text-my-gray-500 transition-colors hover:bg-gray-100 hover:text-my-black"
+            aria-label="닫기"
+          >
+            <CloseIcon className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+      <div className="flex max-h-72 flex-col gap-6 overflow-y-auto px-4 py-4">
+        {comments.length === 0 ? (
+          <p className="text-sm text-my-gray-500">첫 댓글을 남겨보세요.</p>
+        ) : (
+          comments.map((comment) => (
+            <article key={comment.id} className="flex gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-200 text-sm font-semibold text-my-black">
+                {comment.avatarInitial ?? comment.author.charAt(0)}
+              </div>
+              <div className="flex flex-1 flex-col gap-2">
+                <header className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-my-black">
+                      {comment.author}
+                    </span>
+                    <span className="text-xs text-my-gray-500">
+                      {comment.createdAt}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="flex h-6 w-6 items-center justify-center rounded-full text-my-gray-400 transition-colors hover:bg-gray-100 hover:text-my-black"
+                    aria-label="댓글 메뉴"
+                  >
+                    <MoreIcon className="h-3.5 w-3.5" />
+                  </button>
+                </header>
+                <p className="text-sm text-my-black whitespace-pre-wrap">
+                  {comment.content}
+                </p>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+      <div className="border-t border-my-border/50 px-4 py-3.5">
+        {commentFooter}
+      </div>
+    </div>
+  ) : null;
 
   const beginEditCell = useCallback(
     (
@@ -590,24 +764,35 @@ const TableCard: React.FC<TableCardProps> = ({
       )}
       {isSelected && memoAction ? (
         <div className="absolute -top-10 right-2 z-40">
-          <button
-            type="button"
-            disabled={isEditingDisabled}
-            onClick={(event) => {
-              event.stopPropagation();
-              if (isEditingDisabled) {
-                return;
-              }
-              memoAction.onClick?.(table.id);
-            }}
-            className={`flex h-8 w-8 items-center justify-center rounded-md shadow ${
-              memoAction.bgClass
-            } ${isEditingDisabled ? 'cursor-not-allowed' : ''}`}
-            aria-label={memoAction.label}
-            title={memoAction.label}
-          >
-            <memoAction.Icon className="h-[20px] w-[20px]" />
-          </button>
+          <div className="relative">
+            <button
+              ref={memoButtonRef}
+              type="button"
+              disabled={isEditingDisabled}
+              onClick={(event) => {
+                event.stopPropagation();
+                if (isEditingDisabled) {
+                  return;
+                }
+                if (onToggleComments) {
+                  onToggleComments(table.id);
+                } else {
+                  memoAction.onClick?.(table.id);
+                }
+              }}
+              className={`flex h-8 w-8 items-center justify-center rounded-md shadow ${
+                isCommentResolved ? 'bg-green-100' : memoAction.bgClass
+              } ${isEditingDisabled ? 'cursor-not-allowed' : ''} ${
+                isCommentOpen ? 'ring-2 ring-blue' : ''
+              }`}
+              aria-label={memoAction.label}
+              title={memoAction.label}
+              aria-pressed={isCommentOpen}
+            >
+              <memoAction.Icon className="h-[20px] w-[20px]" />
+            </button>
+            {commentPanel}
+          </div>
         </div>
       ) : null}
       <div
@@ -855,5 +1040,5 @@ const TableCard: React.FC<TableCardProps> = ({
   );
 };
 
-export type { TableActionButton };
+export type { TableActionButton, TableComment };
 export default TableCard;

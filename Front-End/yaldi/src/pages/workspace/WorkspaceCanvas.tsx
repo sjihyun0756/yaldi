@@ -13,7 +13,10 @@ import CopyIcon from '../../assets/icons/copy_icon.svg?react';
 import MemoIcon from '../../assets/icons/memo_icon.svg?react';
 import MiniMap from './rightsidebar/MiniMap';
 import { useWorkspace, type SidebarTool } from './WorkSpace';
-import TableCard, { type TableActionButton } from './components/TableCard';
+import TableCard, {
+  type TableActionButton,
+  type TableComment,
+} from './components/TableCard';
 import { useDtoSelectionStore } from '../../stores/dtoSelectionStore';
 import { useEntitySelectionStore } from '../../stores/entitySelectionStore';
 import NoteCard from './components/NoteCard';
@@ -82,6 +85,15 @@ const WorkspaceCanvas: React.FC = () => {
     start: { x: number; y: number };
     current: { x: number; y: number };
   } | null>(null);
+  const [activeCommentTableId, setActiveCommentTableId] = useState<
+    string | null
+  >(null);
+  const [tableComments, setTableComments] = useState<
+    Record<string, TableComment[]>
+  >({});
+  const [resolvedCommentTables, setResolvedCommentTables] = useState<
+    Record<string, boolean>
+  >({});
 
   const updateSelectionByRect = useCallback(
     (rect: {
@@ -327,20 +339,67 @@ const WorkspaceCanvas: React.FC = () => {
     [deleteTable],
   );
 
-  const handleCreateMemo = useCallback(
-    (tableId: string) => {
-      const table = tables.find((item) => item.id === tableId);
-      if (!table) {
-        return;
+  const handleToggleTableComments = useCallback((tableId: string) => {
+    setActiveCommentTableId((prev) => (prev === tableId ? null : tableId));
+    setTableComments((prev) => {
+      if (prev[tableId]) {
+        return prev;
       }
-      const note = createNote({
-        x: Math.max(0, table.x + 240),
-        y: Math.max(0, table.y),
+      return {
+        ...prev,
+        [tableId]: [
+          {
+            id: `comment-${Date.now()}`,
+            author: '황지현',
+            content: 'ㅇㄹㄴ궇ㅇㄹ',
+            createdAt: '방금 전',
+            avatarInitial: '황',
+          },
+        ],
+      };
+    });
+    setResolvedCommentTables((prev) => {
+      if (prev[tableId] !== undefined) {
+        return prev;
+      }
+      return {
+        ...prev,
+        [tableId]: false,
+      };
+    });
+  }, []);
+
+  const handleCloseTableComments = useCallback(() => {
+    setActiveCommentTableId(null);
+  }, []);
+
+  const handleSubmitTableComment = useCallback(
+    (tableId: string, content: string) => {
+      const nextComment: TableComment = {
+        id: `comment-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        author: '나',
+        content,
+        createdAt: '방금 전',
+        avatarInitial: '나',
+      };
+      setTableComments((prev) => {
+        const current = prev[tableId] ?? [];
+        return {
+          ...prev,
+          [tableId]: [...current, nextComment],
+        };
       });
-      setEditingNoteId(note.id);
+      setActiveCommentTableId(tableId);
     },
-    [createNote, tables],
+    [],
   );
+
+  const handleToggleCommentResolved = useCallback((tableId: string) => {
+    setResolvedCommentTables((prev) => ({
+      ...prev,
+      [tableId]: !prev[tableId],
+    }));
+  }, []);
 
   const tableActionButtons = useMemo<TableActionButton[]>(
     () => [
@@ -382,15 +441,15 @@ const WorkspaceCanvas: React.FC = () => {
         key: 'create-memo',
         Icon: MemoIcon,
         bgClass: 'bg-[#f6e58d]',
-        label: '메모 추가',
-        onClick: handleCreateMemo,
+        label: '댓글',
+        onClick: handleToggleTableComments,
       },
     ],
     [
       addKeyColumn,
       addColumn,
       duplicateTable,
-      handleCreateMemo,
+      handleToggleTableComments,
       handleDeleteTable,
     ],
   );
@@ -741,6 +800,13 @@ const WorkspaceCanvas: React.FC = () => {
                 onReorderColumn={reorderTableColumn}
                 onDeleteColumn={deleteTableColumn}
                 onUpdateColor={updateTableColor}
+                comments={tableComments[table.id] ?? []}
+                isCommentOpen={activeCommentTableId === table.id}
+                onToggleComments={handleToggleTableComments}
+                onCloseComments={handleCloseTableComments}
+                onSubmitComment={handleSubmitTableComment}
+                isCommentResolved={Boolean(resolvedCommentTables[table.id])}
+                onToggleCommentResolved={handleToggleCommentResolved}
                 onDragStart={(event, currentTable, _bounds) => {
                   void _bounds;
                   if (
