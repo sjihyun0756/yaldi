@@ -206,6 +206,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     user_key          INTEGER NOT NULL,
     type              VARCHAR(50) NOT NULL,
     content           VARCHAR(50),
+    target            BIGINT,
     read_at           TIMESTAMPTZ,
     created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (notification_key)

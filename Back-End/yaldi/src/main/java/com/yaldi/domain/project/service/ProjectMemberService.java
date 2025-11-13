@@ -163,7 +163,8 @@ public class ProjectMemberService {
         notificationService.notifyUser(
                 userKey,
                 ProjectMemberActionType.ADDED_TO_PROJECT.getValue(),
-                project.getName());
+                project.getName(),
+                null);
 
         log.info("Project member added: projectKey={}, memberKey={}, role={}, by={}",
                 projectKey, memberToAdd.memberKey(), memberToAdd.role(), userKey);
@@ -271,7 +272,8 @@ public class ProjectMemberService {
         notificationService.notifyUser(
                 targetKey,
                 ProjectMemberActionType.BE_PROJECT_OWNER.getValue(),
-                project.getName());
+                project.getName(),
+                project.getProjectKey());
 
         return ProjectMemberResponse.from(targetRelation);
     }
@@ -358,7 +360,8 @@ public class ProjectMemberService {
         notificationService.notifyUser(
                 userKey,
                 ProjectMemberActionType.REMOVED_FROM_PROJECT.getValue(),
-                project.getName());
+                project.getName(),
+                null);
         projectMemberHistoryRepository.save(history);
 
         log.info("Project member removed: projectKey={}, memberKey={}, by={}",

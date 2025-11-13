@@ -2,12 +2,15 @@ package com.yaldi.domain.notification.controller;
 
 import com.yaldi.domain.notification.service.NotificationService;
 import com.yaldi.domain.project.entity.ProjectMemberActionType;
+import com.yaldi.domain.team.entity.UserTeamActionType;
 import com.yaldi.global.response.ApiResponse;
 import com.yaldi.global.response.PageResponse;
 import com.yaldi.infra.security.util.SecurityUtil;
 import lombok.RequiredArgsConstructor;
+import org.apache.kafka.shaded.com.google.protobuf.Api;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -39,6 +42,14 @@ public class NotificationController {
 
     @GetMapping("/test")
     public void test() {
-        notificationService.notifyUser(SecurityUtil.getCurrentUserKey(), ProjectMemberActionType.ADDED_TO_PROJECT.getValue(), "name");
+        notificationService.notifyUser(SecurityUtil.getCurrentUserKey(),
+                UserTeamActionType.INVITE_SENT.getValue(), "name", null);
+    }
+
+    @GetMapping("/test2")
+    public ApiResponse<?> test2() {
+        return ApiResponse.onSuccess(
+                notificationService.getNotification(UserTeamActionType.INVITE_SENT.getValue(), 1,
+                        21L));
     }
 }
