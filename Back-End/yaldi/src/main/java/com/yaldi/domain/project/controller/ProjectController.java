@@ -183,7 +183,7 @@ public class ProjectController {
     }
 
     @Operation(summary = "프로젝트 오너 변경", description = "프로젝트 오너를 변경합니다 (OWNER만 가능)")
-    @PatchMapping("/{projectKey}/members/{memberKey}")
+    @PatchMapping("/{projectKey}/owner/{memberKey}")
     public ApiResponse<?> changeOwner(
             @Parameter(description = "프로젝트 ID", required = true)
             @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey,
