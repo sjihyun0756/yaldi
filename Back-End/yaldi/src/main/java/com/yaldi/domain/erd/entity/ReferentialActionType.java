@@ -1,4 +1,4 @@
-package com.yaldi.domain.erd;
+package com.yaldi.domain.erd.entity;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

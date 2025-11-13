@@ -81,20 +81,36 @@ public enum ErrorStatus {
     PROJECT_OWNER_DUPLICATE(HttpStatus.BAD_REQUEST,"PROJECT4207","프로젝트 오너는 한 명만 존재할 수 있습니다."),
     /*
     =========================================================================
-    Table (4300번대)
+    ERD Table (4300번대)
     =========================================================================
     */
+
+    // TODO 아래 error status 리팩토링 필요
+    
+    ERD_TABLE_NOT_FOUND(HttpStatus.NOT_FOUND, "ERD_TABLE4300", "ERD 테이블을 찾을 수 없습니다."),
+    ERD_TABLE_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "ERD_TABLE4301", "중복된 물리명입니다."),
+    ERD_TABLE_INVALID_POSITION(HttpStatus.BAD_REQUEST, "ERD_TABLE4302", "유효하지 않은 위치입니다."),
+
     TABLE_NOT_FOUND(HttpStatus.NOT_FOUND, "TABLE4300", "테이블을 찾을 수 없습니다."),
     TABLE_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "TABLE4301", "중복된 물리명입니다."),
     TABLE_INVALID_POSITION(HttpStatus.BAD_REQUEST, "TABLE4302", "유효하지 않은 위치입니다."),
     TABLE_HAS_NO_COLUMNS(HttpStatus.BAD_REQUEST, "TABLE4303", "테이블에 컬럼이 없습니다."),
     TABLE_PROJECT_MISMATCH(HttpStatus.BAD_REQUEST, "TABLE4304", "해당 프로젝트에 속하지 않은 테이블입니다."),
 
+
     /*
     =========================================================================
-    Column (4400번대)
+    ERD Column (4400번대)
     =========================================================================
     */
+
+    // TODO 아래 error status 리팩토링 필요
+    
+    ERD_COLUMN_NOT_FOUND(HttpStatus.NOT_FOUND, "ERD_COLUMN4400", "ERD 컬럼을 찾을 수 없습니다."),
+    ERD_COLUMN_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "ERD_COLUMN4401", "중복된 컬럼 물리명입니다."),
+    ERD_COLUMN_INVALID_DATA_TYPE(HttpStatus.BAD_REQUEST, "ERD_COLUMN4402", "유효하지 않은 데이터 타입입니다."),
+    ERD_COLUMN_PRIMARY_KEY_CONSTRAINT(HttpStatus.BAD_REQUEST, "ERD_COLUMN4403", "Primary Key 수정 시 제약사항 검증 필요합니다."),
+
     COLUMN_NOT_FOUND(HttpStatus.NOT_FOUND, "COLUMN4400", "컬럼을 찾을 수 없습니다."),
     COLUMN_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "COLUMN4401", "중복된 컬럼 물리명입니다."),
     COLUMN_INVALID_DATA_TYPE(HttpStatus.BAD_REQUEST, "COLUMN4402", "유효하지 않은 데이터 타입입니다."),
@@ -103,12 +119,12 @@ public enum ErrorStatus {
 
     /*
     =========================================================================
-    Relation (4500번대)
+    ERD Relation (4500번대)
     =========================================================================
     */
-    RELATION_NOT_FOUND(HttpStatus.NOT_FOUND, "RELATION4500", "관계를 찾을 수 없습니다."),
-    RELATION_INVALID_TYPE(HttpStatus.BAD_REQUEST, "RELATION4501", "유효하지 않은 관계 타입입니다."),
-    RELATION_CIRCULAR_REFERENCE(HttpStatus.BAD_REQUEST, "RELATION4502", "순환 참조는 허용되지 않습니다."),
+    ERD_RELATION_NOT_FOUND(HttpStatus.NOT_FOUND, "ERD_RELATION4500", "ERD 관계를 찾을 수 없습니다."),
+    ERD_RELATION_INVALID_TYPE(HttpStatus.BAD_REQUEST, "ERD_RELATION4501", "유효하지 않은 관계 타입입니다."),
+    ERD_RELATION_CIRCULAR_REFERENCE(HttpStatus.BAD_REQUEST, "ERD_RELATION4502", "순환 참조는 허용되지 않습니다."),
 
     /*
     =========================================================================

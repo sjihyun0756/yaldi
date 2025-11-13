@@ -51,14 +51,23 @@ public class ErdTable extends BaseSoftDeleteEntity {
 
     // 비즈니스 로직
     public void updateLogicalName(String logicalName) {
+        if (logicalName == null || logicalName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Logical name cannot be empty");
+        }
         this.logicalName = logicalName;
     }
 
     public void updatePhysicalName(String physicalName) {
+        if (physicalName == null || physicalName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Physical name cannot be empty");
+        }
         this.physicalName = physicalName;
     }
 
     public void updatePosition(BigDecimal xPosition, BigDecimal yPosition) {
+        if (xPosition == null || yPosition == null) {
+            throw new IllegalArgumentException("Position values cannot be null");
+        }
         if (xPosition.compareTo(BigDecimal.ZERO) < 0 || yPosition.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Position values must be non-negative");
         }
