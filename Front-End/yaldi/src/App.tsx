@@ -13,6 +13,8 @@ import DataModelListPage from './pages/dataModel/DataModelListPage';
 import VersionListPage from './pages/version/VersionListPage';
 import VersionDetailPage from './pages/version/VersionDetailPage';
 import SearchRestultsPage from './pages/search/SearchPage';
+import { LoginRedirect } from './pages/login/LoginCallbackPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 // 💡 최상위 라우팅 로직을 포함하는 메인 컴포넌트
 const RootAppContent: React.FC = () => {
@@ -113,8 +115,8 @@ const RootAppContent: React.FC = () => {
           element={<DataModelDetailPage />}
         />
       </Route>
-
-      {/* { path: "*", element: <NotFoundPage /> }, */}
+      <Route path='/oauth2/redirect' element={<LoginRedirect />} />
+      <Route path='*' element={<NotFoundPage />} />
     </Routes>
   );
 };
