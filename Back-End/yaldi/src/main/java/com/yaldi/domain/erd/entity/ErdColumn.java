@@ -79,8 +79,9 @@ public class ErdColumn extends BaseSoftDeleteEntity {
         this.physicalName = physicalName;
     }
 
-    public void updateDataType(String dataType) {
+    public void updateDataType(String dataType, String[] dataDetail) {
         this.dataType = dataType;
+        this.dataDetail = dataDetail;
     }
 
     public void updateConstraints(Boolean isNullable, Boolean isPrimaryKey, Boolean isForeignKey, Boolean isUnique, Boolean isIncremental) {
@@ -89,5 +90,20 @@ public class ErdColumn extends BaseSoftDeleteEntity {
         this.isForeignKey = isForeignKey;
         this.isUnique = isUnique;
         this.isIncremental = isIncremental;
+    }
+
+    public void updateDefaultValue(String defaultValue) {
+        this.defaultValue = defaultValue;
+    }
+
+    public void updateComment(String comment) {
+        this.comment = comment;
+    }
+
+    public void updateColumnOrder(Integer columnOrder) {
+        if (columnOrder == null || columnOrder < 0) {
+            throw new IllegalArgumentException("Column order must be non-negative");
+        }
+        this.columnOrder = columnOrder;
     }
 }

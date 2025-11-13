@@ -60,15 +60,30 @@ public class ErdRelation extends BaseSoftDeleteEntity {
 
     // 비즈니스 로직
     public void updateRelationType(RelationType relationType) {
+        if (relationType == null) {
+            throw new IllegalArgumentException("Relation type cannot be null");
+        }
         this.relationType = relationType;
     }
 
     public void updateConstraintName(String constraintName) {
-        this.constraintName = constraintName;
+        if (constraintName == null) {
+            this.constraintName = "";
+        } else {
+            this.constraintName = constraintName;
+        }
     }
 
     public void updateReferentialActions(ReferentialActionType onDeleteAction, ReferentialActionType onUpdateAction) {
+        if (onDeleteAction == null || onUpdateAction == null) {
+            throw new IllegalArgumentException("Referential actions cannot be null");
+        }
         this.onDeleteAction = onDeleteAction;
         this.onUpdateAction = onUpdateAction;
+    }
+
+    public void updateColumns(Long fromColumnKey, Long toColumnKey) {
+        this.fromColumnKey = fromColumnKey;
+        this.toColumnKey = toColumnKey;
     }
 }
