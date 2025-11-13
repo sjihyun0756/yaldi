@@ -229,7 +229,7 @@ INSERT INTO erd_relations (project_key, from_table_key, to_table_key, relation_t
 (5, 10, 9, 'STRICT_ONE_TO_MANY', 'fk_posts_user_id', 'CASCADE', 'CASCADE', now() - interval '15 days', now() - interval '4 days'),
 (5, 11, 10, 'STRICT_ONE_TO_MANY', 'fk_comments_post_id', 'CASCADE', 'CASCADE', now() - interval '15 days', now() - interval '4 days'),
 (5, 11, 9, 'STRICT_ONE_TO_MANY', 'fk_comments_user_id', 'CASCADE', 'CASCADE', now() - interval '15 days', now() - interval '4 days'),
-(5, 12, 9, 'MANY_TO_MANY', 'fk_follows_user_id', 'CASCADE', 'CASCADE', now() - interval '14 days', now() - interval '4 days');
+(5, 12, 9, 'OPTIONAL_ONE_TO_MANY', 'fk_follows_user_id', 'CASCADE', 'CASCADE', now() - interval '14 days', now() - interval '4 days');
 
 -- =====================================================
 -- 12. COMMENTS
@@ -258,25 +258,25 @@ INSERT INTO replies (comment_key, user_key, content, created_at, updated_at) VAL
 -- 14. VERSIONS
 -- =====================================================
 
-INSERT INTO versions (project_key, name, schema_data, description, design_verification_status, is_public, created_at, updated_at) VALUES
-(1, 'v1.0.0', '{"tables": [], "relations": []}', '이커머스 초기 스키마 설계', 'SUCCESS', true, now() - interval '19 days', now() - interval '19 days'),
-(1, 'v1.1.0', '{"tables": [], "relations": []}', '결제 테이블 및 PG연동 추가', 'SUCCESS', true, now() - interval '18 days', now() - interval '18 days'),
-(1, 'v1.2.0', '{"tables": [], "relations": []}', '주문 상태 관리 개선', 'RUNNING', false, now() - interval '2 days', now() - interval '1 day'),
-(3, 'v1.0.0', '{"tables": [], "relations": []}', '실시간 분석 초기 버전', 'SUCCESS', true, now() - interval '16 days', now() - interval '16 days'),
-(3, 'v2.0.0', '{"tables": [], "relations": []}', '대용량 데이터 처리 로직 추가', 'WARNING', false, now() - interval '5 days', now() - interval '1 day'),
-(5, 'v1.0.0', '{"tables": [], "relations": []}', 'SNS 플랫폼 초기 설계', 'SUCCESS', true, now() - interval '15 days', now() - interval '15 days'),
-(5, 'v1.1.0', '{"tables": [], "relations": []}', '팔로우/팔로워 기능 추가', 'QUEUED', false, now() - interval '4 days', now() - interval '4 days');
+INSERT INTO versions (project_key, job_id, name, schema_data, description, design_verification_status, verification_result, is_public, vector, created_at, updated_at) VALUES
+(1, NULL, 'v1.0.0', '{"tables": [], "relations": []}', '이커머스 초기 스키마 설계', 'SUCCESS', NULL, true, NULL, now() - interval '19 days', now() - interval '19 days'),
+(1, NULL, 'v1.1.0', '{"tables": [], "relations": []}', '결제 테이블 및 PG연동 추가', 'SUCCESS', NULL, true, NULL, now() - interval '18 days', now() - interval '18 days'),
+(1, NULL, 'v1.2.0', '{"tables": [], "relations": []}', '주문 상태 관리 개선', 'RUNNING', NULL, false, NULL, now() - interval '2 days', now() - interval '1 day'),
+(3, NULL, 'v1.0.0', '{"tables": [], "relations": []}', '실시간 분석 초기 버전', 'SUCCESS', NULL, true, NULL, now() - interval '16 days', now() - interval '16 days'),
+(3, NULL, 'v2.0.0', '{"tables": [], "relations": []}', '대용량 데이터 처리 로직 추가', 'WARNING', '{"errors": [], "warnings": ["대용량 테이블에 인덱스가 필요합니다"], "message": "스키마 검증 완료, 경고 사항 있음", "suggestions": ["events 테이블에 created_at 인덱스 추가 권장"]}', false, NULL, now() - interval '5 days', now() - interval '1 day'),
+(5, NULL, 'v1.0.0', '{"tables": [], "relations": []}', 'SNS 플랫폼 초기 설계', 'SUCCESS', NULL, true, NULL, now() - interval '15 days', now() - interval '15 days'),
+(5, NULL, 'v1.1.0', '{"tables": [], "relations": []}', '팔로우/팔로워 기능 추가', 'QUEUED', NULL, false, NULL, now() - interval '4 days', now() - interval '4 days');
 
 -- =====================================================
 -- 15. SNAPSHOTS
 -- =====================================================
 
-INSERT INTO snapshots (project_key, created_by, name, schema_data, created_at) VALUES
-(1, 1, '결제모듈 통합 전', '{"tables": [{"name": "members"}, {"name": "orders"}, {"name": "products"}], "relations": []}', now() - interval '18 days'),
-(1, 1, '결제모듈 통합 후', '{"tables": [{"name": "members"}, {"name": "orders"}, {"name": "products"}, {"name": "payments"}], "relations": []}', now() - interval '17 days'),
-(3, 2, '초기 설계안', '{"tables": [{"name": "events"}, {"name": "sessions"}], "relations": []}', now() - interval '16 days'),
-(5, 3, '기본 소셜 기능', '{"tables": [{"name": "users"}, {"name": "posts"}, {"name": "comments"}], "relations": []}', now() - interval '15 days'),
-(5, 3, '팔로우 시스템 추가', '{"tables": [{"name": "users"}, {"name": "posts"}, {"name": "comments"}, {"name": "follows"}], "relations": []}', now() - interval '14 days');
+INSERT INTO snapshots (project_key, created_by, name, schema_data, created_at, updated_at) VALUES
+(1, 1, '결제모듈 통합 전', '{"tables": [{"name": "members"}, {"name": "orders"}, {"name": "products"}], "relations": []}', now() - interval '18 days', now() - interval '18 days'),
+(1, 1, '결제모듈 통합 후', '{"tables": [{"name": "members"}, {"name": "orders"}, {"name": "products"}, {"name": "payments"}], "relations": []}', now() - interval '17 days', now() - interval '17 days'),
+(3, 2, '초기 설계안', '{"tables": [{"name": "events"}, {"name": "sessions"}], "relations": []}', now() - interval '16 days', now() - interval '16 days'),
+(5, 3, '기본 소셜 기능', '{"tables": [{"name": "users"}, {"name": "posts"}, {"name": "comments"}], "relations": []}', now() - interval '15 days', now() - interval '15 days'),
+(5, 3, '팔로우 시스템 추가', '{"tables": [{"name": "users"}, {"name": "posts"}, {"name": "comments"}, {"name": "follows"}], "relations": []}', now() - interval '14 days', now() - interval '14 days');
 
 -- =====================================================
 -- 16. EDIT HISTORY
@@ -350,15 +350,14 @@ INSERT INTO mock_data (job_id, version_key, file_name, file_path, row_counts, cr
 -- 20. NOTIFICATIONS
 -- =====================================================
 
-INSERT INTO notifications (user_key, type, action, content, target_key, read_at, created_at) VALUES
-(1, 'COMMENT', 'NEW', '이서연님이 댓글을 작성했습니다', 1, now() - interval '10 days', now() - interval '10 days'),
-(1, 'REPLY', 'NEW', '이서연님이 답글을 달았습니다', 1, now() - interval '9 days', now() - interval '9 days'),
-(2, 'MENTION', 'NEW', '김지훈님이 당신을 멘션했습니다', 2, NULL, now() - interval '8 days'),
-(3, 'PROJECT', 'INVITED', '알파팀 프로젝트에 초대되었습니다', 1, now() - interval '19 days', now() - interval '19 days'),
-(4, 'TEAM', 'INVITED', '베타개발팀에 초대되었습니다', 2, now() - interval '22 days', now() - interval '22 days'),
-(5, 'COMMENT', 'NEW', '박민수님이 댓글을 작성했습니다', 5, NULL, now() - interval '6 days'),
-(6, 'REPLY', 'NEW', '새 답글이 있습니다', 3, NULL, now() - interval '7 days'),
-(7, 'PROJECT', 'ROLE_CHANGED', '프로젝트 역할이 변경되었습니다', 6, now() - interval '13 days', now() - interval '13 days');
+INSERT INTO notifications (user_key, type, content, read_at, created_at) VALUES
+(1, 'ADDED_TO_PROJECT', '이커머스 플랫폼 프로젝트에 추가되었습니다.', now() - interval '10 days', now() - interval '10 days'),
+(2, 'REMOVED_FROM_PROJECT', '이커머스 플랫폼 프로젝트에서 제거되었습니다.', NULL, now() - interval '9 days'),
+(3, 'ADDED_TO_TEAM', '베타개발팀 팀에 추가되었습니다.', now() - interval '8 days', now() - interval '8 days'),
+(4, 'REMOVED_FROM_TEAM', '알파팀 팀에서 제거되었습니다.', NULL, now() - interval '7 days'),
+(5, 'BE_PROJECT_OWNER', '당신이 배달앱 백엔드 프로젝트의 소유자가 되었습니다.', now() - interval '6 days', now() - interval '6 days'),
+(6, 'BE_TEAM_OWNER', '당신이 알파팀 팀의 소유자가 되었습니다.', NULL, now() - interval '5 days'),
+(7, 'NEW_VERSION', '실시간 분석 대시보드 프로젝트에 새로운 버전이 릴리즈되었습니다.', now() - interval '4 days', now() - interval '4 days');
 
 -- =====================================================
 -- 21. AGENT REQUESTS
@@ -389,15 +388,19 @@ INSERT INTO agent_interactions (request_key, response, created_at) VALUES
 
 INSERT INTO versions (
     project_key,
+    job_id,
     name,
     schema_data,
     description,
     design_verification_status,
+    verification_result,
     is_public,
+    vector,
     created_at,
     updated_at
 ) VALUES (
              1,
+             NULL,
              'v1.0.0-test',
              '{
                "tables": [
@@ -573,10 +576,12 @@ INSERT INTO versions (
              }'::jsonb,
              '블로그 시스템 테스트 스키마',
              'SUCCESS',
+             NULL,
              false,
+             NULL,
              NOW(),
              NOW()
          );
 
 
-select * from versions;
+select * from teams;

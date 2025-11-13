@@ -1,6 +1,6 @@
 package com.yaldi.domain.version.listener;
 
-import com.yaldi.domain.version.client.MockDataAiClient;
+import com.yaldi.domain.version.client.VersionAiClient;
 import com.yaldi.domain.version.dto.kafka.MockDataCreateMessage;
 import com.yaldi.domain.version.entity.MockData;
 import com.yaldi.domain.version.repository.MockDataRepository;
@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class MockDataKafkaConsumerListener {
 
-    private final MockDataAiClient mockDataAiClient;
+    private final VersionAiClient versionAiClient;
     private final S3Service s3Service;
     private final MockDataRepository mockDataRepository;
     private final AsyncJobService asyncJobService;
@@ -41,7 +41,7 @@ public class MockDataKafkaConsumerListener {
 
             // AI 서버 호출
             log.info("AI 서버에 SQL 생성 요청 중...");
-            String sqlContent = mockDataAiClient.createSql(
+            String sqlContent = versionAiClient.createSql(
                     message.schemaData(),
                     message.rowCount()
             );

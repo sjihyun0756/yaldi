@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from config.settings import settings
-from api.v1 import erd, version
+from api.v1 import erd, embedding, mockdata, verification
 import logging
 import sys
 
@@ -34,7 +34,9 @@ app.add_middleware(
 
 # API 라우터 등록
 app.include_router(erd.router, prefix="/api/v1")
-app.include_router(version.router, prefix="/api/v1")
+app.include_router(embedding.router, prefix="/api/v1")
+app.include_router(mockdata.router, prefix="/api/v1")
+app.include_router(verification.router, prefix="/api/v1")
 
 
 @app.get("/")

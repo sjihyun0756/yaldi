@@ -532,8 +532,8 @@ AFTER INSERT OR UPDATE OR DELETE ON mock_data
 FOR EACH ROW
 EXECUTE FUNCTION update_project_last_activity_via_version();
 
--- Edit History 추가 시 (table_key를 통해 project_key 찾음)
+-- Edit History 추가 시 (version_key를 통해 project_key 찾음)
 CREATE TRIGGER trigger_update_project_activity_on_edit_history
 AFTER INSERT ON edit_history
 FOR EACH ROW
-EXECUTE FUNCTION update_project_last_activity_via_table();
+EXECUTE FUNCTION update_project_last_activity_via_version();

@@ -22,19 +22,21 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.util.List;
+import java.util.stream.Collectors;
 
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MockDataAsyncService {
+public class MockDataService {
 
     private static final String JOB_TYPE_MOCK_DATA = "MOCK_DATA";
 
     private final VersionRepository versionRepository;
     private final ProjectMemberRelationRepository projectMemberRelationRepository;
     private final MockDataRepository mockDataRepository;
-    private final MockDataKafkaProducerService mockDataKafkaProducerService;
+    private final MockDataProducerService mockDataProducerService;
     private final AsyncJobService asyncJobService;
     private final S3Service s3Service;
 
@@ -77,7 +79,7 @@ public class MockDataAsyncService {
                 request.rowCount()
         );
 
-        mockDataKafkaProducerService.publishMockDataCreateRequest(message);
+        mockDataProducerService.publishMockDataCreateRequest(message);
 
         return new MockDataResponse(
                 savedMockData.getMockDataKey(),
@@ -89,16 +91,34 @@ public class MockDataAsyncService {
         );
     }
 
-    /**
-     * Mock Data 조회 (Presigned URL 생성)
-     */
     @Transactional(readOnly = true)
-    public MockDataResponse getMockData(
-            Integer userKey,
-            Long projectKey,
-            Long versionKey,
-            Long mockDataKey
-    ) {
+    public List<MockDataResponse> getMockDataList( Integer userKey, Long projectKey, Long versionKey ) {
+        validatePermission(userKey, projectKey);
+
+        Version version = versionRepository.findById(versionKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
+
+        if (!version.getProjectKey().equals(projectKey)) {
+            throw new GeneralException(ErrorStatus.VERSION_PROJECT_MISMATCH);
+        }
+
+        List<MockData> mockDataList = mockDataRepository.findByVersionKeyOrderByCreatedAtDesc(versionKey);
+
+        return mockDataList.stream()
+                .filter(mockData -> mockData.getAsyncJob().getStatus() == AsyncJobStatus.COMPLETED)
+                .map(mockData -> new MockDataResponse(
+                        mockData.getMockDataKey(),
+                        mockData.getAsyncJob().getStatus(),
+                        mockData.getVersionKey(),
+                        mockData.getRowCounts().intValue(),
+                        mockData.getFileName(),
+                        null  // List 조회 시에는 downloadUrl 생성 안 함
+                ))
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public MockDataResponse getMockData(Integer userKey, Long projectKey, Long versionKey, Long mockDataKey) {
         validatePermission(userKey, projectKey);
 
         MockData mockData = mockDataRepository.findById(mockDataKey)
@@ -110,7 +130,6 @@ public class MockDataAsyncService {
 
         AsyncJob asyncJob = mockData.getAsyncJob();
 
-        // Presigned URL 생성 (파일이 완료된 경우만)
         String downloadUrl = null;
         if (asyncJob.getStatus() == AsyncJobStatus.COMPLETED && mockData.getFilePath() != null) {
             downloadUrl = s3Service.generatePresignedUrl(

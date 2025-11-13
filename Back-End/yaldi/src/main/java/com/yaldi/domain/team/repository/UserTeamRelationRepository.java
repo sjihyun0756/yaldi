@@ -16,14 +16,11 @@ public interface UserTeamRelationRepository extends JpaRepository<UserTeamRelati
 
     List<UserTeamRelation> findByUser_UserKey(Integer userKey);
 
-    Page<UserTeamRelation> findByUser_UserKey(Integer userKey, Pageable pageable);
-
     List<UserTeamRelation> findByTeam_TeamKey(Integer teamKey);
 
     //팀 멤버 조회
-    @Query(value = "SELECT r FROM UserTeamRelation r JOIN FETCH r.user WHERE r.team.teamKey = :teamKey",
-           countQuery = "SELECT COUNT(r) FROM UserTeamRelation r WHERE r.team.teamKey = :teamKey")
-    Page<UserTeamRelation> findByTeam_TeamKeyWithUser(Integer teamKey, Pageable pageable);
+    @Query("SELECT r FROM UserTeamRelation r JOIN FETCH r.user WHERE r.team.teamKey = :teamKey")
+    List<UserTeamRelation> findByTeam_TeamKeyWithUser(Integer teamKey);
 
     // 특정 팀의 멤버 userKey 목록만 조회 (성능 최적화)
     @Query("SELECT r.user.userKey FROM UserTeamRelation r WHERE r.team.teamKey = :teamKey")

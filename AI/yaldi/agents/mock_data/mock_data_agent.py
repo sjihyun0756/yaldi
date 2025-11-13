@@ -7,7 +7,8 @@ Mock Data 생성 전용 AI Agent
 
 from core.llm.openai_client import openai_client
 from utils.prompt_loader import prompt_loader
-from models.requests.version_requests import MockDataCreateRequest, TableSchema
+from models.requests.mockdata_requests import MockDataCreateRequest
+from models.schema_models import TableSchema
 from .sql_validator import mock_data_sql_validator
 import logging
 
