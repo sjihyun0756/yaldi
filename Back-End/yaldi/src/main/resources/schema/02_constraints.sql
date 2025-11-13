@@ -106,6 +106,9 @@ ALTER TABLE IF EXISTS data_model_erd_column_relations
 ALTER TABLE IF EXISTS data_model_erd_column_relations
     ADD CONSTRAINT fk_data_model_erd_column_relations_model_key FOREIGN KEY (model_key) REFERENCES data_models(model_key) ON DELETE CASCADE;
 
+ALTER TABLE IF EXISTS data_models
+    ADD CONSTRAINT fk_data_models_source_table_key FOREIGN KEY (source_table_key) REFERENCES erd_tables(table_key) ON DELETE SET NULL;
+
 -- Mock data constraints
 ALTER TABLE IF EXISTS mock_data
     ADD CONSTRAINT fk_mock_data_version_key FOREIGN KEY (version_key) REFERENCES versions(version_key) ON DELETE CASCADE;

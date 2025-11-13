@@ -87,6 +87,8 @@ public enum ErrorStatus {
     TABLE_NOT_FOUND(HttpStatus.NOT_FOUND, "TABLE4300", "테이블을 찾을 수 없습니다."),
     TABLE_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "TABLE4301", "중복된 물리명입니다."),
     TABLE_INVALID_POSITION(HttpStatus.BAD_REQUEST, "TABLE4302", "유효하지 않은 위치입니다."),
+    TABLE_HAS_NO_COLUMNS(HttpStatus.BAD_REQUEST, "TABLE4303", "테이블에 컬럼이 없습니다."),
+    TABLE_PROJECT_MISMATCH(HttpStatus.BAD_REQUEST, "TABLE4304", "해당 프로젝트에 속하지 않은 테이블입니다."),
 
     /*
     =========================================================================
@@ -97,6 +99,7 @@ public enum ErrorStatus {
     COLUMN_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "COLUMN4401", "중복된 컬럼 물리명입니다."),
     COLUMN_INVALID_DATA_TYPE(HttpStatus.BAD_REQUEST, "COLUMN4402", "유효하지 않은 데이터 타입입니다."),
     COLUMN_PRIMARY_KEY_CONSTRAINT(HttpStatus.BAD_REQUEST, "COLUMN4403", "Primary Key 수정 시 제약사항 검증 필요합니다."),
+    COLUMN_TABLE_MISMATCH(HttpStatus.BAD_REQUEST, "COLUMN4404", "컬럼이 지정된 테이블에 속하지 않습니다."),
 
     /*
     =========================================================================
@@ -128,6 +131,17 @@ public enum ErrorStatus {
     SNAPSHOT_DUPLICATE_NAME(HttpStatus.BAD_REQUEST, "VERSION4703", "중복된 스냅샷 이름입니다."),
     VERSION_PROJECT_MISMATCH(HttpStatus.BAD_REQUEST, "VERSION4704", "버전이 해당 프로젝트에 속하지 않습니다."),
     VERSION_NOT_VERIFIED(HttpStatus.BAD_REQUEST, "VERSION4705", "디자인 검증이 성공한 버전만 Mock 데이터를 생성할 수 있습니다."),
+
+    /*
+    =========================================================================
+    DataModel (4750번대)
+    =========================================================================
+    */
+    DATA_MODEL_NOT_FOUND(HttpStatus.NOT_FOUND, "DATA_MODEL4750", "데이터 모델을 찾을 수 없습니다."),
+    DATA_MODEL_NAME_DUPLICATE(HttpStatus.BAD_REQUEST, "DATA_MODEL4751", "중복된 모델 이름입니다."),
+    DATA_MODEL_FORBIDDEN(HttpStatus.FORBIDDEN, "DATA_MODEL4752", "이 데이터 모델에 대한 권한이 없습니다."),
+    DATA_MODEL_INVALID_TYPE(HttpStatus.BAD_REQUEST, "DATA_MODEL4753", "유효하지 않은 데이터 모델 타입입니다. DTO_REQUEST 또는 DTO_RESPONSE만 가능합니다."),
+    DATA_MODEL_CANNOT_REFRESH(HttpStatus.BAD_REQUEST, "DATA_MODEL4754", "관련 컬럼이 삭제되어 Refresh할 수 없습니다. 재생성이 필요합니다."),
 
     /*
     =========================================================================
