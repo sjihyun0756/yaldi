@@ -350,15 +350,14 @@ INSERT INTO mock_data (job_id, version_key, file_name, file_path, row_counts, cr
 -- 20. NOTIFICATIONS
 -- =====================================================
 
-INSERT INTO notifications (user_key, type, action, content, target_key, read_at, created_at) VALUES
-(1, 'COMMENT', 'NEW', '이서연님이 댓글을 작성했습니다', 1, now() - interval '10 days', now() - interval '10 days'),
-(1, 'REPLY', 'NEW', '이서연님이 답글을 달았습니다', 1, now() - interval '9 days', now() - interval '9 days'),
-(2, 'MENTION', 'NEW', '김지훈님이 당신을 멘션했습니다', 2, NULL, now() - interval '8 days'),
-(3, 'PROJECT', 'INVITED', '알파팀 프로젝트에 초대되었습니다', 1, now() - interval '19 days', now() - interval '19 days'),
-(4, 'TEAM', 'INVITED', '베타개발팀에 초대되었습니다', 2, now() - interval '22 days', now() - interval '22 days'),
-(5, 'COMMENT', 'NEW', '박민수님이 댓글을 작성했습니다', 5, NULL, now() - interval '6 days'),
-(6, 'REPLY', 'NEW', '새 답글이 있습니다', 3, NULL, now() - interval '7 days'),
-(7, 'PROJECT', 'ROLE_CHANGED', '프로젝트 역할이 변경되었습니다', 6, now() - interval '13 days', now() - interval '13 days');
+INSERT INTO notifications (user_key, type, content, read_at, created_at) VALUES
+(1, 'ADDED_TO_PROJECT', '이커머스 플랫폼 프로젝트에 추가되었습니다.', now() - interval '10 days', now() - interval '10 days'),
+(2, 'REMOVED_FROM_PROJECT', '이커머스 플랫폼 프로젝트에서 제거되었습니다.', NULL, now() - interval '9 days'),
+(3, 'ADDED_TO_TEAM', '베타개발팀 팀에 추가되었습니다.', now() - interval '8 days', now() - interval '8 days'),
+(4, 'REMOVED_FROM_TEAM', '알파팀 팀에서 제거되었습니다.', NULL, now() - interval '7 days'),
+(5, 'BE_PROJECT_OWNER', '당신이 배달앱 백엔드 프로젝트의 소유자가 되었습니다.', now() - interval '6 days', now() - interval '6 days'),
+(6, 'BE_TEAM_OWNER', '당신이 알파팀 팀의 소유자가 되었습니다.', NULL, now() - interval '5 days'),
+(7, 'NEW_VERSION', '실시간 분석 대시보드 프로젝트에 새로운 버전이 릴리즈되었습니다.', now() - interval '4 days', now() - interval '4 days');
 
 -- =====================================================
 -- 21. AGENT REQUESTS
