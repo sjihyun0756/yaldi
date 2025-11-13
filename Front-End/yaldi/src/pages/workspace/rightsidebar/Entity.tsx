@@ -36,6 +36,7 @@ const Entity: React.FC<EntityProps> = ({
       } ${disabled ? 'cursor-not-allowed opacity-40' : ''}`}
       aria-label="Entity"
       aria-pressed={isActive}
+      title="엔티티"
     >
       <EntityIcon
         className={`w-5 h-5 ${isActive ? 'text-blue' : 'text-my-black'}`}

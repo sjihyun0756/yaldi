@@ -10,9 +10,14 @@ import PlusIcon from '../../assets/icons/plus_icon.svg?react';
 import PalatteIcon from '../../assets/icons/palatte_icon.svg?react';
 import DeleteIcon from '../../assets/icons/delete_icon.svg?react';
 import CopyIcon from '../../assets/icons/copy_icon.svg?react';
+import MemoIcon from '../../assets/icons/memo_icon.svg?react';
 import MiniMap from './rightsidebar/MiniMap';
 import { useWorkspace, type SidebarTool } from './WorkSpace';
-import TableCard, { type TableActionButton } from './components/TableCard';
+import TableCard, {
+  type TableActionButton,
+  type TableComment,
+  type TableReply,
+} from './components/TableCard';
 import { useDtoSelectionStore } from '../../stores/dtoSelectionStore';
 import { useEntitySelectionStore } from '../../stores/entitySelectionStore';
 import NoteCard from './components/NoteCard';
@@ -81,6 +86,15 @@ const WorkspaceCanvas: React.FC = () => {
     start: { x: number; y: number };
     current: { x: number; y: number };
   } | null>(null);
+  const [activeCommentTableId, setActiveCommentTableId] = useState<
+    string | null
+  >(null);
+  const [tableComments, setTableComments] = useState<
+    Record<string, TableComment[]>
+  >({});
+  const [resolvedCommentTables, setResolvedCommentTables] = useState<
+    Record<string, boolean>
+  >({});
 
   const updateSelectionByRect = useCallback(
     (rect: {
@@ -326,6 +340,214 @@ const WorkspaceCanvas: React.FC = () => {
     [deleteTable],
   );
 
+  const handleToggleTableComments = useCallback((tableId: string) => {
+    setActiveCommentTableId((prev) => (prev === tableId ? null : tableId));
+    setTableComments((prev) => {
+      if (prev[tableId]) {
+        return prev;
+      }
+      return {
+        ...prev,
+        [tableId]: [
+          {
+            id: `comment-${Date.now()}`,
+            author: '황지현',
+            content: 'ㅇㄹㄴ궇ㅇㄹ',
+            createdAt: '방금 전',
+            avatarInitial: '황',
+            replies: [],
+          },
+        ],
+      };
+    });
+    setResolvedCommentTables((prev) => {
+      if (prev[tableId] !== undefined) {
+        return prev;
+      }
+      return {
+        ...prev,
+        [tableId]: false,
+      };
+    });
+  }, []);
+
+  const handleCloseTableComments = useCallback(() => {
+    setActiveCommentTableId(null);
+  }, []);
+
+  const handleSubmitTableComment = useCallback(
+    (tableId: string, content: string) => {
+      const nextComment: TableComment = {
+        id: `comment-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        author: '나',
+        content,
+        createdAt: '방금 전',
+        avatarInitial: '나',
+        replies: [],
+      };
+      setTableComments((prev) => {
+        const current = prev[tableId] ?? [];
+        return {
+          ...prev,
+          [tableId]: [...current, nextComment],
+        };
+      });
+      setActiveCommentTableId(tableId);
+    },
+    [],
+  );
+
+  const handleUpdateTableComment = useCallback(
+    (tableId: string, commentId: string, content: string) => {
+      setTableComments((prev) => {
+        const current = prev[tableId];
+        if (!current) {
+          return prev;
+        }
+        const index = current.findIndex((comment) => comment.id === commentId);
+        if (index === -1) {
+          return prev;
+        }
+        const nextComments = [...current];
+        nextComments[index] = {
+          ...nextComments[index],
+          content,
+        };
+        return {
+          ...prev,
+          [tableId]: nextComments,
+        };
+      });
+    },
+    [],
+  );
+
+  const handleDeleteTableComment = useCallback(
+    (tableId: string, commentId: string) => {
+      setTableComments((prev) => {
+        const current = prev[tableId];
+        if (!current) {
+          return prev;
+        }
+        const nextComments = current.filter(
+          (comment) => comment.id !== commentId,
+        );
+        return {
+          ...prev,
+          [tableId]: nextComments,
+        };
+      });
+    },
+    [],
+  );
+
+  const handleSubmitTableReply = useCallback(
+    (tableId: string, commentId: string, content: string) => {
+      const nextReply: TableReply = {
+        id: `reply-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        author: '나',
+        content,
+        createdAt: '방금 전',
+      };
+      setTableComments((prev) => {
+        const current = prev[tableId];
+        if (!current) {
+          return prev;
+        }
+        return {
+          ...prev,
+          [tableId]: current.map((comment) =>
+            comment.id === commentId
+              ? {
+                  ...comment,
+                  replies: [...(comment.replies ?? []), nextReply],
+                }
+              : comment,
+          ),
+        };
+      });
+      setActiveCommentTableId(tableId);
+    },
+    [],
+  );
+
+  const handleUpdateTableReply = useCallback(
+    (tableId: string, commentId: string, replyId: string, content: string) => {
+      setTableComments((prev) => {
+        const current = prev[tableId];
+        if (!current) {
+          return prev;
+        }
+        return {
+          ...prev,
+          [tableId]: current.map((comment) => {
+            if (comment.id !== commentId) {
+              return comment;
+            }
+            const replies = comment.replies ?? [];
+            const nextReplies = replies.map((reply) =>
+              reply.id === replyId ? { ...reply, content } : reply,
+            );
+            return {
+              ...comment,
+              replies: nextReplies,
+            };
+          }),
+        };
+      });
+    },
+    [],
+  );
+
+  const handleDeleteTableReply = useCallback(
+    (tableId: string, commentId: string, replyId: string) => {
+      setTableComments((prev) => {
+        const current = prev[tableId];
+        if (!current) {
+          return prev;
+        }
+        return {
+          ...prev,
+          [tableId]: current.map((comment) => {
+            if (comment.id !== commentId) {
+              return comment;
+            }
+            const replies = comment.replies ?? [];
+            const nextReplies = replies.filter((reply) => reply.id !== replyId);
+            return {
+              ...comment,
+              replies: nextReplies,
+            };
+          }),
+        };
+      });
+    },
+    [],
+  );
+
+  const handleToggleCommentResolved = useCallback(
+    (tableId: string) => {
+      setTableComments((prev) => {
+        const current = prev[tableId];
+        if (!current || current.length === 0) {
+          return prev;
+        }
+        return {
+          ...prev,
+          [tableId]: [],
+        };
+      });
+      setResolvedCommentTables((prev) => ({
+        ...prev,
+        [tableId]: true,
+      }));
+      if (activeCommentTableId === tableId) {
+        setActiveCommentTableId(null);
+      }
+    },
+    [activeCommentTableId],
+  );
+
   const tableActionButtons = useMemo<TableActionButton[]>(
     () => [
       {
@@ -362,8 +584,21 @@ const WorkspaceCanvas: React.FC = () => {
         label: '테이블 복제',
         onClick: duplicateTable,
       },
+      {
+        key: 'create-memo',
+        Icon: MemoIcon,
+        bgClass: 'bg-[#f6e58d]',
+        label: '댓글',
+        onClick: handleToggleTableComments,
+      },
     ],
-    [addKeyColumn, addColumn, duplicateTable, handleDeleteTable],
+    [
+      addKeyColumn,
+      addColumn,
+      duplicateTable,
+      handleToggleTableComments,
+      handleDeleteTable,
+    ],
   );
 
   const clampZoom = useCallback(
@@ -666,6 +901,9 @@ const WorkspaceCanvas: React.FC = () => {
                   setEditingNoteId(null);
                 }
               }}
+              onChangeColor={(noteId, color) => {
+                updateNote(noteId, { color });
+              }}
               onDelete={(noteId) => {
                 deleteNote(noteId);
                 if (editingNoteId === noteId) {
@@ -712,6 +950,18 @@ const WorkspaceCanvas: React.FC = () => {
                 onReorderColumn={reorderTableColumn}
                 onDeleteColumn={deleteTableColumn}
                 onUpdateColor={updateTableColor}
+                comments={tableComments[table.id] ?? []}
+                isCommentOpen={activeCommentTableId === table.id}
+                onToggleComments={handleToggleTableComments}
+                onCloseComments={handleCloseTableComments}
+                onSubmitComment={handleSubmitTableComment}
+                onUpdateComment={handleUpdateTableComment}
+                onDeleteComment={handleDeleteTableComment}
+                onSubmitReply={handleSubmitTableReply}
+                onUpdateReply={handleUpdateTableReply}
+                onDeleteReply={handleDeleteTableReply}
+                isCommentResolved={Boolean(resolvedCommentTables[table.id])}
+                onToggleCommentResolved={handleToggleCommentResolved}
                 onDragStart={(event, currentTable, _bounds) => {
                   void _bounds;
                   if (
@@ -785,7 +1035,6 @@ const WorkspaceCanvas: React.FC = () => {
           })}
         </div>
       </div>
-
       <MiniMap />
     </div>
   );
