@@ -1,6 +1,8 @@
 package com.yaldi.domain.notification.repository;
 
 import com.yaldi.domain.notification.entity.Notification;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -25,15 +27,11 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
      */
     long countByUserKeyAndReadAtIsNull(Integer userKey);
 
-    List<Notification> findTop20ByUserKeyOrderByCreatedAtDesc(Integer userKey);
+    Page<Notification> findByUserKeyOrderByCreatedAtDesc(Integer userKey, Pageable pageable);
 
     /**
      * 특정 타입의 알림 조회
      */
     List<Notification> findByUserKeyAndTypeOrderByCreatedAtDesc(Integer userKey, String type);
 
-    /**
-     * 특정 타겟의 알림 조회
-     */
-    List<Notification> findByTargetKey(Long targetKey);
 }

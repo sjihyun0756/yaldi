@@ -1,5 +1,6 @@
 package com.yaldi.domain.team.service;
 
+import com.yaldi.domain.notification.service.NotificationService;
 import com.yaldi.domain.project.entity.Project;
 import com.yaldi.domain.project.repository.ProjectRepository;
 import com.yaldi.domain.team.dto.request.CreateTeamRequest;
@@ -43,6 +44,7 @@ public class TeamService {
     private final UserRepository userRepository;
     private final ProjectRepository projectRepository;
     private final MailService mailService;
+    private final NotificationService notificationService;
 
     public List<TeamResponse> getUserTeams(Integer userKey) {
         List<UserTeamRelation> userTeamRelations = userTeamRelationRepository.findByUser_UserKey(userKey);
@@ -163,6 +165,11 @@ public class TeamService {
                 .build();
         userTeamHistoryRepository.save(expulsionHistory);
         log.info("팀 멤버 방출 완료 :: 팀키={}, 방출된 유저={}, 방출한 유저={}", teamKey, targetUserKey, userKey);
+
+        notificationService.notifyUser(
+                targetUserKey,
+                UserTeamActionType.REMOVED_FROM_TEAM.getValue(),
+                team.getName());
     }
 
     @Transactional
@@ -217,6 +224,11 @@ public class TeamService {
                 .build();
         userTeamHistoryRepository.save(ownerChangeHistory);
 
+        notificationService.notifyUser(
+                newOwnerUserKey,
+                UserTeamActionType.BE_TEAM_OWNER.getValue(),
+                team.getName());
+
         log.info("팀 오너 변경 완료 :: 팀키={}, 이전 오너={}, 새 오너={}", teamKey, userKey, newOwnerUserKey);
         return TeamResponse.from(team);
     }
@@ -253,6 +265,11 @@ public class TeamService {
 
         UserTeamHistory savedInvitation = userTeamHistoryRepository.save(invitation);
 
+        notificationService.notifyUser(
+                request.targetUserKey(),
+                UserTeamActionType.ADDED_TO_TEAM.getValue(),
+                team.getName()
+        );
         // 초대 이메일 발송 (실패해도 초대는 저장됨)
         try {
             mailService.sendTeamInvitation(invitedUser.getEmail(), team.getName(), inviter.getNickname());

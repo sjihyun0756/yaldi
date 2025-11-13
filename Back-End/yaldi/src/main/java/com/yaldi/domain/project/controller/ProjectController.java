@@ -182,6 +182,17 @@ public class ProjectController {
         return ApiResponse.onSuccess(response);
     }
 
+    @Operation(summary = "프로젝트 오너 변경", description = "프로젝트 오너를 변경합니다 (OWNER만 가능)")
+    @PatchMapping("/{projectKey}/members/{memberKey}")
+    public ApiResponse<?> changeOwner(
+            @Parameter(description = "프로젝트 ID", required = true)
+            @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey,
+            @Parameter(description = "멤버 ID", required = true)
+            @PathVariable @Min(value = 1, message = "멤버 ID는 1 이상이어야 합니다") Integer memberKey) {
+        Integer userKey = SecurityUtil.getCurrentUserKey();
+        return ApiResponse.onSuccess(projectMemberService.changeOwner(userKey,memberKey,projectKey));
+
+    }
     @Operation(summary = "프로젝트 나가기", description = "현재 사용자가 프로젝트에서 나갑니다")
     @PostMapping("/{projectKey}/leave")
     public ApiResponse<Void> leaveProject(

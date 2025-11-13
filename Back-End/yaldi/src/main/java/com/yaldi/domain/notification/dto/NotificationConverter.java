@@ -11,9 +11,7 @@ public class NotificationConverter {
         return new NotificationResponse(
                 entity.getNotificationKey(),
                 entity.getType(),
-                entity.getAction(),
                 entity.getContent(),
-                entity.getTargetKey(),
                 entity.getCreatedAt(),
                 entity.getReadAt() != null
         );

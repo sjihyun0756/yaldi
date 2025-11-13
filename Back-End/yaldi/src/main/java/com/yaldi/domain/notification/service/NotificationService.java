@@ -7,6 +7,9 @@ import com.yaldi.domain.notification.repository.NotificationRepository;
 import com.yaldi.domain.notification.sse.SseEmitterManager;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,22 +24,28 @@ public class NotificationService {
      * 알림 생성 및 SSE 푸시
      */
     @Transactional
-    public void notifyUser(Integer userKey, String type, String action, String content, Long targetKey) {
+    public void notifyUser(Integer userKey, String type, String projectName) {
         Notification entity = Notification.builder()
                 .userKey(userKey)
                 .type(type)
-                .action(action)
-                .content(content)
-                .targetKey(targetKey)
+                .content(projectName)
                 .build();
 
         notificationRepository.save(entity);
         sseEmitterManager.sendToUser(userKey, entity);
     }
 
-    @Transactional(readOnly = true)
-    public List<NotificationResponse> getAllNotifications(Integer userKey) {
-        var notifications = notificationRepository.findTop20ByUserKeyOrderByCreatedAtDesc(userKey);
-        return NotificationConverter.toResponseList(notifications);
+    @Transactional
+    public Page<NotificationResponse> getAllNotifications(Integer userKey, Pageable pageable) {
+        Page<Notification> notificationsPage =
+                notificationRepository.findByUserKeyOrderByCreatedAtDesc(userKey, pageable);
+
+        Page<NotificationResponse> response = notificationsPage.map(NotificationConverter::toResponse);
+
+        for (Notification notification : notificationsPage) {
+            notification.markAsRead();
+        }
+        return response;
     }
+
 }
