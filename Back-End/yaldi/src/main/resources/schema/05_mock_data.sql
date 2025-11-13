@@ -108,17 +108,17 @@ INSERT INTO user_team_history (team_key, actor_key, target_key, email, action_ty
 -- 6. PROJECTS
 -- =====================================================
 
-INSERT INTO projects (team_key, name, description, image_url, created_at, updated_at) VALUES
+INSERT INTO projects (team_key, name, description, image_url, last_activity_at, created_at, updated_at) VALUES
 -- 알파팀 프로젝트
-(1, '이커머스 플랫폼', '쿠팡/11번가 스타일의 종합 쇼핑몰 플랫폼', 'https://example.com/images/ecommerce.png', now() - interval '20 days', now() - interval '2 days'),
-(1, '배달앱 백엔드', '배달의민족 스타일 배달 주문 시스템', 'https://example.com/images/delivery-api.png', now() - interval '18 days', now() - interval '5 days'),
+(1, '이커머스 플랫폼', '쿠팡/11번가 스타일의 종합 쇼핑몰 플랫폼', 'https://example.com/images/ecommerce.png', now() - interval '2 days', now() - interval '20 days', now() - interval '2 days'),
+(1, '배달앱 백엔드', '배달의민족 스타일 배달 주문 시스템', 'https://example.com/images/delivery-api.png', now() - interval '5 days', now() - interval '18 days', now() - interval '5 days'),
 -- 베타개발팀 프로젝트
-(2, '실시간 분석 대시보드', '네이버 애널리틱스 스타일 실시간 데이터 분석', 'https://example.com/images/analytics.png', now() - interval '17 days', now() - interval '1 day'),
-(2, '재고관리 시스템', '물류센터 재고 관리 및 입출고 시스템', NULL, now() - interval '15 days', now() - interval '3 days'),
+(2, '실시간 분석 대시보드', '네이버 애널리틱스 스타일 실시간 데이터 분석', 'https://example.com/images/analytics.png', now() - interval '1 day', now() - interval '17 days', now() - interval '1 day'),
+(2, '재고관리 시스템', '물류센터 재고 관리 및 입출고 시스템', NULL, now() - interval '3 days', now() - interval '15 days', now() - interval '3 days'),
 -- 감마스쿼드 프로젝트
-(3, 'SNS 플랫폼', '인스타그램 스타일 소셜 미디어 플랫폼', 'https://example.com/images/social.png', now() - interval '16 days', now() - interval '4 days'),
+(3, 'SNS 플랫폼', '인스타그램 스타일 소셜 미디어 플랫폼', 'https://example.com/images/social.png', now() - interval '4 days', now() - interval '16 days', now() - interval '4 days'),
 -- 델타포스 프로젝트
-(4, '예약 시스템', '호텔/항공 통합 예약 플랫폼', 'https://example.com/images/booking.png', now() - interval '14 days', now() - interval '1 day');
+(4, '예약 시스템', '호텔/항공 통합 예약 플랫폼', 'https://example.com/images/booking.png', now() - interval '1 day', now() - interval '14 days', now() - interval '1 day');
 
 -- =====================================================
 -- 7. PROJECT MEMBER RELATIONS
@@ -170,10 +170,10 @@ INSERT INTO project_member_history (project_key, actor_key, target_key, action_t
 
 INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at) VALUES
 -- 이커머스 플랫폼 테이블
-(1, '회원', 'members', 100.00, 100.00, 'FF6B6B', now() - interval '19 days', now() - interval '2 days'),
-(1, '주문', 'orders', 400.00, 100.00, '4ECDC4', now() - interval '19 days', now() - interval '2 days'),
-(1, '상품', 'products', 700.00, 100.00, 'FFE66D', now() - interval '19 days', now() - interval '2 days'),
-(1, '주문상세', 'order_items', 550.00, 300.00, '95E1D3', now() - interval '18 days', now() - interval '2 days'),
+(1, '회원', 'members', 100.00, 100.00, 'FF6B6B', now() - interval '19 days', now() - interval '19 days'),
+(1, '주문', 'orders', 400.00, 100.00, '4ECDC4', now() - interval '19 days', now() - interval '19 days'),
+(1, '상품', 'products', 700.00, 100.00, 'FFE66D', now() - interval '19 days', now() - interval '19 days'),
+(1, '주문상세', 'order_items', 550.00, 300.00, '95E1D3', now() - interval '18 days', now() - interval '18 days'),
 (1, '결제', 'payments', 400.00, 450.00, 'FFA07A', now() - interval '18 days', now() - interval '2 days'),
 -- 실시간 분석 대시보드 테이블
 (3, '이벤트', 'events', 150.00, 150.00, '667EEA', now() - interval '16 days', now() - interval '1 day'),
@@ -191,29 +191,30 @@ INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_
 
 INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, data_detail, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, created_at, updated_at) VALUES
 -- members 테이블 (table_key=1) 컬럼
-(1, '회원ID', 'member_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '회원 고유 식별자', now() - interval '19 days', now() - interval '2 days'),
-(1, '이메일', 'email', 'VARCHAR', ARRAY['255'], false, false, false, true, false, NULL, '회원 이메일 주소', now() - interval '19 days', now() - interval '2 days'),
-(1, '이름', 'name', 'VARCHAR', ARRAY['50'], false, false, false, false, false, NULL, '회원 이름', now() - interval '19 days', now() - interval '2 days'),
-(1, '휴대폰번호', 'phone', 'VARCHAR', ARRAY['20'], true, false, false, false, false, NULL, '휴대폰 번호 (010-xxxx-xxxx)', now() - interval '19 days', now() - interval '2 days'),
-(1, '가입일시', 'created_at', 'TIMESTAMP', NULL, false, false, false, false, false, 'CURRENT_TIMESTAMP', '가입 일시', now() - interval '19 days', now() - interval '2 days'),
+(1, '회원ID', 'member_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '회원 고유 식별자', now() - interval '19 days', now() - interval '19 days'),
+(1, '이메일', 'email', 'VARCHAR', ARRAY['255'], false, false, false, true, false, NULL, '회원 이메일 주소', now() - interval '19 days', now() - interval '19 days'),
+(1, '이름', 'name', 'VARCHAR', ARRAY['50'], false, false, false, false, false, NULL, '회원 이름', now() - interval '19 days', now() - interval '19 days'),
+(1, '휴대폰번호', 'phone', 'VARCHAR', ARRAY['20'], true, false, false, false, false, NULL, '휴대폰 번호 (010-xxxx-xxxx)', now() - interval '19 days', now() - interval '19 days'),
+(1, '가입일시', 'created_at', 'TIMESTAMP', NULL, false, false, false, false, false, 'CURRENT_TIMESTAMP', '가입 일시', now() - interval '19 days', now() - interval '19 days'),
 -- orders 테이블 (table_key=2) 컬럼
-(2, '주문ID', 'order_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '주문 고유 식별자', now() - interval '19 days', now() - interval '2 days'),
-(2, '회원ID', 'member_id', 'BIGINT', NULL, false, false, true, false, false, NULL, '주문한 회원 ID', now() - interval '19 days', now() - interval '2 days'),
-(2, '주문일시', 'order_date', 'TIMESTAMP', NULL, false, false, false, false, false, 'CURRENT_TIMESTAMP', '주문 일시', now() - interval '19 days', now() - interval '2 days'),
-(2, '총금액', 'total_amount', 'DECIMAL', ARRAY['12', '0'], false, false, false, false, false, '0', '주문 총 금액 (원)', now() - interval '19 days', now() - interval '2 days'),
-(2, '주문상태', 'status', 'VARCHAR', ARRAY['20'], false, false, false, false, false, '주문접수', '주문 상태 (주문접수/배송중/배송완료/취소)', now() - interval '19 days', now() - interval '2 days'),
+(2, '주문ID', 'order_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '주문 고유 식별자', now() - interval '19 days', now() - interval '19 days'),
+(2, '회원ID', 'member_id', 'BIGINT', NULL, false, false, true, false, false, NULL, '주문한 회원 ID', now() - interval '19 days', now() - interval '19 days'),
+(2, '주문일시', 'order_date', 'TIMESTAMP', NULL, false, false, false, false, false, 'CURRENT_TIMESTAMP', '주문 일시', now() - interval '19 days', now() - interval '19 days'),
+(2, '총금액', 'total_amount', 'DECIMAL', ARRAY['12', '0'], false, false, false, false, false, '0', '주문 총 금액 (원)', now() - interval '19 days', now() - interval '19 days'),
+(2, '주문상태', 'status', 'VARCHAR', ARRAY['20'], false, false, false, false, false, '주문접수', '주문 상태 (주문접수/배송중/배송완료/취소)', now() - interval '19 days', now() - interval '19 days'),
 -- products 테이블 (table_key=3) 컬럼
-(3, '상품ID', 'product_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '상품 고유 식별자', now() - interval '19 days', now() - interval '2 days'),
-(3, '상품명', 'product_name', 'VARCHAR', ARRAY['200'], false, false, false, false, false, NULL, '상품 이름', now() - interval '19 days', now() - interval '2 days'),
-(3, '판매가격', 'price', 'DECIMAL', ARRAY['12', '0'], false, false, false, false, false, '0', '판매 가격 (원)', now() - interval '19 days', now() - interval '2 days'),
-(3, '재고수량', 'stock', 'INTEGER', NULL, false, false, false, false, false, '0', '현재 재고 수량', now() - interval '19 days', now() - interval '2 days'),
-(3, '카테고리', 'category', 'VARCHAR', ARRAY['50'], true, false, false, false, false, NULL, '상품 카테고리', now() - interval '19 days', now() - interval '2 days'),
+(3, '상품ID', 'product_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '상품 고유 식별자', now() - interval '19 days', now() - interval '19 days'),
+(3, '상품명', 'product_name', 'VARCHAR', ARRAY['200'], false, false, false, false, false, NULL, '상품 이름', now() - interval '19 days', now() - interval '19 days'),
+(3, '판매가격', 'price', 'DECIMAL', ARRAY['12', '0'], false, false, false, false, false, '0', '판매 가격 (원)', now() - interval '19 days', now() - interval '19 days'),
+(3, '재고수량', 'stock', 'INTEGER', NULL, false, false, false, false, false, '0', '현재 재고 수량', now() - interval '19 days', now() - interval '19 days'),
+(3, '카테고리', 'category', 'VARCHAR', ARRAY['50'], true, false, false, false, false, NULL, '상품 카테고리', now() - interval '19 days', now() - interval '19 days'),
+(3, '할인율', 'discount_rate', 'INTEGER', NULL, true, false, false, false, false, '0', '할인율 (삭제된 컬럼)', now() - interval '19 days', now() - interval '19 days'),
 -- order_items 테이블 (table_key=4) 컬럼
-(4, '주문상세ID', 'order_item_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '주문 상세 고유 식별자', now() - interval '18 days', now() - interval '2 days'),
-(4, '주문ID', 'order_id', 'BIGINT', NULL, false, false, true, false, false, NULL, '주문 ID', now() - interval '18 days', now() - interval '2 days'),
-(4, '상품ID', 'product_id', 'BIGINT', NULL, false, false, true, false, false, NULL, '상품 ID', now() - interval '18 days', now() - interval '2 days'),
-(4, '수량', 'quantity', 'INTEGER', NULL, false, false, false, false, false, '1', '주문 수량', now() - interval '18 days', now() - interval '2 days'),
-(4, '단가', 'unit_price', 'DECIMAL', ARRAY['12', '0'], false, false, false, false, false, '0', '주문 당시 단가 (원)', now() - interval '18 days', now() - interval '2 days');
+(4, '주문상세ID', 'order_item_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '주문 상세 고유 식별자', now() - interval '18 days', now() - interval '18 days'),
+(4, '주문ID', 'order_id', 'BIGINT', NULL, false, false, true, false, false, NULL, '주문 ID', now() - interval '18 days', now() - interval '18 days'),
+(4, '상품ID', 'product_id', 'BIGINT', NULL, false, false, true, false, false, NULL, '상품 ID', now() - interval '18 days', now() - interval '18 days'),
+(4, '수량', 'quantity', 'INTEGER', NULL, false, false, false, false, false, '1', '주문 수량', now() - interval '18 days', now() - interval '18 days'),
+(4, '단가', 'unit_price', 'DECIMAL', ARRAY['12', '0'], false, false, false, false, false, '0', '주문 당시 단가 (원)', now() - interval '18 days', now() - interval '18 days');
 
 -- =====================================================
 -- 11. RELATIONS
@@ -294,31 +295,42 @@ INSERT INTO edit_history (user_key, version_key, target_key, target_type, action
 -- 17. DATA MODELS
 -- =====================================================
 
-INSERT INTO data_models (project_key, name, type, created_at, updated_at) VALUES
-(1, 'MemberEntity', 'ENTITY', now() - interval '18 days', now() - interval '18 days'),
-(1, 'OrderEntity', 'ENTITY', now() - interval '18 days', now() - interval '18 days'),
-(1, 'CreateOrderRequest', 'DTO_REQUEST', now() - interval '17 days', now() - interval '17 days'),
-(1, 'OrderResponse', 'DTO_RESPONSE', now() - interval '17 days', now() - interval '17 days'),
-(3, 'EventEntity', 'ENTITY', now() - interval '16 days', now() - interval '16 days'),
-(5, 'PostEntity', 'ENTITY', now() - interval '15 days', now() - interval '15 days'),
-(5, 'CreatePostRequest', 'DTO_REQUEST', now() - interval '14 days', now() - interval '14 days');
+INSERT INTO data_models (project_key, name, type, source_table_key, last_synced_at, created_at, updated_at) VALUES
+-- 프로젝트 1 (이커머스 플랫폼)
+(1, 'MemberEntity', 'ENTITY', 1, now() - interval '18 days', now() - interval '18 days', now() - interval '18 days'),
+(1, 'OrderEntity', 'ENTITY', 2, now() - interval '18 days', now() - interval '18 days', now() - interval '18 days'),
+(1, 'CreateOrderRequest', 'DTO_REQUEST', NULL, now() - interval '17 days', now() - interval '17 days', now() - interval '17 days'),
+(1, 'OrderResponse', 'DTO_RESPONSE', NULL, now() - interval '17 days', now() - interval '17 days', now() - interval '17 days'),
+(1, 'ProductDto', 'DTO_RESPONSE', 3, now() - interval '16 days', now() - interval '16 days', now() - interval '16 days'),
+-- 프로젝트 3 (실시간 분석 대시보드)
+(3, 'EventEntity', 'ENTITY', 6, now() - interval '16 days', now() - interval '16 days', now() - interval '16 days'),
+-- 프로젝트 5 (SNS 플랫폼)
+(5, 'PostEntity', 'ENTITY', 10, now() - interval '15 days', now() - interval '15 days', now() - interval '15 days'),
+(5, 'CreatePostRequest', 'DTO_REQUEST', NULL, now() - interval '14 days', now() - interval '14 days', now() - interval '14 days');
 
 -- =====================================================
 -- 18. MODEL COLUMN RELATIONS
 -- =====================================================
 
-INSERT INTO data_model_erd_column_relations (column_key, model_key, created_at) VALUES
--- MemberEntity 관계
-(1, 1, now() - interval '18 days'),
-(2, 1, now() - interval '18 days'),
-(3, 1, now() - interval '18 days'),
-(5, 1, now() - interval '18 days'),
--- OrderEntity 관계
-(6, 2, now() - interval '18 days'),
-(7, 2, now() - interval '18 days'),
-(8, 2, now() - interval '18 days'),
-(9, 2, now() - interval '18 days'),
-(10, 2, now() - interval '18 days');
+INSERT INTO data_model_erd_column_relations (column_key, model_key, created_at, updated_at) VALUES
+-- MemberEntity 관계 (model_key=1)
+(1, 1, now() - interval '18 days', now() - interval '18 days'),
+(2, 1, now() - interval '18 days', now() - interval '18 days'),
+(3, 1, now() - interval '18 days', now() - interval '18 days'),
+(5, 1, now() - interval '18 days', now() - interval '18 days'),
+-- OrderEntity 관계 (model_key=2)
+(6, 2, now() - interval '18 days', now() - interval '18 days'),
+(7, 2, now() - interval '18 days', now() - interval '18 days'),
+(8, 2, now() - interval '18 days', now() - interval '18 days'),
+(9, 2, now() - interval '18 days', now() - interval '18 days'),
+(10, 2, now() - interval '18 days', now() - interval '18 days'),
+-- ProductDto 관계 (model_key=5) - 삭제된 컬럼 포함 (INVALID 테스트용)
+(11, 5, now() - interval '16 days', now() - interval '16 days'),
+(12, 5, now() - interval '16 days', now() - interval '16 days'),
+(16, 5, now() - interval '16 days', now() - interval '16 days');
+
+-- INVALID 테스트용: ProductDto의 discount_rate 컬럼을 삭제 처리
+UPDATE erd_columns SET deleted_at = now() - interval '15 days' WHERE column_key = 16;
 
 -- =====================================================
 -- 19. ASYNC JOBS (Kafka 비동기 작업)
@@ -337,28 +349,27 @@ INSERT INTO async_jobs (job_id, job_type, user_key, reference_key, status, error
 -- 20. MOCK DATA
 -- =====================================================
 
-INSERT INTO mock_data (job_id, version_key, file_name, file_path, row_counts, created_at) VALUES
-('01ARZ3NDEKTSV4RRFFQ69G5FAV', 1, 'mock_data_v1_0_0_1699012345678.sql', 'https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_0_0_1699012345678.sql', 100, now() - interval '17 days'),
-('01ARZ3NDEKTSV4RRFFQ69G5FAW', 1, 'mock_data_v1_0_0_1699012345679.sql', 'https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_0_0_1699012345679.sql', 250, now() - interval '17 days'),
-('01ARZ3NDEKTSV4RRFFQ69G5FAX', 1, 'mock_data_v1_0_0_1699012345680.sql', 'https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_0_0_1699012345680.sql', 50, now() - interval '17 days'),
-('01ARZ3NDEKTSV4RRFFQ69G5FAY', 2, 'mock_data_v1_1_0_1699012345681.sql', 'https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_1_0_1699012345681.sql', 200, now() - interval '16 days'),
-('01ARZ3NDEKTSV4RRFFQ69G5FAZ', 4, 'mock_data_v1_0_0_1699012345682.sql', 'https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_0_0_1699012345682.sql', 1000, now() - interval '15 days'),
-('01ARZ3NDEKTSV4RRFFQ69G5FB0', 6, 'mock_data_v1_0_0_1699012345683.sql', 'https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_0_0_1699012345683.sql', 500, now() - interval '14 days'),
-('01ARZ3NDEKTSV4RRFFQ69G5FB1', 6, 'mock_data_v1_1_0_1699012345684.sql', 'https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_1_0_1699012345684.sql', 300, now() - interval '13 days');
+INSERT INTO mock_data (job_id, version_key, file_name, file_path, row_counts, created_at, updated_at) VALUES
+('01ARZ3NDEKTSV4RRFFQ69G5FAV', 1, 'mock_data_v1_0_0_1699012345678.sql', 'https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_0_0_1699012345678.sql', 100, now() - interval '17 days', now() - interval '17 days'),
+('01ARZ3NDEKTSV4RRFFQ69G5FAW', 1, 'mock_data_v1_0_0_1699012345679.sql', 'https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_0_0_1699012345679.sql', 250, now() - interval '17 days', now() - interval '17 days'),
+('01ARZ3NDEKTSV4RRFFQ69G5FAX', 1, 'mock_data_v1_0_0_1699012345680.sql', 'https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_0_0_1699012345680.sql', 50, now() - interval '17 days', now() - interval '17 days'),
+('01ARZ3NDEKTSV4RRFFQ69G5FAY', 2, 'mock_data_v1_1_0_1699012345681.sql', 'https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_1_0_1699012345681.sql', 200, now() - interval '16 days', now() - interval '16 days'),
+('01ARZ3NDEKTSV4RRFFQ69G5FAZ', 4, 'mock_data_v1_0_0_1699012345682.sql', 'https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_0_0_1699012345682.sql', 1000, now() - interval '15 days', now() - interval '15 days'),
+('01ARZ3NDEKTSV4RRFFQ69G5FB0', 6, 'mock_data_v1_0_0_1699012345683.sql', 'https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_0_0_1699012345683.sql', 500, now() - interval '14 days', now() - interval '14 days'),
+('01ARZ3NDEKTSV4RRFFQ69G5FB1', 6, 'mock_data_v1_1_0_1699012345684.sql', 'https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_1_0_1699012345684.sql', 300, now() - interval '13 days', now() - interval '13 days');
 
 -- =====================================================
 -- 20. NOTIFICATIONS
 -- =====================================================
 
-INSERT INTO notifications (user_key, type, action, content, target_key, read_at, created_at) VALUES
-(1, 'COMMENT', 'NEW', '이서연님이 댓글을 작성했습니다', 1, now() - interval '10 days', now() - interval '10 days'),
-(1, 'REPLY', 'NEW', '이서연님이 답글을 달았습니다', 1, now() - interval '9 days', now() - interval '9 days'),
-(2, 'MENTION', 'NEW', '김지훈님이 당신을 멘션했습니다', 2, NULL, now() - interval '8 days'),
-(3, 'PROJECT', 'INVITED', '알파팀 프로젝트에 초대되었습니다', 1, now() - interval '19 days', now() - interval '19 days'),
-(4, 'TEAM', 'INVITED', '베타개발팀에 초대되었습니다', 2, now() - interval '22 days', now() - interval '22 days'),
-(5, 'COMMENT', 'NEW', '박민수님이 댓글을 작성했습니다', 5, NULL, now() - interval '6 days'),
-(6, 'REPLY', 'NEW', '새 답글이 있습니다', 3, NULL, now() - interval '7 days'),
-(7, 'PROJECT', 'ROLE_CHANGED', '프로젝트 역할이 변경되었습니다', 6, now() - interval '13 days', now() - interval '13 days');
+INSERT INTO notifications (user_key, type, content, read_at, created_at) VALUES
+(1, 'ADDED_TO_PROJECT', '이커머스 플랫폼 프로젝트에 추가되었습니다.', now() - interval '10 days', now() - interval '10 days'),
+(2, 'REMOVED_FROM_PROJECT', '이커머스 플랫폼 프로젝트에서 제거되었습니다.', NULL, now() - interval '9 days'),
+(3, 'ADDED_TO_TEAM', '베타개발팀 팀에 추가되었습니다.', now() - interval '8 days', now() - interval '8 days'),
+(4, 'REMOVED_FROM_TEAM', '알파팀 팀에서 제거되었습니다.', NULL, now() - interval '7 days'),
+(5, 'BE_PROJECT_OWNER', '당신이 배달앱 백엔드 프로젝트의 소유자가 되었습니다.', now() - interval '6 days', now() - interval '6 days'),
+(6, 'BE_TEAM_OWNER', '당신이 알파팀 팀의 소유자가 되었습니다.', NULL, now() - interval '5 days'),
+(7, 'NEW_VERSION', '실시간 분석 대시보드 프로젝트에 새로운 버전이 릴리즈되었습니다.', now() - interval '4 days', now() - interval '4 days');
 
 -- =====================================================
 -- 21. AGENT REQUESTS

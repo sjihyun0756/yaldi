@@ -2,7 +2,7 @@ package com.yaldi.domain.version.controller;
 
 import com.yaldi.domain.version.dto.request.MockDataCreateRequest;
 import com.yaldi.domain.version.dto.response.MockDataResponse;
-import com.yaldi.domain.version.service.MockDataAsyncService;
+import com.yaldi.domain.version.service.MockDataService;
 import com.yaldi.global.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,7 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MockDataController {
 
-    private final MockDataAsyncService mockDataAsyncService;
+    private final MockDataService mockDataService;
 
     @Operation( summary = "Mock 데이터 생성 요청", description = "버전의 스키마를 기반으로 Mock 데이터를 생성합니다")
     @PostMapping("/{projectKey}/versions/{versionKey}/mock-data")
@@ -34,7 +34,7 @@ public class MockDataController {
             @Valid @RequestBody MockDataCreateRequest request
     ) {
         Integer userKey = (Integer) authentication.getPrincipal();
-        MockDataResponse response = mockDataAsyncService.createMockData(userKey, projectKey, versionKey, request);
+        MockDataResponse response = mockDataService.createMockData(userKey, projectKey, versionKey, request);
 
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(ApiResponse.onSuccess(response));
     }
@@ -47,7 +47,7 @@ public class MockDataController {
             @PathVariable Long versionKey
     ) {
         Integer userKey = (Integer) authentication.getPrincipal();
-        List<MockDataResponse> response = mockDataAsyncService.getMockDataList(userKey, projectKey, versionKey);
+        List<MockDataResponse> response = mockDataService.getMockDataList(userKey, projectKey, versionKey);
 
         return ResponseEntity.ok(ApiResponse.onSuccess(response));
     }
@@ -61,7 +61,7 @@ public class MockDataController {
             @PathVariable Long mockDataKey
     ) {
         Integer userKey = (Integer) authentication.getPrincipal();
-        MockDataResponse response = mockDataAsyncService.getMockData(userKey, projectKey, versionKey, mockDataKey);
+        MockDataResponse response = mockDataService.getMockData(userKey, projectKey, versionKey, mockDataKey);
 
         return ResponseEntity.ok(ApiResponse.onSuccess(response));
     }

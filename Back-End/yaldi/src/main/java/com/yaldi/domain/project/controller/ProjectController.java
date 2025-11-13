@@ -54,7 +54,7 @@ public class ProjectController {
         return ApiResponse.onSuccess(response);
     }
 
-    @Operation(summary = "내 프로젝트 목록 조회", description = "현재 사용자가 속한 모든 프로젝트를 조회합니다 (페이징, 최근 활동순 → 이름순)")
+    @Operation(summary = "내 프로젝트 목록 조회", description = "현재 사용자가 속한 모든 프로젝트를 조회합니다")
     @GetMapping("/my")
     public ApiResponse<PageResponse<ProjectResponse>> getMyProjects(
             Pageable pageable
@@ -139,16 +139,15 @@ public class ProjectController {
 
     // ==================== 프로젝트 멤버 관리 API ====================
 
-    @Operation(summary = "프로젝트 멤버 목록 조회", description = "프로젝트의 모든 멤버를 조회합니다 (페이징)")
+    @Operation(summary = "프로젝트 멤버 목록 조회", description = "프로젝트의 모든 멤버를 조회합니다")
     @GetMapping("/{projectKey}/members")
-    public ApiResponse<PageResponse<ProjectMemberResponse>> getProjectMembers(
+    public ApiResponse<List<ProjectMemberResponse>> getProjectMembers(
             @Parameter(description = "프로젝트 ID", required = true)
-            @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey,
-            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+            @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey
     ) {
         Integer userKey = SecurityUtil.getCurrentUserKey();
-        Page<ProjectMemberResponse> page = projectMemberService.getProjectMembers(userKey, projectKey, pageable);
-        return ApiResponse.onSuccess(PageResponse.of(page));
+        List<ProjectMemberResponse> members = projectMemberService.getProjectMembers(userKey, projectKey);
+        return ApiResponse.onSuccess(members);
     }
 
     @Operation(
@@ -183,6 +182,17 @@ public class ProjectController {
         return ApiResponse.onSuccess(response);
     }
 
+    @Operation(summary = "프로젝트 오너 변경", description = "프로젝트 오너를 변경합니다 (OWNER만 가능)")
+    @PatchMapping("/{projectKey}/owner/{memberKey}")
+    public ApiResponse<?> changeOwner(
+            @Parameter(description = "프로젝트 ID", required = true)
+            @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey,
+            @Parameter(description = "멤버 ID", required = true)
+            @PathVariable @Min(value = 1, message = "멤버 ID는 1 이상이어야 합니다") Integer memberKey) {
+        Integer userKey = SecurityUtil.getCurrentUserKey();
+        return ApiResponse.onSuccess(projectMemberService.changeOwner(userKey,memberKey,projectKey));
+
+    }
     @Operation(summary = "프로젝트 나가기", description = "현재 사용자가 프로젝트에서 나갑니다")
     @PostMapping("/{projectKey}/leave")
     public ApiResponse<Void> leaveProject(
