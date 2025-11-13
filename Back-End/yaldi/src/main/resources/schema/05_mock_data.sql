@@ -208,6 +208,7 @@ INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, data
 (3, '판매가격', 'price', 'DECIMAL', ARRAY['12', '0'], false, false, false, false, false, '0', '판매 가격 (원)', now() - interval '19 days', now() - interval '19 days'),
 (3, '재고수량', 'stock', 'INTEGER', NULL, false, false, false, false, false, '0', '현재 재고 수량', now() - interval '19 days', now() - interval '19 days'),
 (3, '카테고리', 'category', 'VARCHAR', ARRAY['50'], true, false, false, false, false, NULL, '상품 카테고리', now() - interval '19 days', now() - interval '19 days'),
+(3, '할인율', 'discount_rate', 'INTEGER', NULL, true, false, false, false, false, '0', '할인율 (삭제된 컬럼)', now() - interval '19 days', now() - interval '19 days'),
 -- order_items 테이블 (table_key=4) 컬럼
 (4, '주문상세ID', 'order_item_id', 'BIGINT', NULL, false, true, false, true, true, NULL, '주문 상세 고유 식별자', now() - interval '18 days', now() - interval '18 days'),
 (4, '주문ID', 'order_id', 'BIGINT', NULL, false, false, true, false, false, NULL, '주문 ID', now() - interval '18 days', now() - interval '18 days'),
@@ -300,13 +301,12 @@ INSERT INTO data_models (project_key, name, type, source_table_key, last_synced_
 (1, 'OrderEntity', 'ENTITY', 2, now() - interval '18 days', now() - interval '18 days', now() - interval '18 days'),
 (1, 'CreateOrderRequest', 'DTO_REQUEST', NULL, now() - interval '17 days', now() - interval '17 days', now() - interval '17 days'),
 (1, 'OrderResponse', 'DTO_RESPONSE', NULL, now() - interval '17 days', now() - interval '17 days', now() - interval '17 days'),
+(1, 'ProductDto', 'DTO_RESPONSE', 3, now() - interval '16 days', now() - interval '16 days', now() - interval '16 days'),
 -- 프로젝트 3 (실시간 분석 대시보드)
 (3, 'EventEntity', 'ENTITY', 6, now() - interval '16 days', now() - interval '16 days', now() - interval '16 days'),
 -- 프로젝트 5 (SNS 플랫폼)
 (5, 'PostEntity', 'ENTITY', 10, now() - interval '15 days', now() - interval '15 days', now() - interval '15 days'),
-(5, 'CreatePostRequest', 'DTO_REQUEST', NULL, now() - interval '14 days', now() - interval '14 days', now() - interval '14 days'),
--- 프로젝트 1 (INVALID 상태 테스트용 - 컬럼이 삭제된 모델)
-(1, 'InvalidProductDto', 'DTO_RESPONSE', 3, now() - interval '16 days', now() - interval '16 days', now() - interval '16 days');
+(5, 'CreatePostRequest', 'DTO_REQUEST', NULL, now() - interval '14 days', now() - interval '14 days', now() - interval '14 days');
 
 -- =====================================================
 -- 18. MODEL COLUMN RELATIONS
@@ -324,10 +324,13 @@ INSERT INTO data_model_erd_column_relations (column_key, model_key, created_at, 
 (8, 2, now() - interval '18 days', now() - interval '18 days'),
 (9, 2, now() - interval '18 days', now() - interval '18 days'),
 (10, 2, now() - interval '18 days', now() - interval '18 days'),
--- InvalidProductDto 관계 (model_key=8) - 존재하지 않는 컬럼 참조 (INVALID 상태)
-(999, 8, now() - interval '16 days', now() - interval '16 days'),  -- 삭제된 컬럼 1
-(998, 8, now() - interval '16 days', now() - interval '16 days'),  -- 삭제된 컬럼 2
-(997, 8, now() - interval '16 days', now() - interval '16 days');  -- 삭제된 컬럼 3
+-- ProductDto 관계 (model_key=5) - 삭제된 컬럼 포함 (INVALID 테스트용)
+(11, 5, now() - interval '16 days', now() - interval '16 days'),
+(12, 5, now() - interval '16 days', now() - interval '16 days'),
+(16, 5, now() - interval '16 days', now() - interval '16 days');
+
+-- INVALID 테스트용: ProductDto의 discount_rate 컬럼을 삭제 처리
+UPDATE erd_columns SET deleted_at = now() - interval '15 days' WHERE column_key = 16;
 
 -- =====================================================
 -- 19. ASYNC JOBS (Kafka 비동기 작업)

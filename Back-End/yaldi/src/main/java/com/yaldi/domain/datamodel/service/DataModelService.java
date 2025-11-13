@@ -522,7 +522,7 @@ public class DataModelService {
      * 프로젝트 멤버 권한 검증
      */
     private void validateProjectMember(Integer userKey, Long projectKey) {
-        if (!projectMemberRelationRepository.existsByMemberKeyAndProjectKey(userKey, projectKey)) {
+        if (!projectMemberRelationRepository.existsByProjectKeyAndMemberKey(projectKey, userKey)) {
             throw new GeneralException(ErrorStatus.PROJECT_FORBIDDEN);
         }
     }

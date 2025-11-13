@@ -7,16 +7,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-import java.util.Optional;
-
 @Repository
 public interface DataModelRepository extends JpaRepository<DataModel, Long> {
-
-    /**
-     * 프로젝트의 데이터 모델 목록 조회
-     */
-    List<DataModel> findByProjectKey(Long projectKey);
 
     /**
      * 프로젝트의 데이터 모델 목록 조회 (페이지네이션)
@@ -24,32 +16,12 @@ public interface DataModelRepository extends JpaRepository<DataModel, Long> {
     Page<DataModel> findByProjectKey(Long projectKey, Pageable pageable);
 
     /**
-     * 프로젝트의 특정 타입 데이터 모델 목록 조회
-     */
-    List<DataModel> findByProjectKeyAndType(Long projectKey, DataModelType type);
-
-    /**
      * 프로젝트의 특정 타입 데이터 모델 목록 조회 (페이지네이션)
      */
     Page<DataModel> findByProjectKeyAndType(Long projectKey, DataModelType type, Pageable pageable);
 
     /**
-     * 프로젝트의 특정 이름 데이터 모델 조회
-     */
-    Optional<DataModel> findByProjectKeyAndName(Long projectKey, String name);
-
-    /**
      * 프로젝트의 특정 이름 데이터 모델 존재 여부
      */
     boolean existsByProjectKeyAndName(Long projectKey, String name);
-
-    /**
-     * 프로젝트의 데이터 모델 개수 조회
-     */
-    long countByProjectKey(Long projectKey);
-
-    /**
-     * 프로젝트의 특정 타입 데이터 모델 개수 조회
-     */
-    long countByProjectKeyAndType(Long projectKey, DataModelType type);
 }

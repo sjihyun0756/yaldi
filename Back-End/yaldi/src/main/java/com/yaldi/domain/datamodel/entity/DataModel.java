@@ -50,7 +50,7 @@ public class DataModel extends BaseSoftDeleteEntity {
     @Column(name = "source_table_key")
     private Long sourceTableKey;
 
-    @Column(name = "last_synced_at")
+    @Column(name = "last_synced_at", nullable = false)
     private OffsetDateTime lastSyncedAt;
 
     // 비즈니스 로직
