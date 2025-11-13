@@ -1,4 +1,4 @@
-package com.yaldi.domain.erd;
+package com.yaldi.domain.erd.entity;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;

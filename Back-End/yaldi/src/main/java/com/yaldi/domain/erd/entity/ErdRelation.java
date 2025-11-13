@@ -1,9 +1,5 @@
 package com.yaldi.domain.erd.entity;
 
-import com.yaldi.domain.erd.ReferentialActionType;
-import com.yaldi.domain.erd.ReferentialActionTypeConverter;
-import com.yaldi.domain.erd.RelationType;
-import com.yaldi.domain.erd.RelationTypeConverter;
 import com.yaldi.global.common.BaseSoftDeleteEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
