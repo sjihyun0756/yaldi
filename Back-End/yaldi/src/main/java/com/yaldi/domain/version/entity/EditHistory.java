@@ -1,9 +1,5 @@
 package com.yaldi.domain.version.entity;
 
-import com.yaldi.domain.version.EditHistoryActionType;
-import com.yaldi.domain.version.EditHistoryActionTypeConverter;
-import com.yaldi.domain.version.EditHistoryTargetType;
-import com.yaldi.domain.version.EditHistoryTargetTypeConverter;
 import com.yaldi.global.common.BaseAuditEntity;
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.*;

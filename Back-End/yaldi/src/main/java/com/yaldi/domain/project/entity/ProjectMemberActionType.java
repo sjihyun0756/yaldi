@@ -6,9 +6,10 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum ProjectMemberActionType {
-    ADD("ADD"),
+    ADDED_TO_PROJECT("ADDED_TO_PROJECT"),
     EXPULSION("EXPULSION"),
-    EXIT("EXIT"),
+    REMOVED_FROM_PROJECT("REMOVED_FROM_PROJECT"),
+    BE_PROJECT_OWNER("BE_PROJECT_OWNER"),
     WITHDRAWAL("WITHDRAWAL"),
     REJOIN("REJOIN"),
     ROLE_CHANGED("ROLE_CHANGED");

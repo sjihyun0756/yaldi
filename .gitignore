@@ -8,4 +8,14 @@ dist/
 .claude/
 .docs/
 
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+.venv
+
 .DS_Store

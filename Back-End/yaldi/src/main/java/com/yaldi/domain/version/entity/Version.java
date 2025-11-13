@@ -1,22 +1,20 @@
 package com.yaldi.domain.version.entity;
 
-import com.yaldi.domain.version.DesignVerificationStatus;
-import com.yaldi.domain.version.DesignVerificationStatusConverter;
 import com.yaldi.global.common.BaseSoftDeleteEntity;
+import com.yaldi.global.entity.AsyncJob;
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.Type;
+import org.hibernate.type.SqlTypes;
 
 import java.util.Map;
 
-/**
- * Version 엔티티
- */
 @Entity
 @Table(name = "versions")
 @SQLRestriction("deleted_at IS NULL")
@@ -30,6 +28,10 @@ public class Version extends BaseSoftDeleteEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "version_key")
     private Long versionKey;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "job_id")
+    private AsyncJob asyncJob;
 
     @Column(name = "project_key", nullable = false)
     private Long projectKey;
@@ -47,7 +49,8 @@ public class Version extends BaseSoftDeleteEntity {
     private String description = "";
 
     @Convert(converter = DesignVerificationStatusConverter.class)
-    @Column(name = "design_verification_status", nullable = false, columnDefinition = "design_verification_status_type")
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "design_verification_status", nullable = false)
     @Builder.Default
     private DesignVerificationStatus designVerificationStatus = DesignVerificationStatus.QUEUED;
 
@@ -55,7 +58,11 @@ public class Version extends BaseSoftDeleteEntity {
     @Builder.Default
     private Boolean isPublic = false;
 
-    @Column(name = "vector", columnDefinition = "vector(1536)")
+    @Type(JsonBinaryType.class)
+    @Column(name = "verification_result", columnDefinition = "jsonb")
+    private Map<String, Object> verificationResult;
+
+    @Column(name = "vector", columnDefinition = "vector(1536)", insertable = false, updatable = false)
     private String vector;
 
     // 비즈니스 로직
@@ -73,6 +80,18 @@ public class Version extends BaseSoftDeleteEntity {
 
     public void updateVerificationStatus(DesignVerificationStatus status) {
         this.designVerificationStatus = status;
+    }
+
+    public void updateVerificationResult(Map<String, Object> verificationResult) {
+        this.verificationResult = verificationResult;
+    }
+
+    public void updateAsyncJob(AsyncJob asyncJob) {
+        this.asyncJob = asyncJob;
+    }
+
+    public void updateVector(String vector) {
+        this.vector = vector;
     }
 
     public void makePublic() {

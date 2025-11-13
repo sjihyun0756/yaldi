@@ -77,6 +77,8 @@ public enum ErrorStatus {
     PROJECT_DUPLICATE_MEMBER(HttpStatus.BAD_REQUEST, "PROJECT4204", "이미 프로젝트에 속한 멤버입니다."),
     PROJECT_INVALID_ROLE(HttpStatus.BAD_REQUEST, "PROJECT4205", "유효하지 않은 역할입니다."),
     PROJECT_PERMISSION_DENIED(HttpStatus.FORBIDDEN, "PROJECT4206", "이 작업을 수행할 권한이 없습니다."),
+    CHANGE_PROJECT_OWNER_FIRST(HttpStatus.BAD_REQUEST,"PROJECT4207","프로젝트 오너를 먼저 위임하세요."),
+    PROJECT_OWNER_DUPLICATE(HttpStatus.BAD_REQUEST,"PROJECT4207","프로젝트 오너는 한 명만 존재할 수 있습니다."),
     /*
     =========================================================================
     Table (4300번대)
@@ -127,6 +129,8 @@ public enum ErrorStatus {
     VERSION_FORBIDDEN(HttpStatus.FORBIDDEN, "VERSION4701", "이 버전에 대한 권한이 없습니다."),
     SNAPSHOT_NOT_FOUND(HttpStatus.NOT_FOUND, "VERSION4702", "스냅샷을 찾을 수 없습니다."),
     SNAPSHOT_DUPLICATE_NAME(HttpStatus.BAD_REQUEST, "VERSION4703", "중복된 스냅샷 이름입니다."),
+    VERSION_PROJECT_MISMATCH(HttpStatus.BAD_REQUEST, "VERSION4704", "버전이 해당 프로젝트에 속하지 않습니다."),
+    VERSION_NOT_VERIFIED(HttpStatus.BAD_REQUEST, "VERSION4705", "디자인 검증이 성공한 버전만 Mock 데이터를 생성할 수 있습니다."),
 
     /*
     =========================================================================
@@ -179,6 +183,8 @@ public enum ErrorStatus {
     MOCK_DATA_NOT_FOUND(HttpStatus.NOT_FOUND, "MOCK5100", "Mock 데이터를 찾을 수 없습니다."),
     MOCK_DATA_GENERATION_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "MOCK5101", "Mock 데이터 생성에 실패했습니다."),
     MOCK_DATA_INVALID_ROW_COUNT(HttpStatus.BAD_REQUEST, "MOCK5102", "rowCount는 1-10000 사이여야 합니다."),
+    MOCK_DATA_EMPTY_SCHEMA(HttpStatus.BAD_REQUEST, "MOCK5103", "스키마에 테이블이 없습니다."),
+    VERSION_MOCK_DATA_MISMATCH(HttpStatus.BAD_REQUEST, "MOCK5104", "Mock 데이터가 해당 버전에 속하지 않습니다."),
 
     /*
     =========================================================================
@@ -209,7 +215,30 @@ public enum ErrorStatus {
     LOCK_ABSENT(HttpStatus.BAD_REQUEST ,"LOCK5400", "해당 테이블에 대한 락이 없습니다."),
     LOCK_ALREADY_EXIST(HttpStatus.BAD_REQUEST ,"LOCK5401", "이미 테이블에 대한 락이 존재합니다."),
     UNMATCH_WITH_LOCK_OWNER(HttpStatus.UNAUTHORIZED ,"LOCK5402", "락 소유주가 아닙니다."),
-    FAIL_TO_UNLOCK(HttpStatus.BAD_REQUEST,"LOCK5403", "락 해제에 실패했습니다.");
+    FAIL_TO_UNLOCK(HttpStatus.BAD_REQUEST,"LOCK5403", "락 해제에 실패했습니다."),
+
+    /*
+    =========================================================================
+    Async Job (5450번대)
+    =========================================================================
+    */
+    JOB_NOT_FOUND(HttpStatus.NOT_FOUND, "JOB5450", "작업을 찾을 수 없습니다."),
+
+    /*
+    =========================================================================
+    S3 (5500번대)
+    =========================================================================
+    */
+    S3_UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "S3_5500", "파일 업로드에 실패했습니다."),
+    S3_PRESIGNED_URL_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "S3_5501", "다운로드 URL 생성에 실패했습니다."),
+    S3_INVALID_URL(HttpStatus.BAD_REQUEST, "S3_5502", "잘못된 S3 URL 형식입니다."),
+
+    /*
+    =========================================================================
+    SSE (5600번대)
+    =========================================================================
+    */
+    SSEEMITTER_NOT_FOUND(HttpStatus.BAD_REQUEST,"SSE_5600","해당 사용자는 현재 접속중이지 않습니다.");
 
     private final HttpStatus httpStatus;
     private final String code;
