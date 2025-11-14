@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yaldi.domain.version.dto.kafka.MockDataCreateMessage;
 import com.yaldi.domain.version.dto.kafka.VersionProcessingMessage;
 import com.yaldi.infra.kafka.dto.ExampleEvent;
-import com.yaldi.infra.websocket.dto.CollaborationEvent;
+import com.yaldi.infra.websocket.dto.ErdBroadcastEvent;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
@@ -58,14 +58,14 @@ public class KafkaConsumerConfig {
     }
 
     @Bean
-    public ConsumerFactory<String, CollaborationEvent> collaborationConsumerFactory() {
+    public ConsumerFactory<String, ErdBroadcastEvent> erdBroadcastConsumerFactory() {
         Map<String, Object> props = new HashMap<>();
         props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         props.put(ConsumerConfig.GROUP_ID_CONFIG, "yaldi-collaboration-group");
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
         props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
 
-        JsonDeserializer<CollaborationEvent> deserializer = new JsonDeserializer<>(CollaborationEvent.class, objectMapper);
+        JsonDeserializer<ErdBroadcastEvent> deserializer = new JsonDeserializer<>(ErdBroadcastEvent.class, objectMapper);
         deserializer.addTrustedPackages("*");
 
         return new DefaultKafkaConsumerFactory<>(
@@ -76,10 +76,10 @@ public class KafkaConsumerConfig {
     }
 
     @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, CollaborationEvent> collaborationKafkaListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, CollaborationEvent> factory =
+    public ConcurrentKafkaListenerContainerFactory<String, ErdBroadcastEvent> erdBroadcastKafkaListenerContainerFactory() {
+        ConcurrentKafkaListenerContainerFactory<String, ErdBroadcastEvent> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(collaborationConsumerFactory());
+        factory.setConsumerFactory(erdBroadcastConsumerFactory());
         factory.getContainerProperties().setAckMode(
                 org.springframework.kafka.listener.ContainerProperties.AckMode.MANUAL
         );
