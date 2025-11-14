@@ -1,5 +1,6 @@
 package com.yaldi.domain.erd.dto.websocket.event;
 
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.yaldi.domain.erd.dto.response.ErdRelationResponse;
 import com.yaldi.infra.websocket.dto.WebSocketEvent;
 import com.yaldi.domain.erd.entity.ReferentialActionType;
@@ -16,6 +17,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonTypeName("RELATION_CREATED")
 public class RelationNewEvent implements WebSocketEvent {
     private final String type = "RELATION_NEW";
 
