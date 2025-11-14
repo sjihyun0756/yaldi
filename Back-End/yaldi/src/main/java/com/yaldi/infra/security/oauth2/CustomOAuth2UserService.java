@@ -13,15 +13,22 @@ import com.yaldi.global.response.status.ErrorStatus;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -39,6 +46,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     private final UserRegistrationService userRegistrationService;
     private final UserRepository userRepository;
     private final UserSocialAccountRepository socialAccountRepository;
+    private final RestTemplate restTemplate = new RestTemplate();
 
     @Override
     @Transactional
@@ -55,7 +63,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
         // Provider별 사용자 정보 추출
         String providerId = extractProviderId(provider, attributes);
-        String email = extractEmail(attributes);
+        String email = extractEmail(provider, attributes, userRequest);
         String name = extractName(provider, attributes);
 
         log.debug("Processing OAuth2 user - Provider: {}, ProviderId: {}, Email: {}",
@@ -91,9 +99,10 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             log.info("New user registered: {}, authType: {}", user.getEmail(), authType);
         }
 
-        // AuthType을 Request Attribute에 저장하여 SuccessHandler에서 사용
+        // AuthType과 email을 Request Attribute에 저장하여 SuccessHandler에서 사용
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
         request.setAttribute("authType", authType);
+        request.setAttribute("userEmail", user.getEmail());
     }
 
     /**
@@ -116,10 +125,86 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     }
 
     /**
-     * 이메일 추출
+     * 이메일 추출 (GitHub의 경우 이메일이 없을 때 재요청 및 fallback 처리)
      */
-    private String extractEmail(Map<String, Object> attributes) {
-        return (String) attributes.get("email");
+    private String extractEmail(Provider provider, Map<String, Object> attributes, OAuth2UserRequest userRequest) {
+        String email = (String) attributes.get("email");
+
+        // GitHub 전용 이메일 처리 로직
+        if (provider == Provider.GITHUB && (email == null || email.trim().isEmpty())) {
+            log.warn("GitHub email is null or empty, attempting to fetch from GitHub API");
+
+            // GitHub API를 통해 이메일 재요청
+            email = fetchGitHubEmail(userRequest);
+
+            // 그래도 이메일이 없으면 fallback 이메일 생성
+            if (email == null || email.trim().isEmpty()) {
+                String providerId = extractProviderId(provider, attributes);
+                email = providerId + "@github.oauth.yaldi.com";
+                log.warn("GitHub email not available, using fallback email: {}", email);
+            } else {
+                log.info("Successfully fetched GitHub email from API: {}", email);
+            }
+        }
+
+        return email;
+    }
+
+    /**
+     * GitHub API를 통해 사용자 이메일 목록 조회
+     * primary이면서 verified된 이메일을 우선 반환
+     */
+    private String fetchGitHubEmail(OAuth2UserRequest userRequest) {
+        try {
+            String accessToken = userRequest.getAccessToken().getTokenValue();
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setBearerAuth(accessToken);
+            HttpEntity<?> entity = new HttpEntity<>(headers);
+
+            ResponseEntity<List<Map<String, Object>>> response = restTemplate.exchange(
+                    "https://api.github.com/user/emails",
+                    HttpMethod.GET,
+                    entity,
+                    new ParameterizedTypeReference<List<Map<String, Object>>>() {}
+            );
+
+            if (response.getBody() != null) {
+                // primary이면서 verified된 이메일 찾기
+                for (Map<String, Object> emailData : response.getBody()) {
+                    Boolean primary = (Boolean) emailData.get("primary");
+                    Boolean verified = (Boolean) emailData.get("verified");
+                    if (Boolean.TRUE.equals(primary) && Boolean.TRUE.equals(verified)) {
+                        return (String) emailData.get("email");
+                    }
+                }
+
+                // primary만 있는 경우
+                for (Map<String, Object> emailData : response.getBody()) {
+                    Boolean primary = (Boolean) emailData.get("primary");
+                    if (Boolean.TRUE.equals(primary)) {
+                        return (String) emailData.get("email");
+                    }
+                }
+
+                // verified만 있는 경우
+                for (Map<String, Object> emailData : response.getBody()) {
+                    Boolean verified = (Boolean) emailData.get("verified");
+                    if (Boolean.TRUE.equals(verified)) {
+                        return (String) emailData.get("email");
+                    }
+                }
+
+                // 아무거나 첫 번째 이메일
+                if (!response.getBody().isEmpty()) {
+                    return (String) response.getBody().get(0).get("email");
+                }
+            }
+        } catch (Exception e) {
+            log.error("Failed to fetch GitHub email from API", e);
+        }
+
+        return null;
     }
 
     /**

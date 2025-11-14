@@ -70,15 +70,17 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         org.springframework.security.oauth2.core.user.OAuth2User oAuth2User =
                 (org.springframework.security.oauth2.core.user.OAuth2User) authentication.getPrincipal();
 
-        // 3. Attributes에서 사용자 정보 추출 및 검증
-        String email = oAuth2User.getAttribute("email");
-        String providerId = oAuth2User.getAttribute("sub");
+        // 3. Request Attribute에서 이메일 가져오기 (CustomOAuth2UserService에서 저장한 값)
+        // GitHub 등 일부 provider는 attributes에 email이 없을 수 있으므로 Request Attribute 우선 사용
+        String email = (String) request.getAttribute("userEmail");
+
+        // Request Attribute에 없으면 OAuth2User attributes에서 가져오기 (Google 등)
+        if (email == null || email.trim().isEmpty()) {
+            email = oAuth2User.getAttribute("email");
+        }
 
         if (email == null || email.trim().isEmpty()) {
             throw new IllegalStateException("Email not provided by OAuth2 provider");
-        }
-        if (providerId == null || providerId.trim().isEmpty()) {
-            throw new IllegalStateException("Provider ID not provided by OAuth2 provider");
         }
 
         // 4. DB에서 사용자 조회 (CustomOAuth2UserService에서 이미 저장됨)

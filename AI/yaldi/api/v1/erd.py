@@ -21,7 +21,7 @@ async def validate_import(request: ImportValidationRequest) -> ImportValidationR
     """
     try:
         logger.info(f"SQL Import 검증 API 시작: {request.request_id}")
-        logger.info(f"DB 타입: {request.db_type}, User: {request.user_id}, Project: {request.project_id}")
+        logger.info(f" User: {request.user_id}, Project: {request.project_id}")
 
         response = await erd_service.process_import_validation(request)
 
