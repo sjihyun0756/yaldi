@@ -21,6 +21,9 @@ public record VersionProcessingMessage(
         @Schema(description = "프로젝트 설명")
         String projectDescription,
 
+        @Schema(description = "프로젝트 이미지 URL")
+        String projectImageUrl,
+
         @Schema(description = "버전 이름", example = "v1.0.0")
         String versionName,
 

@@ -1,12 +1,16 @@
 package com.yaldi.domain.version.listener;
 
+import com.yaldi.domain.search.service.VersionSearchSyncService;
 import com.yaldi.domain.version.client.VersionAiClient;
 import com.yaldi.domain.version.dto.kafka.VersionProcessingMessage;
 import com.yaldi.domain.version.dto.response.VersionVerificationResult;
 import com.yaldi.domain.version.entity.Version;
 import com.yaldi.domain.version.repository.VersionRepository;
-import com.yaldi.global.asyncjob.enums.AsyncJobStatus;
-import com.yaldi.global.asyncjob.service.AsyncJobService;
+import com.yaldi.global.entity.AsyncJob;
+import com.yaldi.global.enums.AsyncJobStatus;
+import com.yaldi.global.exception.GeneralException;
+import com.yaldi.global.response.status.ErrorStatus;
+import com.yaldi.global.service.AsyncJobService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -25,6 +29,7 @@ public class VersionProcessingConsumerListener {
     private final VersionAiClient aiClient;
     private final VersionRepository versionRepository;
     private final AsyncJobService asyncJobService;
+    private final VersionSearchSyncService versionSearchSyncService;
 
     @KafkaListener(
             topics = "yaldi.version.verification",
@@ -43,7 +48,7 @@ public class VersionProcessingConsumerListener {
             asyncJobService.updateStatus(message.jobId(), AsyncJobStatus.PROCESSING);
 
             version = versionRepository.findById(message.versionKey())
-                    .orElseThrow(() -> new RuntimeException("Version not found: " + message.versionKey()));
+                    .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
 
             version.updateVerificationStatus(com.yaldi.domain.version.entity.DesignVerificationStatus.RUNNING);
             versionRepository.save(version);
@@ -104,9 +109,27 @@ public class VersionProcessingConsumerListener {
                 log.info("임베딩 생성 완료 - VersionKey: {}, Vector dimension: {}",
                         message.versionKey(), embeddingVector.size());
 
-            } catch (Exception e) {
+                // Elasticsearch 동기화 (복구 가능한 외부 의존성)
+                try {
+                    versionRepository.findById(message.versionKey())
+                            .ifPresentOrElse(
+                                    updatedVersion -> {
+                                        versionSearchSyncService.syncToElasticsearch(
+                                                updatedVersion,
+                                                message.projectName(),
+                                                message.projectDescription(),
+                                                message.projectImageUrl()
+                                        );
+                                        log.info("Elasticsearch 동기화 완료 - VersionKey: {}", message.versionKey());
+                                    },
+                                    () -> log.warn("Elasticsearch 동기화 실패: Version 조회 불가 - VersionKey: {}", message.versionKey())
+                            );
+                } catch (Exception esException) {
+                    log.error("Elasticsearch 동기화 실패 - VersionKey: {}, 원본 데이터는 정상 처리됨", message.versionKey(), esException);
+                }
+
+            } catch (Exception e) { // vector는 null로 유지
                 log.error("임베딩 생성 실패 - VersionKey: {}, 계속 진행합니다.", message.versionKey(), e);
-                // vector는 null로 유지
             }
             asyncJobService.updateStatus(message.jobId(), AsyncJobStatus.COMPLETED);
 
@@ -115,11 +138,9 @@ public class VersionProcessingConsumerListener {
                     verificationSuccess ? "SUCCESS" : "FAILED",
                     embeddingSuccess ? "SUCCESS" : "FAILED");
 
-        } catch (Exception e) {
-            // Version 조회 등 기본 작업 실패 시에만 전체 실패
-            log.error("버전 처리 중 치명적 오류 - JobId: {}, VersionKey: {}",
+        } catch (Exception e) { // Version 조회 등 기본 작업 실패 시에만 전체 실패
+            log.error("버전 처리 중 오류 발생 - JobId: {}, VersionKey: {}",
                     message.jobId(), message.versionKey(), e);
-
             try {
                 asyncJobService.updateStatus(message.jobId(), AsyncJobStatus.FAILED);
 
@@ -130,8 +151,7 @@ public class VersionProcessingConsumerListener {
             } catch (Exception updateException) {
                 log.error("실패 상태 업데이트 중 오류 발생", updateException);
             }
-
-            throw new RuntimeException("버전 처리 중 치명적 오류: " + e.getMessage(), e);
+            throw e instanceof RuntimeException ? (RuntimeException) e : new RuntimeException(e);
         }
     }
 }

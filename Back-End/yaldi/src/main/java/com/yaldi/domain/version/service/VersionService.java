@@ -70,6 +70,7 @@ public class VersionService {
                 projectKey,
                 project.getName(),
                 project.getDescription() != null ? project.getDescription() : "",
+                project.getImageUrl(),
                 version.getName(),
                 version.getDescription() != null ? version.getDescription() : "",
                 version.getSchemaData()
@@ -105,6 +106,44 @@ public class VersionService {
                 .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
 
         if (!version.getProjectKey().equals(projectKey)) throw new GeneralException(ErrorStatus.VERSION_NOT_FOUND);
+
+        return VersionResponse.from(version);
+    }
+
+    //프로젝트의 Public 버전 리스트 조회 (권한 확인 없음)
+    @Transactional(readOnly = true)
+    public List<VersionListResponse> getPublicVersions(Long projectKey) {
+
+        projectRepository.findById(projectKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
+
+        List<Version> versions = versionRepository.findByProjectKeyAndIsPublicTrueOrderByCreatedAtDesc(projectKey);
+
+        return versions.stream()
+                .map(VersionListResponse::from)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Public 버전 상세 조회 (권한 확인 없음)
+     * 검색 결과에서 버전 선택 시 해당 버전의 ERD 정보(version의 jsonb)를 조회
+     */
+    @Transactional(readOnly = true)
+    public VersionResponse getPublicVersion(Long projectKey, Long versionKey) {
+
+        projectRepository.findById(projectKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
+
+        Version version = versionRepository.findById(versionKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
+
+        if (!version.getProjectKey().equals(projectKey)) {
+            throw new GeneralException(ErrorStatus.VERSION_NOT_FOUND);
+        }
+
+        if (!version.getIsPublic()) {
+            throw new GeneralException(ErrorStatus.VERSION_FORBIDDEN);
+        }
 
         return VersionResponse.from(version);
     }

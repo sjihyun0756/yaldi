@@ -19,6 +19,11 @@ public interface VersionRepository extends JpaRepository<Version, Long> {
      */
     List<Version> findByProjectKeyOrderByCreatedAtDesc(Long projectKey);
 
+    /**
+     * 프로젝트의 Public 버전 목록 조회 (최신순)
+     */
+    List<Version> findByProjectKeyAndIsPublicTrueOrderByCreatedAtDesc(Long projectKey);
+
     //Vector 업데이트 (pgvector 타입 캐스팅)
     @Transactional
     @Modifying

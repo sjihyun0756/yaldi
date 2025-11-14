@@ -49,9 +49,9 @@ public class ErdColumnService {
      * ERD 컬럼 생성
      */
     @Transactional
-    public ErdColumnResponse createColumn(ErdColumnCreateRequest request) {
+    public ErdColumnResponse createColumn(Long tableKey, ErdColumnCreateRequest request) {
         ErdColumn column = ErdColumn.builder()
-                .tableKey(request.getTableKey())
+                .tableKey(tableKey)
                 .logicalName(request.getLogicalName())
                 .physicalName(request.getPhysicalName())
                 .dataType(request.getDataType())

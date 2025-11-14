@@ -50,9 +50,9 @@ public class ErdTableService {
      * ERD 테이블 생성
      */
     @Transactional
-    public ErdTableResponse createTable(ErdTableCreateRequest request) {
+    public ErdTableResponse createTable(Long projectKey, ErdTableCreateRequest request) {
         ErdTable table = ErdTable.builder()
-                .projectKey(request.getProjectKey())
+                .projectKey(projectKey)
                 .logicalName(request.getLogicalName())
                 .physicalName(request.getPhysicalName())
                 .xPosition(request.getXPosition())

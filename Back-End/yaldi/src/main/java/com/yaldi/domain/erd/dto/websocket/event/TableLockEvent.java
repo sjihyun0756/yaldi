@@ -1,18 +1,21 @@
-package com.yaldi.domain.erd.dto.websocket;
+package com.yaldi.domain.erd.dto.websocket.event;
 
+import com.yaldi.infra.websocket.dto.WebSocketEvent;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * 테이블 편집 시작 (잠금) 이벤트
+ * Table lock event (WebSocket + Redis)
  */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ErdTableLockEvent {
+public class TableLockEvent implements WebSocketEvent {
+    private final String type = "TABLE_LOCK";
+
     private Long tableKey;
     private String userEmail;
     private String userName;

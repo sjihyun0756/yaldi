@@ -48,9 +48,9 @@ public class ErdRelationService {
      * ERD 관계 생성
      */
     @Transactional
-    public ErdRelationResponse createRelation(ErdRelationCreateRequest request) {
+    public ErdRelationResponse createRelation(Long projectKey, ErdRelationCreateRequest request) {
         ErdRelation relation = ErdRelation.builder()
-                .projectKey(request.getProjectKey())
+                .projectKey(projectKey)
                 .fromTableKey(request.getFromTableKey())
                 .fromColumnKey(request.getFromColumnKey())
                 .toTableKey(request.getToTableKey())
