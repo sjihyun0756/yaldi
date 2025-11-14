@@ -1,4 +1,4 @@
-package com.yaldi.global.enums;
+package com.yaldi.global.asyncjob.enums;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

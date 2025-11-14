@@ -1,7 +1,7 @@
 package com.yaldi.domain.version.entity;
 
 import com.yaldi.global.common.BaseSoftDeleteEntity;
-import com.yaldi.global.entity.AsyncJob;
+import com.yaldi.global.asyncjob.entity.AsyncJob;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
