@@ -70,6 +70,7 @@ public class VersionService {
                 projectKey,
                 project.getName(),
                 project.getDescription() != null ? project.getDescription() : "",
+                project.getImageUrl(),
                 version.getName(),
                 version.getDescription() != null ? version.getDescription() : "",
                 version.getSchemaData()

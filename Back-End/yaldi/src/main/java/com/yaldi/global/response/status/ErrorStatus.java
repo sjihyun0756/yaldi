@@ -81,31 +81,50 @@ public enum ErrorStatus {
     PROJECT_OWNER_DUPLICATE(HttpStatus.BAD_REQUEST,"PROJECT4207","프로젝트 오너는 한 명만 존재할 수 있습니다."),
     /*
     =========================================================================
-    Table (4300번대)
+    ERD Table (4300번대)
     =========================================================================
     */
+
+    // TODO 아래 error status 리팩토링 필요
+    
+    ERD_TABLE_NOT_FOUND(HttpStatus.NOT_FOUND, "ERD_TABLE4300", "ERD 테이블을 찾을 수 없습니다."),
+    ERD_TABLE_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "ERD_TABLE4301", "중복된 물리명입니다."),
+    ERD_TABLE_INVALID_POSITION(HttpStatus.BAD_REQUEST, "ERD_TABLE4302", "유효하지 않은 위치입니다."),
+
     TABLE_NOT_FOUND(HttpStatus.NOT_FOUND, "TABLE4300", "테이블을 찾을 수 없습니다."),
     TABLE_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "TABLE4301", "중복된 물리명입니다."),
     TABLE_INVALID_POSITION(HttpStatus.BAD_REQUEST, "TABLE4302", "유효하지 않은 위치입니다."),
+    TABLE_HAS_NO_COLUMNS(HttpStatus.BAD_REQUEST, "TABLE4303", "테이블에 컬럼이 없습니다."),
+    TABLE_PROJECT_MISMATCH(HttpStatus.BAD_REQUEST, "TABLE4304", "해당 프로젝트에 속하지 않은 테이블입니다."),
+
 
     /*
     =========================================================================
-    Column (4400번대)
+    ERD Column (4400번대)
     =========================================================================
     */
+
+    // TODO 아래 error status 리팩토링 필요
+    
+    ERD_COLUMN_NOT_FOUND(HttpStatus.NOT_FOUND, "ERD_COLUMN4400", "ERD 컬럼을 찾을 수 없습니다."),
+    ERD_COLUMN_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "ERD_COLUMN4401", "중복된 컬럼 물리명입니다."),
+    ERD_COLUMN_INVALID_DATA_TYPE(HttpStatus.BAD_REQUEST, "ERD_COLUMN4402", "유효하지 않은 데이터 타입입니다."),
+    ERD_COLUMN_PRIMARY_KEY_CONSTRAINT(HttpStatus.BAD_REQUEST, "ERD_COLUMN4403", "Primary Key 수정 시 제약사항 검증 필요합니다."),
+
     COLUMN_NOT_FOUND(HttpStatus.NOT_FOUND, "COLUMN4400", "컬럼을 찾을 수 없습니다."),
     COLUMN_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "COLUMN4401", "중복된 컬럼 물리명입니다."),
     COLUMN_INVALID_DATA_TYPE(HttpStatus.BAD_REQUEST, "COLUMN4402", "유효하지 않은 데이터 타입입니다."),
     COLUMN_PRIMARY_KEY_CONSTRAINT(HttpStatus.BAD_REQUEST, "COLUMN4403", "Primary Key 수정 시 제약사항 검증 필요합니다."),
+    COLUMN_TABLE_MISMATCH(HttpStatus.BAD_REQUEST, "COLUMN4404", "컬럼이 지정된 테이블에 속하지 않습니다."),
 
     /*
     =========================================================================
-    Relation (4500번대)
+    ERD Relation (4500번대)
     =========================================================================
     */
-    RELATION_NOT_FOUND(HttpStatus.NOT_FOUND, "RELATION4500", "관계를 찾을 수 없습니다."),
-    RELATION_INVALID_TYPE(HttpStatus.BAD_REQUEST, "RELATION4501", "유효하지 않은 관계 타입입니다."),
-    RELATION_CIRCULAR_REFERENCE(HttpStatus.BAD_REQUEST, "RELATION4502", "순환 참조는 허용되지 않습니다."),
+    ERD_RELATION_NOT_FOUND(HttpStatus.NOT_FOUND, "ERD_RELATION4500", "ERD 관계를 찾을 수 없습니다."),
+    ERD_RELATION_INVALID_TYPE(HttpStatus.BAD_REQUEST, "ERD_RELATION4501", "유효하지 않은 관계 타입입니다."),
+    ERD_RELATION_CIRCULAR_REFERENCE(HttpStatus.BAD_REQUEST, "ERD_RELATION4502", "순환 참조는 허용되지 않습니다."),
 
     /*
     =========================================================================
@@ -128,6 +147,17 @@ public enum ErrorStatus {
     SNAPSHOT_DUPLICATE_NAME(HttpStatus.BAD_REQUEST, "VERSION4703", "중복된 스냅샷 이름입니다."),
     VERSION_PROJECT_MISMATCH(HttpStatus.BAD_REQUEST, "VERSION4704", "버전이 해당 프로젝트에 속하지 않습니다."),
     VERSION_NOT_VERIFIED(HttpStatus.BAD_REQUEST, "VERSION4705", "디자인 검증이 성공한 버전만 Mock 데이터를 생성할 수 있습니다."),
+
+    /*
+    =========================================================================
+    DataModel (4750번대)
+    =========================================================================
+    */
+    DATA_MODEL_NOT_FOUND(HttpStatus.NOT_FOUND, "DATA_MODEL4750", "데이터 모델을 찾을 수 없습니다."),
+    DATA_MODEL_NAME_DUPLICATE(HttpStatus.BAD_REQUEST, "DATA_MODEL4751", "중복된 모델 이름입니다."),
+    DATA_MODEL_FORBIDDEN(HttpStatus.FORBIDDEN, "DATA_MODEL4752", "이 데이터 모델에 대한 권한이 없습니다."),
+    DATA_MODEL_INVALID_TYPE(HttpStatus.BAD_REQUEST, "DATA_MODEL4753", "유효하지 않은 데이터 모델 타입입니다. DTO_REQUEST 또는 DTO_RESPONSE만 가능합니다."),
+    DATA_MODEL_CANNOT_REFRESH(HttpStatus.BAD_REQUEST, "DATA_MODEL4754", "관련 컬럼이 삭제되어 Refresh할 수 없습니다. 재생성이 필요합니다."),
 
     /*
     =========================================================================
@@ -191,6 +221,7 @@ public enum ErrorStatus {
     WEBSOCKET_RATE_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "WS5302", "메시지 전송 속도 제한을 초과했습니다."),
     OPERATION_CONFLICT(HttpStatus.CONFLICT, "WS5303", "작업 충돌이 발생했습니다."),
     OPERATION_FAILED(HttpStatus.BAD_REQUEST, "WS5304", "작업 실행에 실패했습니다."),
+    WEBSOCKET_UNSUPPORTED_EVENT(HttpStatus.BAD_REQUEST, "WS5305", "지원하지 않는 WebSocket 이벤트 타입입니다."),
 
 
     /*

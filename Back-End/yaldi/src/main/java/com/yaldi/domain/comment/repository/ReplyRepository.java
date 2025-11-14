@@ -21,6 +21,7 @@ public interface ReplyRepository extends JpaRepository<Reply, Long> {
      */
     List<Reply> findByUserKey(Integer userKey);
 
+    List<Reply> findAllByCommentKeyAndDeletedAtIsNull(Long commentKey);
     /**
      * 삭제된 답글 포함 전체 조회
      */

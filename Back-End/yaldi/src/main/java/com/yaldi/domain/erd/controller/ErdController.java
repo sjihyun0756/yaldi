@@ -1,0 +1,323 @@
+package com.yaldi.domain.erd.controller;
+
+import com.yaldi.domain.erd.dto.request.*;
+import com.yaldi.domain.erd.dto.response.ErdColumnResponse;
+import com.yaldi.domain.erd.dto.response.ErdRelationResponse;
+import com.yaldi.domain.erd.dto.response.ErdResponse;
+import com.yaldi.domain.erd.dto.response.ErdTableResponse;
+import com.yaldi.infra.websocket.dto.WebSocketEvent;
+import com.yaldi.domain.erd.dto.websocket.event.*;
+import com.yaldi.domain.erd.service.ErdColumnService;
+import com.yaldi.domain.erd.service.ErdRelationService;
+import com.yaldi.domain.erd.service.ErdService;
+import com.yaldi.domain.erd.service.ErdTableService;
+import com.yaldi.domain.project.service.ProjectAccessValidator;
+import com.yaldi.global.exception.GeneralException;
+import com.yaldi.global.response.ApiResponse;
+import com.yaldi.global.response.status.ErrorStatus;
+import com.yaldi.infra.security.util.SecurityUtil;
+import com.yaldi.infra.websocket.dto.ErdBroadcastEvent;
+import com.yaldi.infra.websocket.service.ErdBroadcastBatchService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+/**
+ * ERD 관리 API
+ */
+@Tag(name = "ERD", description = "ERD 관리 API")
+@Slf4j
+@RestController
+@RequestMapping("/api/v1/erd")
+@RequiredArgsConstructor
+public class ErdController {
+
+    private final ErdService erdService;
+    private final ErdTableService erdTableService;
+    private final ErdColumnService erdColumnService;
+    private final ErdRelationService erdRelationService;
+    private final ErdBroadcastBatchService erdBroadcastBatchService;
+    private final ProjectAccessValidator projectAccessValidator;
+
+    /**
+     * 프로젝트의 전체 ERD 조회
+     */
+    @Operation(summary = "프로젝트 ERD 조회", description = "프로젝트의 전체 ERD 데이터를 조회합니다.")
+    @GetMapping("/projects/{projectKey}")
+    public ApiResponse<ErdResponse> getProjectErd(@PathVariable Long projectKey) {
+        // 프로젝트 접근 권한 검증
+        Integer userKey = SecurityUtil.getCurrentUserKey();
+        projectAccessValidator.validateProjectAccess(projectKey, userKey);
+
+        ErdResponse erd = erdService.getErdByProjectKey(projectKey);
+        return ApiResponse.onSuccess(erd);
+    }
+
+    // ========== ERD Table API ==========
+
+    /**
+     * ERD 테이블 생성
+     */
+    @Operation(summary = "ERD 테이블 생성", description = "새로운 ERD 테이블을 생성합니다.")
+    @PostMapping("/projects/{projectKey}/tables")
+    public ApiResponse<ErdTableResponse> createTable(
+            @PathVariable Long projectKey,
+            @Valid @RequestBody ErdTableCreateRequest request) {
+        // 프로젝트 접근 권한 검증
+        Integer userKey = SecurityUtil.getCurrentUserKey();
+        projectAccessValidator.validateProjectAccess(projectKey, userKey);
+
+        ErdTableResponse table = erdTableService.createTable(projectKey, request);
+
+        // Kafka 브로드캐스트 (전체 데이터)
+        broadcast(TableNewEvent.builder()
+                .tableKey(table.getTableKey())
+                .projectKey(table.getProjectKey())
+                .logicalName(table.getLogicalName())
+                .physicalName(table.getPhysicalName())
+                .xPosition(table.getXPosition())
+                .yPosition(table.getYPosition())
+                .colorHex(table.getColorHex())
+                .createdAt(table.getCreatedAt())
+                .updatedAt(table.getUpdatedAt())
+                .build());
+
+        return ApiResponse.onSuccess(table);
+    }
+
+    /**
+     * ERD 테이블 수정
+     */
+    @Operation(summary = "ERD 테이블 수정", description = "ERD 테이블을 수정합니다.")
+    @PatchMapping("/tables/{tableKey}")
+    public ApiResponse<ErdTableResponse> updateTable(
+            @PathVariable Long tableKey,
+            @Valid @RequestBody ErdTableUpdateRequest request) {
+        // 프로젝트 접근 권한 검증 (tableKey로부터 projectKey 조회)
+        Integer userKey = SecurityUtil.getCurrentUserKey();
+        Long projectKey = erdTableService.getProjectKeyByTableKey(tableKey);
+        projectAccessValidator.validateProjectAccess(projectKey, userKey);
+
+        ErdTableResponse table = erdTableService.updateTable(tableKey, request);
+
+        // Kafka 브로드캐스트 (변경된 필드만)
+        if (request.getLogicalName() != null) {
+            broadcast(TableLnameEvent.builder()
+                    .tableKey(tableKey)
+                    .logicalName(table.getLogicalName())
+                    .build());
+        }
+        if (request.getPhysicalName() != null) {
+            broadcast(TablePnameEvent.builder()
+                    .tableKey(tableKey)
+                    .physicalName(table.getPhysicalName())
+                    .build());
+        }
+        if (request.getColorHex() != null) {
+            broadcast(TableColorEvent.builder()
+                    .tableKey(tableKey)
+                    .colorHex(table.getColorHex())
+                    .build());
+        }
+
+        return ApiResponse.onSuccess(table);
+    }
+
+    /**
+     * ERD 테이블 삭제
+     */
+    @Operation(summary = "ERD 테이블 삭제", description = "ERD 테이블을 삭제합니다.")
+    @DeleteMapping("/tables/{tableKey}")
+    public ApiResponse<Void> deleteTable(@PathVariable Long tableKey) {
+        // 프로젝트 접근 권한 검증 (tableKey로부터 projectKey 조회)
+        Integer userKey = SecurityUtil.getCurrentUserKey();
+        Long projectKey = erdTableService.getProjectKeyByTableKey(tableKey);
+        projectAccessValidator.validateProjectAccess(projectKey, userKey);
+
+        erdTableService.deleteTable(tableKey);
+
+        // Kafka 브로드캐스트 (최소 정보)
+        broadcast(TableDelEvent.builder()
+                .tableKey(tableKey)
+                .build());
+
+        return ApiResponse.onSuccess(null);
+    }
+
+    // ========== ERD Column API ==========
+
+    /**
+     * ERD 컬럼 생성
+     */
+    @Operation(summary = "ERD 컬럼 생성", description = "새로운 ERD 컬럼을 생성합니다.")
+    @PostMapping("/tables/{tableKey}/columns")
+    public ApiResponse<ErdColumnResponse> createColumn(
+            @PathVariable Long tableKey,
+            @Valid @RequestBody ErdColumnCreateRequest request) {
+        // 프로젝트 접근 권한 검증 (tableKey로부터 projectKey 조회)
+        Integer userKey = SecurityUtil.getCurrentUserKey();
+        Long projectKey = erdTableService.getProjectKeyByTableKey(tableKey);
+        projectAccessValidator.validateProjectAccess(projectKey, userKey);
+
+        ErdColumnResponse column = erdColumnService.createColumn(tableKey, request);
+
+        // Kafka 브로드캐스트
+        broadcast(ColumnNewEvent.from(column));
+
+        return ApiResponse.onSuccess(column);
+    }
+
+    /**
+     * ERD 컬럼 수정
+     */
+    @Operation(summary = "ERD 컬럼 수정", description = "ERD 컬럼을 수정합니다.")
+    @PatchMapping("/columns/{columnKey}")
+    public ApiResponse<ErdColumnResponse> updateColumn(
+            @PathVariable Long columnKey,
+            @Valid @RequestBody ErdColumnUpdateRequest request) {
+        // 프로젝트 접근 권한 검증 (columnKey로부터 projectKey 조회)
+        Integer userKey = SecurityUtil.getCurrentUserKey();
+        Long projectKey = erdColumnService.getProjectKeyByColumnKey(columnKey);
+        projectAccessValidator.validateProjectAccess(projectKey, userKey);
+
+        ErdColumnResponse column = erdColumnService.updateColumn(columnKey, request);
+
+        // Kafka 브로드캐스트
+        broadcast(ColumnUpdateEvent.from(column));
+
+        return ApiResponse.onSuccess(column);
+    }
+
+    /**
+     * ERD 컬럼 삭제
+     */
+    @Operation(summary = "ERD 컬럼 삭제", description = "ERD 컬럼을 삭제합니다.")
+    @DeleteMapping("/columns/{columnKey}")
+    public ApiResponse<Void> deleteColumn(@PathVariable Long columnKey) {
+        // 프로젝트 접근 권한 검증 (columnKey로부터 projectKey 조회)
+        Integer userKey = SecurityUtil.getCurrentUserKey();
+        Long projectKey = erdColumnService.getProjectKeyByColumnKey(columnKey);
+        projectAccessValidator.validateProjectAccess(projectKey, userKey);
+
+        erdColumnService.deleteColumn(columnKey);
+
+        // Kafka 브로드캐스트
+        broadcast(ColumnDelEvent.builder()
+                .columnKey(columnKey)
+                .build());
+
+        return ApiResponse.onSuccess(null);
+    }
+
+    // ========== ERD Relation API ==========
+
+    /**
+     * ERD 관계 생성
+     */
+    @Operation(summary = "ERD 관계 생성", description = "새로운 ERD 관계를 생성합니다.")
+    @PostMapping("/projects/{projectKey}/relations")
+    public ApiResponse<ErdRelationResponse> createRelation(
+            @PathVariable Long projectKey,
+            @Valid @RequestBody ErdRelationCreateRequest request) {
+        // 프로젝트 접근 권한 검증
+        Integer userKey = SecurityUtil.getCurrentUserKey();
+        projectAccessValidator.validateProjectAccess(projectKey, userKey);
+
+        ErdRelationResponse relation = erdRelationService.createRelation(projectKey, request);
+
+        // Kafka 브로드캐스트
+        broadcast(RelationNewEvent.from(relation));
+
+        return ApiResponse.onSuccess(relation);
+    }
+
+    /**
+     * ERD 관계 수정
+     */
+    @Operation(summary = "ERD 관계 수정", description = "ERD 관계를 수정합니다.")
+    @PatchMapping("/relations/{relationKey}")
+    public ApiResponse<ErdRelationResponse> updateRelation(
+            @PathVariable Long relationKey,
+            @Valid @RequestBody ErdRelationUpdateRequest request) {
+        // 프로젝트 접근 권한 검증 (relationKey로부터 projectKey 조회)
+        Integer userKey = SecurityUtil.getCurrentUserKey();
+        Long projectKey = erdRelationService.getProjectKeyByRelationKey(relationKey);
+        projectAccessValidator.validateProjectAccess(projectKey, userKey);
+
+        ErdRelationResponse relation = erdRelationService.updateRelation(relationKey, request);
+
+        // Kafka 브로드캐스트
+        broadcast(RelationUpdateEvent.from(relation));
+
+        return ApiResponse.onSuccess(relation);
+    }
+
+    /**
+     * ERD 관계 삭제
+     */
+    @Operation(summary = "ERD 관계 삭제", description = "ERD 관계를 삭제합니다.")
+    @DeleteMapping("/relations/{relationKey}")
+    public ApiResponse<Void> deleteRelation(@PathVariable Long relationKey) {
+        // 프로젝트 접근 권한 검증 (relationKey로부터 projectKey 조회)
+        Integer userKey = SecurityUtil.getCurrentUserKey();
+        Long projectKey = erdRelationService.getProjectKeyByRelationKey(relationKey);
+        projectAccessValidator.validateProjectAccess(projectKey, userKey);
+
+        erdRelationService.deleteRelation(relationKey);
+
+        // Kafka 브로드캐스트
+        broadcast(RelationDelEvent.builder()
+                .relationKey(relationKey)
+                .build());
+
+        return ApiResponse.onSuccess(null);
+    }
+
+    /**
+     * Kafka 브로드캐스트 헬퍼 메서드
+     */
+    private void broadcast(WebSocketEvent event) {
+        Integer userKey = SecurityUtil.getCurrentUserKey();
+        Long projectKey = getProjectKeyFromEvent(event);
+
+        ErdBroadcastEvent broadcastEvent = ErdBroadcastEvent.builder()
+                .projectKey(projectKey)
+                .userKey(userKey)
+                .event(event)
+                .build();
+
+        erdBroadcastBatchService.collectEvent(broadcastEvent);
+    }
+
+    /**
+     * 이벤트에서 projectKey 추출
+     */
+    private Long getProjectKeyFromEvent(WebSocketEvent event) {
+        return switch (event) {
+            // Table 이벤트 - projectKey 직접 보유
+            case TableNewEvent e -> e.getProjectKey();
+
+            // Table 이벤트 - tableKey로부터 조회
+            case TableMoveEvent e -> erdTableService.getProjectKeyByTableKey(e.getTableKey());
+            case TableLnameEvent e -> erdTableService.getProjectKeyByTableKey(e.getTableKey());
+            case TablePnameEvent e -> erdTableService.getProjectKeyByTableKey(e.getTableKey());
+            case TableColorEvent e -> erdTableService.getProjectKeyByTableKey(e.getTableKey());
+            case TableDelEvent e -> erdTableService.getProjectKeyByTableKey(e.getTableKey());
+
+            // Column 이벤트
+            case ColumnNewEvent e -> erdTableService.getProjectKeyByTableKey(e.getTableKey());
+            case ColumnUpdateEvent e -> erdColumnService.getProjectKeyByColumnKey(e.getColumnKey());
+            case ColumnDelEvent e -> erdColumnService.getProjectKeyByColumnKey(e.getColumnKey());
+
+            // Relation 이벤트
+            case RelationNewEvent e -> erdRelationService.getProjectKeyByRelationKey(e.getRelationKey());
+            case RelationUpdateEvent e -> erdRelationService.getProjectKeyByRelationKey(e.getRelationKey());
+            case RelationDelEvent e -> erdRelationService.getProjectKeyByRelationKey(e.getRelationKey());
+
+            default -> throw new GeneralException(ErrorStatus.WEBSOCKET_UNSUPPORTED_EVENT);
+        };
+    }
+}

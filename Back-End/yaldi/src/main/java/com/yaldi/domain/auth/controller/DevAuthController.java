@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/dev/auth")
 @RequiredArgsConstructor
-@Profile({"dev", "local"})  // dev 또는 local 프로파일에서만 활성화
+@Profile({"dev", "local", "prod"})  // dev 또는 local 프로파일에서만 활성화, prod
 public class DevAuthController {
 
     private final UserRepository userRepository;

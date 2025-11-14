@@ -36,4 +36,12 @@ public record InvitationActionResponse(
                 "팀 초대를 거절했습니다."
         );
     }
+    public static InvitationActionResponse expired(Long invitationKey, Integer teamKey) {
+        return new InvitationActionResponse(
+                invitationKey,
+                teamKey,
+                UserTeamActionType.INVITE_EXPIRED,
+                "팀 초대가 만료됐습니다."
+        );
+    }
 }

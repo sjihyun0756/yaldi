@@ -1,0 +1,41 @@
+package com.yaldi.domain.erd.dto.websocket.event;
+
+import com.yaldi.domain.erd.dto.response.ErdRelationResponse;
+import com.yaldi.infra.websocket.dto.WebSocketEvent;
+import com.yaldi.domain.erd.entity.ReferentialActionType;
+import com.yaldi.domain.erd.entity.RelationType;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * Relation update event (updatable fields only)
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class RelationUpdateEvent implements WebSocketEvent {
+    private final String type = "RELATION_UPDATE";
+
+    private Long relationKey;
+    private Long fromColumnKey;
+    private Long toColumnKey;
+    private RelationType relationType;
+    private String constraintName;
+    private ReferentialActionType onDeleteAction;
+    private ReferentialActionType onUpdateAction;
+
+    public static RelationUpdateEvent from(ErdRelationResponse response) {
+        return RelationUpdateEvent.builder()
+                .relationKey(response.getRelationKey())
+                .fromColumnKey(response.getFromColumnKey())
+                .toColumnKey(response.getToColumnKey())
+                .relationType(response.getRelationType())
+                .constraintName(response.getConstraintName())
+                .onDeleteAction(response.getOnDeleteAction())
+                .onUpdateAction(response.getOnUpdateAction())
+                .build();
+    }
+}

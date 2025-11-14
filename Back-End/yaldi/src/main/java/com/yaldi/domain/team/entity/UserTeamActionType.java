@@ -18,7 +18,7 @@ public enum UserTeamActionType {
     OWNER_CHANGED("OWNER_CHANGED"),
     BE_TEAM_OWNER("BE_TEAM_OWNER"),
     REMOVED_FROM_TEAM("REMOVED_FROM_TEAM"),
-    ADDED_TO_TEAM("ADDED_TO_TEAM"),;
+    ADDED_TO_TEAM("ADDED_TO_TEAM");
 
     private final String value;
 }

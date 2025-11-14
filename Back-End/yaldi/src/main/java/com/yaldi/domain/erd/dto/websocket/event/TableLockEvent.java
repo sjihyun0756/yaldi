@@ -1,0 +1,22 @@
+package com.yaldi.domain.erd.dto.websocket.event;
+
+import com.yaldi.infra.websocket.dto.WebSocketEvent;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * Table lock event (WebSocket + Redis)
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class TableLockEvent implements WebSocketEvent {
+    private final String type = "TABLE_LOCK";
+
+    private Long tableKey;
+    private String userEmail;
+    private String userName;
+}

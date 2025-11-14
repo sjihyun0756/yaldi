@@ -1,0 +1,21 @@
+package com.yaldi.domain.erd.dto.websocket.event;
+
+import com.yaldi.infra.websocket.dto.WebSocketEvent;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * 테이블 논리명 변경 이벤트
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class TableLnameEvent implements WebSocketEvent {
+    private final String type = "TABLE_LNAME";
+
+    private Long tableKey;
+    private String logicalName;
+}
