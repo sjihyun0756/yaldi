@@ -106,5 +106,6 @@ public class CustomOidcUserService extends OidcUserService {
         // AuthType을 Request Attribute에 저장하여 SuccessHandler에서 사용
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
         request.setAttribute("authType", authType);
+        request.setAttribute("userEmail", user.getEmail());
     }
 }
