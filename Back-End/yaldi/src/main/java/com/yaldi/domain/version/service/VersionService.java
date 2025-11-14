@@ -5,6 +5,7 @@ import com.yaldi.domain.project.repository.ProjectMemberRelationRepository;
 import com.yaldi.domain.project.repository.ProjectRepository;
 import com.yaldi.domain.version.dto.kafka.VersionProcessingMessage;
 import com.yaldi.domain.version.dto.request.CreateVersionRequest;
+import com.yaldi.domain.version.dto.request.UpdateVersionRequest;
 import com.yaldi.domain.version.dto.response.VersionListResponse;
 import com.yaldi.domain.version.dto.response.VersionResponse;
 import com.yaldi.domain.version.entity.Version;
@@ -108,6 +109,25 @@ public class VersionService {
         if (!version.getProjectKey().equals(projectKey)) throw new GeneralException(ErrorStatus.VERSION_NOT_FOUND);
 
         return VersionResponse.from(version);
+    }
+
+    @Transactional
+    public VersionResponse updateVersion(Integer userKey, Long projectKey, Long versionKey, UpdateVersionRequest request) {
+        projectRepository.findById(projectKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
+
+        validateProjectMember(userKey, projectKey);
+
+        Version version = versionRepository.findById(versionKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
+
+        if (!version.getProjectKey().equals(projectKey)) { throw new GeneralException(ErrorStatus.VERSION_NOT_FOUND); }
+        if (request.name() != null && !request.name().isBlank()) version.updateName(request.name());
+        if (request.description() != null) version.updateDescription(request.description());
+
+        Version updatedVersion = versionRepository.save(version);
+
+        return VersionResponse.from(updatedVersion);
     }
 
     //프로젝트의 Public 버전 리스트 조회 (권한 확인 없음)
