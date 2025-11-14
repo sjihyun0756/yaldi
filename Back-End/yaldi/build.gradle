@@ -78,6 +78,7 @@ dependencies {
     // Hypersistence Utils for JSONB support
     implementation 'io.hypersistence:hypersistence-utils-hibernate-63:3.7.3'
 
+    // Spring Mail
     implementation 'org.springframework.boot:spring-boot-starter-mail'
 
     // AWS S3
@@ -92,6 +93,8 @@ dependencies {
     // Netty DNS resolver for macOS
     implementation 'io.netty:netty-resolver-dns-native-macos:4.1.100.Final:osx-aarch_64'
 
+    // Elasticsearch
+    implementation 'org.springframework.boot:spring-boot-starter-data-elasticsearch'
 }
 
 tasks.named('test') {

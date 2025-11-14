@@ -56,6 +56,10 @@ spring:
           max-idle: 8
           max-active: 8
           max-wait: -1ms
+  elasticsearch:
+    uris: ${ELASTICSEARCH_URI:http://localhost:9200}
+    connection-timeout: 10s
+    socket-timeout: 60s
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
     port: ${MAIL_PORT:587}
