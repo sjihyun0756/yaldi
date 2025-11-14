@@ -102,6 +102,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
+        // Public 엔드포인트는 JWT 검증을 건너뛰고 바로 통과시킴
+        String requestURI = request.getRequestURI();
+        if (isPublicEndpoint(requestURI)) {
+            log.debug("Public endpoint detected, skipping JWT validation: {}", requestURI);
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         try {
             // 1. Header 또는 Cookie에서 Access Token 추출
             Optional<String> accessToken = jwtUtil.extractToken(request);
@@ -215,6 +223,27 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // 7. 다음 필터로 요청 전달 (인증 성공/실패 무관)
         filterChain.doFilter(request, response);
+    }
+
+    /**
+     * 공개 엔드포인트 여부를 확인합니다.
+     *
+     * <p>다음 엔드포인트들은 JWT 인증 없이 접근 가능합니다:</p>
+     * <ul>
+     *   <li>/api/v1/health - 헬스 체크</li>
+     *   <li>/swagger-ui/** - Swagger UI</li>
+     *   <li>/v3/api-docs/** - OpenAPI 문서</li>
+     *   <li>/actuator/** - Spring Actuator</li>
+     * </ul>
+     *
+     * @param uri 요청 URI
+     * @return 공개 엔드포인트이면 true, 아니면 false
+     */
+    private boolean isPublicEndpoint(String uri) {
+        return uri.startsWith("/api/v1/health") ||
+               uri.startsWith("/swagger-ui") ||
+               uri.startsWith("/v3/api-docs") ||
+               uri.startsWith("/actuator");
     }
 
     /**
