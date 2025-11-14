@@ -1,7 +1,7 @@
 package com.yaldi.domain.version.repository;
 
 import com.yaldi.domain.version.entity.MockData;
-import com.yaldi.global.entity.AsyncJob;
+import com.yaldi.global.asyncjob.entity.AsyncJob;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

@@ -1,4 +1,4 @@
-package com.yaldi.domain.comment.dto;
+package com.yaldi.domain.comment.dto.response;
 
 import com.yaldi.domain.comment.entity.Reply;
 import io.swagger.v3.oas.annotations.media.Schema;

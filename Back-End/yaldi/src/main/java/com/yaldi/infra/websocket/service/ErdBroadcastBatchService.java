@@ -29,6 +29,7 @@ public class ErdBroadcastBatchService {
     );
 
     public void collectEvent(ErdBroadcastEvent event) {
+        System.out.println("event1234 = " + String.valueOf(event.getUserKey()));
         eventBuffer
                 .computeIfAbsent(event.getProjectKey(), k -> new ConcurrentHashMap<>())
                 .computeIfAbsent(String.valueOf(event.getUserKey()), k -> new ArrayList<>())

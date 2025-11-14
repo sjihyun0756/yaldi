@@ -1,10 +1,7 @@
 package com.yaldi.domain.comment.controller;
 
-import com.yaldi.domain.comment.dto.CommentResponse;
-import com.yaldi.domain.comment.dto.CreateCommentWithTableRequest;
-import com.yaldi.domain.comment.dto.CreateCommentWithTableResponse;
-import com.yaldi.domain.comment.dto.CreateCommentWithoutTableRequest;
-import com.yaldi.domain.comment.dto.CreateCommentWithoutTableResponse;
+import com.yaldi.domain.comment.dto.request.CreateCommentWithTableRequest;
+import com.yaldi.domain.comment.dto.request.CreateCommentWithoutTableRequest;
 import com.yaldi.domain.comment.service.CommentService;
 import com.yaldi.global.response.ApiResponse;
 import com.yaldi.infra.security.util.SecurityUtil;
@@ -12,8 +9,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @Tag(name = "Comment", description = "댓글 API")
 @RestController

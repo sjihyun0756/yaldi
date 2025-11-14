@@ -1,7 +1,7 @@
-package com.yaldi.global.entity;
+package com.yaldi.global.asyncjob.entity;
 
 import com.yaldi.global.common.BaseCreateOnlyEntity;
-import com.yaldi.global.enums.AsyncJobStatus;
+import com.yaldi.global.asyncjob.enums.AsyncJobStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
