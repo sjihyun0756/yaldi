@@ -111,7 +111,9 @@ const WorkspaceCanvas: React.FC = () => {
     sourceTableId: null,
     selectedType: null,
   });
-  const [hoveredRelationId, setHoveredRelationId] = useState<string | null>(null);
+  const [hoveredRelationId, setHoveredRelationId] = useState<string | null>(
+    null,
+  );
 
   const updateSelectionByRect = useCallback(
     (rect: {
@@ -920,8 +922,12 @@ const WorkspaceCanvas: React.FC = () => {
             }}
           >
             {relations.map((relation) => {
-              const sourceTable = tables.find((t) => t.id === relation.sourceTableId);
-              const targetTable = tables.find((t) => t.id === relation.targetTableId);
+              const sourceTable = tables.find(
+                (t) => t.id === relation.sourceTableId,
+              );
+              const targetTable = tables.find(
+                (t) => t.id === relation.targetTableId,
+              );
 
               if (!sourceTable || !targetTable) return null;
 
@@ -973,12 +979,19 @@ const WorkspaceCanvas: React.FC = () => {
               const reverseTan = Math.abs(Math.tan(reverseAngle));
 
               if (reverseTan <= halfHeight / halfWidth) {
-                if (reverseAngle >= -Math.PI / 2 && reverseAngle <= Math.PI / 2) {
+                if (
+                  reverseAngle >= -Math.PI / 2 &&
+                  reverseAngle <= Math.PI / 2
+                ) {
                   targetX = targetTable.x + TABLE_WIDTH;
-                  targetY = targetCenterY + halfWidth * reverseTan * Math.sign(reverseAngle);
+                  targetY =
+                    targetCenterY +
+                    halfWidth * reverseTan * Math.sign(reverseAngle);
                 } else {
                   targetX = targetTable.x;
-                  targetY = targetCenterY - halfWidth * reverseTan * Math.sign(reverseAngle);
+                  targetY =
+                    targetCenterY -
+                    halfWidth * reverseTan * Math.sign(reverseAngle);
                 }
               } else {
                 if (reverseAngle >= 0) {
@@ -990,7 +1003,8 @@ const WorkspaceCanvas: React.FC = () => {
                 }
               }
 
-              const strokeDasharray = relation.type === 'identifying' ? '0' : '5,5';
+              const strokeDasharray =
+                relation.type === 'identifying' ? '0' : '5,5';
               const isHovered = hoveredRelationId === relation.id;
 
               return (
@@ -1052,6 +1066,10 @@ const WorkspaceCanvas: React.FC = () => {
                   activeTool === 'hand' || isDtoSelecting || isEntitySelecting
                 }
                 onSelect={(tableId) => {
+                  // 손바닥 모드일 때는 테이블 선택 비활성화
+                  if (activeTool === 'hand') {
+                    return;
+                  }
                   // 관계선 도구가 활성화된 경우
                   const isRelationTool = [
                     '013-relation',
@@ -1089,7 +1107,10 @@ const WorkspaceCanvas: React.FC = () => {
                       }
 
                       // cardinality 매핑
-                      const cardinalityMap: Record<string, '1' | '11' | '13' | '01' | '01-1' | '013'> = {
+                      const cardinalityMap: Record<
+                        string,
+                        '1' | '11' | '13' | '01' | '01-1' | '013'
+                      > = {
                         '1-relation': '1',
                         '11-relation': '11',
                         '13-relation': '13',
@@ -1146,6 +1167,10 @@ const WorkspaceCanvas: React.FC = () => {
                 onToggleCommentResolved={handleToggleCommentResolved}
                 onDragStart={(event, currentTable, _bounds) => {
                   void _bounds;
+                  // 손바닥 모드일 때는 테이블 드래그 비활성화
+                  if (activeTool === 'hand') {
+                    return;
+                  }
                   if (
                     activeTool !== MULTI_SELECT_TOOL &&
                     activeTool !== 'cursor' &&
@@ -1246,8 +1271,8 @@ const WorkspaceCanvas: React.FC = () => {
                   key={relation.id}
                   relation={relation}
                   tables={tables}
-                  zoom={1}
-                  pan={{ x: 0, y: 0 }}
+                  // zoom={1}
+                  // pan={{ x: 0, y: 0 }}
                   onDelete={deleteRelation}
                   onHoverChange={setHoveredRelationId}
                 />

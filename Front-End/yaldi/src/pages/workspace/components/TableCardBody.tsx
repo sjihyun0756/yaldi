@@ -189,6 +189,10 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
       if (event.button !== 0) {
         return;
       }
+      // 편집 비활성화 상태일 때는 컬럼 드래그 비활성화
+      if (isEditingDisabled) {
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       if (dragCleanupRef.current) {
@@ -288,7 +292,7 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
       document.body.style.cursor = 'grabbing';
       dragCleanupRef.current = finalize;
     },
-    [onReorderColumn, table.id],
+    [isEditingDisabled, onReorderColumn, table.id],
   );
 
   const dtoCheckboxes = useMemo(() => {
@@ -371,6 +375,10 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
                   if (isDtoSelecting) {
                     return;
                   }
+                  // 편집 비활성화 상태일 때는 컬럼 선택 비활성화
+                  if (isEditingDisabled) {
+                    return;
+                  }
                   setFocusedColumnId(column.id);
                 }}
                 className={`transition-colors ${
@@ -438,8 +446,16 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
                     ) : (
                       <button
                         type="button"
-                        onFocus={() => setFocusedColumnId(column.id)}
-                        onClick={() => setFocusedColumnId(column.id)}
+                        onFocus={() => {
+                          if (!isEditingDisabled) {
+                            setFocusedColumnId(column.id);
+                          }
+                        }}
+                        onClick={() => {
+                          if (!isEditingDisabled) {
+                            setFocusedColumnId(column.id);
+                          }
+                        }}
                         onDoubleClick={() => beginEditCell(column.id, field)}
                         disabled={isEditingDisabled}
                         className={`w-full text-left text-xs text-[#1c2a4a] ${
