@@ -62,14 +62,15 @@ public class ErdController {
      * ERD 테이블 생성
      */
     @Operation(summary = "ERD 테이블 생성", description = "새로운 ERD 테이블을 생성합니다.")
-    @PostMapping("/tables")
+    @PostMapping("/projects/{projectKey}/tables")
     public ApiResponse<ErdTableResponse> createTable(
+            @PathVariable Long projectKey,
             @Valid @RequestBody ErdTableCreateRequest request) {
-        // 프로젝트 접근 권한 검증 (request의 projectKey 사용)
+        // 프로젝트 접근 권한 검증
         Integer userKey = SecurityUtil.getCurrentUserKey();
-        projectAccessValidator.validateProjectAccess(request.getProjectKey(), userKey);
+        projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        ErdTableResponse table = erdTableService.createTable(request);
+        ErdTableResponse table = erdTableService.createTable(projectKey, request);
 
         // Kafka 브로드캐스트 (전체 데이터)
         broadcast(TableNewEvent.builder()
@@ -152,15 +153,16 @@ public class ErdController {
      * ERD 컬럼 생성
      */
     @Operation(summary = "ERD 컬럼 생성", description = "새로운 ERD 컬럼을 생성합니다.")
-    @PostMapping("/columns")
+    @PostMapping("/tables/{tableKey}/columns")
     public ApiResponse<ErdColumnResponse> createColumn(
+            @PathVariable Long tableKey,
             @Valid @RequestBody ErdColumnCreateRequest request) {
         // 프로젝트 접근 권한 검증 (tableKey로부터 projectKey 조회)
         Integer userKey = SecurityUtil.getCurrentUserKey();
-        Long projectKey = erdTableService.getProjectKeyByTableKey(request.getTableKey());
+        Long projectKey = erdTableService.getProjectKeyByTableKey(tableKey);
         projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        ErdColumnResponse column = erdColumnService.createColumn(request);
+        ErdColumnResponse column = erdColumnService.createColumn(tableKey, request);
 
         // Kafka 브로드캐스트
         broadcast(ColumnNewEvent.from(column));
@@ -216,14 +218,15 @@ public class ErdController {
      * ERD 관계 생성
      */
     @Operation(summary = "ERD 관계 생성", description = "새로운 ERD 관계를 생성합니다.")
-    @PostMapping("/relations")
+    @PostMapping("/projects/{projectKey}/relations")
     public ApiResponse<ErdRelationResponse> createRelation(
+            @PathVariable Long projectKey,
             @Valid @RequestBody ErdRelationCreateRequest request) {
-        // 프로젝트 접근 권한 검증 (request의 projectKey 사용)
+        // 프로젝트 접근 권한 검증
         Integer userKey = SecurityUtil.getCurrentUserKey();
-        projectAccessValidator.validateProjectAccess(request.getProjectKey(), userKey);
+        projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        ErdRelationResponse relation = erdRelationService.createRelation(request);
+        ErdRelationResponse relation = erdRelationService.createRelation(projectKey, request);
 
         // Kafka 브로드캐스트
         broadcast(RelationNewEvent.from(relation));
