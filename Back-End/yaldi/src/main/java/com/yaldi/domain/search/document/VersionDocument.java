@@ -10,6 +10,8 @@ import org.springframework.data.elasticsearch.annotations.Document;
 import org.springframework.data.elasticsearch.annotations.Field;
 import org.springframework.data.elasticsearch.annotations.FieldType;
 
+import java.time.OffsetDateTime;
+
 /**
  * Document: 이 클래스가 ES 인덱스의 도큐먼트임을 알려주는 애노테이션.
  * 어떤 인덱스(versions)에 저장되는지 지정
@@ -60,5 +62,5 @@ public class VersionDocument {
     private Boolean isPublic;
 
     @Field(type = FieldType.Date)
-    private String createdAt;
+    private OffsetDateTime  createdAt;
 }

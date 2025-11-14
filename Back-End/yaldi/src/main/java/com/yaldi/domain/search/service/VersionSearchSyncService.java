@@ -32,7 +32,7 @@ public class VersionSearchSyncService {
                     .projectImageUrl(projectImageUrl)
                     .vector(vectorArray)
                     .isPublic(version.getIsPublic())
-                    .createdAt(version.getCreatedAt().toString())
+                    .createdAt(version.getCreatedAt())
                     .build();
 
             versionSearchRepository.save(document);
