@@ -85,5 +85,6 @@ cookie:
 # 로깅 레벨만 변경
 logging:
   level:
+    root: INFO
     org.springframework.messaging: INFO
     org.springframework.web.socket: INFO
