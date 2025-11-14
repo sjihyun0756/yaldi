@@ -15,7 +15,7 @@ import VersionDetailPage from './pages/version/VersionDetailPage';
 import SearchRestultsPage from './pages/search/SearchPage';
 import { LoginRedirect } from './pages/login/LoginCallbackPage';
 import NotFoundPage from './pages/NotFoundPage';
-import AlertPage from './pages/alert/AlertPage';
+import AlertPage from './pages/notification/NotificationListPage';
 import useNotificationStream from './hooks/useSSENotification';
 
 // 💡 최상위 라우팅 로직을 포함하는 메인 컴포넌트
