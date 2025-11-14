@@ -1,7 +1,7 @@
 package com.yaldi.domain.version.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.yaldi.global.enums.AsyncJobStatus;
+import com.yaldi.global.asyncjob.enums.AsyncJobStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "Mock 데이터 응답")

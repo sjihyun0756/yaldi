@@ -1,9 +1,9 @@
-package com.yaldi.global.service;
+package com.yaldi.global.asyncjob.service;
 
-import com.yaldi.global.entity.AsyncJob;
-import com.yaldi.global.enums.AsyncJobStatus;
+import com.yaldi.global.asyncjob.entity.AsyncJob;
+import com.yaldi.global.asyncjob.enums.AsyncJobStatus;
 import com.yaldi.global.exception.GeneralException;
-import com.yaldi.global.repository.AsyncJobRepository;
+import com.yaldi.global.asyncjob.repository.AsyncJobRepository;
 import com.yaldi.global.response.status.ErrorStatus;
 import com.yaldi.global.util.IdGenerator;
 import lombok.RequiredArgsConstructor;

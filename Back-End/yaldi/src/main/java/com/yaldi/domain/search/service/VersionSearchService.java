@@ -210,7 +210,7 @@ public class VersionSearchService {
         Map<String, JsonData> params = new HashMap<>();
         params.put("queryVector", JsonData.of(vectorList));
 
-        // === scriptScore 쿼리 생성 ===
+        // scriptScore 쿼리 생성
         return Query.of(q -> q
                 .scriptScore(ss -> ss
                         // 모든 문서를 대상으로 검색
