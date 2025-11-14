@@ -60,8 +60,7 @@ public class CookieUtil {
                 .httpOnly(true)      // XSS 방어
                 .maxAge(maxAge)
                 .secure(true)        // HTTPS 환경
-                .sameSite("Lax")    // // None → Lax (yaldi.kr과 api.yaldi.kr는 same-site)
-                .domain("yaldi.kr")   // 서브도메인 공유
+                .sameSite("Lax")
                 .build();
 
         // Priority 속성 추가 (Set-Cookie 헤더에 직접 추가)
