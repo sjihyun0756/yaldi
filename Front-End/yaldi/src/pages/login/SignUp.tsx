@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import LoginVideo from '../../assets/video/login-video.mp4';
 import { theme } from '../../styles/theme';
 import ModalSmall from '../../components/common/ModalSmall';
+import { apiController } from '../../apis/apiController';
 
 const SignUp: React.FC = () => {
   const navigate = useNavigate();
@@ -79,22 +80,26 @@ const SignUp: React.FC = () => {
 
     try {
       // TODO: 회원가입 API 호출
+      await apiController({
+        url: '/api/v1/users/me/nickname',
+        method: 'patch',
+      })
       // const response = await signupAPI({ nickname, email });
 
       // 임시: 이메일 중복 체크 시뮬레이션 (실제 API 연동 시 제거)
       // 같은 이메일로 다른 OAuth 계정이 이미 존재하는지 확인
-      const existingEmails = [
-        'test@example.com',
-        'existing@example.com',
-        'yaldi@example.com',
-      ];
-      const isEmailExisting = existingEmails.includes(email);
+      // const existingEmails = [
+      //   'test@example.com',
+      //   'existing@example.com',
+      //   'yaldi@example.com',
+      // ];
+      // const isEmailExisting = existingEmails.includes(email);
 
-      if (isEmailExisting) {
-        // 같은 이메일로 가입한 계정이 있으면 모달 표시
-        setIsEmailDuplicateModalOpen(true);
-        return;
-      }
+      // if (isEmailExisting) {
+      //   // 같은 이메일로 가입한 계정이 있으면 모달 표시
+      //   setIsEmailDuplicateModalOpen(true);
+      //   return;
+      // }
 
       console.log('회원가입:', { nickname, email });
       // TODO: 정상 회원가입 처리
@@ -103,6 +108,7 @@ const SignUp: React.FC = () => {
       navigate('/mypage');
     } catch (error) {
       console.error('회원가입 실패:', error);
+      // 에러에 따라 중복 또는 뭐 어쩌구 분기. 구현해.
     }
   };
 

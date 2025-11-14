@@ -41,13 +41,13 @@ export const useAuthStore = create<AuthStore>((set) => ({
     nickname: '김은비',
     avatarColor: 'user2',
   },
-  //   projectName: 'Yaldi 프로젝트',
-  //   currentMode: 'erd',
-  //   collaborators: [
-  //     { userKey: 1, nickname: '김은비', avatarColor: 'user2' },
-  //     { userKey: 2, nickname: '연지윤', avatarColor: 'user3' },
-  //     { userKey: 3, nickname: '김서원', avatarColor: 'user4' },
-  //   ],
+    // projectName: 'Yaldi 프로젝트',
+    // currentMode: 'erd',
+    // collaborators: [
+    //   { userKey: 1, nickname: '김은비', avatarColor: 'user2' },
+    //   { userKey: 2, nickname: '연지윤', avatarColor: 'user3' },
+    //   { userKey: 3, nickname: '김서원', avatarColor: 'user4' },
+    // ],
   // Actions
   setProjectName: (name) => set({ projectName: name }),
   setCurrentMode: (mode) => set({ currentMode: mode }),

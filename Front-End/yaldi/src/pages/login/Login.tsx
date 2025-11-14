@@ -22,6 +22,14 @@ const Login: React.FC = () => {
 
   const handleGitHubLogin = () => {
     console.log('GitHub 로그인');
+
+    try {
+      window.location.replace(`${baseURL}/oauth2/authorization/github`);
+    } catch (error) {
+      console.log("로그인 요청 실패:", error);
+    }
+
+
   };
 
   const handleSSAFYLogin = () => {

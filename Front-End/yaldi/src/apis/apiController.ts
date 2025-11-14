@@ -46,7 +46,8 @@ apiController.interceptors.response.use(
         text: status === 401 ? '로그인 정보가 만료되었습니다. 다시 로그인해주세요.' : '인증이 필요합니다.',
       }).then(() => {
         useAuthStore.getState().logout();
-        navigationService.goToLogin();
+        // 로컬 테스트 중이라 막음!!
+        // navigationService.goToLogin();
       })
     }
     return Promise.reject(error.response);

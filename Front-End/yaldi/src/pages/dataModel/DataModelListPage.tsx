@@ -416,7 +416,7 @@ const DataModelListPage: React.FC = () => {
 
       {/* 페이지네이션 */}
       {
-        paginationInfo.totalPages > 1 && (
+        paginationInfo.totalElements > 0 && (
           <Pagination
             totalPages={paginationInfo.totalPages}
             currentPage={currentPage}

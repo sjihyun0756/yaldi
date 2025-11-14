@@ -24,6 +24,7 @@ import AddIcon from "../../assets/icons/plus_icon.svg?react";
 import { apiController } from "../../apis/apiController";
 import DiffViewer from "./DiffViewer";
 import type { Diff } from "../../utils/schemaDiffParser";
+import Swal from "sweetalert2";
 
 
 export interface MockData {
@@ -43,7 +44,6 @@ export interface DummyDataItem {
   "fileName": string;
   "downloadUrl": string;
 }
-
 
 export interface Column {
   dataType: string;
@@ -149,7 +149,6 @@ export interface TableDiffItem {
   } | null;
 }
 
-
 export interface RelationDiffItem {
   changeType: "MODIFIED" | "ADDED" | "REMOVED"; // 변경 유형은 추가/제거/수정 중 하나일 수 있습니다.
   fromTableKey: number;
@@ -189,13 +188,6 @@ export interface SchemaDiff {
   relationDiffs: RelationDiffItem[];
   summary: DiffSummary;
 }
-
-// export interface Diff {
-//   "previousVersion": Version;
-//   "currentVersion": Version;
-//   "schemaDiff": SchemaDiff;
-// }
-
 
 const VersionDetailPage: React.FC = () => {
 
@@ -986,7 +978,6 @@ const VersionDetailPage: React.FC = () => {
     }
   }
 
-
   const navigate = useNavigate();
   // const projectKey = useParams().projectKey || 0;
   const versionKey = Number(useParams().versionKey) || 0;
@@ -1037,7 +1028,6 @@ const VersionDetailPage: React.FC = () => {
         url: `/api/v1/projects/1/versions/${encodeURIComponent(versionKey)}`,
         method: 'get',
       })
-
       setVersion(response.data.result);
       console.log("버전 정보 성공적으로 가져옴.");
     } catch (err) {
@@ -1056,10 +1046,8 @@ const VersionDetailPage: React.FC = () => {
         url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions/${encodeURIComponent(versionKey)}/mock-data`,
         method: "get",
       })
-
       console.log("성공적으로 목데이터 불러 옴.");
       setMockDatas(response.data.result);
-
     } catch (err) {
       console.log("목 데이터 목록 못 불러옴: ", err);
       setMockDatas(dummyMockData);
@@ -1074,13 +1062,11 @@ const VersionDetailPage: React.FC = () => {
     setIsDiffLoading(true);
     try {
       const response = await apiController({
-        url: ` /api/v1/projects/${encodeURIComponent(projectKey)}/versions/${encodeURIComponent(versionKey)}/compare`,
+        url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions/${encodeURIComponent(versionKey)}/compare`,
         method: 'get',
       })
-
       console.log("성공적으로 diff 불러 옴.");
       setDiff(response.data.result);
-
     } catch (err) {
       console.log("diff 로딩 실패:", err);
       setDiff(dummyDiff);
@@ -1091,41 +1077,69 @@ const VersionDetailPage: React.FC = () => {
 
 
   // 버전 정보 수정 요청
-  const handelEditSubmit = (name: string, description: string) => {
+  const handelEditSubmit = async (name: string, description: string) => {
+    if (!version?.projectKey) return null;
+    const projectKey: number = version?.projectKey;
+
     console.log(`[버전 수정 요청] 이름: ${name}, 설명: ${description}`);
-    // setDataModel(수정_결과);
-    setVersion(prev => prev ? { ...prev, versionName: name, description, updatedAt: new Date().toDateString() } : prev);
-  }
+    try {
+      await apiController({
+        url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions/${encodeURIComponent(versionKey)}`,
+        method: 'patch',
+        data: {
+          name,
+          description,
+        }
+      })
+      getVersionInfo(versionKey);
+      console.log("버전 정보 수정 성공");
+    } catch (err) {
+      console.log("버전 정보 수정 실패", err);
+      Swal.fire({
+        text: "수정에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        showConfirmButton: false,
+        timer: 2000,
+        timerProgressBar: true,
+      })
+    }
+  };
 
-  const handleDeleteConfirm = () => {
-    // 삭제 요청
+  // 삭제 요청
+  const handleDeleteConfirm = async () => {
     console.log(`[데이터 모델 삭제 요청] 데이터 모델 키: ${versionKey}`);
-    // 목록 페이지로 이동
-    navigate(`/project/${version?.projectKey}/version`, { replace: true });
+    try {
+      await apiController({
+        url: ``,
+        method: 'delete',
+      })
+      console.log(versionKey, '버전 삭제');
+      // 목록 페이지로 이동
+      navigate(`/project/${version?.projectKey}/version`, { replace: true });
+    } catch (err) {
+      console.log("삭제 요청 에러 발생:", err);
+      Swal.fire({
+        text: "삭제 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        showConfirmButton: false,
+        timer: 2000,
+        timerProgressBar: true,
+      })
+    };
   }
 
-  const handleClickDelete = () => {
-    setIsOpenDeleteModal(true);
-  }
 
   const STATUS_ICON: React.ReactNode = (() => {
     if (!version) return;
     switch (version.designVerificationStatus) {
       case "SUCCESS":
         return (<SuccessIcon />);
-      // return (<div className="flex gap-1"><SuccessIcon />정상적인 빌드가 가능합니다.</div>);
       case "WARNING":
         return (<WarningIcon />);
-      // return (<div className="flex gap-1"><WarningIcon />오류가 발견되었습니다.</div>);
       case "FAILED":
         return (<FailIcon />);
-      //  return (<div className="flex gap-1"><FailIcon />빌드에 실패했습니다.</div>);
       case "CANCELED":
         return (<CanceledIcon />);
       default:
-        // return (<div className="flex gap-1"><WaitingIcon />대기 중입니다.</div>); // 반드시 default 값과 반환(return)을 명시해야 합니다.
         return (<WaitingIcon />);
-      // return (<div className="flex gap-1"><WaitingIcon /></div>); // 반드시 default 값과 반환(return)을 명시해야 합니다.
     }
   })(); // 💡 함수를 정의하고 즉시 호출 (())
 
@@ -1321,6 +1335,21 @@ const VersionDetailPage: React.FC = () => {
 
   const handleToggle = () => {
     // isPublic 바꾸는 요청(versionKey, !versionList.versionKey.isPublic)
+    // try {
+    //   await apiController({
+    //     url: ``,
+    //     method: ''
+    //   })
+
+    // } catch (err) {
+    //   console.log("토글 실패", err);
+    //   Swal.fire({
+    //     text: "앗, 일시적인 오류가 발생해 처리에 실패했습니다. 다시 시도해 주세요.",
+    //     timer: 2000,
+    //     timerProgressBar: true,
+    //     showConfirmButton: false,
+    //   })
+    // }
     setVersion(prev => prev ? { ...prev, isPublic: !prev.isPublic, updatedAt: new Date().toDateString() } : prev);
   };
 
@@ -1398,8 +1427,18 @@ const VersionDetailPage: React.FC = () => {
   }
 
 
-  const handleRollbackConfirm = () => {
+  const handleRollbackConfirm = async () => {
     // 롤백 요청 (projectKey, versionKey);
+    try {
+      await apiController({
+        url: ``,
+        method: 'post',
+      })
+
+    } catch (err) {
+      console.log("롤백 실패:", err);
+
+    }
     console.log(`version ${versionKey} 로 rollback`);
     // workspace로 이동?
   }
@@ -1451,7 +1490,7 @@ const VersionDetailPage: React.FC = () => {
         description={version ? version.description : ""}
         onClose={() => setIsOpenEditModal(false)}
         onSubmit={handelEditSubmit}
-        onClickDelete={handleClickDelete}
+        onClickDelete={() => setIsOpenDeleteModal(true)}
       />
       <DeleteVersionModal
         isOpen={isOpenDeleteModal}
@@ -1549,15 +1588,6 @@ const VersionDetailPage: React.FC = () => {
           {diff && <DiffViewer diff={diff} />}
         </div>
         }
-        {/* {(!isDiffLoading && diff) && <div className="flex w-full items-start justify-start gap-2">
-          <div className="flex-1 bg-gray-200 rounded-xl p-4 text-my-black text-md overflow-hidden">
-            {renderWithLineBreaks(generateMySQL(diff.previousVersion.schemaData.tables, diff.previousVersion.schemaData.relations))}
-          </div>
-          <div className="flex-1 bg-gray-200 rounded-xl p-4 text-my-black text-md overflow-hidden">
-            {renderWithLineBreaks(generateMySQL(diff.currentVersion.schemaData.tables, diff.currentVersion.schemaData.relations))}
-          </div>
-        </div>} */}
-
       </div>
 
       {/* 더미 데이터 부분 */}
