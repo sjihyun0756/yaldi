@@ -45,7 +45,7 @@ public class ReplyController {
     }
 
     @Operation(summary = "대댓글 삭제")
-    @PatchMapping("/delete/{replyKey}")
+    @DeleteMapping("/delete/{replyKey}")
     public ApiResponse<?> deleteReply(
             @PathVariable Long replyKey
     ) {

@@ -40,8 +40,8 @@ public class CommentController {
                 commentService.createCommentWithTable(
                         SecurityUtil.getCurrentUserKey(),
                         request.teamKey(),
-                        request.tableKey(),
                         request.projectKey(),
+                        request.tableKey(),
                         request.content(),
                         request.colorHex()
                 )
@@ -62,7 +62,7 @@ public class CommentController {
     }
 
     @Operation(summary = "댓글 삭제")
-    @PatchMapping("/delete/{commentKey}")
+    @DeleteMapping("/delete/{commentKey}")
     public ApiResponse<?> deleteComment(
             @PathVariable Long commentKey
     ) {
