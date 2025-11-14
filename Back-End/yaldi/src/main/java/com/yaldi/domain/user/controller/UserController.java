@@ -7,6 +7,7 @@ import com.yaldi.domain.user.service.UserService;
 import com.yaldi.global.response.ApiResponse;
 import com.yaldi.infra.security.jwt.JwtUtil;
 import com.yaldi.infra.security.util.CookieUtil;
+import com.yaldi.infra.security.util.SecurityUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,8 +15,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,8 +35,8 @@ public class UserController {
      */
     @Operation(summary = "내 정보 조회", description = "현재 로그인한 사용자의 정보를 조회합니다.")
     @GetMapping("/me")
-    public ApiResponse<?> getMyInfo(Authentication authentication) {
-        Integer userKey = (Integer) authentication.getPrincipal();
+    public ApiResponse<?> getMyInfo() {
+        Integer userKey = SecurityUtil.getCurrentUserKey();
         UserResponse userInfo = userService.getUserInfo(userKey);
 
         return ApiResponse.onSuccess(userInfo);
@@ -48,8 +47,8 @@ public class UserController {
      */
     @Operation(summary = "내 소셜 계정 목록 조회", description = "현재 로그인한 사용자에 연결된 소셜 계정 목록을 조회합니다.")
     @GetMapping("/me/social-accounts")
-    public ApiResponse<?> getMySocialAccounts(Authentication authentication) {
-        Integer userKey = (Integer) authentication.getPrincipal();
+    public ApiResponse<?> getMySocialAccounts() {
+        Integer userKey = SecurityUtil.getCurrentUserKey();
         SocialAccountListResponse socialAccounts = userService.getUserSocialAccounts(userKey);
 
         return ApiResponse.onSuccess(socialAccounts);
@@ -60,11 +59,8 @@ public class UserController {
      */
     @Operation(summary = "닉네임 변경", description = "현재 로그인한 사용자의 닉네임을 변경합니다.")
     @PatchMapping("/me/nickname")
-    public ApiResponse<?> updateMyNickname(
-            Authentication authentication,
-            @Valid @RequestBody UpdateNicknameRequest request) {
-
-        Integer userKey = (Integer) authentication.getPrincipal();
+    public ApiResponse<?> updateMyNickname(@Valid @RequestBody UpdateNicknameRequest request) {
+        Integer userKey = SecurityUtil.getCurrentUserKey();
         userService.updateNickname(userKey, request);
 
         return ApiResponse.OK;
@@ -85,9 +81,8 @@ public class UserController {
     @DeleteMapping("/me")
     public ApiResponse<?> deleteMyAccount(
             HttpServletRequest request,
-            HttpServletResponse response,
-            Authentication authentication) {
-        Integer userKey = (Integer) authentication.getPrincipal();
+            HttpServletResponse response) {
+        Integer userKey = SecurityUtil.getCurrentUserKey();
 
         // 1. 사용자 삭제 (Soft Delete + Refresh Token 삭제)
         userService.deleteUser(userKey);
