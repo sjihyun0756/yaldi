@@ -62,5 +62,5 @@ public class VersionDocument {
     private Boolean isPublic;
 
     @Field(type = FieldType.Date)
-    private OffsetDateTime createdAt;
+    private OffsetDateTime  createdAt;
 }
