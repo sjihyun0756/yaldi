@@ -116,7 +116,7 @@ const MainHeader: React.FC = () => {
         {/* 1. 왼쪽: 로고 (메인 페이지 이동) */}
         <button
           // 직접 onNavigate 함수를 호출하여 메인 페이지로 이동 로직 실행
-          onClick={() => handleNavigate('/')}
+          onClick={() => handleNavigate('/mypage')}
           className="focus:outline-none transition-opacity hover:opacity-80"
           aria-label="메인 페이지로 이동"
         >
