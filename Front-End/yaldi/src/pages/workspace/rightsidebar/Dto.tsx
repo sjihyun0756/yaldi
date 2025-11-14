@@ -25,6 +25,7 @@ const Dto: React.FC<DtoProps> = ({ onClick, isActive = false }) => {
       }`}
       aria-label="DTO"
       aria-pressed={isActive}
+      title="DTO"
     >
       <DtoIcon
         className={`w-5 h-5 ${isActive ? 'text-blue' : 'text-my-black'}`}
