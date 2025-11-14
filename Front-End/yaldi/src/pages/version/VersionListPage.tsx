@@ -1,5 +1,8 @@
 import React from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import {
+  useNavigate,
+  // useParams 
+} from "react-router-dom";
 import Pagination from "../../components/common/Pagination";
 import type { PaginationInfo } from "../../types/pagination";
 import ToggleButton from "../../components/common/ToggleButton";
@@ -17,7 +20,7 @@ interface VersionItem {
 const VersionListPage: React.FC = () => {
 
   const navigate = useNavigate();
-  const projectKey = useParams().projectKey || 0;
+  // const projectKey = useParams().projectKey || 0;
 
   // 더미 데이터
   const dummyVersionItems: VersionItem[] = [
@@ -124,7 +127,7 @@ const VersionListPage: React.FC = () => {
 
 
   const handleItemClick = (versionKey: number) => {
-    navigate(`/project/${projectKey}/version/${versionKey}`);
+    navigate(`/version/${versionKey}`);
   }
 
   const handleToggle = (versionKey: number) => {

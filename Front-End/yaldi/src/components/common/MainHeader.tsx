@@ -5,22 +5,11 @@ import NotificationIcon from '../../assets/icons/notification_icon.svg?react';
 import MyPageIcon from '../../assets/icons/my_page_icon.svg?react';
 import SearchIcon from '../../assets/icons/search_icon.svg?react';
 import FilledButton from './FilledButton';
-import type { NotificationItem } from './Notification';
 import { useNavigate } from 'react-router-dom';
-import Notification from './Notification';
 import { useSearchQuery } from '../../hooks/useSearchQuery';
+import { useAuthStore } from '../../stores/authStore';
+import { useNotificationStore } from '../../stores/notificationStore';
 
-
-// 모든 표준 HTML div 속성을 상속받도록 정의
-// interface HeaderProps extends React.ComponentPropsWithoutRef<'div'> {
-//   // 페이지 이동 함수 (타겟 페이지를 인자로 받음)
-//   onNavigate: (target: '/' | '/mypage' | '/login') => void;
-//   // 알림 창의 열림/닫힘 상태를 토글하는 함수 (상위 컴포넌트에서 제어)
-//   onToggleNotifications: () => void;
-//   onLogout: () => void; // 로그아웃 전용 함수 추가
-//   hasUnreadNotifications: boolean;
-//   isAuthenticated?: boolean; // 인증 상태 (기본값: false)
-// }
 
 interface CenterSearchInputProps {
   searchTerm: string;
@@ -65,30 +54,18 @@ const CenterSearchInput: React.FC<CenterSearchInputProps> = ({ searchTerm, onSea
 
 const MainHeader: React.FC = () => {
 
+  // ⭐ 알림 상태 구독
+  const hasUnread = useNotificationStore((state) => state.hasUnread);
+  const unreadCount = useNotificationStore((state) => state.unreadCount);
+
+
+  const isAuthenticated = useAuthStore((state) => state.isLoggedIn);
+  const logout = useAuthStore((state) => state.logout);
+
   const navigate = useNavigate();
   const { query, setQuery } = useSearchQuery();
 
-  // 임시 더미 알림 데이터
-  const dummyNotifications: NotificationItem[] = [
-    { id: 'noti-101', type: 'TEAM_INVITE', content: '박수진', readAt: undefined },
-    { id: 'noti-102', type: 'PROJECT_OWNER_CHANGED', content: '공통PJT, 이지은', readAt: '2025-11-06T14:30:00Z' },
-    { id: 'noti-103', type: 'VERSION_UPDATED', content: '특화프로젝트', readAt: undefined },
-    { id: 'noti-104', type: 'PROJECT_ADD_MEMBER', content: '개인프로젝트', readAt: undefined },
-  ];
-
-
-  // const [notifications, setNotifications] = useState<NotificationItem[]>(dummyNotifications);
-  const [isNotificationOpen, setIsNotificationOpen] = React.useState(false);
-  const [isAuthenticated, setIsAuthenticated] = React.useState(true);
   const [searchTerm, setSearchTerm] = React.useState<string>(query);
-
-
-  // hasUnreadNotifications는 useMemo로 계산 (필요한 경우)
-  const hasUnreadNotifications = React.useMemo(() => dummyNotifications.some(n => !n.readAt), []);
-  const handleToggleNotifications = React.useCallback(() => {
-    setIsNotificationOpen(prev => !prev);
-    // 알림창 열림/닫힘 시 상태 업데이트 로직이 필요하면 여기에 추가
-  }, []);
 
 
   // URL 쿼리와 로컬 state 동기화
@@ -99,7 +76,6 @@ const MainHeader: React.FC = () => {
   // 페이지 이동 함수 (타겟 경로를 문자열로 받음)
   const handleNavigate = React.useCallback((target: string) => {
     // 검색어 초기화 로직 (다른 페이지로 이동 시)
-    setIsNotificationOpen(false); // 페이지 이동 시 알림창 닫기
     if (target !== '/search') {
       setSearchTerm('');
       setQuery('');
@@ -109,19 +85,13 @@ const MainHeader: React.FC = () => {
 
 
   const handleLogout = React.useCallback(() => {
-    setIsAuthenticated(false);
+    console.log('로그아웃 로직 실행');
+    logout();
     setSearchTerm('');
     setQuery('');
     handleNavigate('/login');
-    console.log('로그아웃 로직 실행');
-  }, [handleNavigate, setQuery]);
+  }, [handleNavigate, setQuery, logout]);
 
-
-  // 알림 클릭 핸들러 (Notification 컴포넌트에 전달)
-  const handleNotificationClick = React.useCallback((id: string) => {
-    // 여기에 알림 읽음 처리 및 관련 페이지 이동 로직 추가
-    console.log(`알림 ${id} 클릭됨`);
-  }, []);
 
 
   // 검색어 입력하고 제출하면 검색 결과 페이지로 이동, 쿼리 파라미터로 검색어 전달.
@@ -142,18 +112,11 @@ const MainHeader: React.FC = () => {
     <div
       className={`sticky top-0 z-40 self-stretch h-[70px] min-w-96 px-6 flex items-center justify-center bg-my-white border-b border-my-border`}
     >
-      <Notification
-        isOpen={isNotificationOpen}
-        onClose={handleToggleNotifications}
-        notifications={dummyNotifications}
-        onNotificationClick={handleNotificationClick}
-      />
-
       <div className="flex w-full max-w-[1392px] justify-between">
         {/* 1. 왼쪽: 로고 (메인 페이지 이동) */}
         <button
           // 직접 onNavigate 함수를 호출하여 메인 페이지로 이동 로직 실행
-          onClick={() => handleNavigate('/')}
+          onClick={() => handleNavigate('/mypage')}
           className="focus:outline-none transition-opacity hover:opacity-80"
           aria-label="메인 페이지로 이동"
         >
@@ -171,15 +134,25 @@ const MainHeader: React.FC = () => {
             <>
               {/* 알림 버튼: 상위 컴포넌트의 토글 함수 호출 */}
               <button
-                onClick={handleToggleNotifications}
+                onClick={() => navigate("/notification")}
                 className="relative p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
                 aria-label="알림 확인"
               >
                 {/* 아이콘 크기 명시 및 텍스트 색상을 따르도록 설정 */}
                 <NotificationIcon className="w-6 h-6 fill-current" />
-                {/* 💡 알림 뱃지: 읽지 않은 알림이 있을 때만 표시 */}
-                {hasUnreadNotifications && (
-                  <span className="absolute top-0 right-0 block h-2 w-2 rounded-full ring-2 ring-white bg-red-500" />
+                {/* ⭐ 빨간 점 또는 숫자 뱃지 */}
+                {hasUnread && (
+                  <>
+                    {/* 옵션 1: 단순 빨간 점 */}
+                    {/* <span className="absolute top-0 right-0 block h-2 w-2 rounded-full ring-2 ring-white bg-red-500" /> */}
+
+                    {/* 옵션 2: 숫자 표시 (선택) */}
+                    {unreadCount > 0 && (
+                      <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-bold text-white bg-red-500 rounded-full ring-2 ring-white">
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </span>
+                    )}
+                  </>
                 )}
               </button>
 

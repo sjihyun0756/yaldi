@@ -9,6 +9,7 @@ import { useCreateProject } from '../../hooks/useCreateProject';
 import { useAddProjectMember } from '../../hooks/useAddProjectMember';
 import ToggleButton from '../../components/common/ToggleButton';
 import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
 
 
 
@@ -51,13 +52,13 @@ const CreateProject: React.FC<modalProps> = ({
 
     // 이미지 파일인지 확인
     if (!file.type.startsWith('image/')) {
-      alert('이미지 파일만 업로드 가능합니다.');
+      Swal.fire({ text: '이미지 파일만 업로드 가능합니다.', buttonsStyling: true, timer: 1300, timerProgressBar: true });
       return;
     }
 
     // 파일 크기 체크 (예: 10MB)
     if (file.size > 10 * 1024 * 1024) {
-      alert('파일 크기는 10MB 이하여야 합니다.');
+      Swal.fire({ text: '파일 크기는 10MB 이하여야 합니다.', showConfirmButton: false, timer: 1300, timerProgressBar: true });
       return;
     }
 
@@ -68,7 +69,7 @@ const CreateProject: React.FC<modalProps> = ({
       setImagePreview(compressedImage);
     } catch (error) {
       console.error('이미지 압축 실패:', error);
-      alert('이미지 처리 중 오류가 발생했습니다.');
+      Swal.fire({ text: '이미지 처리 중 오류가 발생했습니다.', showConfirmButton: false, timer: 1300, timerProgressBar: true });
     } finally {
       setIsCompressing(false);
     }
@@ -128,12 +129,13 @@ const CreateProject: React.FC<modalProps> = ({
   const handleSubmit = async () => {
     // 필수 값 검증
     if (!name.trim()) {
-      alert('프로젝트 이름을 입력해주세요.');
+
+      Swal.fire({ text: '프로젝트 이름을 입력해주세요.', buttonsStyling: true, timer: 1300, timerProgressBar: true });
       return;
     }
 
     if (isCompressing) {
-      alert('이미지 압축 중입니다. 잠시만 기다려주세요.');
+      Swal.fire({ text: '이미지 압축 중입니다. 잠시만 기다려주세요.', buttonsStyling: true, timer: 1300, timerProgressBar: true });
       return;
     }
 
@@ -161,7 +163,7 @@ const CreateProject: React.FC<modalProps> = ({
         } catch (memberError) {
           console.error('멤버 초대 실패:', memberError);
           // 멤버 초대 실패는 프로젝트가 생성되었으므로 경고만 표시
-          alert('프로젝트는 생성되었으나 일부 멤버 초대에 실패했습니다.');
+          Swal.fire({ text: '프로젝트는 생성되었으나 일부 멤버 초대에 실패했습니다.', timer: 1300, timerProgressBar: true });
         }
       }
 
@@ -171,7 +173,7 @@ const CreateProject: React.FC<modalProps> = ({
       navigate(`/project/${newProject.projectKey}/workspace`);
     } catch (error) {
       console.error('프로젝트 생성 실패:', error);
-      alert('프로젝트 생성에 실패했습니다. 다시 시도해주세요.');
+      Swal.fire({ text: '프로젝트 생성에 실패했습니다. 다시 시도해주세요.', timer: 1300, timerProgressBar: true });
     } finally {
       setIsSubmitting(false);
     }
