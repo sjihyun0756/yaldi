@@ -6,6 +6,7 @@ import com.yaldi.domain.project.repository.ProjectRepository;
 import com.yaldi.domain.version.dto.kafka.VersionProcessingMessage;
 import com.yaldi.domain.version.dto.request.CreateVersionRequest;
 import com.yaldi.domain.version.dto.request.UpdateVersionRequest;
+import com.yaldi.domain.version.dto.request.UpdateVersionVisibilityRequest;
 import com.yaldi.domain.version.dto.response.VersionListResponse;
 import com.yaldi.domain.version.dto.response.VersionResponse;
 import com.yaldi.domain.version.entity.Version;
@@ -126,6 +127,38 @@ public class VersionService {
         if (request.description() != null) version.updateDescription(request.description());
 
         Version updatedVersion = versionRepository.save(version);
+
+        return VersionResponse.from(updatedVersion);
+    }
+
+    /**
+     * 버전 공개 여부 수정 (Public/Private 토글)
+     */
+    @Transactional
+    public VersionResponse updateVisibility(Integer userKey, Long projectKey, Long versionKey, UpdateVersionVisibilityRequest request) {
+        projectRepository.findById(projectKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
+
+        validateProjectMember(userKey, projectKey);
+
+        Version version = versionRepository.findById(versionKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
+
+        if (!version.getProjectKey().equals(projectKey)) {
+            throw new GeneralException(ErrorStatus.VERSION_NOT_FOUND);
+        }
+
+        // Public/Private 설정
+        if (request.isPublic()) {
+            version.makePublic();
+        } else {
+            version.makePrivate();
+        }
+
+        Version updatedVersion = versionRepository.save(version);
+
+        log.info("Version visibility updated: versionKey={}, isPublic={}",
+                updatedVersion.getVersionKey(), updatedVersion.getIsPublic());
 
         return VersionResponse.from(updatedVersion);
     }
