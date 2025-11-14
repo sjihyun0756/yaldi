@@ -21,8 +21,8 @@ import java.util.Map;
 @Component
 public class VersionAiClient {
 
-    //WebClient는 비동기·논블로킹 방식으로 동시 요청 처리 효율이 높아,
-    //외부 API 호출이 많은 환경에 더 적합하기 때문에 RestTemplate방식이 아닌 WebClient 방식을 사용
+    // WebClient는 비동기·논블로킹 방식으로 동시 요청 처리 효율이 높아,
+    // 외부 API 호출이 많은 환경에 더 적합하기 때문에 RestTemplate 방식이 아닌 WebClient 방식을 사용
 
     private final WebClient webClient;
     private final long timeout;

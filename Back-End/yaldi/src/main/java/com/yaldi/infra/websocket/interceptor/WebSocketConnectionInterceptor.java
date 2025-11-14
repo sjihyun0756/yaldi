@@ -1,12 +1,12 @@
 package com.yaldi.infra.websocket.interceptor;
 
-import com.yaldi.domain.erd.dto.websocket.ErdEvent;
-import com.yaldi.domain.erd.dto.websocket.ErdEventType;
-import com.yaldi.domain.erd.dto.websocket.ProjectMemberEvent;
+import com.yaldi.domain.erd.dto.websocket.event.MemberJoinEvent;
+import com.yaldi.domain.erd.dto.websocket.event.MemberLeaveEvent;
+import com.yaldi.domain.project.service.ProjectAccessValidator;
 import com.yaldi.domain.user.entity.User;
 import com.yaldi.domain.user.repository.UserRepository;
-import com.yaldi.infra.websocket.dto.CollaborationEvent;
-import com.yaldi.infra.websocket.service.CollaborationBatchService;
+import com.yaldi.infra.websocket.dto.ErdBroadcastEvent;
+import com.yaldi.infra.websocket.service.ErdBroadcastBatchService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.Message;
@@ -30,7 +30,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class WebSocketConnectionInterceptor implements ChannelInterceptor {
 
     private final UserRepository userRepository;
-    private final CollaborationBatchService collaborationBatchService;
+    private final ErdBroadcastBatchService erdBroadcastBatchService;
+    private final ProjectAccessValidator projectAccessValidator;
 
     // 세션별 프로젝트 매핑
     private final Map<String, Long> sessionProjectMap = new ConcurrentHashMap<>();
@@ -70,12 +71,6 @@ public class WebSocketConnectionInterceptor implements ChannelInterceptor {
                 String userEmail = principal.getName();
                 Long projectKey = Long.parseLong(projectKeyStr);
 
-                // 세션-프로젝트 매핑 저장
-                sessionProjectMap.put(sessionId, projectKey);
-
-                log.info("WebSocket CONNECT: user={}, project={}, session={}",
-                        userEmail, projectKey, sessionId);
-
                 // 사용자 정보 조회
                 User user = userRepository.findByEmail(userEmail).orElse(null);
                 if (user == null) {
@@ -83,30 +78,35 @@ public class WebSocketConnectionInterceptor implements ChannelInterceptor {
                     return;
                 }
 
+                // 프로젝트 접근 권한 검증
+                try {
+                    projectAccessValidator.validateProjectAccess(projectKey, user.getUserKey());
+                } catch (Exception e) {
+                    log.warn("Unauthorized WebSocket connection attempt: user={}, project={}", userEmail, projectKey);
+                    return; // 권한 없으면 연결 거부 (조용히 무시)
+                }
+
+                // 세션-프로젝트 매핑 저장
+                sessionProjectMap.put(sessionId, projectKey);
+
+                log.info("WebSocket CONNECT: user={}, project={}, session={}",
+                        userEmail, projectKey, sessionId);
+
                 // 입장 이벤트 브로드캐스트
-                ProjectMemberEvent memberEvent = ProjectMemberEvent.builder()
+                MemberJoinEvent joinEvent = MemberJoinEvent.builder()
                         .projectKey(projectKey)
                         .userEmail(userEmail)
                         .userName(user.getNickname())
-                        .eventType("JOIN")
                         .userColor(getUserColor(userEmail))
                         .build();
 
-                ErdEvent erdEvent = ErdEvent.builder()
+                ErdBroadcastEvent collabEvent = ErdBroadcastEvent.builder()
                         .projectKey(projectKey)
-                        .sender(userEmail)
-                        .eventType(ErdEventType.PROJECT_MEMBER_JOIN)
-                        .payload(memberEvent)
+                        .userKey(user.getUserKey())
+                        .event(joinEvent)
                         .build();
 
-                CollaborationEvent collabEvent = CollaborationEvent.builder()
-                        .projectId(projectKey)
-                        .sender(userEmail)
-                        .action("ERD_" + ErdEventType.PROJECT_MEMBER_JOIN.name())
-                        .payload(erdEvent)
-                        .build();
-
-                collaborationBatchService.collectEvent(collabEvent);
+                erdBroadcastBatchService.collectEvent(collabEvent);
 
                 log.info("User {} joined project {} at CONNECT", userEmail, projectKey);
             }
@@ -135,29 +135,20 @@ public class WebSocketConnectionInterceptor implements ChannelInterceptor {
                     User user = userRepository.findByEmail(userEmail).orElse(null);
 
                     // 퇴장 이벤트 브로드캐스트
-                    ProjectMemberEvent memberEvent = ProjectMemberEvent.builder()
+                    MemberLeaveEvent leaveEvent = MemberLeaveEvent.builder()
                             .projectKey(projectKey)
                             .userEmail(userEmail)
                             .userName(user != null ? user.getNickname() : userEmail)
-                            .eventType("LEAVE")
                             .userColor(getUserColor(userEmail))
                             .build();
 
-                    ErdEvent erdEvent = ErdEvent.builder()
+                    ErdBroadcastEvent collabEvent = ErdBroadcastEvent.builder()
                             .projectKey(projectKey)
-                            .sender(userEmail)
-                            .eventType(ErdEventType.PROJECT_MEMBER_LEAVE)
-                            .payload(memberEvent)
+                            .userKey(user != null ? user.getUserKey() : null)
+                            .event(leaveEvent)
                             .build();
 
-                    CollaborationEvent collabEvent = CollaborationEvent.builder()
-                            .projectId(projectKey)
-                            .sender(userEmail)
-                            .action("ERD_" + ErdEventType.PROJECT_MEMBER_LEAVE.name())
-                            .payload(erdEvent)
-                            .build();
-
-                    collaborationBatchService.collectEvent(collabEvent);
+                    erdBroadcastBatchService.collectEvent(collabEvent);
 
                     log.info("User {} left project {} at DISCONNECT", userEmail, projectKey);
                 }

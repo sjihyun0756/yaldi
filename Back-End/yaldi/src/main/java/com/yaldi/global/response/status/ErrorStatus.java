@@ -189,6 +189,7 @@ public enum ErrorStatus {
     WEBSOCKET_RATE_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "WS5302", "메시지 전송 속도 제한을 초과했습니다."),
     OPERATION_CONFLICT(HttpStatus.CONFLICT, "WS5303", "작업 충돌이 발생했습니다."),
     OPERATION_FAILED(HttpStatus.BAD_REQUEST, "WS5304", "작업 실행에 실패했습니다."),
+    WEBSOCKET_UNSUPPORTED_EVENT(HttpStatus.BAD_REQUEST, "WS5305", "지원하지 않는 WebSocket 이벤트 타입입니다."),
 
 
     /*
