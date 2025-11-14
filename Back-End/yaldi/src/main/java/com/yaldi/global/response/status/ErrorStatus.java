@@ -77,24 +77,45 @@ public enum ErrorStatus {
     PROJECT_DUPLICATE_MEMBER(HttpStatus.BAD_REQUEST, "PROJECT4204", "이미 프로젝트에 속한 멤버입니다."),
     PROJECT_INVALID_ROLE(HttpStatus.BAD_REQUEST, "PROJECT4205", "유효하지 않은 역할입니다."),
     PROJECT_PERMISSION_DENIED(HttpStatus.FORBIDDEN, "PROJECT4206", "이 작업을 수행할 권한이 없습니다."),
+    CHANGE_PROJECT_OWNER_FIRST(HttpStatus.BAD_REQUEST,"PROJECT4207","프로젝트 오너를 먼저 위임하세요."),
+    PROJECT_OWNER_DUPLICATE(HttpStatus.BAD_REQUEST,"PROJECT4207","프로젝트 오너는 한 명만 존재할 수 있습니다."),
     /*
     =========================================================================
     ERD Table (4300번대)
     =========================================================================
     */
+
+    // TODO 아래 error status 리팩토링 필요
+    
     ERD_TABLE_NOT_FOUND(HttpStatus.NOT_FOUND, "ERD_TABLE4300", "ERD 테이블을 찾을 수 없습니다."),
     ERD_TABLE_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "ERD_TABLE4301", "중복된 물리명입니다."),
     ERD_TABLE_INVALID_POSITION(HttpStatus.BAD_REQUEST, "ERD_TABLE4302", "유효하지 않은 위치입니다."),
+
+    TABLE_NOT_FOUND(HttpStatus.NOT_FOUND, "TABLE4300", "테이블을 찾을 수 없습니다."),
+    TABLE_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "TABLE4301", "중복된 물리명입니다."),
+    TABLE_INVALID_POSITION(HttpStatus.BAD_REQUEST, "TABLE4302", "유효하지 않은 위치입니다."),
+    TABLE_HAS_NO_COLUMNS(HttpStatus.BAD_REQUEST, "TABLE4303", "테이블에 컬럼이 없습니다."),
+    TABLE_PROJECT_MISMATCH(HttpStatus.BAD_REQUEST, "TABLE4304", "해당 프로젝트에 속하지 않은 테이블입니다."),
+
 
     /*
     =========================================================================
     ERD Column (4400번대)
     =========================================================================
     */
+
+    // TODO 아래 error status 리팩토링 필요
+    
     ERD_COLUMN_NOT_FOUND(HttpStatus.NOT_FOUND, "ERD_COLUMN4400", "ERD 컬럼을 찾을 수 없습니다."),
     ERD_COLUMN_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "ERD_COLUMN4401", "중복된 컬럼 물리명입니다."),
     ERD_COLUMN_INVALID_DATA_TYPE(HttpStatus.BAD_REQUEST, "ERD_COLUMN4402", "유효하지 않은 데이터 타입입니다."),
     ERD_COLUMN_PRIMARY_KEY_CONSTRAINT(HttpStatus.BAD_REQUEST, "ERD_COLUMN4403", "Primary Key 수정 시 제약사항 검증 필요합니다."),
+
+    COLUMN_NOT_FOUND(HttpStatus.NOT_FOUND, "COLUMN4400", "컬럼을 찾을 수 없습니다."),
+    COLUMN_DUPLICATE_PHYSICAL_NAME(HttpStatus.BAD_REQUEST, "COLUMN4401", "중복된 컬럼 물리명입니다."),
+    COLUMN_INVALID_DATA_TYPE(HttpStatus.BAD_REQUEST, "COLUMN4402", "유효하지 않은 데이터 타입입니다."),
+    COLUMN_PRIMARY_KEY_CONSTRAINT(HttpStatus.BAD_REQUEST, "COLUMN4403", "Primary Key 수정 시 제약사항 검증 필요합니다."),
+    COLUMN_TABLE_MISMATCH(HttpStatus.BAD_REQUEST, "COLUMN4404", "컬럼이 지정된 테이블에 속하지 않습니다."),
 
     /*
     =========================================================================
@@ -126,6 +147,17 @@ public enum ErrorStatus {
     SNAPSHOT_DUPLICATE_NAME(HttpStatus.BAD_REQUEST, "VERSION4703", "중복된 스냅샷 이름입니다."),
     VERSION_PROJECT_MISMATCH(HttpStatus.BAD_REQUEST, "VERSION4704", "버전이 해당 프로젝트에 속하지 않습니다."),
     VERSION_NOT_VERIFIED(HttpStatus.BAD_REQUEST, "VERSION4705", "디자인 검증이 성공한 버전만 Mock 데이터를 생성할 수 있습니다."),
+
+    /*
+    =========================================================================
+    DataModel (4750번대)
+    =========================================================================
+    */
+    DATA_MODEL_NOT_FOUND(HttpStatus.NOT_FOUND, "DATA_MODEL4750", "데이터 모델을 찾을 수 없습니다."),
+    DATA_MODEL_NAME_DUPLICATE(HttpStatus.BAD_REQUEST, "DATA_MODEL4751", "중복된 모델 이름입니다."),
+    DATA_MODEL_FORBIDDEN(HttpStatus.FORBIDDEN, "DATA_MODEL4752", "이 데이터 모델에 대한 권한이 없습니다."),
+    DATA_MODEL_INVALID_TYPE(HttpStatus.BAD_REQUEST, "DATA_MODEL4753", "유효하지 않은 데이터 모델 타입입니다. DTO_REQUEST 또는 DTO_RESPONSE만 가능합니다."),
+    DATA_MODEL_CANNOT_REFRESH(HttpStatus.BAD_REQUEST, "DATA_MODEL4754", "관련 컬럼이 삭제되어 Refresh할 수 없습니다. 재생성이 필요합니다."),
 
     /*
     =========================================================================
@@ -216,7 +248,14 @@ public enum ErrorStatus {
     */
     S3_UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "S3_5500", "파일 업로드에 실패했습니다."),
     S3_PRESIGNED_URL_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "S3_5501", "다운로드 URL 생성에 실패했습니다."),
-    S3_INVALID_URL(HttpStatus.BAD_REQUEST, "S3_5502", "잘못된 S3 URL 형식입니다.");
+    S3_INVALID_URL(HttpStatus.BAD_REQUEST, "S3_5502", "잘못된 S3 URL 형식입니다."),
+
+    /*
+    =========================================================================
+    SSE (5600번대)
+    =========================================================================
+    */
+    SSEEMITTER_NOT_FOUND(HttpStatus.BAD_REQUEST,"SSE_5600","해당 사용자는 현재 접속중이지 않습니다.");
 
     private final HttpStatus httpStatus;
     private final String code;

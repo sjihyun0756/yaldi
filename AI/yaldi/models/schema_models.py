@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List
 
 
@@ -16,9 +16,16 @@ class ColumnSchema(BaseModel):
     isIncremental: bool = Field(False, alias="isIncremental", description="AUTO_INCREMENT 여부")
     defaultValue: Optional[str] = Field(None, alias="defaultValue", description="기본값")
 
+    @field_validator('dataDetail', mode='before')
+    @classmethod
+    def convert_data_detail_to_strings(cls, v):
+        """dataDetail의 모든 값을 문자열로 변환 (숫자가 들어와도 처리)"""
+        if isinstance(v, list):
+            return [str(item) if not isinstance(item, str) else item for item in v]
+        return v
+
     class Config:
         populate_by_name = True
-
 
 class RelationSchema(BaseModel):
     """관계 스키마 정보"""

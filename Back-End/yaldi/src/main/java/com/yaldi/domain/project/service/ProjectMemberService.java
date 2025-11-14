@@ -1,5 +1,6 @@
 package com.yaldi.domain.project.service;
 
+import com.yaldi.domain.notification.service.NotificationService;
 import com.yaldi.domain.project.dto.*;
 import com.yaldi.domain.project.entity.*;
 import com.yaldi.domain.project.repository.ProjectMemberHistoryRepository;
@@ -35,6 +36,7 @@ public class ProjectMemberService {
     private final ProjectMemberRelationRepository projectMemberRelationRepository;
     private final ProjectMemberHistoryRepository projectMemberHistoryRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     /**
      * 프로젝트 멤버 목록 조회 (페이징)
@@ -45,7 +47,7 @@ public class ProjectMemberService {
      * @return 멤버 목록 (페이징)
      */
     @Transactional(readOnly = true)
-    public Page<ProjectMemberResponse> getProjectMembers(Integer userKey, Long projectKey, Pageable pageable) {
+    public List<ProjectMemberResponse> getProjectMembers(Integer userKey, Long projectKey) {
         // 프로젝트 존재 여부 확인
         projectRepository.findById(projectKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
@@ -55,24 +57,26 @@ public class ProjectMemberService {
                 .findByProjectKeyAndMemberKey(projectKey, userKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_FORBIDDEN));
 
-        // 멤버 목록 조회 (페이징)
-        Page<ProjectMemberRelation> membersPage = projectMemberRelationRepository.findByProjectKey(projectKey, pageable);
+        // 멤버 목록 조회
+        List<ProjectMemberRelation> members = projectMemberRelationRepository.findByProjectKey(projectKey);
 
         // 사용자 정보 조회
-        List<Integer> userKeys = membersPage.getContent().stream()
+        List<Integer> userKeys = members.stream()
                 .map(ProjectMemberRelation::getMemberKey)
                 .collect(Collectors.toList());
 
         Map<Integer, User> userMap = userRepository.findAllById(userKeys).stream()
                 .collect(Collectors.toMap(User::getUserKey, user -> user));
 
-        return membersPage.map(member -> {
-            User user = userMap.get(member.getMemberKey());
-            if (user != null) {
-                return ProjectMemberResponse.from(member, user.getNickname(), user.getEmail());
-            }
-            return ProjectMemberResponse.from(member);
-        });
+        return members.stream()
+                .map(member -> {
+                    User user = userMap.get(member.getMemberKey());
+                    if (user != null) {
+                        return ProjectMemberResponse.from(member, user.getNickname(), user.getEmail());
+                    }
+                    return ProjectMemberResponse.from(member);
+                })
+                .collect(Collectors.toList());
     }
 
     /**
@@ -130,6 +134,7 @@ public class ProjectMemberService {
         User targetUser = userRepository.findById(memberToAdd.memberKey())
                 .orElseThrow(() -> new GeneralException(ErrorStatus.USER_NOT_FOUND));
 
+
         // 이미 멤버인지 확인
         if (projectMemberRelationRepository.existsByProjectKeyAndMemberKey(projectKey, memberToAdd.memberKey())) {
             throw new GeneralException(ErrorStatus.PROJECT_DUPLICATE_MEMBER);
@@ -143,16 +148,22 @@ public class ProjectMemberService {
                 .build();
 
         newMember = projectMemberRelationRepository.save(newMember);
+        Project project = projectRepository.findById(projectKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
 
         // 이력 저장
         ProjectMemberHistory history = ProjectMemberHistory.builder()
                 .projectKey(projectKey)
                 .actorKey(userKey)
                 .targetKey(memberToAdd.memberKey())
-                .actionType(ProjectMemberActionType.ADD)
+                .actionType(ProjectMemberActionType.ADDED_TO_PROJECT)
                 .build();
 
         projectMemberHistoryRepository.save(history);
+        notificationService.notifyUser(
+                userKey,
+                ProjectMemberActionType.ADDED_TO_PROJECT.getValue(),
+                project.getName());
 
         log.info("Project member added: projectKey={}, memberKey={}, role={}, by={}",
                 projectKey, memberToAdd.memberKey(), memberToAdd.role(), userKey);
@@ -184,15 +195,18 @@ public class ProjectMemberService {
         if (requesterRelation.getRole() != ProjectMemberRole.OWNER) {
             throw new GeneralException(ErrorStatus.PROJECT_PERMISSION_DENIED);
         }
+        if(request.role() == ProjectMemberRole.OWNER){
+            throw new GeneralException(ErrorStatus.PROJECT_OWNER_DUPLICATE);
+        }
 
         // 대상 멤버 조회
         ProjectMemberRelation targetRelation = projectMemberRelationRepository
                 .findByProjectKeyAndMemberKey(projectKey, memberKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_MEMBER_NOT_FOUND));
 
-        // 자기 자신의 OWNER 역할은 변경 불가
-        if (userKey.equals(memberKey) && targetRelation.getRole() == ProjectMemberRole.OWNER) {
-            throw new GeneralException(ErrorStatus.PROJECT_PERMISSION_DENIED);
+        // 자기 자신의 역할은 변경 불가
+        if (userKey.equals(memberKey)) {
+            throw new GeneralException(ErrorStatus.CHANGE_PROJECT_OWNER_FIRST);
         }
 
         // 역할 변경
@@ -222,6 +236,48 @@ public class ProjectMemberService {
     }
 
     /**
+     * OWNER 위임
+     * 
+     * @param userKey 오너 ID
+     * @param targetKey 오너가 될 ID
+     * @param projectKey 프로젝트 ID
+     */
+    @Transactional
+    public ProjectMemberResponse changeOwner(Integer userKey, Integer targetKey, Long projectKey) {
+        // 요청자의 권한 확인 (OWNER만 역할 변경 가능)
+        ProjectMemberRelation requesterRelation = projectMemberRelationRepository
+                .findByProjectKeyAndMemberKey(projectKey, userKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_FORBIDDEN));
+
+        if (requesterRelation.getRole() != ProjectMemberRole.OWNER) {
+            throw new GeneralException(ErrorStatus.PROJECT_PERMISSION_DENIED);
+        }
+
+        // 자기 자신에게 위임 불가
+        if (userKey.equals(targetKey)) {
+            throw new GeneralException(ErrorStatus.BAD_REQUEST);
+        }
+
+        ProjectMemberRelation targetRelation = projectMemberRelationRepository
+                .findByProjectKeyAndMemberKey(projectKey, targetKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_MEMBER_NOT_FOUND));
+
+        targetRelation.changeRole(ProjectMemberRole.OWNER);
+        requesterRelation.changeRole(ProjectMemberRole.EDITOR);
+
+        Project project = projectRepository.findById(projectKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
+
+        notificationService.notifyUser(
+                targetKey,
+                ProjectMemberActionType.BE_PROJECT_OWNER.getValue(),
+                project.getName());
+
+        return ProjectMemberResponse.from(targetRelation);
+    }
+
+
+    /**
      * 프로젝트 나가기
      *
      * @param userKey 나가는 사용자 ID
@@ -234,6 +290,11 @@ public class ProjectMemberService {
                 .findByProjectKeyAndMemberKey(projectKey, userKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_FORBIDDEN));
 
+        // OWNER면 위임 먼저
+        if(memberRelation.getRole() == ProjectMemberRole.OWNER){
+            throw new GeneralException(ErrorStatus.CHANGE_PROJECT_OWNER_FIRST);
+        }
+
         // 멤버 삭제
         projectMemberRelationRepository.delete(memberRelation);
 
@@ -242,7 +303,7 @@ public class ProjectMemberService {
                 .projectKey(projectKey)
                 .actorKey(userKey)
                 .targetKey(userKey)
-                .actionType(ProjectMemberActionType.EXIT)
+                .actionType(ProjectMemberActionType.REMOVED_FROM_PROJECT)
                 .build();
 
         projectMemberHistoryRepository.save(history);
@@ -288,9 +349,16 @@ public class ProjectMemberService {
                 .projectKey(projectKey)
                 .actorKey(userKey)
                 .targetKey(memberKey)
-                .actionType(ProjectMemberActionType.EXPULSION)
+                .actionType(ProjectMemberActionType.REMOVED_FROM_PROJECT)
                 .build();
 
+        Project project = projectRepository.findById(projectKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
+
+        notificationService.notifyUser(
+                userKey,
+                ProjectMemberActionType.REMOVED_FROM_PROJECT.getValue(),
+                project.getName());
         projectMemberHistoryRepository.save(history);
 
         log.info("Project member removed: projectKey={}, memberKey={}, by={}",

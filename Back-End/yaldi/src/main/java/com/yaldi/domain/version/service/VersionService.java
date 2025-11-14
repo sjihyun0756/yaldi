@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class VersionAsyncService {
+public class VersionService {
 
     private static final String JOB_TYPE_VERSION_VERIFICATION = "VERSION_VERIFICATION";
 
@@ -114,4 +114,6 @@ public class VersionAsyncService {
             throw new GeneralException(ErrorStatus.PROJECT_FORBIDDEN);
         }
     }
+
+
 }

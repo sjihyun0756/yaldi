@@ -3,7 +3,9 @@ package com.yaldi.domain.version.controller;
 import com.yaldi.domain.version.dto.request.CreateVersionRequest;
 import com.yaldi.domain.version.dto.response.VersionListResponse;
 import com.yaldi.domain.version.dto.response.VersionResponse;
-import com.yaldi.domain.version.service.VersionAsyncService;
+import com.yaldi.domain.version.dto.response.compare.VersionCompareResponse;
+import com.yaldi.domain.version.service.VersionService;
+import com.yaldi.domain.version.service.VersionCompareService;
 import com.yaldi.global.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,7 +29,8 @@ import java.util.List;
 @Validated
 public class VersionController {
 
-    private final VersionAsyncService versionAsyncService;
+    private final VersionService versionService;
+    private final VersionCompareService versionCompareService;
 
     @Operation(summary = "버전 생성", description = "프로젝트에 새로운 버전을 생성합니다")
     @PostMapping
@@ -38,7 +41,7 @@ public class VersionController {
             @Valid @RequestBody CreateVersionRequest request
     ) {
         Integer userKey = (Integer) authentication.getPrincipal();
-        VersionResponse response = versionAsyncService.createVersion(userKey, projectKey, request);
+        VersionResponse response = versionService.createVersion(userKey, projectKey, request);
         return ResponseEntity.ok(ApiResponse.onSuccess(response));
     }
 
@@ -50,7 +53,7 @@ public class VersionController {
             @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey
     ) {
         Integer userKey = (Integer) authentication.getPrincipal();
-        List<VersionListResponse> response = versionAsyncService.getVersions(userKey, projectKey);
+        List<VersionListResponse> response = versionService.getVersions(userKey, projectKey);
         return ResponseEntity.ok(ApiResponse.onSuccess(response));
     }
 
@@ -64,7 +67,23 @@ public class VersionController {
             @PathVariable @Min(value = 1, message = "버전 ID는 1 이상이어야 합니다") Long versionKey
     ) {
         Integer userKey = (Integer) authentication.getPrincipal();
-        VersionResponse response = versionAsyncService.getVersion(userKey, projectKey, versionKey);
+        VersionResponse response = versionService.getVersion(userKey, projectKey, versionKey);
         return ResponseEntity.ok(ApiResponse.onSuccess(response));
     }
+
+
+    @Operation(summary = "버전 Diff 비교 조회", description = "현재 버전과 이전 버전의 diff 비교를 조회합니다")
+    @GetMapping("/{versionKey}/compare")
+    public ResponseEntity<ApiResponse<VersionCompareResponse>> compareVersion(
+            Authentication authentication,
+            @Parameter(description = "프로젝트 ID", required = true)
+            @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey,
+            @Parameter(description = "버전 ID", required = true)
+            @PathVariable @Min(value = 1, message = "버전 ID는 1 이상이어야 합니다") Long versionKey
+    ) {
+        Integer userKey = (Integer) authentication.getPrincipal();
+        VersionCompareResponse response = versionCompareService.compareVersion(userKey, projectKey, versionKey);
+        return ResponseEntity.ok(ApiResponse.onSuccess(response));
+    }
+
 }
