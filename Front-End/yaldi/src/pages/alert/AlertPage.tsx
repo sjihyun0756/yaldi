@@ -286,7 +286,7 @@ const AlertPage: React.FC = () => {
                   </td>
                   <td className="py-2 text-left rounded-r-xl truncate">
                     <div>
-                      {item.createdAt.toLocaleString()}
+                      {new Date(item.createdAt.)toLocaleString()}
                     </div>
                   </td>
                 </tr>
