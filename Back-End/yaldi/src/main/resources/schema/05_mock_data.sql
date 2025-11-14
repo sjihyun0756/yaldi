@@ -596,4 +596,25 @@ INSERT INTO versions (
          );
 
 
-select * from teams;
+-- =====================================================
+-- 추가 프로젝트 (검색 테스트용)
+-- =====================================================
+
+INSERT INTO projects (team_key, name, description, image_url, created_at, updated_at) VALUES
+-- 헬스케어
+(1, '병원 예약 시스템', '환자 진료 예약 및 의료 기록 관리 시스템. EMR 연동 지원', 'https://example.com/images/hospital.png', now() - interval '12 days', now() - interval '1 day'),
+-- 금융
+(2, '주식 거래 플랫폼', '실시간 주식 매매 및 계좌 관리 시스템. 토스증권 스타일', 'https://example.com/images/stock.png', now() - interval '11 days', now() - interval '2 days'),
+(2, '카드 결제 시스템', '신용카드 PG사 연동 및 간편결제 시스템. 페이팔 스타일', 'https://example.com/images/payment.png', now() - interval '10 days', now() - interval '1 day'),
+-- 교육
+(3, '온라인 강의 플랫폼', 'MOOC 스타일 온라인 교육 플랫폼. 인프런/유데미 스타일', 'https://example.com/images/education.png', now() - interval '13 days', now() - interval '3 days'),
+(3, '학사 관리 시스템', '대학교 수강신청 및 성적 관리 시스템', 'https://example.com/images/university.png', now() - interval '9 days', now() - interval '2 days'),
+-- 게임
+(4, '멀티플레이어 게임 서버', '실시간 PVP 게임 서버. WebSocket 기반 동기화', 'https://example.com/images/game.png', now() - interval '8 days', now() - interval '1 day'),
+-- IoT
+(1, '스마트홈 제어 시스템', 'IoT 기기 통합 관리 및 자동화 시스템', 'https://example.com/images/iot.png', now() - interval '7 days', now() - interval '1 day'),
+-- 소셜/커뮤니티
+(3, '커뮤니티 포럼', '디스코드 스타일 실시간 채팅 및 커뮤니티 플랫폼', 'https://example.com/images/forum.png', now() - interval '6 days', now() - interval '2 days');
+
+
+select * from projects;
