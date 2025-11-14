@@ -143,6 +143,11 @@ cors:
     - http://localhost:3000
     - https://yaldi.kr
 
+cookie:
+  secure: false
+  same-site: Lax
+  domain: ""
+
 # AWS S3 설정
 aws:
   access:

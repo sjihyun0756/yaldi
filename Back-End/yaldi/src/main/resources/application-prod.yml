@@ -1,16 +1,21 @@
-# Back-End/yaldi/src/main/resources/application-prod.yml
-
+# Profile 설정
 spring:
-  datasource:
-    url: ${DB_URL}  # 환경변수로
-    username: postgres
-    password: ${DB_PASSWORD}
-  
+  config:
+    import: ""  # prod에서는 .env 파일 안 씀
+
+  # 환경별로 다른 설정만
+  jpa:
+    show-sql: false
+
+  # 보안: 디폴트 제거
   data:
     redis:
-      host: redis  # 고정 OK (내부 네트워크)
-      port: 6379
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
       password: ${REDIS_PASSWORD}
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
 
   security:
     oauth2:
@@ -19,14 +24,14 @@ spring:
           google:
             client-id: ${GOOGLE_CLIENT_ID}
             client-secret: ${GOOGLE_CLIENT_SECRET}
-            redirect-uri: https://api.yaldi.kr/login/oauth2/code/google
+            redirect-uri: ${GOOGLE_REDIRECT_URI}
             scope:
               - email
               - profile
           github:
             client-id: ${GITHUB_CLIENT_ID}
             client-secret: ${GITHUB_CLIENT_SECRET}
-            redirect-uri: https://api.yaldi.kr/login/oauth2/code/github
+            redirect-uri: ${GITHUB_REDIRECT_URI}
             scope:
               - read:user
               - user:email
@@ -34,12 +39,24 @@ spring:
 jwt:
   secret: ${JWT_SECRET}
 
-cors:
-  allowed-origins: https://yaldi.kr  # 공개 정보
-
-oauth2:
-  authorized-redirect-uris: https://yaldi.kr/oauth2/redirect
 
 ai:
   server:
     url: ${AI_SERVER_URL}
+
+oauth2:
+  authorized-redirect-uris: ${OAUTH2_REDIRECT_URIS}
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS}
+
+cookie:
+  secure: true
+  same-site: "None"
+  domain: ".yaldi.kr"
+
+# 로깅 레벨만 변경
+logging:
+  level:
+    org.springframework.messaging: INFO
+    org.springframework.web.socket: INFO
