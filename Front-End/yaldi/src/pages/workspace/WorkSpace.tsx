@@ -57,6 +57,16 @@ export type WorkspaceNote = {
   color: WorkspaceTableColor;
 };
 
+export type RelationType = 'identifying' | 'non-identifying';
+
+export type WorkspaceRelation = {
+  id: string;
+  sourceTableId: string;
+  targetTableId: string;
+  type: RelationType;
+  cardinality: '1' | '11' | '13' | '01' | '01-1' | '013';
+};
+
 export type WorkspaceTable = {
   id: string;
   name: string;
@@ -73,6 +83,7 @@ export type WorkspaceSnapshot = {
   createdAt: number;
   tables: WorkspaceTable[];
   notes: WorkspaceNote[];
+  relations: WorkspaceRelation[];
   pan: { x: number; y: number };
   zoom: number;
   previewDataUrl: string | null;
@@ -122,6 +133,14 @@ interface WorkspaceContextValue {
   createNote: (position: { x: number; y: number }) => WorkspaceNote;
   updateNote: (noteId: string, updates: Partial<WorkspaceNote>) => void;
   deleteNote: (noteId: string) => void;
+  relations: WorkspaceRelation[];
+  createRelation: (
+    sourceTableId: string,
+    targetTableId: string,
+    type: RelationType,
+    cardinality: WorkspaceRelation['cardinality'],
+  ) => void;
+  deleteRelation: (relationId: string) => void;
   snapshots: WorkspaceSnapshot[];
   createSnapshot: (name?: string) => WorkspaceSnapshot | null;
   restoreSnapshot: (snapshotId: string) => void;
@@ -153,6 +172,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
   const [activeTool, setActiveToolState] = useState<SidebarTool>('cursor');
   const [tables, setTables] = useState<WorkspaceTable[]>([]);
   const [notes, setNotes] = useState<WorkspaceNote[]>([]);
+  const [relations, setRelations] = useState<WorkspaceRelation[]>([]);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [snapshots, setSnapshots] = useState<WorkspaceSnapshot[]>([]);
@@ -465,6 +485,29 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     setNotes((prev) => prev.filter((note) => note.id !== noteId));
   }, []);
 
+  const createRelation = useCallback(
+    (
+      sourceTableId: string,
+      targetTableId: string,
+      type: RelationType,
+      cardinality: WorkspaceRelation['cardinality'],
+    ) => {
+      const newRelation: WorkspaceRelation = {
+        id: `relation-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+        sourceTableId,
+        targetTableId,
+        type,
+        cardinality,
+      };
+      setRelations((prev) => [...prev, newRelation]);
+    },
+    [],
+  );
+
+  const deleteRelation = useCallback((relationId: string) => {
+    setRelations((prev) => prev.filter((relation) => relation.id !== relationId));
+  }, []);
+
   const createSnapshot = useCallback(
     (name?: string) => {
       const trimmedName = name?.trim();
@@ -480,6 +523,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
         createdAt: Date.now(),
         tables: cloneTables(tables),
         notes: cloneNotes(notes),
+        relations: relations.map((relation) => ({ ...relation })),
         pan: { ...pan },
         zoom,
         previewDataUrl: null,
@@ -534,6 +578,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       }
       setTables(cloneTables(snapshot.tables));
       setNotes(cloneNotes(snapshot.notes));
+      setRelations(snapshot.relations.map((relation) => ({ ...relation })));
       setPan({ ...snapshot.pan });
       setZoom(snapshot.zoom);
     },
@@ -579,6 +624,9 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       createNote,
       updateNote,
       deleteNote,
+      relations,
+      createRelation,
+      deleteRelation,
       snapshots,
       createSnapshot,
       restoreSnapshot,
@@ -610,6 +658,9 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       createNote,
       updateNote,
       deleteNote,
+      relations,
+      createRelation,
+      deleteRelation,
       snapshots,
       createSnapshot,
       restoreSnapshot,

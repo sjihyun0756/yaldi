@@ -21,6 +21,9 @@ import TableCard, {
 import { useDtoSelectionStore } from '../../stores/dtoSelectionStore';
 import { useEntitySelectionStore } from '../../stores/entitySelectionStore';
 import NoteCard from './components/NoteCard';
+import RelationLine from './components/RelationLine';
+import RelationTypeModal from './components/RelationTypeModal';
+import type { RelationType } from './WorkSpace';
 
 const MULTI_SELECT_TOOL: SidebarTool = 'multi-select';
 
@@ -34,6 +37,7 @@ const WorkspaceCanvas: React.FC = () => {
     setActiveTool,
     tables,
     notes,
+    relations,
     zoom,
     setZoom,
     pan,
@@ -53,6 +57,8 @@ const WorkspaceCanvas: React.FC = () => {
     createNote,
     updateNote,
     deleteNote,
+    createRelation,
+    deleteRelation,
     registerWorkspaceCanvas,
   } = workspace;
   const CANVAS_SIZE = 5000;
@@ -95,6 +101,17 @@ const WorkspaceCanvas: React.FC = () => {
   const [resolvedCommentTables, setResolvedCommentTables] = useState<
     Record<string, boolean>
   >({});
+
+  // 관계선 그리기 관련 상태
+  const [isRelationTypeModalOpen, setIsRelationTypeModalOpen] = useState(false);
+  const [relationDrawingState, setRelationDrawingState] = useState<{
+    sourceTableId: string | null;
+    selectedType: RelationType | null;
+  }>({
+    sourceTableId: null,
+    selectedType: null,
+  });
+  const [hoveredRelationId, setHoveredRelationId] = useState<string | null>(null);
 
   const updateSelectionByRect = useCallback(
     (rect: {
@@ -890,6 +907,108 @@ const WorkspaceCanvas: React.FC = () => {
             willChange: 'transform',
           }}
         >
+          {/* 관계선 렌더링 - 선만 먼저 그리기 (테이블 뒤) */}
+          <svg
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: `${CANVAS_SIZE}px`,
+              height: `${CANVAS_SIZE}px`,
+              pointerEvents: 'none',
+              zIndex: 0,
+            }}
+          >
+            {relations.map((relation) => {
+              const sourceTable = tables.find((t) => t.id === relation.sourceTableId);
+              const targetTable = tables.find((t) => t.id === relation.targetTableId);
+
+              if (!sourceTable || !targetTable) return null;
+
+              const TABLE_WIDTH = 300;
+              const TABLE_HEIGHT = 200;
+
+              // 테이블 중심점
+              const sourceCenterX = sourceTable.x + TABLE_WIDTH / 2;
+              const sourceCenterY = sourceTable.y + TABLE_HEIGHT / 2;
+              const targetCenterX = targetTable.x + TABLE_WIDTH / 2;
+              const targetCenterY = targetTable.y + TABLE_HEIGHT / 2;
+
+              // 방향 벡터
+              const dx = targetCenterX - sourceCenterX;
+              const dy = targetCenterY - sourceCenterY;
+              const angle = Math.atan2(dy, dx);
+
+              // Source 테이블 모서리 교차점
+              const halfWidth = TABLE_WIDTH / 2;
+              const halfHeight = TABLE_HEIGHT / 2;
+              const tan = Math.abs(Math.tan(angle));
+
+              let sourceX = sourceCenterX;
+              let sourceY = sourceCenterY;
+              let targetX = targetCenterX;
+              let targetY = targetCenterY;
+
+              // Source 교차점
+              if (tan <= halfHeight / halfWidth) {
+                if (angle >= -Math.PI / 2 && angle <= Math.PI / 2) {
+                  sourceX = sourceTable.x + TABLE_WIDTH;
+                  sourceY = sourceCenterY + halfWidth * tan * Math.sign(angle);
+                } else {
+                  sourceX = sourceTable.x;
+                  sourceY = sourceCenterY - halfWidth * tan * Math.sign(angle);
+                }
+              } else {
+                if (angle >= 0) {
+                  sourceX = sourceCenterX + halfHeight / tan;
+                  sourceY = sourceTable.y + TABLE_HEIGHT;
+                } else {
+                  sourceX = sourceCenterX - halfHeight / tan;
+                  sourceY = sourceTable.y;
+                }
+              }
+
+              // Target 교차점 (반대 방향)
+              const reverseAngle = Math.atan2(-dy, -dx);
+              const reverseTan = Math.abs(Math.tan(reverseAngle));
+
+              if (reverseTan <= halfHeight / halfWidth) {
+                if (reverseAngle >= -Math.PI / 2 && reverseAngle <= Math.PI / 2) {
+                  targetX = targetTable.x + TABLE_WIDTH;
+                  targetY = targetCenterY + halfWidth * reverseTan * Math.sign(reverseAngle);
+                } else {
+                  targetX = targetTable.x;
+                  targetY = targetCenterY - halfWidth * reverseTan * Math.sign(reverseAngle);
+                }
+              } else {
+                if (reverseAngle >= 0) {
+                  targetX = targetCenterX + halfHeight / reverseTan;
+                  targetY = targetTable.y + TABLE_HEIGHT;
+                } else {
+                  targetX = targetCenterX - halfHeight / reverseTan;
+                  targetY = targetTable.y;
+                }
+              }
+
+              const strokeDasharray = relation.type === 'identifying' ? '0' : '5,5';
+              const isHovered = hoveredRelationId === relation.id;
+
+              return (
+                <line
+                  key={`line-${relation.id}`}
+                  x1={sourceX}
+                  y1={sourceY}
+                  x2={targetX}
+                  y2={targetY}
+                  stroke={isHovered ? '#3b82f6' : '#64748b'}
+                  strokeWidth={isHovered ? '3' : '2'}
+                  strokeDasharray={strokeDasharray}
+                  style={{ transition: 'stroke 0.2s, stroke-width 0.2s' }}
+                />
+              );
+            })}
+          </svg>
+
           {notes.map((note) => (
             <NoteCard
               key={note.id}
@@ -933,6 +1052,69 @@ const WorkspaceCanvas: React.FC = () => {
                   activeTool === 'hand' || isDtoSelecting || isEntitySelecting
                 }
                 onSelect={(tableId) => {
+                  // 관계선 도구가 활성화된 경우
+                  const isRelationTool = [
+                    '013-relation',
+                    '01-relation-1',
+                    '01-relation',
+                    '13-relation',
+                    '11-relation',
+                    '1-relation',
+                  ].includes(activeTool);
+
+                  if (isRelationTool) {
+                    // 첫 번째 테이블 선택: 관계 타입 모달 열기
+                    if (!relationDrawingState.sourceTableId) {
+                      setRelationDrawingState({
+                        sourceTableId: tableId,
+                        selectedType: null,
+                      });
+                      setIsRelationTypeModalOpen(true);
+                      return;
+                    }
+
+                    // 두 번째 테이블 선택: 관계선 생성
+                    if (
+                      relationDrawingState.sourceTableId &&
+                      relationDrawingState.selectedType
+                    ) {
+                      // 자기 자신과는 관계선을 그을 수 없음
+                      if (relationDrawingState.sourceTableId === tableId) {
+                        alert('같은 테이블끼리는 관계선을 그을 수 없습니다.');
+                        setRelationDrawingState({
+                          sourceTableId: null,
+                          selectedType: null,
+                        });
+                        return;
+                      }
+
+                      // cardinality 매핑
+                      const cardinalityMap: Record<string, '1' | '11' | '13' | '01' | '01-1' | '013'> = {
+                        '1-relation': '1',
+                        '11-relation': '11',
+                        '13-relation': '13',
+                        '01-relation': '01',
+                        '01-relation-1': '01-1',
+                        '013-relation': '013',
+                      };
+
+                      createRelation(
+                        relationDrawingState.sourceTableId,
+                        tableId,
+                        relationDrawingState.selectedType,
+                        cardinalityMap[activeTool] || '1',
+                      );
+
+                      // 상태 초기화
+                      setRelationDrawingState({
+                        sourceTableId: null,
+                        selectedType: null,
+                      });
+                      setActiveTool('cursor');
+                      return;
+                    }
+                  }
+
                   if (activeTool === MULTI_SELECT_TOOL) {
                     setSelectedTableIds((prev) => {
                       if (prev.includes(tableId)) {
@@ -1033,8 +1215,67 @@ const WorkspaceCanvas: React.FC = () => {
               />
             );
           })}
+
+          {/* 관계선 카디널리티 마커 및 상호작용 요소 (테이블 위) */}
+          <svg
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: `${CANVAS_SIZE}px`,
+              height: `${CANVAS_SIZE}px`,
+              pointerEvents: 'none',
+              zIndex: 10,
+            }}
+          >
+            <defs>
+              <marker
+                id="arrowhead"
+                markerWidth="10"
+                markerHeight="10"
+                refX="9"
+                refY="3"
+                orient="auto"
+              >
+                <polygon points="0 0, 10 3, 0 6" fill="#64748b" />
+              </marker>
+            </defs>
+            <g style={{ pointerEvents: 'auto' }}>
+              {relations.map((relation) => (
+                <RelationLine
+                  key={relation.id}
+                  relation={relation}
+                  tables={tables}
+                  zoom={1}
+                  pan={{ x: 0, y: 0 }}
+                  onDelete={deleteRelation}
+                  onHoverChange={setHoveredRelationId}
+                />
+              ))}
+            </g>
+          </svg>
         </div>
       </div>
+
+      {/* 관계선 타입 선택 모달 */}
+      <RelationTypeModal
+        isOpen={isRelationTypeModalOpen}
+        onClose={() => {
+          setIsRelationTypeModalOpen(false);
+          setRelationDrawingState({
+            sourceTableId: null,
+            selectedType: null,
+          });
+        }}
+        onSelect={(type) => {
+          setRelationDrawingState((prev) => ({
+            ...prev,
+            selectedType: type,
+          }));
+          setIsRelationTypeModalOpen(false);
+        }}
+      />
+
       <MiniMap />
     </div>
   );
