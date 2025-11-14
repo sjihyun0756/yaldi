@@ -1,7 +1,7 @@
 package com.yaldi.domain.version.entity;
 
 import com.yaldi.global.common.BaseSoftDeleteEntity;
-import com.yaldi.global.entity.AsyncJob;
+import com.yaldi.global.asyncjob.entity.AsyncJob;
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

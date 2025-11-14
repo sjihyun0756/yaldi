@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yaldi.domain.version.dto.kafka.MockDataCreateMessage;
 import com.yaldi.domain.version.dto.kafka.VersionProcessingMessage;
 import com.yaldi.infra.kafka.dto.ExampleEvent;
+import com.yaldi.infra.kafka.dto.ImportSqlEvent;
 import com.yaldi.infra.websocket.dto.CollaborationEvent;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
@@ -128,6 +129,27 @@ public class KafkaConsumerConfig {
                 new StringDeserializer(),
                 deserializer
         );
+    }
+
+    @Bean
+    public ConsumerFactory<String, ImportSqlEvent> importSqlConsumerFactory() {
+        Map<String, Object> props = new HashMap<>();
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, "yaldi-importsql-group");
+        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, true);
+
+        JsonDeserializer<ImportSqlEvent> deserializer = new JsonDeserializer<>(ImportSqlEvent.class, objectMapper);
+        deserializer.addTrustedPackages("*");
+
+        return new DefaultKafkaConsumerFactory<>(props, new StringDeserializer(), deserializer);
+    }
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, ImportSqlEvent> importSqlKafkaListenerContainerFactory() {
+        ConcurrentKafkaListenerContainerFactory<String, ImportSqlEvent> factory =
+                new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(importSqlConsumerFactory());
+        return factory;
     }
 
     @Bean
