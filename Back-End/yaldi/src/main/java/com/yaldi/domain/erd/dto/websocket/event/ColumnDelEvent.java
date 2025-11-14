@@ -1,5 +1,6 @@
 package com.yaldi.domain.erd.dto.websocket.event;
 
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.yaldi.infra.websocket.dto.WebSocketEvent;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,6 +14,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonTypeName("COLUMN_DELETED")
 public class ColumnDelEvent implements WebSocketEvent {
     private final String type = "COLUMN_DEL";
 
