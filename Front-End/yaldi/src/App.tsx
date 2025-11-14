@@ -13,11 +13,17 @@ import DataModelListPage from './pages/dataModel/DataModelListPage';
 import VersionListPage from './pages/version/VersionListPage';
 import VersionDetailPage from './pages/version/VersionDetailPage';
 import SearchRestultsPage from './pages/search/SearchPage';
+import { LoginRedirect } from './pages/login/LoginCallbackPage';
+import NotFoundPage from './pages/NotFoundPage';
+import AlertPage from './pages/alert/AlertPage';
+import useNotificationStream from './hooks/useSSENotification';
 
 // 💡 최상위 라우팅 로직을 포함하는 메인 컴포넌트
 const RootAppContent: React.FC = () => {
   // 로그인 상태는 Context에서 관리되지만, 여기서는 임시 상태로 관리
   // const [isAuthenticated, setIsAuthenticated] = useState(true);
+
+  useNotificationStream();
 
   useEffect(() => {
     const onDragStart = (e: DragEvent) => {
@@ -38,17 +44,13 @@ const RootAppContent: React.FC = () => {
 
   // 💡 메인 헤더 레이아웃
   const LayoutWithMainHeader = () => {
-    // const commonProps = {
-    //   onToggleNotifications: handleToggleNotifications,
-    //   onNavigate: (target: string) => handleNavigate(target), // 타입을 string으로 통일
-    //   onLogout: handleLogout,
-    //   hasUnreadNotifications: hasUnreadNotifications,
-    // };
 
     return (
-      <div className="flex flex-col min-h-screen">
-        <MainHeader />
-        <div className="flex-1">
+      <div className="flex flex-col h-screen overflow-hidden">
+        <div>
+          <MainHeader />
+        </div>
+        <div className="flex-1 overflow-auto">
           <Outlet />
         </div>
       </div>
@@ -58,9 +60,9 @@ const RootAppContent: React.FC = () => {
   // 💡 ERD 헤더 레이아웃 (검색 기능이 없는 버전 가정)
   const LayoutWithErdHeader = () => {
     return (
-      <div className="flex flex-col min-h-screen">
+      <div className="flex flex-col h-screen overflow-hidden">
         <ErdHeader />
-        <div className="flex-1">
+        <div className="flex-1 overflow-auto">
           <Outlet />
         </div>
       </div>
@@ -80,6 +82,7 @@ const RootAppContent: React.FC = () => {
         <Route path="/mypage" element={<MyPage />} />
         <Route path="/teampage/:teamKey" element={<TeamPage />} />
         <Route path="/search" element={<SearchRestultsPage />} />
+        <Route path="/notification" element={<AlertPage />} />
       </Route>
 
       {/* 5. ErdHeader를 사용하는 특수 경로 그룹 (예: 캔버스 편집기) */}
@@ -100,8 +103,12 @@ const RootAppContent: React.FC = () => {
           path="/project/:projectKey/version"
           element={<VersionListPage />}
         />
-        <Route
+        {/* <Route
           path="/project/:projectKey/version/:versionKey"
+          element={<VersionDetailPage />}
+        /> */}
+        <Route
+          path="/version/:versionKey"
           element={<VersionDetailPage />}
         />
         <Route
@@ -113,14 +120,15 @@ const RootAppContent: React.FC = () => {
           element={<DataModelDetailPage />}
         />
       </Route>
-
-      {/* { path: "*", element: <NotFoundPage /> }, */}
+      <Route path='/oauth2/redirect' element={<LoginRedirect />} />
+      <Route path='*' element={<NotFoundPage />} />
     </Routes>
   );
 };
 
 // 3. 최상위 App 컴포넌트는 BrowserRouter만 제공합니다.
 const App: React.FC = () => (
+  
   <BrowserRouter>
     <Suspense fallback={<div>Loading...</div>}>
       <RootAppContent />
