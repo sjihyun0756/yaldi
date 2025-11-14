@@ -1,6 +1,5 @@
 package com.yaldi.domain.erd.dto.websocket.event;
 
-import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.yaldi.infra.websocket.dto.WebSocketEvent;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,7 +13,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@JsonTypeName("RELATION_DELETED")
 public class RelationDelEvent implements WebSocketEvent {
     private final String type = "RELATION_DEL";
 

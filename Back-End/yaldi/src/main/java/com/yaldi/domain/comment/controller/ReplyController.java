@@ -1,6 +1,8 @@
 package com.yaldi.domain.comment.controller;
 
-import com.yaldi.domain.comment.dto.request.CreateReplyRequest;
+import com.yaldi.domain.comment.dto.CreateReplyRequest;
+import com.yaldi.domain.comment.dto.CreateReplyResponse;
+import com.yaldi.domain.comment.dto.ReplyResponse;
 import com.yaldi.domain.comment.service.ReplyService;
 import com.yaldi.global.response.ApiResponse;
 import com.yaldi.infra.security.util.SecurityUtil;
@@ -8,6 +10,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Tag(name = "Reply", description = "대댓글 API")
 @RestController

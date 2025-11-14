@@ -1,6 +1,5 @@
 package com.yaldi.domain.erd.dto.websocket.event;
 
-import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.yaldi.domain.erd.dto.response.ErdColumnResponse;
 import com.yaldi.infra.websocket.dto.WebSocketEvent;
 import lombok.AllArgsConstructor;
@@ -15,7 +14,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@JsonTypeName("COLUMN_CREATED")
 public class ColumnNewEvent implements WebSocketEvent {
     private final String type = "COLUMN_NEW";
 
