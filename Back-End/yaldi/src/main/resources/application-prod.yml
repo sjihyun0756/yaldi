@@ -1,11 +1,27 @@
 # Profile 설정
 spring:
+  datasource:
+    url: ${DB_URL}  # 환경변수로
+    username: postgres
+    password: ${DB_PASSWORD}
+
   config:
     import: ""  # prod에서는 .env 파일 안 씀
 
   # 환경별로 다른 설정만
   jpa:
+    hibernate:
+      ddl-auto: validate  # Flyway가 스키마 관리, JPA는 검증만
     show-sql: false
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        temp:
+          use_jdbc_metadata_defaults: false
 
   # 보안: 디폴트 제거
   data:
