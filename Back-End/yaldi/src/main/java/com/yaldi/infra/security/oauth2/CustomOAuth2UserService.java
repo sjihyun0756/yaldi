@@ -120,6 +120,14 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 Object id = attributes.get("id");
                 yield id != null ? String.valueOf(id) : null;
             }
+            case GOOGLE -> {
+                // Google은 정상적으로 OIDC (CustomOidcUserService)로 처리되어야 함
+                // 여기로 오면 설정 오류일 가능성이 높음 (openid scope 누락 등)
+                log.warn("Google authentication is being processed by OAuth2UserService instead of OidcUserService. " +
+                        "Check if 'openid' scope is configured in application.yml");
+                Object sub = attributes.get("sub");
+                yield sub != null ? String.valueOf(sub) : null;
+            }
             default -> throw new IllegalArgumentException("Unsupported provider: " + provider);
         };
     }
