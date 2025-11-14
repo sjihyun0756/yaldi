@@ -6,12 +6,12 @@ import AddTable from './leftsidebar/AddTable';
 import Memo from './leftsidebar/Memo';
 import Import from './leftsidebar/Import';
 import Export from './leftsidebar/Export';
-import Relation013 from './leftsidebar/Relation013';
-import Relation011 from './leftsidebar/Relation011';
-import Relation01 from './leftsidebar/Relation01';
-import Relation13 from './leftsidebar/Relation13';
-import Relation11 from './leftsidebar/Relation11';
-import Relation1 from './leftsidebar/Relation1';
+import Relation013 from './leftsidebar/RelationZeroorOneorMany';
+import Relation011 from './leftsidebar/RelationZeroorMany';
+import Relation01 from './leftsidebar/RelationZeroOrone';
+import Relation13 from './leftsidebar/RelationOneorMany';
+import Relation11 from './leftsidebar/RelationOneOnly';
+import Relation1 from './leftsidebar/RelationOne';
 import { useWorkspace, type SidebarTool } from './WorkSpace';
 
 const LeftSideBar: React.FC = () => {

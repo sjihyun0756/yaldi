@@ -1,31 +1,17 @@
-import React from 'react';
+import { useState } from 'react';
 import type { WorkspaceRelation, WorkspaceTable } from '../WorkSpace';
+import relationOne from '../../../assets/icons/relation-one.svg';
+import relationOneOnly from '../../../assets/icons/relation-one-only.svg';
+import relationOneOrMany from '../../../assets/icons/relation-one-or-many.svg';
+import relationZeroOrOne from '../../../assets/icons/relation-zero-or-one.svg';
+import relationZeroOrMany from '../../../assets/icons/relation-zero-or-many.svg';
+import relationZeroOrOneOrMany from '../../../assets/icons/relation-zero-or-one-or-many.svg';
 
 type RelationLineProps = {
   relation: WorkspaceRelation;
   tables: WorkspaceTable[];
-  zoom: number;
-  pan: { x: number; y: number };
   onDelete?: (relationId: string) => void;
   onHoverChange?: (relationId: string | null) => void;
-};
-
-// 카디널리티를 왼쪽/오른쪽으로 파싱 (아이콘 모양대로)
-// 왼쪽은 항상 직선 |, 오른쪽이 아이콘 모양
-const parseCardinality = (cardinality: string): { left: string; right: string } => {
-  // 1-relation: | ——— |
-  if (cardinality === '1') return { left: '1', right: '1' };
-  // 11-relation: | ——— |
-  if (cardinality === '11') return { left: '1', right: '1' };
-  // 13-relation: | ——— <
-  if (cardinality === '13') return { left: '1', right: 'N' };
-  // 01-relation: | ——— ○|
-  if (cardinality === '01') return { left: '1', right: '0..1' };
-  // 01-1-relation: | ——— <
-  if (cardinality === '01-1') return { left: '1', right: 'N' };
-  // 013-relation: | ——— ○<
-  if (cardinality === '013') return { left: '1', right: '0..N' };
-  return { left: '1', right: '1' };
 };
 
 // 테이블 크기 상수
@@ -46,43 +32,30 @@ const getRectIntersection = (
   const centerX = rectX + rectWidth / 2;
   const centerY = rectY + rectHeight / 2;
 
-  // 선의 방향 벡터
   const dx = lineEndX - lineStartX;
   const dy = lineEndY - lineStartY;
-
-  // 중심에서 목표 지점으로의 방향
   const angle = Math.atan2(dy, dx);
 
-  // 직사각형의 경계와 교차점 찾기
   const halfWidth = rectWidth / 2;
   const halfHeight = rectHeight / 2;
-
-  // 각도에 따라 어느 변과 교차하는지 결정
-  const absAngle = Math.abs(angle);
   const tan = Math.abs(Math.tan(angle));
 
   let intersectX = centerX;
   let intersectY = centerY;
 
   if (tan <= halfHeight / halfWidth) {
-    // 좌우 변과 교차
     if (angle >= -Math.PI / 2 && angle <= Math.PI / 2) {
-      // 오른쪽 변
       intersectX = rectX + rectWidth;
       intersectY = centerY + halfWidth * tan * Math.sign(angle);
     } else {
-      // 왼쪽 변
       intersectX = rectX;
       intersectY = centerY - halfWidth * tan * Math.sign(angle);
     }
   } else {
-    // 상하 변과 교차
     if (angle >= 0) {
-      // 아래쪽 변
       intersectX = centerX + halfHeight / tan;
       intersectY = rectY + rectHeight;
     } else {
-      // 위쪽 변
       intersectX = centerX - halfHeight / tan;
       intersectY = rectY;
     }
@@ -91,14 +64,34 @@ const getRectIntersection = (
   return { x: intersectX, y: intersectY };
 };
 
+// Cardinality에 따른 오른쪽 아이콘 결정
+const getEndIconSrc = (cardinality: string): string => {
+  switch (cardinality) {
+    case '1':
+      return relationOne;
+    case '11':
+      return relationOneOnly;
+    case '13':
+      return relationOneOrMany;
+    case '01':
+      return relationZeroOrOne;
+    case '01-1':
+      return relationZeroOrMany;
+    case '013':
+      return relationZeroOrOneOrMany;
+    default:
+      return relationOne;
+  }
+};
+
 const RelationLine: React.FC<RelationLineProps> = ({
   relation,
   tables,
-  zoom,
-  pan,
   onDelete,
   onHoverChange,
 }) => {
+  const [isHovered, setIsHovered] = useState(false);
+
   const sourceTable = tables.find((t) => t.id === relation.sourceTableId);
   const targetTable = tables.find((t) => t.id === relation.targetTableId);
 
@@ -141,222 +134,115 @@ const RelationLine: React.FC<RelationLineProps> = ({
   const screenTargetX = targetIntersection.x;
   const screenTargetY = targetIntersection.y;
 
-  // 선의 방향 벡터 계산
-  const dx = screenTargetX - screenSourceX;
-  const dy = screenTargetY - screenSourceY;
-  const length = Math.sqrt(dx * dx + dy * dy);
-  const unitX = dx / length;
-  const unitY = dy / length;
-
   // 선의 스타일 결정 (식별: 실선, 비식별: 점선)
-  const strokeDasharray = relation.type === 'identifying' ? '0' : '5,5';
+  const strokeDasharray = relation.type === 'identifying' ? '0' : '5,10';
 
   // 중간점 계산 (삭제 버튼 표시용)
   const midX = (screenSourceX + screenTargetX) / 2;
   const midY = (screenSourceY + screenTargetY) / 2;
 
-  const [isHovered, setIsHovered] = React.useState(false);
+  // 선의 각도 계산 (아이콘 회전용)
+  const dx = screenTargetX - screenSourceX;
+  const dy = screenTargetY - screenSourceY;
+  const length = Math.sqrt(dx * dx + dy * dy);
+  const angleStart = Math.atan2(dy, dx) * (180 / Math.PI);
+  const angleEnd = angleStart; // 오른쪽도 같은 방향으로 회전
 
-  // 카디널리티 파싱
-  const { left: leftCard, right: rightCard } = parseCardinality(relation.cardinality);
+  // 아이콘 크기
+  const iconSize = 24;
+  const iconOffset = iconSize; // 아이콘 전체 크기만큼 오프셋 (테이블과 겹치지 않도록)
 
-  // Crow's Foot 마커 렌더링 함수
-  const renderCardinality = (
-    x: number,
-    y: number,
-    dirX: number,
-    dirY: number,
-    cardinality: string,
-    isLeft: boolean,
-  ) => {
-    const offset = 25; // 테이블에서 떨어진 거리
-    const baseX = x + (isLeft ? dirX : -dirX) * offset;
-    const baseY = y + (isLeft ? dirY : -dirY) * offset;
+  // 선의 시작/끝점을 아이콘 크기만큼 안쪽으로 조정
+  const unitDx = dx / length;
+  const unitDy = dy / length;
 
-    const perpDirX = -dirY;
-    const perpDirY = dirX;
-    const color = isHovered ? '#3b82f6' : '#64748b';
+  const adjustedSourceX = screenSourceX + unitDx * iconOffset;
+  const adjustedSourceY = screenSourceY + unitDy * iconOffset;
+  const adjustedTargetX = screenTargetX - unitDx * iconOffset;
+  const adjustedTargetY = screenTargetY - unitDy * iconOffset;
 
-    if (cardinality === '1') {
-      // 1: 직선 하나 (|)
-      return (
-        <line
-          x1={baseX + perpDirX * 8}
-          y1={baseY + perpDirY * 8}
-          x2={baseX - perpDirX * 8}
-          y2={baseY - perpDirY * 8}
-          stroke={color}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      );
-    } else if (cardinality === 'N') {
-      // N: 까마귀 발 (< 모양)
-      const crowOffset = 10;
-      const crowSpread = 10;
-      return (
-        <g>
-          {/* 위쪽 가지 */}
-          <line
-            x1={baseX}
-            y1={baseY}
-            x2={baseX + (isLeft ? -dirX : dirX) * crowOffset + perpDirX * crowSpread}
-            y2={baseY + (isLeft ? -dirY : dirY) * crowOffset + perpDirY * crowSpread}
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          {/* 아래쪽 가지 */}
-          <line
-            x1={baseX}
-            y1={baseY}
-            x2={baseX + (isLeft ? -dirX : dirX) * crowOffset - perpDirX * crowSpread}
-            y2={baseY + (isLeft ? -dirY : dirY) * crowOffset - perpDirY * crowSpread}
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          {/* 중앙선 */}
-          <line
-            x1={baseX}
-            y1={baseY}
-            x2={baseX + (isLeft ? -dirX : dirX) * crowOffset}
-            y2={baseY + (isLeft ? -dirY : dirY) * crowOffset}
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </g>
-      );
-    } else if (cardinality === '0..1') {
-      // 0..1: 원(○) + 직선(|)
-      const circleOffset = 10;
-      const lineOffset = 18;
-      return (
-        <g>
-          {/* 원 */}
-          <circle
-            cx={baseX + (isLeft ? dirX : -dirX) * circleOffset}
-            cy={baseY + (isLeft ? dirY : -dirY) * circleOffset}
-            r="5"
-            fill="none"
-            stroke={color}
-            strokeWidth="2"
-          />
-          {/* 직선 */}
-          <line
-            x1={baseX + (isLeft ? dirX : -dirX) * lineOffset + perpDirX * 8}
-            y1={baseY + (isLeft ? dirY : -dirY) * lineOffset + perpDirY * 8}
-            x2={baseX + (isLeft ? dirX : -dirX) * lineOffset - perpDirX * 8}
-            y2={baseY + (isLeft ? dirY : -dirY) * lineOffset - perpDirY * 8}
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </g>
-      );
-    } else if (cardinality === '0..N') {
-      // 0..N: 원(○) + 까마귀 발(<)
-      const circleOffset = 10;
-      const crowOffset = 25;
-      const crowSpread = 10;
-      return (
-        <g>
-          {/* 원 */}
-          <circle
-            cx={baseX + (isLeft ? dirX : -dirX) * circleOffset}
-            cy={baseY + (isLeft ? dirY : -dirY) * circleOffset}
-            r="5"
-            fill="none"
-            stroke={color}
-            strokeWidth="2"
-          />
-          {/* 까마귀 발 */}
-          <line
-            x1={baseX + (isLeft ? dirX : -dirX) * crowOffset}
-            y1={baseY + (isLeft ? dirY : -dirY) * crowOffset}
-            x2={baseX + (isLeft ? 0 : 0) + perpDirX * crowSpread}
-            y2={baseY + (isLeft ? 0 : 0) + perpDirY * crowSpread}
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <line
-            x1={baseX + (isLeft ? dirX : -dirX) * crowOffset}
-            y1={baseY + (isLeft ? dirY : -dirY) * crowOffset}
-            x2={baseX + (isLeft ? 0 : 0) - perpDirX * crowSpread}
-            y2={baseY + (isLeft ? 0 : 0) - perpDirY * crowSpread}
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <line
-            x1={baseX + (isLeft ? dirX : -dirX) * crowOffset}
-            y1={baseY + (isLeft ? dirY : -dirY) * crowOffset}
-            x2={baseX}
-            y2={baseY}
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </g>
-      );
-    }
-    return null;
-  };
+  // 오른쪽 아이콘 소스
+  const endIconSrc = getEndIconSrc(relation.cardinality);
 
   return (
-    <g
-      onMouseEnter={() => {
-        setIsHovered(true);
-        onHoverChange?.(relation.id);
-      }}
-      onMouseLeave={() => {
-        setIsHovered(false);
-        onHoverChange?.(null);
-      }}
-    >
-      {/* 투명한 굵은 선 (클릭 영역 확장용 및 호버 감지) */}
-      <line
-        x1={screenSourceX}
-        y1={screenSourceY}
-        x2={screenTargetX}
-        y2={screenTargetY}
-        stroke="transparent"
-        strokeWidth="20"
-        style={{ cursor: 'pointer' }}
-      />
-
-      {/* 왼쪽(Source) 카디널리티 */}
-      {renderCardinality(screenSourceX, screenSourceY, unitX, unitY, leftCard, true)}
-
-      {/* 오른쪽(Target) 카디널리티 */}
-      {renderCardinality(screenTargetX, screenTargetY, unitX, unitY, rightCard, false)}
-
-      {/* 삭제 버튼 (호버 시에만 표시) */}
-      {isHovered && onDelete && (
-        <g
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete(relation.id);
-          }}
+    <>
+      <g
+        onMouseEnter={() => {
+          setIsHovered(true);
+          onHoverChange?.(relation.id);
+        }}
+        onMouseLeave={() => {
+          setIsHovered(false);
+          onHoverChange?.(null);
+        }}
+      >
+        {/* 투명한 굵은 선 (호버 감지용) */}
+        <line
+          x1={adjustedSourceX}
+          y1={adjustedSourceY}
+          x2={adjustedTargetX}
+          y2={adjustedTargetY}
+          stroke="transparent"
+          strokeWidth="20"
           style={{ cursor: 'pointer' }}
-        >
-          <circle cx={midX} cy={midY} r="12" fill="#ef4444" />
-          <text
-            x={midX}
-            y={midY + 5}
-            fill="white"
-            fontSize="14"
-            fontWeight="bold"
-            textAnchor="middle"
-            style={{ pointerEvents: 'none' }}
+        />
+
+        {/* 실제 관계선 */}
+        <line
+          x1={adjustedSourceX}
+          y1={adjustedSourceY}
+          x2={adjustedTargetX}
+          y2={adjustedTargetY}
+          stroke="#64748b"
+          strokeWidth="2"
+          strokeDasharray={strokeDasharray}
+        />
+
+        {/* 왼쪽 아이콘 (항상 relation-one.svg) */}
+        <image
+          href={relationOne}
+          x={screenSourceX - iconSize / 2}
+          y={screenSourceY - iconSize / 2}
+          width={iconSize}
+          height={iconSize}
+          transform={`rotate(${angleStart}, ${screenSourceX}, ${screenSourceY})`}
+        />
+
+        {/* 오른쪽 아이콘 (cardinality에 따라 다름) */}
+        <image
+          href={endIconSrc}
+          x={screenTargetX - iconSize / 2}
+          y={screenTargetY - iconSize / 2}
+          width={iconSize}
+          height={iconSize}
+          transform={`rotate(${angleEnd}, ${screenTargetX}, ${screenTargetY})`}
+        />
+
+        {/* 삭제 버튼 (호버 시에만 표시) */}
+        {isHovered && onDelete && (
+          <g
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(relation.id);
+            }}
+            style={{ cursor: 'pointer' }}
           >
-            ×
-          </text>
-        </g>
-      )}
-    </g>
+            <circle cx={midX} cy={midY} r="12" fill="#ef4444" />
+            <text
+              x={midX}
+              y={midY + 5}
+              fill="white"
+              fontSize="14"
+              fontWeight="bold"
+              textAnchor="middle"
+              style={{ pointerEvents: 'none' }}
+            >
+              ×
+            </text>
+          </g>
+        )}
+      </g>
+    </>
   );
 };
 
