@@ -17,13 +17,9 @@ services:
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
-      # 1. 데이터베이스 데이터 영속성을 위한 볼륨 (기존)
+      # 데이터베이스 데이터 영속성을 위한 볼륨
+      # 초기화 스크립트는 Flyway를 통해 애플리케이션에서 관리됨
       - postgres_data:/var/lib/postgresql/data
-
-      # 2. 데이터베이스 초기화 스크립트를 위한 볼륨 (이 부분 추가)
-      #    호스트(로컬)의 ./my-init-scripts 폴더를
-      #    컨테이너의 /docker-entrypoint-initdb.d 디렉터리로 마운트합니다.
-      - ./src/main/resources/schema:/docker-entrypoint-initdb.d
     networks:
       - yaldi-network
     healthcheck:
