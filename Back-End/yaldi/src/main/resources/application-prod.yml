@@ -49,8 +49,6 @@ spring:
 
   flyway:
     enabled: true
-    baseline-on-migrate: true
-    baseline-version: 20251115002  # 기존 스키마를 이 버전까지 완료된 것으로 간주
     locations: classpath:db/migration
     sql-migration-prefix: V
     sql-migration-separator: __
