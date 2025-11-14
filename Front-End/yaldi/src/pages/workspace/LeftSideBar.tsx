@@ -15,7 +15,7 @@ import Relation1 from './leftsidebar/RelationOne';
 import { useWorkspace, type SidebarTool } from './WorkSpace';
 
 const LeftSideBar: React.FC = () => {
-  const { activeTool, setActiveTool } = useWorkspace();
+  const { activeTool, setActiveTool, tables } = useWorkspace();
 
   const handleIconClick = (iconName: SidebarTool) => {
     setActiveTool(iconName);
@@ -74,10 +74,12 @@ const LeftSideBar: React.FC = () => {
 
       <div className="mt-auto flex flex-col items-center">
         <div className="w-6 h-px bg-my-border my-2" />
-        <Import
-          onClick={() => handleIconClick('import')}
-          isActive={activeTool === 'import'}
-        />
+        {tables.length === 0 && (
+          <Import
+            onClick={() => handleIconClick('import')}
+            isActive={activeTool === 'import'}
+          />
+        )}
         <Export
           onClick={() => handleIconClick('export')}
           isActive={activeTool === 'export'}
