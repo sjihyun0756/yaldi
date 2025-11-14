@@ -1,5 +1,6 @@
 package com.yaldi.domain.erd.dto.websocket.event;
 
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.yaldi.infra.websocket.dto.WebSocketEvent;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,6 +17,7 @@ import java.time.OffsetDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonTypeName("TABLE_CREATED")
 public class TableNewEvent implements WebSocketEvent {
     private final String type = "TABLE_NEW";
 
