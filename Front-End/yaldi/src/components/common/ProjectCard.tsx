@@ -10,7 +10,7 @@ interface ProjectCardProps extends React.ComponentPropsWithoutRef<'div'> {
   name: string;
   // ownedBy: number;
   imageUrl?: string;
-  updatedAt: Date;
+  updatedAt: string;
   isOwner: boolean;
   onProjectDeleted?: (projectKey: number) => void;
 }
@@ -93,7 +93,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         <div className="self-stretch flex justify-between items-center text-sm text-gray-500">
           <div className="font-normal">마지막 수정일</div>
           {/* <div className="font-medium">{updatedAt.getFullYear()}/{updatedAt.getMonth()}/{updatedAt.getDay()}</div> */}
-          <div className="font-medium">{updatedAt.toLocaleDateString()}</div>
+          <div className="font-medium">{new Date(updatedAt).toLocaleDateString()}</div>
         </div>
       </div>
 

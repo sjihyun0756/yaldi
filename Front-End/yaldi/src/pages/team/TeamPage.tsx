@@ -7,7 +7,6 @@ import MailIcon from '../../assets/icons/mail_icon.svg?react';
 import ProjectCard from "../../components/common/ProjectCard";
 
 import type { Team, TeamProject, TeamMember, ModalState, Invitations } from "../../types/teams";
-import { type user } from "../../types/auth"
 import type { PaginationInfo } from "../../types/pagination";
 
 import InviteMember from "./InviteMember";
@@ -19,6 +18,9 @@ import MemberOption from "./MemberOption";
 import InvitationOption from './InvitationOption';
 import DeleteTeam from './DeleteTeam';
 import { useParams } from "react-router-dom";
+import { useAuthStore } from "../../stores/authStore";
+import MyNavigation from "../../utils/MyNavigation";
+// import { apiController } from "../../apis/apiController";
 
 // import { useNavigate } from "react-router-dom";
 
@@ -106,20 +108,14 @@ const TeamPage: React.FC = () => {
 
   // const navigate = useNavigate();
   const currentTeamKey = Number(useParams().teamKey);
-  const dummyUser: user = {
-    "userKey": 9,
-    "email": "choikk6333@gmail.com",
-    "nickname": "갱밍9",
-    "createdAt": new Date("2025-11-04T00:23:46.694705Z"),
-    "updatedAt": new Date("2025-11-05T06:19:23.372479Z")
-  }
+  const user = useAuthStore((state) => state.currentUser);
 
   const dummyTeam: Team = {
     "teamKey": currentTeamKey,
     "ownedBy": 9,
     "name": "지현이가만든팀~~",
-    "createdAt": new Date("2025-11-05T06:36:51.926179Z"),
-    "updatedAt": new Date("2025-11-05T06:36:51.926179Z")
+    "createdAt": "2025-11-05T06:36:51.926179Z",
+    "updatedAt": "2025-11-05T06:36:51.926179Z",
   }
 
   const dummyMembers: TeamMember[] = [
@@ -157,8 +153,8 @@ const TeamPage: React.FC = () => {
       "name": "이커머스 플랫폼",
       "description": "쿠팡/11번가 스타일의 종합 쇼핑몰 플랫폼",
       "imageUrl": "https://example.com/images/ecommerce.png",
-      "createdAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "updatedAt": new Date("2025-10-15T00:07:45.465534Z"),
+      "createdAt": "2025-10-15T00:07:45.465534Z",
+      "updatedAt": "2025-10-15T00:07:45.465534Z",
       "isMember": true,
       "projectMemberRole": "EDITOR"
     },
@@ -168,8 +164,8 @@ const TeamPage: React.FC = () => {
       "name": "배달앱 백엔드",
       "description": "배달의민족 스타일 배달 주문 시스템",
       "imageUrl": "https://example.com/images/delivery-api.png",
-      "createdAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "updatedAt": new Date("2025-10-15T00:07:45.465534Z"),
+      "createdAt": "2025-10-15T00:07:45.465534Z",
+      "updatedAt": "2025-10-15T00:07:45.465534Z",
       "isMember": true,
       "projectMemberRole": "ADMIN"
     },
@@ -179,8 +175,8 @@ const TeamPage: React.FC = () => {
       "name": "테스트 프로젝트",
       "description": "",
       "imageUrl": null,
-      "createdAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "updatedAt": new Date("2025-10-15T00:07:45.465534Z"),
+      "createdAt": "2025-10-15T00:07:45.465534Z",
+      "updatedAt": "2025-10-15T00:07:45.465534Z",
       "isMember": false,
       "projectMemberRole": "OWNER"
     },
@@ -190,8 +186,8 @@ const TeamPage: React.FC = () => {
       "name": "테스트 프로젝트",
       "description": "",
       "imageUrl": null,
-      "createdAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "updatedAt": new Date("2025-10-15T00:07:45.465534Z"),
+      "createdAt": "2025-10-15T00:07:45.465534Z",
+      "updatedAt": "2025-10-15T00:07:45.465534Z",
       "isMember": false,
       "projectMemberRole": null
     },
@@ -201,8 +197,8 @@ const TeamPage: React.FC = () => {
       "name": "테스트 프로젝트",
       "description": "~~ 이것은 테스트 프로젝트 ~!~!  ₩1₩1",
       "imageUrl": null,
-      "createdAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "updatedAt": new Date("2025-10-15T00:07:45.465534Z"),
+      "createdAt": "2025-10-15T00:07:45.465534Z",
+      "updatedAt": "2025-10-15T00:07:45.465534Z",
       "isMember": false,
       "projectMemberRole": null
     },
@@ -212,8 +208,8 @@ const TeamPage: React.FC = () => {
       "name": "여객기 프로젝트",
       "description": "~~ 이것은 테스트 프로젝트 ~!~!  ₩1₩1",
       "imageUrl": "https://images.unsplash.com/photo-1762100491553-e5402d1528a7?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1287",
-      "createdAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "updatedAt": new Date("2025-10-15T00:07:45.465534Z"),
+      "createdAt": "2025-10-15T00:07:45.465534Z",
+      "updatedAt": "2025-10-15T00:07:45.465534Z",
       "isMember": false,
       "projectMemberRole": null
     }
@@ -230,7 +226,7 @@ const TeamPage: React.FC = () => {
       "invitedNickname": "지효니",
       "invitedEmail": "sjihyun0756@gmail.com",
       "status": "INVITE_SENT",
-      "createdAt": new Date("2025-11-06T05:37:15.182052Z")
+      "createdAt": "2025-11-06T05:37:15.182052Z",
     },
     {
       "invitationKey": 29,
@@ -242,22 +238,22 @@ const TeamPage: React.FC = () => {
       "invitedNickname": "박민수",
       "invitedEmail": "parkms@gmail.com",
       "status": "INVITE_SENT",
-      "createdAt": new Date("2025-11-06T05:37:15.182052Z")
+      "createdAt": "2025-11-06T05:37:15.182052Z",
     }
   ];
 
   const dummyPagination: PaginationInfo = {
-            "totalElements": 2,
-            "currentPage": 0,
-            "size": 15,
-            "hasNext": false
-        }
+    "totalElements": 2,
+    "currentPage": 0,
+    "size": 15,
+    "hasNext": false
+  }
 
-  useEffect(() => {
-    setUser(dummyUser);
-    setPagination(dummyPagination);
-  }, []);
-
+  const [team, setTeam] = useState<Team>(dummyTeam);
+  const [members, setMembers] = useState<TeamMember[]>(dummyMembers);
+  const [invitations, setInvitations] = useState<Invitations[]>(dummyInvitations);
+  const [projects, setProjects] = useState<TeamProject[]>(dummyProjects);
+  const [pagination, setPagination] = useState<PaginationInfo>(dummyPagination);
   const [modals, setModals] = useState<ModalState>({
     editTeam: false,
     deleteTeam: false,
@@ -272,21 +268,30 @@ const TeamPage: React.FC = () => {
 
 
   useEffect(() => {
+    setPagination(dummyPagination);
+  }, []);
+
+
+
+
+  useEffect(() => {
     // Get projects of Team 요청 및 projects 상태
     // Get Team Detail 요청 및 team 상태
     // Get Team Member List 요청 및 team 상태
     // Get Invitation List 요청 및 초대 상태..
 
-  })
 
-  const [user, setUser] = useState<user>(dummyUser);
-  const [team, setTeam] = useState<Team>(dummyTeam);
-  const [members, setMembers] = useState<TeamMember[]>(dummyMembers);
-  const [invitations, setInvitations] = useState<Invitations[]>(dummyInvitations);
-  const [projects, setProjects] = useState<TeamProject[]>(dummyProjects);
-  const [pagination, setPagination] = useState<PaginationInfo>(dummyPagination);
+  }, [])
+
+
+
+  if (!user) {
+    MyNavigation.goToLogin();
+    return;
+  };
 
   const isThisUserOwner = user.userKey === team.ownedBy;
+
 
   // 모달 열기/닫기 헬퍼 함수
   const openModal = (modalName: keyof ModalState,
@@ -302,6 +307,7 @@ const TeamPage: React.FC = () => {
       [modalName]: data || true
     }));
   };
+
 
   const closeModal = (modalName: keyof ModalState) => {
     setModals(prev => ({
@@ -320,22 +326,27 @@ const TeamPage: React.FC = () => {
     }));
   };
 
+
   const onClickEditTeam = () => {
     if (!isThisUserOwner) return;
     openModal("editTeam");
   }
+
 
   const handleEditTeamSuccess = (newTeam: Team) => {
     setTeam(newTeam);
     console.log("팀 이름 수정 완료");
   }
 
+
   const onClickInviteMember = () => {
     if (!isThisUserOwner) return;
     openModal("inviteMember");
   }
 
+
   // 초대 성공 콜백
+  // api 필요함.
   const handleMemberInvited = (newMember: TeamMember) => {
     console.log(`${newMember.nickname} 초대함`)
     setInvitations(prev => [...prev, {
@@ -348,20 +359,23 @@ const TeamPage: React.FC = () => {
       invitedNickname: newMember.nickname || "",
       invitedUserKey: newMember.userKey,
       status: "INVITE_SENT",
-      createdAt: new Date(),
+      createdAt: new Date().toDateString(),
     }]);
   };
+
 
   const onClickMember = (userKey: number) => {
     if (!isThisUserOwner) return;
     openModal("memberOption", { isOpen: true, userKey: userKey });
   }
 
+
   const onClickRemoveMember = (userKey: number) => {
     if (!isThisUserOwner) return;
     console.log(`${userKey} 팀원을 제거할건가요?`);
     openModal("removeMember", { isOpen: true, userKey: userKey });
   }
+
 
   const handleConformRemove = (userKey: number | null) => {
     // userKey가지고 Expel Team member 요청
@@ -370,11 +384,13 @@ const TeamPage: React.FC = () => {
     setMembers(prev => prev.filter(m => m.userKey !== userKey));
   }
 
+
   const onClickTransferOwnership = (userKey: number) => {
     if (!isThisUserOwner) return;
     console.log(`${userKey} 에게 권한 넘길건가요?`);
     openModal("transferOwnership", { isOpen: true, userKey: userKey });
   }
+
 
   const handleConfirmTransferOwnership = (userKey: number | null) => {
     // userKey가지고 Update Team Owner 요청
@@ -383,11 +399,13 @@ const TeamPage: React.FC = () => {
     setTeam(prev => ({ ...prev, ["ownedBy"]: userKey }));
   }
 
+
   const onClickInvitation = (invitationKey: number) => {
     if (!isThisUserOwner) return;
     openModal("invitationOption", { isOpen: true, invitationKey: invitationKey });
 
   }
+
 
   const onClickCancleInvitation = (invitationKey: number) => {
     if (!isThisUserOwner) return;
@@ -401,10 +419,12 @@ const TeamPage: React.FC = () => {
     openModal("createProject");
   }
 
+
   const onClickDeleteTeam = () => {
     if (!isThisUserOwner) return;
     openModal("deleteTeam");
   }
+
 
   const handleConfirmDeleteTeam = () => {
     console.log(`${team.teamKey} 팀 삭제`);
@@ -425,7 +445,7 @@ const TeamPage: React.FC = () => {
         onSuccess={handleMemberInvited}
       />
       <CreateProject
-        userKey={dummyUser.userKey}
+        userKey={user.userKey}
         teamKey={team.teamKey}
         teamMembers={members}
         isOpen={modals.createProject}
@@ -494,7 +514,7 @@ const TeamPage: React.FC = () => {
             {members.length > 0 ? (
               members.map((item) => (
                 <MemberItem member={item} isOwner={team.ownedBy === item.userKey} onClick={() => onClickMember(item.userKey)} isOpenOption={modals.memberOption.isOpen && modals.memberOption.userKey === item.userKey
-                } onCloseOption={() => closeModal("memberOption")} key={item.userKey} isMe={item.userKey === dummyUser.userKey} onRemove={onClickRemoveMember} onTransferOwnership={onClickTransferOwnership} />
+                } onCloseOption={() => closeModal("memberOption")} key={item.userKey} isMe={item.userKey === user.userKey} onRemove={onClickRemoveMember} onTransferOwnership={onClickTransferOwnership} />
               ))) : (
               <div className="flex rounded-lg w-full p-2 text-gray-500">
                 멤버가 없습니다

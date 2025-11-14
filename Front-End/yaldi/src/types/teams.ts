@@ -2,8 +2,8 @@ export interface Team {
   teamKey: number;
   ownedBy: number;
   name: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface TeamMember {
@@ -11,8 +11,8 @@ export interface TeamMember {
   isOwner: boolean;
   nickname?: string;
   email?: string;
-  updatedAt?: Date;
-  invitedAt?: Date;
+  updatedAt?: string;
+  invitedAt?: string;
 }
 
 export interface Invitations {
@@ -25,7 +25,7 @@ export interface Invitations {
   invitedNickname: string;
   invitedEmail: string;
   status: string;
-  createdAt: Date;
+  createdAt: string;
 }
 
 export interface TeamProject {
@@ -35,8 +35,8 @@ export interface TeamProject {
   description?: string;
   imageUrl?: string | null;
   ownedBy?: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
   isMember: boolean;
   projectMemberRole?: "OWNER" | "ADMIN" | "EDITOR" | null;
 }

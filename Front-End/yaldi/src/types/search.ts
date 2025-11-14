@@ -4,9 +4,9 @@ export interface Project {
   "name": string;
   "description"?: string;
   "imageUrl"?: string;
-  "createdAt"?: Date;
-  "updatedAt": Date;
-  "lastActivityAt"?: Date;
+  "createdAt"?: string;
+  "updatedAt": string;
+  "lastActivityAt"?: string;
   "isMember": boolean;
   "role"?: string;
 };

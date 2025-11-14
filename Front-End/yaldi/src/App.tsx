@@ -15,6 +15,7 @@ import VersionDetailPage from './pages/version/VersionDetailPage';
 import SearchRestultsPage from './pages/search/SearchPage';
 import { LoginRedirect } from './pages/login/LoginCallbackPage';
 import NotFoundPage from './pages/NotFoundPage';
+import AlertPage from './pages/alert/AlertPage';
 
 // 💡 최상위 라우팅 로직을 포함하는 메인 컴포넌트
 const RootAppContent: React.FC = () => {
@@ -40,17 +41,13 @@ const RootAppContent: React.FC = () => {
 
   // 💡 메인 헤더 레이아웃
   const LayoutWithMainHeader = () => {
-    // const commonProps = {
-    //   onToggleNotifications: handleToggleNotifications,
-    //   onNavigate: (target: string) => handleNavigate(target), // 타입을 string으로 통일
-    //   onLogout: handleLogout,
-    //   hasUnreadNotifications: hasUnreadNotifications,
-    // };
 
     return (
-      <div className="flex flex-col min-h-screen">
-        <MainHeader />
-        <div className="flex-1">
+      <div className="flex flex-col h-screen overflow-hidden">
+        <div>
+          <MainHeader />
+        </div>
+        <div className="flex-1 overflow-auto">
           <Outlet />
         </div>
       </div>
@@ -60,9 +57,9 @@ const RootAppContent: React.FC = () => {
   // 💡 ERD 헤더 레이아웃 (검색 기능이 없는 버전 가정)
   const LayoutWithErdHeader = () => {
     return (
-      <div className="flex flex-col min-h-screen">
+      <div className="flex flex-col h-screen overflow-hidden">
         <ErdHeader />
-        <div className="flex-1">
+        <div className="flex-1 overflow-auto">
           <Outlet />
         </div>
       </div>
@@ -82,6 +79,7 @@ const RootAppContent: React.FC = () => {
         <Route path="/mypage" element={<MyPage />} />
         <Route path="/teampage/:teamKey" element={<TeamPage />} />
         <Route path="/search" element={<SearchRestultsPage />} />
+        <Route path="/alert" element={<AlertPage />} />
       </Route>
 
       {/* 5. ErdHeader를 사용하는 특수 경로 그룹 (예: 캔버스 편집기) */}
@@ -102,8 +100,12 @@ const RootAppContent: React.FC = () => {
           path="/project/:projectKey/version"
           element={<VersionListPage />}
         />
-        <Route
+        {/* <Route
           path="/project/:projectKey/version/:versionKey"
+          element={<VersionDetailPage />}
+        /> */}
+        <Route
+          path="/version/:versionKey"
           element={<VersionDetailPage />}
         />
         <Route

@@ -6,7 +6,7 @@ import EditUserModal from "./EditUserModal";
 import CreateTeamModal from '../team/CreateTeamModal';
 import type { Team, TeamProject } from "../../types/teams";
 import type { PaginationInfo } from "../../types/pagination";
-import type { user } from "../../types/auth";
+import type { UserInfo } from "../../types/interfaces/mypage";
 import { useNavigate } from "react-router-dom";
 
 interface TeamItemProps {
@@ -33,12 +33,12 @@ const MyPage: React.FC = () => {
   const [isCreateTeamModalOpen, setIsCreateTeamModalOpen] = useState(false);
 
 
-  const dummyUser: user = {
+  const dummyUser: UserInfo = {
     "userKey": 9,
     "email": "choikk6333@gmail.com",
     "nickname": "갱밍9",
-    "createdAt": new Date("2025-11-04T00:23:46.694705Z"),
-    "updatedAt": new Date("2025-11-05T06:19:23.372479Z")
+    "createdAt": "2025-11-04T00:23:46.694705Z",
+    "updatedAt": "2025-11-05T06:19:23.372479Z"
   }
 
   const dummyProjects: TeamProject[] = [
@@ -48,8 +48,8 @@ const MyPage: React.FC = () => {
       "name": "이커머스 플랫폼",
       "description": "쿠팡/11번가 스타일의 종합 쇼핑몰 플랫폼",
       "imageUrl": "https://example.com/images/ecommerce.png",
-      "createdAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "updatedAt": new Date("2025-10-15T00:07:45.465534Z"),
+      "createdAt": "2025-11-04T00:23:46.694705Z",
+      "updatedAt": "2025-11-05T06:19:23.372479Z",
       "isMember": true,
       "projectMemberRole": "EDITOR"
     },
@@ -59,52 +59,20 @@ const MyPage: React.FC = () => {
       "name": "배달앱 백엔드",
       "description": "배달의민족 스타일 배달 주문 시스템",
       "imageUrl": "https://example.com/images/delivery-api.png",
-      "createdAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "updatedAt": new Date("2025-10-15T00:07:45.465534Z"),
+      "createdAt": "2025-11-04T00:23:46.694705Z",
+      "updatedAt": "2025-11-05T06:19:23.372479Z",
       "isMember": true,
       "projectMemberRole": "ADMIN"
     },
-    {
-      "projectKey": 8,
-      "teamKey": 1,
-      "name": "테스트 프로젝트",
-      "description": "",
-      "imageUrl": null,
-      "createdAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "updatedAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "isMember": false,
-      "projectMemberRole": "OWNER"
-    },
-    {
-      "projectKey": 9,
-      "teamKey": 1,
-      "name": "테스트 프로젝트",
-      "description": "",
-      "imageUrl": null,
-      "createdAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "updatedAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "isMember": false,
-      "projectMemberRole": null
-    },
-    {
-      "projectKey": 10,
-      "teamKey": 1,
-      "name": "테스트 프로젝트",
-      "description": "~~ 이것은 테스트 프로젝트 ~!~!  ₩1₩1",
-      "imageUrl": null,
-      "createdAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "updatedAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "isMember": false,
-      "projectMemberRole": null
-    },
+    
     {
       "projectKey": 11,
       "teamKey": 1,
       "name": "여객기 프로젝트",
       "description": "~~ 이것은 테스트 프로젝트 ~!~!  ₩1₩1",
       "imageUrl": "https://images.unsplash.com/photo-1762100491553-e5402d1528a7?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1287",
-      "createdAt": new Date("2025-10-15T00:07:45.465534Z"),
-      "updatedAt": new Date("2025-10-15T00:07:45.465534Z"),
+      "createdAt": "2025-11-04T00:23:46.694705Z",
+      "updatedAt": "2025-11-05T06:19:23.372479Z",
       "isMember": false,
       "projectMemberRole": null
     }
@@ -115,15 +83,15 @@ const MyPage: React.FC = () => {
       "teamKey": 1,
       "ownedBy": 1,
       "name": "알파팀",
-      "createdAt": new Date("2025-10-11T04:27:22.712011Z"),
-      "updatedAt": new Date("2025-10-11T04:27:22.712011Z")
+      "createdAt": "2025-11-04T00:23:46.694705Z",
+      "updatedAt": "2025-11-05T06:19:23.372479Z",
     },
     {
       "teamKey": 2,
       "ownedBy": 2,
       "name": "베타개발팀",
-      "createdAt": new Date("2025-10-11T04:27:22.712011Z"),
-      "updatedAt": new Date("2025-10-11T04:27:22.712011Z")
+      "createdAt": "2025-11-04T00:23:46.694705Z",
+      "updatedAt": "2025-11-05T06:19:23.372479Z",
     }
   ]
 
@@ -160,8 +128,8 @@ const MyPage: React.FC = () => {
       "teamKey": 223234,
       "ownedBy": user.userKey,
       "name": newTeamName,
-      "createdAt": new Date(),
-      "updatedAt": new Date()
+      "createdAt": new Date().toDateString(),
+      "updatedAt": new Date().toDateString(),
     };
 
     setTeams(prev => [...prev, newTeam]);

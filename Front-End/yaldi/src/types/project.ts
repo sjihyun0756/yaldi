@@ -20,7 +20,7 @@ export interface getProjectMemberListResponseItem {
   "nickname": string;
   "email": string;
   "role": string;
-  "createdAt": Date;
+  "createdAt": string;
 }
 
 export interface getProjectMemberListResponseMeta {
@@ -50,9 +50,9 @@ export interface projectInfo {
   "name": string;
   "description"?: string;
   "imageUrl"?: string;
-  "createdAt"?: Date;
-  "updatedAt": Date;
-  "lastActivityAt"?: Date;
+  "createdAt"?: string;
+  "updatedAt": string;
+  "lastActivityAt"?: string;
   "isMember": boolean;
   "role"?: string;
 };

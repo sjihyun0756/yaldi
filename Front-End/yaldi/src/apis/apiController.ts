@@ -1,14 +1,60 @@
+// import axios from "axios";
+
 import axios from "axios";
+import type {
+  AxiosInstance,
+  AxiosResponse,
+  AxiosError,
+} from 'axios';
+import navigationService from '../utils/MyNavigation';
+import Swal from "sweetalert2";
+import { useAuthStore } from "../stores/authStore";
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/';
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
 
-export const apiController = axios.create({
+// Axios 인스턴스 생성
+export const apiController: AxiosInstance = axios.create({
   baseURL: BASE_URL,
-  timeout: 10000, // 10초 타임아웃
+  withCredentials: true,
+  timeout: 10000,
   headers: {
-    'Content-Type': 'application/json',
-    // 인증 토큰이 필요하다면 여기에 추가 (예시):
-    // 'Authorization': `Bearer ${localStorage.getItem('accessToken')}` 
+    "Content-Type": "application/json",
   },
 });
+
+
+// 응답 인터셉터
+apiController.interceptors.response.use(
+  (response: AxiosResponse): AxiosResponse => {
+    // 2xx 성공
+    return response;
+  },
+  async (error: AxiosError): Promise<AxiosResponse | never> => {
+    // 에러 응답이 존재하는지 확인
+    if (!error.response) {
+      return Promise.reject(error);
+    }
+
+    const { status } = error.response;
+    console.log('Error response:', error.response);
+
+    if (status === 401 || status === 403) {
+      // 401 토큰 만료
+      // 403 Forbidden
+
+      Swal.fire({
+        text: "인증이 필요합니다",
+        showConfirmButton: false,
+        timer: 1500,
+      });
+
+      useAuthStore.getState().logout();
+      navigationService.goToLogin();
+    }
+
+    return Promise.reject(error.response);
+  },
+);
+
