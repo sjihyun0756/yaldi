@@ -7,16 +7,14 @@ import { theme } from "../../styles/theme";
 interface EditDataModelModalProps {
   isOpen: boolean;
   name: string;
-  description: string;
   onClose: () => void;
-  onSubmit: (name: string, description: string) => void;
+  onSubmit: (name: string) => void;
   onClickDelete: () => void;
 }
 
 const EditDataModelModal: React.FC<EditDataModelModalProps> = ({
   isOpen,
   name,
-  description,
   onClose,
   onSubmit,
   onClickDelete,
@@ -24,12 +22,10 @@ const EditDataModelModal: React.FC<EditDataModelModalProps> = ({
 
   useEffect(() => {
     setNewNameInput(name);
-    setNewDescriptionInput(description);
-  }, [name, description]);
+  }, [name]);
 
 
   const [newNameInput, setNewNameInput] = React.useState<string>("");
-  const [newDescriptionInput, setNewDescriptionInput] = React.useState<string>("");
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
 
@@ -45,7 +41,7 @@ const EditDataModelModal: React.FC<EditDataModelModalProps> = ({
     setIsSubmitting(true);
     try {
       // 유효성 검사 등 로직 추가 가능
-      onSubmit(newNameInput, newDescriptionInput);
+      onSubmit(newNameInput);
     } catch (error) {
       console.error("데이터 모델 수정 중 오류 발생:", error);
       setErrorMessage("데이터 모델 수정에 실패했습니다. 다시 시도해주세요.");
@@ -96,30 +92,6 @@ const EditDataModelModal: React.FC<EditDataModelModalProps> = ({
               </div>
             )}
           </div>
-          <div className='flex flex-col w-full justify-start gap-2'>
-            <label className='text-xl font-semibold pb-2' htmlFor="DataModelDescription">
-              설명
-            </label>
-
-            <textarea
-              id='DataModelDescription'
-              placeholder='데이터 모델에 대한 설명을 적어주세요.'
-              value={newDescriptionInput}
-              onChange={e => setNewDescriptionInput(e.target.value)}
-              maxLength={1000}
-              className={`
-                w-full
-                      px-[20px] py-[10px]
-                      rounded-[10px]
-                      border-2 border-my-border
-                      focus:outline-none focus:border-blue
-                      font-pretendard
-                    `}
-            // required
-            />
-            {newDescriptionInput.length >= 1000 && <div className='text-sm'>* 1000자 이내로 작성해주세요.</div>}
-          </div>
-
         </div>
 
         {/* 버튼 */}
