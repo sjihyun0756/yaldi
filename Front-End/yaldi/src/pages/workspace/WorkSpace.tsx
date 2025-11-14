@@ -479,8 +479,8 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
         previewDataUrl: null,
         createdBy: currentUser
           ? {
-              id: currentUser.id,
-              name: currentUser.name,
+              id: currentUser.userKey.toString(),
+              name: currentUser.nickname,
               avatarColor: currentUser.avatarColor,
             }
           : null,

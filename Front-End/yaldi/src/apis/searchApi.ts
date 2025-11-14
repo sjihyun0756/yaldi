@@ -7,13 +7,6 @@ export const fetchSearchResults = async (keyword: string, page?: number, size?: 
   };
 
   try {
-    // const response = await apiController.get(`/search`, {
-    //   params: {
-    //     keyword,
-    //     page,
-    //     size
-    //   }
-    // });
 
     const response = {
       data: {
@@ -24,8 +17,8 @@ export const fetchSearchResults = async (keyword: string, page?: number, size?: 
               "teamKey": 1,
               "name": "샘플 프로젝트 1",
               "description": "이것은 샘플 프로젝트 1의 설명입니다.",
-              "createdAt": new Date(),
-              "updatedAt": new Date(),
+              "createdAt": new Date().toDateString(),
+              "updatedAt": new Date().toDateString(),
               "isMember": true,
             },
             {
@@ -34,8 +27,8 @@ export const fetchSearchResults = async (keyword: string, page?: number, size?: 
               "name": "샘플 프로젝트 1",
               "description": "이것은 샘플 프로젝트 1의 설명입니다.",
               "imageUrl": "",
-              "createdAt": new Date(),
-              "updatedAt": new Date(),
+              "createdAt": new Date().toDateString(),
+              "updatedAt": new Date().toDateString(),
               "isMember": true,
             },
             {
@@ -44,8 +37,8 @@ export const fetchSearchResults = async (keyword: string, page?: number, size?: 
               "name": "샘플 프로젝트 1",
               "description": "이것은 샘플 프로젝트 1의 설명입니다.",
               "imageUrl": "https://via.placeholder.com/150",
-              "createdAt": new Date(),
-              "updatedAt": new Date(),
+              "createdAt": new Date().toDateString(),
+              "updatedAt": new Date().toDateString(),
               "isMember": true,
             },
             {
@@ -54,8 +47,8 @@ export const fetchSearchResults = async (keyword: string, page?: number, size?: 
               "name": "샘플 프로젝트 1",
               "description": "이것은 샘플 프로젝트 1의 설명입니다.",
               "imageUrl": "https://via.placeholder.com/150",
-              "createdAt": new Date(),
-              "updatedAt": new Date(),
+              "createdAt": new Date().toDateString(),
+              "updatedAt": new Date().toDateString(),
               "isMember": true,
             },
             {
@@ -64,8 +57,8 @@ export const fetchSearchResults = async (keyword: string, page?: number, size?: 
               "name": "샘플 프로젝트 1",
               "description": "이것은 샘플 프로젝트 1의 설명입니다.",
               "imageUrl": "https://via.placeholder.com/150",
-              "createdAt": new Date(),
-              "updatedAt": new Date(),
+              "createdAt": new Date().toDateString(),
+              "updatedAt": new Date().toDateString(),
               "isMember": true,
             },
             {
@@ -74,8 +67,8 @@ export const fetchSearchResults = async (keyword: string, page?: number, size?: 
               "name": "샘플 프로젝트 1",
               "description": "이것은 샘플 프로젝트 1의 설명입니다.",
               "imageUrl": "https://via.placeholder.com/150",
-              "createdAt": new Date(),
-              "updatedAt": new Date(),
+              "createdAt": new Date().toDateString(),
+              "updatedAt": new Date().toDateString(),
               "isMember": true,
             },
             {
@@ -84,23 +77,13 @@ export const fetchSearchResults = async (keyword: string, page?: number, size?: 
               "name": "샘플 프로젝트 1",
               "description": "이것은 샘플 프로젝트 1의 설명입니다.",
               "imageUrl": "https://via.placeholder.com/150",
-              "createdAt": new Date(),
-              "updatedAt": new Date(),
-              "isMember": true,
-            },
-            {
-              "projectKey": 8,
-              "teamKey": 1,
-              "name": "샘플 프로젝트 1",
-              "description": "이것은 샘플 프로젝트 1의 설명입니다.",
-              "imageUrl": "https://via.placeholder.com/150",
-              "createdAt": new Date(),
-              "updatedAt": new Date(),
+              "createdAt": new Date().toDateString(),
+              "updatedAt": new Date().toDateString(),
               "isMember": true,
             },
           ],
           meta: {
-            "totalElements": 30,
+            "totalElements": 7,
             "currentPage": page ?? 0,
             "size": size ?? 15,
             "hasNext": true

@@ -5,6 +5,7 @@ import { apiController } from "../../apis/apiController";
 import Swal from "sweetalert2";
 import WarningButton from "../../components/common/WarningButton";
 import FilledButton from "../../components/common/FilledButton";
+import { useNotificationStore } from "../../stores/notificationStore";
 
 interface Notification {
   notificationKey: number;
@@ -17,6 +18,14 @@ interface Notification {
 
 
 const AlertPage: React.FC = () => {
+
+  const markAllAsRead = useNotificationStore((state) => state.markAllAsRead);
+
+  React.useEffect(() => {
+    // ⭐ 알림 페이지 진입 시 읽음 처리
+    markAllAsRead();
+  }, [markAllAsRead]);
+
 
   const dummyNotifications: Notification[] = [
     {
@@ -40,7 +49,7 @@ const AlertPage: React.FC = () => {
       "createdAt": "2025-11-13T10:00:00Z",
       "isRead": true
     },
-    
+
   ]
 
   const dummyMetaData: PaginationInfo = {

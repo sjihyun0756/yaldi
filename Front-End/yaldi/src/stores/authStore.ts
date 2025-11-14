@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 
 interface User {
-  id: string;
-  name: string;
+  userKey: number;
+  nickname: string;
+  email?: string;
   avatarColor?: string;
 }
 
@@ -22,20 +23,31 @@ interface AuthStore {
 }
 
 export const useAuthStore = create<AuthStore>((set) => ({
+
   // 임시 데이터
-  isLoggedIn: true,
-  currentUser: {
-    id: 'user1',
-    name: '김은비',
-    avatarColor: 'user2',
-  },
-  projectName: 'Yaldi 프로젝트',
+  // isLoggedIn: false,
+  // currentUser: {
+  //   userKey: 0,
+  //   nickname: '',
+  //   avatarColor: '',
+  // },
+  projectName: '',
   currentMode: 'erd',
   collaborators: [
-    { id: 'user1', name: '김은비', avatarColor: 'user2' },
-    { id: 'user2', name: '연지윤', avatarColor: 'user3' },
-    { id: 'user3', name: '김서원원', avatarColor: 'user4' },
   ],
+  isLoggedIn: true,
+  currentUser: {
+    userKey: 1,
+    nickname: '김은비',
+    avatarColor: 'user2',
+  },
+  //   projectName: 'Yaldi 프로젝트',
+  //   currentMode: 'erd',
+  //   collaborators: [
+  //     { userKey: 1, nickname: '김은비', avatarColor: 'user2' },
+  //     { userKey: 2, nickname: '연지윤', avatarColor: 'user3' },
+  //     { userKey: 3, nickname: '김서원', avatarColor: 'user4' },
+  //   ],
   // Actions
   setProjectName: (name) => set({ projectName: name }),
   setCurrentMode: (mode) => set({ currentMode: mode }),

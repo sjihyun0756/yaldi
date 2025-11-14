@@ -111,11 +111,11 @@ const ChangeSummary: React.FC<{ parsedDiff: ParsedDiff }> = ({ parsedDiff }) => 
     <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
       <h3 className="font-bold text-lg mb-4 text-gray-900">변경 요약</h3>
       
-      <div className="space-y-4">
+      <div className="space-y-3">
         {/* 테이블 통계 */}
-        <div>
-          <div className="text-sm font-semibold text-gray-700 mb-2">테이블</div>
-          <div className="grid grid-cols-3 gap-4 text-sm">
+        <div className=''>
+          <div className="grid grid-cols-4 gap-4 text-sm mb-7">
+          <div className="text-sm font-semibold text-gray-700">테이블</div>
             <div className="text-center">
               <div className="text-green-600 font-bold text-xl">
                 +{stats.tables.ADDED}
@@ -139,8 +139,8 @@ const ChangeSummary: React.FC<{ parsedDiff: ParsedDiff }> = ({ parsedDiff }) => 
         
         {/* 컬럼 통계 */}
         <div>
-          <div className="text-sm font-semibold text-gray-700 mb-2">컬럼</div>
-          <div className="grid grid-cols-3 gap-4 text-sm">
+          <div className="grid grid-cols-4 gap-4 text-sm mb-7">
+          <div className="text-sm font-semibold text-gray-700">컬럼</div>
             <div className="text-center">
               <div className="text-green-600 font-bold text-xl">
                 +{stats.columns.ADDED}
@@ -164,8 +164,8 @@ const ChangeSummary: React.FC<{ parsedDiff: ParsedDiff }> = ({ parsedDiff }) => 
         
         {/* 관계 통계 */}
         <div>
-          <div className="text-sm font-semibold text-gray-700 mb-2">관계</div>
-          <div className="grid grid-cols-3 gap-4 text-sm">
+          <div className="grid grid-cols-4 gap-4 text-sm">
+          <div className="text-sm font-semibold text-gray-700">관계</div>
             <div className="text-center">
               <div className="text-green-600 font-bold text-xl">
                 +{stats.relations.ADDED}

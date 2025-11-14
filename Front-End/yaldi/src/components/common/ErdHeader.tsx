@@ -11,34 +11,8 @@ import { theme } from '../../styles/theme';
 import FilledButton from './FilledButton';
 import LinedButton from './LinedButton';
 import InputBox from './InputBox';
-import Notification, { type NotificationItem } from './Notification';
+import { useNotificationStore } from '../../stores/notificationStore';
 
-const dummyNotifications: NotificationItem[] = [
-  {
-    id: 'noti-101',
-    type: 'TEAM_INVITE',
-    content: '박수진님이 Yaldi에 초대했습니다.',
-    readAt: undefined,
-  },
-  {
-    id: 'noti-102',
-    type: 'PROJECT_OWNER_CHANGED',
-    content: '공통PJT의 팀장이 이지은으로 변경되었습니다.',
-    readAt: '2025-11-06T14:30:00Z',
-  },
-  {
-    id: 'noti-103',
-    type: 'VERSION_UPDATED',
-    content: '특화프로젝트에서 새로운 버전이 저장되었습니다.',
-    readAt: undefined,
-  },
-  {
-    id: 'noti-104',
-    type: 'PROJECT_ADD_MEMBER',
-    content: '개인프로젝트에 추가되었습니다.',
-    readAt: undefined,
-  },
-];
 
 // 모든 표준 HTML div 속성을 상속받도록 정의
 interface ErdHeaderProps extends React.ComponentPropsWithoutRef<'div'> {
@@ -64,18 +38,14 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
   const navigate = useNavigate();
   const params = useParams<{ projectKey?: string }>();
   const location = useLocation();
-  const [notifications, setNotifications] = useState<NotificationItem[]>(() =>
-    dummyNotifications.map((notification) => ({ ...notification })),
-  );
-  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const projectKey = useMemo(
     () => projectKeyProp ?? params.projectKey ?? '1',
     [projectKeyProp, params.projectKey],
   );
-  const hasUnreadNotifications = useMemo(
-    () => notifications.some((notification) => !notification.readAt),
-    [notifications],
-  );
+
+  // ⭐ 알림 상태 구독
+  const hasUnread = useNotificationStore((state) => state.hasUnread);
+  const unreadCount = useNotificationStore((state) => state.unreadCount);
 
   // projectName이 변경될 때 editedProjectName 동기화
   useEffect(() => {
@@ -100,13 +70,8 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
     }
   }, [location.pathname, currentMode, setCurrentMode, onModeChange]);
 
-  const handleToggleNotifications = useCallback(() => {
-    setIsNotificationOpen((prev) => !prev);
-  }, []);
-
   const handleNavigate = useCallback(
     (target: string) => {
-      setIsNotificationOpen(false);
       navigate(target);
     },
     [navigate],
@@ -117,31 +82,6 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
     console.log('로그아웃 로직 실행');
   }, [handleNavigate]);
 
-  const handleNotificationClick = useCallback(
-    (id: string, code: NotificationItem['type']) => {
-      setNotifications((prev) =>
-        prev.map((notification) =>
-          notification.id === id
-            ? {
-                ...notification,
-                readAt: notification.readAt ?? new Date().toISOString(),
-              }
-            : notification,
-        ),
-      );
-      console.log(`알림 ${id} (${code}) 클릭됨`);
-    },
-    [],
-  );
-
-  const handleMarkAllAsRead = useCallback(() => {
-    setNotifications((prev) =>
-      prev.map((notification) => ({
-        ...notification,
-        readAt: notification.readAt ?? new Date().toISOString(),
-      })),
-    );
-  }, []);
 
   const handleModeChange = (mode: 'ver' | 'erd' | 'datamodel') => {
     setCurrentMode(mode);
@@ -207,13 +147,6 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
   return (
     // Tailwind 클래스 정리: sticky를 사용하여 헤더 고정 가능
     <>
-      <Notification
-        isOpen={isNotificationOpen}
-        onClose={handleToggleNotifications}
-        notifications={notifications}
-        onNotificationClick={handleNotificationClick}
-        onMarkAllAsRead={handleMarkAllAsRead}
-      />
       <div
         className={`sticky top-0 z-40 self-stretch h-[70px] min-w-96 px-6 flex items-center justify-center bg-my-white border-b border-my-border ${className}`}
         {...rest}
@@ -248,9 +181,8 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
             </div>
             <button
               onClick={handleProjectNameEdit}
-              className={`p-1 focus:outline-none transition-opacity hover:opacity-70 ${
-                isEditingProjectName ? `text-${theme.myBlue}` : 'text-gray-400'
-              }`}
+              className={`p-1 focus:outline-none transition-opacity hover:opacity-70 ${isEditingProjectName ? `text-${theme.myBlue}` : 'text-gray-400'
+                }`}
             >
               {isEditingProjectName ? (
                 <CheckIcon className="w-6 h-6" />
@@ -308,15 +240,14 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
             <div className="flex items-center">
               {collaborators.map((collaborator, index) => (
                 <div
-                  key={collaborator.id}
+                  key={collaborator.userKey}
                   className={`w-10 h-10 rounded-full ${getAvatarBgClass(
                     collaborator.avatarColor,
-                  )} flex items-center justify-center text-white text-base font-medium border-2 border-white relative ${
-                    index > 0 ? '-ml-2' : ''
-                  }`}
+                  )} flex items-center justify-center text-white text-base font-medium border-2 border-white relative ${index > 0 ? '-ml-2' : ''
+                    }`}
                   style={{ zIndex: 10 + index }}
                 >
-                  {getInitial(collaborator.name)}
+                  {getInitial(collaborator.nickname)}
                 </div>
               ))}
             </div>
@@ -325,15 +256,27 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
             <div className="inline-flex justify-center items-center gap-4">
               {/* 알림 버튼 */}
               <button
-                onClick={handleToggleNotifications}
+                onClick={() => navigate("/notification")}
                 className="relative p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
                 aria-label="알림 확인"
               >
                 {/* 아이콘 크기 명시 및 텍스트 색상을 따르도록 설정 */}
                 <NotificationIcon className="w-6 h-6 fill-current" />
                 {/* 💡 알림 뱃지: 읽지 않은 알림이 있을 때만 표시 */}
-                {hasUnreadNotifications && (
-                  <span className="absolute top-0 right-0 block h-2 w-2 rounded-full ring-2 ring-white bg-red-500" />
+                {/* ⭐ 빨간 점 또는 숫자 뱃지 */}
+                {/* ⭐ 빨간 점 또는 숫자 뱃지 */}
+                {hasUnread && (
+                  <>
+                    {/* 옵션 1: 단순 빨간 점 */}
+                    {/* <span className="absolute top-0 right-0 block h-2 w-2 rounded-full ring-2 ring-white bg-red-500" /> */}
+
+                    {/* 옵션 2: 숫자 표시 (선택) */}
+                    {unreadCount > 0 && (
+                      <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-bold text-white bg-red-500 rounded-full ring-2 ring-white">
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </span>
+                    )}
+                  </>
                 )}
               </button>
 
