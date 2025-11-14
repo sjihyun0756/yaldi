@@ -263,6 +263,30 @@ FlywayValidateException: Migration checksum mismatch
 
 **해결**: 항상 현재 날짜로 새 마이그레이션 생성
 
+### Migration rolled back 오류 (기존 DB에 Flyway 적용 시)
+
+```
+Migration of schema "public" to version "20251115001 - init database schema" failed!
+Changes successfully rolled back
+```
+
+**원인**: 기존 DB에 스키마가 이미 존재하는데 Flyway가 마이그레이션을 실행하려다 충돌
+
+**해결**: Flyway 히스토리 테이블을 삭제하고 baseline 기능 사용
+
+```bash
+# 1. Flyway 히스토리 테이블 삭제
+docker exec -i yaldi-postgres psql -U postgres -d yaldi -c "DROP TABLE IF EXISTS flyway_schema_history CASCADE;"
+
+# 2. application-prod.yml에 baseline 설정이 있는지 확인
+# baseline-on-migrate: true
+# baseline-version: 20251115002
+
+# 3. 애플리케이션 재시작
+```
+
+이렇게 하면 Flyway가 기존 스키마를 20251115002까지 완료된 것으로 간주하고, 새 마이그레이션만 실행합니다.
+
 ## 참고
 
 - [Flyway 공식 문서](https://flywaydb.org/documentation/)
