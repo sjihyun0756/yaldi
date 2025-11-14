@@ -1,5 +1,4 @@
 import React from "react";
-import type { PaginationInfo } from "../../types/pagination";
 import Pagination from "../../components/common/Pagination";
 import { apiController } from "../../apis/apiController";
 import Swal from "sweetalert2";
@@ -11,13 +10,29 @@ interface Notification {
   notificationKey: number;
   type: string;
   content: string;
-  invitationKey?: number;
+  targetKey?: number;
   createdAt: string;
   isRead: boolean;
 }
 
+interface NotiMeta {
+  "page": number;
+  "size": number;
+  "numberOfElements": number;
+  "totalElements": number;
+  "totalPages": number;
+  "first": boolean;
+  "last": boolean;
+  "empty": boolean;
+  "sort": {
+    "sorted": boolean;
+    "unsorted": boolean;
+    "empty": boolean;
+  }
+}
 
 const AlertPage: React.FC = () => {
+
 
   const markAllAsRead = useNotificationStore((state) => state.markAllAsRead);
 
@@ -31,41 +46,44 @@ const AlertPage: React.FC = () => {
     {
       "notificationKey": 1,
       "type": "ADDED_TO_PROJECT",
-      "content": "프로젝트 '신규 서비스 런칭'에 멤버로 추가되었습니다.",
-      "createdAt": "2025-11-13T10:00:00Z",
+      "content": "이커머스 플랫폼 프로젝트에 추가되었습니다.",
+      "createdAt": "2025-11-03T04:47:02.949457Z",
       "isRead": false
-    },
-    {
-      "notificationKey": 2,
-      "type": "BE_PROJECT_OWNER",
-      "content": "프로젝트 '핵심 기능 개선'의 소유자가 되셨습니다. 중요한 변경 사항을 관리하세요.",
-      "createdAt": "2025-11-13T10:00:00Z",
-      "isRead": false
-    },
-    {
-      "notificationKey": 3,
-      "type": "NEW_VERSION",
-      "content": "시스템이 v3.1.0으로 업데이트되었습니다. 새로운 기능들을 확인해 보세요.",
-      "createdAt": "2025-11-13T10:00:00Z",
-      "isRead": true
-    },
-
+    }
   ]
 
-  const dummyMetaData: PaginationInfo = {
-    "totalElements": 11,
-    "currentPage": 0,
-    "size": 10,
-    "hasNext": true
+  const dummyMetaData: NotiMeta = {
+    "page": 0,
+    "size": 20,
+    "numberOfElements": 1,
+    "totalElements": 1,
+    "totalPages": 1,
+    "first": true,
+    "last": true,
+    "empty": false,
+    "sort": {
+      "sorted": true,
+      "unsorted": false,
+      "empty": false
+    }
   }
 
   const [notifications, setNotifications] = React.useState<Notification[]>([]);
   const [currentPage, setCurrentPage] = React.useState<number>(1);
-  const [paginationInfo, setPaginationInfo] = React.useState<PaginationInfo>({
-    totalElements: 0,
-    currentPage: 0,
-    size: 10,
-    hasNext: false,
+  const [paginationInfo, setPaginationInfo] = React.useState<NotiMeta>({
+    "page": 0,
+    "size": 20,
+    "numberOfElements": 1,
+    "totalElements": 1,
+    "totalPages": 1,
+    "first": true,
+    "last": true,
+    "empty": false,
+    "sort": {
+      "sorted": true,
+      "unsorted": false,
+      "empty": false
+    }
   })
 
   const NotiTypeToIcon = (type: string) => {
@@ -208,17 +226,17 @@ const AlertPage: React.FC = () => {
 
 
   return (
-    <div className="relative flex flex-col w-10/12 min-w-[500px] max-w-[1187.5px] justify-self-center justify-center content-center items-center py-4 gap-4 text-my-black">
+    <div className="relative flex flex-col w-10/12 min-w-[500px] max-w-[1187.5px] justify-self-center justify-center content-center items-center py-4 gap-4 text-my-black" >
 
       {/* 상단 제목 및 필터 */}
-      <div className="flex flex-col w-full justify-start gap-[5px]">
+      <div className="flex flex-col w-full justify-start gap-[5px]" >
         <div className="text-xl font-bold">
           알림
         </div>
       </div>
 
       {/* 목록 */}
-      <div className="w-full border border-my-border rounded-2xl p-1">
+      <div className="w-full border border-my-border rounded-2xl p-1" >
         <table className="w-full border-separate border-spacing-y-0.5 table-fixed">
           <colgroup>
             <col style={{ width: '5%' }} />  {/* 종류 */}
@@ -248,6 +266,7 @@ const AlertPage: React.FC = () => {
                     </div>
                   </td>
                   <td className="py-2 text-left truncate">
+                    {/* 음. 나중에 alert 응답 targetKey?? 등 정해지면 라우팅 추가혀~ */}
                     <div>
                       {/* 1. 종류에 따라 아이콘 */}
                       {NotiTypeToIcon(item.type)}
@@ -260,8 +279,8 @@ const AlertPage: React.FC = () => {
                         {item.content}
                       </div>
                       {(item.type === "ADDED_TO_TEAM" && !item.isRead) && <div className="min-w-[89px]">
-                        <WarningButton label="거절" size="px-2 py-1 mr-1" onClick={() => { rejectInvitation(item.invitationKey || 0) }} />
-                        <FilledButton label="수락" size="px-2 py-1" onClick={() => { accetpInvitation(item.invitationKey || 0) }} />
+                        <WarningButton label="거절" size="px-2 py-1 mr-1" onClick={() => { rejectInvitation(item.targetKey || 0) }} />
+                        <FilledButton label="수락" size="px-2 py-1" onClick={() => { accetpInvitation(item.targetKey || 0) }} />
                       </div>}
                     </div>
                   </td>
@@ -278,16 +297,18 @@ const AlertPage: React.FC = () => {
       </div>
 
       {/* 페이지네이션 */}
-      {paginationInfo.totalElements > 0 && totalPages > 1 && (
-        <Pagination
-          totalPages={totalPages}
-          currentPage={currentPage}
-          onPageChange={(page: number) => setCurrentPage(page)}
-          className="absolute top-[645px]"
-        />
-      )}
+      {
+        paginationInfo.totalElements > 0 && totalPages > 1 && (
+          <Pagination
+            totalPages={totalPages}
+            currentPage={currentPage}
+            onPageChange={(page: number) => setCurrentPage(page)}
+            className="absolute top-[645px]"
+          />
+        )
+      }
 
-    </div>
+    </div >
   );
 }
 

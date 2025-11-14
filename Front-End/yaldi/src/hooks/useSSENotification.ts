@@ -3,6 +3,8 @@ import { useEffect, useCallback } from "react";
 import { useNotificationStore } from "../stores/notificationStore";
 import { useAuthStore } from "../stores/authStore";
 
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 interface NotificationData {
   notificationKey: number;
   type: string;
@@ -27,12 +29,12 @@ const useNotificationStream = () => {
     }
     
     // 선택사항: 브라우저 알림 표시
-    if (Notification.permission === "granted") {
-      new Notification("새 알림", {
-        body: data.content,
-        icon: "/yaldi-logo.svg",
-      });
-    }
+    // if (Notification.permission === "granted") {
+    //   new Notification("새 알림", {
+    //     body: data.content,
+    //     icon: "/yaldi-logo.svg",
+    //   });
+    // }
   }, [incrementUnread, setLastNotificationId]);
 
   useEffect(() => {
@@ -51,7 +53,7 @@ const useNotificationStream = () => {
         reconnectTimeout = null;
       }
 
-      eventSource = new EventSource("/api/v1/notifications/stream", {
+      eventSource = new EventSource(`${BASE_URL}/api/v1/notifications/stream`, {
         withCredentials: true,
       });
 
