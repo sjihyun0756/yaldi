@@ -35,7 +35,7 @@ public class SseEmitterManager {
     public void sendToUser(Integer userKey, Object data) {
         SseEmitter emitter = emitters.get(userKey);
         if (emitter == null) {
-            throw new GeneralException(ErrorStatus.SSEEMITTER_NOT_FOUND);
+            return;
         }
         try {
             emitter.send(SseEmitter.event()

@@ -40,14 +40,21 @@ public class Notification extends BaseCreateOnlyEntity {
     @Column(name = "content", columnDefinition = "TEXT", nullable = false)
     private String content = "";
 
+    @Column(name = "target")
+    private Long target;
+
 
     @Column(name = "read_at")
     private OffsetDateTime readAt;
 
     // 비즈니스 로직
     public void markAsRead() {
-        if (this.readAt != null) {
-            this.readAt = null;
+        if (this.readAt == null) {
+            this.readAt = OffsetDateTime.now();;
         }
+    }
+
+    public void changeType(String type) {
+        this.type = type;
     }
 }
