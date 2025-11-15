@@ -1,8 +1,7 @@
 import type { projectInfo } from "../types/project";
 import { apiController } from "./apiController";
 
-// export const fetchSearchResults = async (query: string, page?: number, size?: number): Promise<projectInfo[]> => {
-export const fetchSearchResults = async (query: string, page?: number, size?: number): Promise<projectInfo[]> => {
+export const fetchSearchResults = async (query: string): Promise<projectInfo[]> => {
   if (!query) {
     return [];
   };

@@ -2,22 +2,19 @@ import React from "react";
 import { useSearchQuery } from "../../hooks/useSearchQuery";
 import { useSearchResults } from "../../hooks/useSearchResult";
 import ProjectCard from "../../components/common/ProjectCard";
-import Pagination from "../../components/common/Pagination";
 import MyNavigation from "../../utils/MyNavigation";
 
 
 const SearchPage: React.FC = () => {
 
-  const PAGE_SIZE = 8;
 
   const { query } = useSearchQuery();
-  const [currentPage, setCurrentPage] = React.useState<number>(1);
 
   const {
     isLoading,
     data,
     error
-  } = useSearchResults(query, currentPage, PAGE_SIZE);
+  } = useSearchResults(query);
 
   // const searchResults = data?.data || [];
   const searchResults = data || [];
@@ -31,12 +28,6 @@ const SearchPage: React.FC = () => {
   const handleClickProject = (projectKey: number) => {
     MyNavigation.goTo(`/search/${encodeURIComponent(projectKey)}`);
   };
-
-  React.useEffect(() => {
-    // 검색어가 변경되면 페이지를 0으로 리셋
-    setCurrentPage(0);
-  }, [query]);
-
 
 
   return (
@@ -75,13 +66,6 @@ const SearchPage: React.FC = () => {
               />
             ))}
           </div>
-          {/* {totalPages > 0 && (
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={(page: number) => setCurrentPage(page)}
-            />
-          )} */}
         </div>
       )}
     </div>
