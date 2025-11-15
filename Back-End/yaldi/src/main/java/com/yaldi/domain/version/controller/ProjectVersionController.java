@@ -5,6 +5,7 @@ import com.yaldi.domain.version.dto.response.VersionListResponse;
 import com.yaldi.domain.version.dto.response.VersionResponse;
 import com.yaldi.domain.version.service.VersionService;
 import com.yaldi.global.response.ApiResponse;
+import com.yaldi.global.response.PageResponse;
 import com.yaldi.infra.security.util.SecurityUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -13,6 +14,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -41,15 +43,17 @@ public class ProjectVersionController {
         return ResponseEntity.ok(ApiResponse.onSuccess(response));
     }
 
-    @Operation(summary = "버전 목록 조회", description = "프로젝트의 모든 버전을 조회합니다 (간단한 정보만, 최신순)")
+    @Operation(summary = "버전 목록 조회", description = "프로젝트의 모든 버전을 조회합니다 (간단한 정보만, version_key 기준 최신순, 페이지당 10개)")
     @GetMapping
-    public ResponseEntity<ApiResponse<List<VersionListResponse>>> getVersions(
+    public ResponseEntity<ApiResponse<PageResponse<VersionListResponse>>> getVersions(
             @Parameter(description = "프로젝트 ID", required = true)
-            @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey
+            @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey,
+            @Parameter(description = "페이지 번호 (0부터 시작)", required = false)
+            @RequestParam(defaultValue = "0") int page
     ) {
         Integer userKey = SecurityUtil.getCurrentUserKey();
-        List<VersionListResponse> response = versionService.getVersions(userKey, projectKey);
-        return ResponseEntity.ok(ApiResponse.onSuccess(response));
+        Page<VersionListResponse> versionsPage = versionService.getVersions(userKey, projectKey, page);
+        return ResponseEntity.ok(ApiResponse.onSuccess(PageResponse.of(versionsPage)));
     }
 
 }

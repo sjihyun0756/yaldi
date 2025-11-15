@@ -81,11 +81,11 @@ public class DevAuthController {
         // Refresh Token을 Redis에 저장
         refreshTokenService.saveRefreshToken(user.getUserKey(), refreshToken);
 
-        // 쿠키에 토큰 저장
+        // 쿠키에 토큰 저장 (개발 환경, request 없이 호출하면 자동으로 localhost)
         CookieUtil.addCookie(response, JwtUtil.ACCESS_TOKEN_COOKIE_NAME,
-                accessToken, jwtUtil.getAccessTokenMaxAge(), "/");
+                accessToken, jwtUtil.getAccessTokenMaxAge(), "/", null);
         CookieUtil.addCookie(response, JwtUtil.REFRESH_TOKEN_COOKIE_NAME,
-                refreshToken, jwtUtil.getRefreshTokenMaxAge(), "/");
+                refreshToken, jwtUtil.getRefreshTokenMaxAge(), "/", null);
 
         log.info("Dev login success for mock user: {} ({})", user.getNickname(), user.getEmail());
 

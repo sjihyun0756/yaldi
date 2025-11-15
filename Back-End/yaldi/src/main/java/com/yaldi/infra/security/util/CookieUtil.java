@@ -47,9 +47,10 @@ public class CookieUtil {
     /**
      * HTTP 응답에 쿠키를 추가합니다.
      * HttpOnly, Secure(환경변수 설정 시) 플래그가 적용됩니다.
+     * Request는 쿠키 도메인 자동 결정을 위해 필요합니다.
      */
-    public static void addCookie(HttpServletResponse response, String name, String value, int maxAge) {
-        addCookie(response, name, value, maxAge, "/");
+    public static void addCookie(HttpServletResponse response, String name, String value, int maxAge, HttpServletRequest request) {
+        addCookie(response, name, value, maxAge, "/", request);
     }
 
     /**
@@ -61,9 +62,10 @@ public class CookieUtil {
      * @param value 쿠키 값
      * @param maxAge 만료 시간 (초)
      * @param path 쿠키 경로 (예: "/", "/api/auth/refresh")
+     * @param request HTTP 요청 (도메인 자동 결정용, null이면 자동 결정 안함)
      */
-    public static void addCookie(HttpServletResponse response, String name, String value, int maxAge, String path) {
-        addCookie(response, name, value, maxAge, path, "High");
+    public static void addCookie(HttpServletResponse response, String name, String value, int maxAge, String path, HttpServletRequest request) {
+        addCookie(response, name, value, maxAge, path, "High", request);
     }
 
     /**
@@ -76,18 +78,38 @@ public class CookieUtil {
      * @param maxAge 만료 시간 (초)
      * @param path 쿠키 경로 (예: "/", "/api/auth/refresh")
      * @param priority 쿠키 우선순위 ("High", "Medium", "Low")
+     * @param request HTTP 요청 (도메인 자동 결정용, null이면 자동 결정 안함)
      */
-    public static void addCookie(HttpServletResponse response, String name, String value, int maxAge, String path, String priority) {
+    public static void addCookie(HttpServletResponse response, String name, String value, int maxAge, String path, String priority, HttpServletRequest request) {
+        // Request가 있으면 자동으로 도메인 결정, 없으면 null (yml 설정 또는 자동)
+        String autoDomain = (request != null) ? resolveCookieDomainFromRequest(request) : null;
+        addCookieWithDomain(response, name, value, maxAge, path, priority, autoDomain);
+    }
+
+    /**
+     * HTTP 응답에 쿠키를 추가합니다 (도메인 직접 지정).
+     * HttpOnly, Secure(환경변수 설정 시), SameSite, Priority 플래그가 적용됩니다.
+     *
+     * @param response HTTP 응답
+     * @param name 쿠키 이름
+     * @param value 쿠키 값
+     * @param maxAge 만료 시간 (초)
+     * @param path 쿠키 경로 (예: "/", "/api/auth/refresh")
+     * @param priority 쿠키 우선순위 ("High", "Medium", "Low")
+     * @param customDomain 커스텀 도메인 (null이면 yml 설정 또는 자동)
+     */
+    private static void addCookieWithDomain(HttpServletResponse response, String name, String value, int maxAge, String path, String priority, String customDomain) {
         ResponseCookie.ResponseCookieBuilder builder = ResponseCookie.from(name, value)
                 .path(path)
                 .httpOnly(true)         // XSS 방어
                 .maxAge(maxAge)
                 .secure(secureEnabled)  // 환경별 설정 (prod: true, dev: false)
-                .sameSite(sameSite);    // 환경별 설정 (기본: Lax)
+                .sameSite(sameSite != null ? sameSite : "Lax");    // 환경별 설정 (기본: Lax)
 
-        // domain이 설정되어 있으면 추가, 없으면 설정 안함 (브라우저가 자동으로 요청한 호스트 사용)
-        if (domain != null) {
-            builder.domain(domain);
+        // 도메인 설정 우선순위: customDomain > yml 설정(domain) > 설정 안함(브라우저 자동)
+        String finalDomain = customDomain != null ? customDomain : domain;
+        if (finalDomain != null && !finalDomain.isEmpty()) {
+            builder.domain(finalDomain);
         }
 
         ResponseCookie cookie = builder.build();
@@ -95,6 +117,27 @@ public class CookieUtil {
         // Priority 속성 추가 (Set-Cookie 헤더에 직접 추가)
         String cookieHeader = cookie.toString() + "; Priority=" + priority;
         response.addHeader("Set-Cookie", cookieHeader);
+    }
+
+    /**
+     * Request의 Origin 헤더를 기반으로 쿠키 도메인을 결정합니다.
+     *
+     * @param request HTTP 요청
+     * @return localhost 요청이면 "localhost", 아니면 null (자동)
+     */
+    public static String resolveCookieDomainFromRequest(jakarta.servlet.http.HttpServletRequest request) {
+        String origin = request.getHeader("Origin");
+        if (origin == null) {
+            origin = request.getHeader("Referer");
+        }
+
+        // localhost로 시작하는 요청이면 localhost 도메인 사용
+        if (origin != null && origin.contains("localhost")) {
+            return "localhost";
+        }
+
+        // 그 외는 null 반환 (브라우저가 자동으로 설정)
+        return null;
     }
 
     /** 요청에서 특정 이름의 쿠키 조회 */

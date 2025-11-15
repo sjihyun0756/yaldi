@@ -171,9 +171,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         // 새로운 Access Token 발급
                         String newAccessToken = jwtUtil.generateAccessToken(userKey, user.getEmail());
 
-                        // 응답 쿠키에 새 Access Token 추가
+                        // 응답 쿠키에 새 Access Token 추가 (request 전달하여 도메인 자동 결정)
                         CookieUtil.addCookie(response, JwtUtil.ACCESS_TOKEN_COOKIE_NAME,
-                            newAccessToken, jwtUtil.getAccessTokenMaxAge(), "/");
+                            newAccessToken, jwtUtil.getAccessTokenMaxAge(), "/", request);
 
                         // 인증 처리
                         authenticateUser(request, newAccessToken);
