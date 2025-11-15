@@ -75,7 +75,7 @@ public class CookieUtil {
                 .maxAge(maxAge)
                 .secure(secureEnabled)  // 환경별 설정 (prod: true, dev: false)
                 .sameSite(sameSite)     // 환경별 설정 (기본: Lax)
-                // domain 설정 제거 - 요청한 호스트에 자동으로 설정됨
+                .domain("")             // 빈 문자열로 domain 속성 명시적 제거 시도
                 .build();
 
         // Priority 속성 추가 (Set-Cookie 헤더에 직접 추가)
