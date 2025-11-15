@@ -263,31 +263,16 @@ const TeamPage: React.FC = () => {
 
 
   // 초대 성공 콜백
-  const handleMemberInvited = async (newMember: TeamMember) => {
-    try {
-      await apiController({
-        url: `/api/v1/teams/${currentTeamKey}/invite`,
-        method: 'post',
-        data: { targetUserKey: newMember.userKey }
-      });
-
-      console.log(`${newMember.nickname} 초대함`);
+  const handleMemberInvited = async (newInvitation: Invitations) => {
       // 초대 목록 새로고침
       await getPendingInvitations();
 
       await Swal.fire({
         icon: 'success',
         title: '초대 성공',
-        text: `${newMember.nickname}님을 팀에 초대했습니다.`
+        text: `${newInvitation.invitedNickname}님을 팀에 초대했습니다.`
       });
-    } catch (error: any) {
-      console.error("멤버 초대 실패:", error);
-      await Swal.fire({
-        icon: 'error',
-        title: '초대 실패',
-        text: error.response?.data?.message || '멤버 초대에 실패했습니다.'
-      });
-    }
+    
   };
 
 
