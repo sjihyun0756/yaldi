@@ -30,8 +30,15 @@ const MULTI_SELECT_TOOL: SidebarTool = 'multi-select';
 const DEFAULT_NOTE_WIDTH = 200;
 const DEFAULT_NOTE_HEIGHT = 160;
 
-const WorkspaceCanvas: React.FC = () => {
+export type WorkspaceMode = 'edit' | 'view';
+
+interface WorkspaceCanvasProps {
+  mode?: WorkspaceMode;
+}
+
+const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ mode = 'edit' }) => {
   const workspace = useWorkspace();
+  const isViewMode = mode === 'view';
   const activeTool = workspace.activeTool as string;
   const {
     setActiveTool,
@@ -273,6 +280,11 @@ const WorkspaceCanvas: React.FC = () => {
         return;
       }
 
+      // 뷰어 모드에서는 메모 추가 불가
+      if (isViewMode) {
+        return;
+      }
+
       if (activeTool === 'memo') {
         const target = event.target as HTMLElement;
         if (target.closest('[data-note-id]')) {
@@ -297,7 +309,7 @@ const WorkspaceCanvas: React.FC = () => {
 
       setSelectedTableIds([]);
     },
-    [activeTool, createNote, pan.x, pan.y, setSelectedTableIds, zoom],
+    [activeTool, createNote, isViewMode, pan.x, pan.y, setSelectedTableIds, zoom],
   );
 
   const closeInput = useCallback(() => {
@@ -568,50 +580,58 @@ const WorkspaceCanvas: React.FC = () => {
   );
 
   const tableActionButtons = useMemo<TableActionButton[]>(
-    () => [
-      {
-        key: 'add-key',
-        Icon: AddKeyIcon,
-        bgClass: 'bg-key',
-        label: '키 추가',
-        onClick: addKeyColumn,
-      },
-      {
-        key: 'add-column',
-        Icon: PlusIcon,
-        bgClass: 'bg-light-blue',
-        label: '컬럼 추가',
-        onClick: addColumn,
-      },
-      {
-        key: 'change-color',
-        Icon: PalatteIcon,
-        bgClass: 'bg-custom',
-        label: '색상 변경',
-      },
-      {
-        key: 'delete',
-        Icon: DeleteIcon,
-        bgClass: 'bg-my-border',
-        label: '테이블 삭제',
-        onClick: handleDeleteTable,
-      },
-      {
-        key: 'duplicate',
-        Icon: CopyIcon,
-        bgClass: 'bg-my-border',
-        label: '테이블 복제',
-        onClick: duplicateTable,
-      },
-      {
-        key: 'create-memo',
-        Icon: MemoIcon,
-        bgClass: 'bg-[#f6e58d]',
-        label: '댓글',
-        onClick: handleToggleTableComments,
-      },
-    ],
+    () => {
+      // 뷰어 모드에서는 액션 버튼 없음
+      if (isViewMode) {
+        return [];
+      }
+
+      return [
+        {
+          key: 'add-key',
+          Icon: AddKeyIcon,
+          bgClass: 'bg-key',
+          label: '키 추가',
+          onClick: addKeyColumn,
+        },
+        {
+          key: 'add-column',
+          Icon: PlusIcon,
+          bgClass: 'bg-light-blue',
+          label: '컬럼 추가',
+          onClick: addColumn,
+        },
+        {
+          key: 'change-color',
+          Icon: PalatteIcon,
+          bgClass: 'bg-custom',
+          label: '색상 변경',
+        },
+        {
+          key: 'delete',
+          Icon: DeleteIcon,
+          bgClass: 'bg-my-border',
+          label: '테이블 삭제',
+          onClick: handleDeleteTable,
+        },
+        {
+          key: 'duplicate',
+          Icon: CopyIcon,
+          bgClass: 'bg-my-border',
+          label: '테이블 복제',
+          onClick: duplicateTable,
+        },
+        {
+          key: 'create-memo',
+          Icon: MemoIcon,
+          bgClass: 'bg-[#f6e58d]',
+          label: '댓글',
+          onClick: handleToggleTableComments,
+        },
+      ];
+    },
     [
+      isViewMode,
       addKeyColumn,
       addColumn,
       duplicateTable,
@@ -829,7 +849,8 @@ const WorkspaceCanvas: React.FC = () => {
     <div
       className={`relative flex-1 bg-my-white overflow-hidden ${canvasCursorClass}`}
     >
-      {isInputVisible && (
+      {/* 뷰어 모드에서는 입력창 표시 안함 */}
+      {!isViewMode && isInputVisible && (
         <div className="absolute top-16 left-16 z-30 w-64 rounded-lg border border-my-border bg-my-white p-3 shadow-lg">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-semibold text-my-black">
@@ -1027,22 +1048,34 @@ const WorkspaceCanvas: React.FC = () => {
             <NoteCard
               key={note.id}
               note={note}
-              autoFocus={editingNoteId === note.id}
-              onChangeContent={(noteId, content) => {
-                updateNote(noteId, { content });
-                if (editingNoteId === noteId) {
-                  setEditingNoteId(null);
-                }
-              }}
-              onChangeColor={(noteId, color) => {
-                updateNote(noteId, { color });
-              }}
-              onDelete={(noteId) => {
-                deleteNote(noteId);
-                if (editingNoteId === noteId) {
-                  setEditingNoteId(null);
-                }
-              }}
+              autoFocus={!isViewMode && editingNoteId === note.id}
+              onChangeContent={
+                isViewMode
+                  ? undefined
+                  : (noteId, content) => {
+                      updateNote(noteId, { content });
+                      if (editingNoteId === noteId) {
+                        setEditingNoteId(null);
+                      }
+                    }
+              }
+              onChangeColor={
+                isViewMode
+                  ? undefined
+                  : (noteId, color) => {
+                      updateNote(noteId, { color });
+                    }
+              }
+              onDelete={
+                isViewMode
+                  ? undefined
+                  : (noteId) => {
+                      deleteNote(noteId);
+                      if (editingNoteId === noteId) {
+                        setEditingNoteId(null);
+                      }
+                    }
+              }
             />
           ))}
           {tables.map((table) => {
@@ -1063,9 +1096,16 @@ const WorkspaceCanvas: React.FC = () => {
                 actions={tableActionButtons}
                 isSelected={selectedTableIds.includes(table.id)}
                 isEditingDisabled={
-                  activeTool === 'hand' || isDtoSelecting || isEntitySelecting
+                  isViewMode ||
+                  activeTool === 'hand' ||
+                  isDtoSelecting ||
+                  isEntitySelecting
                 }
                 onSelect={(tableId) => {
+                  // 뷰어 모드에서는 테이블 선택 비활성화
+                  if (isViewMode) {
+                    return;
+                  }
                   // 손바닥 모드일 때는 테이블 선택 비활성화
                   if (activeTool === 'hand') {
                     return;
@@ -1167,6 +1207,10 @@ const WorkspaceCanvas: React.FC = () => {
                 onToggleCommentResolved={handleToggleCommentResolved}
                 onDragStart={(event, currentTable, _bounds) => {
                   void _bounds;
+                  // 뷰어 모드에서는 테이블 드래그 비활성화
+                  if (isViewMode) {
+                    return;
+                  }
                   // 손바닥 모드일 때는 테이블 드래그 비활성화
                   if (activeTool === 'hand') {
                     return;

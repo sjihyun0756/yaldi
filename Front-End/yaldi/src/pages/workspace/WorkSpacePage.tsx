@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import LeftSideBar from './LeftSideBar';
 import RightSideBar from './RightSideBar';
-import WorkspaceCanvas from './WorkspaceCanvas';
+import WorkspaceCanvas, { type WorkspaceMode } from './WorkspaceCanvas';
 import { WorkspaceProvider, useWorkspace } from './WorkSpace';
 import type { WorkspaceTable } from './WorkSpace';
 import ImportModal from './components/ImportModal';
@@ -263,8 +263,13 @@ const cloneTables = (tables: WorkspaceTable[]): WorkspaceTable[] =>
     columns: table.columns.map((column) => ({ ...column })),
   }));
 
-const WorkspaceLayout: React.FC = () => {
+interface WorkspaceLayoutProps {
+  mode?: WorkspaceMode;
+}
+
+const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
   const { activeTool, setActiveTool, replaceTables } = useWorkspace();
+  const isViewMode = mode === 'view';
   const [sqlPreview, setSqlPreview] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const [isCopying, setIsCopying] = useState(false);
@@ -409,44 +414,51 @@ const WorkspaceLayout: React.FC = () => {
     <>
       <div className="flex w-full flex-col">
         <div className="flex h-[calc(100vh-70px)] min-h-[calc(100vh-70px)] overflow-hidden bg-my-white">
-          <LeftSideBar />
+          {/* 뷰어 모드에서는 왼쪽 사이드바 숨김 */}
+          {!isViewMode && <LeftSideBar />}
           <div className="flex min-h-0 flex-1 overflow-hidden">
-            <WorkspaceCanvas />
+            <WorkspaceCanvas mode={mode} />
           </div>
-          <RightSideBar />
+          {/* 뷰어 모드에서는 오른쪽 사이드바 숨김 */}
+          {!isViewMode && <RightSideBar />}
         </div>
       </div>
 
-      <ImportModal
-        isOpen={isImportModalOpen}
-        onClose={handleCloseImportModal}
-        onSubmit={handleImportSubmit}
-        isProcessing={isImportProcessing}
-      />
-      <ExportModal
-        isOpen={isExportModalOpen}
-        onClose={handleCloseExportModal}
-        sqlPreview={sqlPreview}
-        onClickPreview={handlePreviewClick}
-        onClickDownload={handleCopyClick}
-        isPreviewLoading={isPreviewLoading}
-        isDownloadLoading={isCopying}
-      />
-      {importResult && (
-        <ImportResultModal
-          isOpen={isImportResultOpen}
-          onClose={handleImportResultClose}
-          onConfirm={handleImportResultConfirm}
-          type={importResult.type}
-          correctedSql={importResult.correctedSql}
-          changeSummary={importResult.changeSummary}
-        />
+      {/* 뷰어 모드에서는 Import/Export 모달 숨김 */}
+      {!isViewMode && (
+        <>
+          <ImportModal
+            isOpen={isImportModalOpen}
+            onClose={handleCloseImportModal}
+            onSubmit={handleImportSubmit}
+            isProcessing={isImportProcessing}
+          />
+          <ExportModal
+            isOpen={isExportModalOpen}
+            onClose={handleCloseExportModal}
+            sqlPreview={sqlPreview}
+            onClickPreview={handlePreviewClick}
+            onClickDownload={handleCopyClick}
+            isPreviewLoading={isPreviewLoading}
+            isDownloadLoading={isCopying}
+          />
+          {importResult && (
+            <ImportResultModal
+              isOpen={isImportResultOpen}
+              onClose={handleImportResultClose}
+              onConfirm={handleImportResultConfirm}
+              type={importResult.type}
+              correctedSql={importResult.correctedSql}
+              changeSummary={importResult.changeSummary}
+            />
+          )}
+          <ImportRetryModal
+            isOpen={isImportRetryOpen}
+            message="SQL문을 다시 입력하시기 바랍니다."
+            onConfirm={handleImportRetryConfirm}
+          />
+        </>
       )}
-      <ImportRetryModal
-        isOpen={isImportRetryOpen}
-        message="SQL문을 다시 입력하시기 바랍니다."
-        onConfirm={handleImportRetryConfirm}
-      />
       {showCopyToast && (
         <div className="fixed bottom-6 left-1/2 z-50">
           <div className="-translate-x-1/2 transform">
@@ -463,10 +475,14 @@ const WorkspaceLayout: React.FC = () => {
   );
 };
 
-const WorkSpacePage: React.FC = () => {
+interface WorkSpacePageProps {
+  mode?: WorkspaceMode;
+}
+
+const WorkSpacePage: React.FC<WorkSpacePageProps> = ({ mode = 'edit' }) => {
   return (
     <WorkspaceProvider>
-      <WorkspaceLayout />
+      <WorkspaceLayout mode={mode} />
     </WorkspaceProvider>
   );
 };
