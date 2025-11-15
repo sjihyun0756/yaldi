@@ -1,7 +1,8 @@
 import React from "react";
 import { apiController } from "../../apis/apiController";
 import { useAuthStore } from "../../stores/authStore";
-import { useNavigate, useSearchParams } from "react-router-dom";
+// import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 // BASE_URL/oauth2/redirect?authType=LOGIN
 

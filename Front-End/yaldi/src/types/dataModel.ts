@@ -1,6 +1,20 @@
+import type { WorkspaceTableColumn } from '../pages/workspace/WorkSpace';
+
+
 // DTO 모델 타입 정의 (통합)
 
-export type DataModelType = 'DTO_REQUEST' | 'DTO_RESPONSE' | 'ENTITY';
+
+
+export interface DtoColumnInfo extends WorkspaceTableColumn {
+  sourceTableId: string;
+  sourceTableName: string;
+  sourceTableIdentifier: string;
+}
+
+
+
+export type DataModelType = 'requestDto' | 'responseDto' | 'entity';
+export type DataModelResponseType = "ENTITY" | "DTO_RESPONSE" | "DTO_REQUEST";
 
 export type SyncStatus = 'IN_SYNC' | 'INVALID' | 'OUT_OF_SYNC';
 
@@ -31,12 +45,12 @@ export interface RelatedTable {
   displayName: string;
 }
 
-// 통합 DTO 모델 타입
+// 통합 DTO 모델 타입. 받을 때
 export interface DataModel {
   modelKey: number;
   projectKey: number;
   name: string;
-  type: DataModelType;
+  type: DataModelResponseType;
   syncStatus: SyncStatus;
   syncMessage: string;
   lastSyncedAt: string;
@@ -51,3 +65,19 @@ export interface DataModel {
   // 목록 조회에만 있는 필드 (선택적)
   columnCount?: number;
 }
+
+// 만들 때
+export interface DataModelItem {
+  dataModelKey: number;
+  name: string;
+  type: DataModelType;
+  description: string;
+  relatedEntities: string[];
+  createAt: Date;
+  updatedAt?: Date;
+  typeScript: string;
+  java: string;
+  sourceTableName?: string;
+  fields?: DtoColumnInfo[];
+}
+

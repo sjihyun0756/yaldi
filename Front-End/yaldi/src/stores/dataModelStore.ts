@@ -1,131 +1,86 @@
 import { create } from 'zustand';
-import type { DataModel } from '../types/dataModel';
-import type { LongPaginationInfo } from '../types/pagination';
+import type { DataModelItem } from '../types/dataModel';
 
-interface DmResponse {
-  data: DataModel[];
-  meta: LongPaginationInfo;
-}
-
-const initialDataModels:DmResponse = {
-  "data": [
-    {
-    "modelKey": 1,
-    "projectKey": 1,
-    "name": "MemberEntity",
-    "type": "ENTITY",
-    "syncStatus": "IN_SYNC",
-    "syncMessage": "동기화됨",
-    "lastSyncedAt": "2025-10-26T05:41:07.800089Z",
-    "code": {
-      "java": "package com.example.entity;\n\nimport jakarta.persistence.*;\nimport java.time.LocalDateTime;\nimport lombok.*;\n\n/**\n * MemberEntity - 회원\n *\n * <p>테이블: members</p>\n */\n@Entity\n@Table(name = \"members\")\n@Getter\n@Setter\n@NoArgsConstructor\n@AllArgsConstructor\n@Builder\npublic class MemberEntity {\n\n    /**\n     * 회원ID - 회원 고유 식별자\n     */\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    @Column(name = \"member_id\", nullable = false, unique = true)\n    private Long memberId;\n\n    /**\n     * 이메일 - 회원 이메일 주소\n     */\n    @Column(name = \"email\", length = 255, nullable = false, unique = true)\n    private String email;\n\n    /**\n     * 이름 - 회원 이름\n     */\n    @Column(name = \"name\", length = 50, nullable = false)\n    private String name;\n\n    /**\n     * 가입일시 - 가입 일시\n     */\n    @Column(name = \"created_at\", nullable = false)\n    private LocalDateTime createdAt;\n}\n",
-      "typescript": "/**\n * MemberEntity - 회원\n *\n * 테이블: members\n */\nexport interface MemberEntity {\n  /**\n   * 회원ID - 회원 고유 식별자\n   */\n  memberId: number;\n\n  /**\n   * 이메일 - 회원 이메일 주소\n   */\n  email: string;\n\n  /**\n   * 이름 - 회원 이름\n   */\n  name: string;\n\n  /**\n   * 가입일시 - 가입 일시\n   */\n  createdAt: Date;\n}\n"
-    },
-    "columns": [
-      {
-        "columnKey": 1,
-        "tableKey": 1,
-        "tableName": "members",
-        "logicalName": "회원ID",
-        "physicalName": "member_id",
-        "dataType": "BIGINT",
-        "dataDetail": null,
-        "isNullable": false,
-        "isPrimaryKey": true,
-        "isForeignKey": false,
-        "isUnique": true,
-        "alias": "memberId"
-      },
-      {
-        "columnKey": 2,
-        "tableKey": 1,
-        "tableName": "members",
-        "logicalName": "이메일",
-        "physicalName": "email",
-        "dataType": "VARCHAR",
-        "dataDetail": [
-          "255"
-        ],
-        "isNullable": false,
-        "isPrimaryKey": false,
-        "isForeignKey": false,
-        "isUnique": true,
-        "alias": "email"
-      },
-      {
-        "columnKey": 3,
-        "tableKey": 1,
-        "tableName": "members",
-        "logicalName": "이름",
-        "physicalName": "name",
-        "dataType": "VARCHAR",
-        "dataDetail": [
-          "50"
-        ],
-        "isNullable": false,
-        "isPrimaryKey": false,
-        "isForeignKey": false,
-        "isUnique": false,
-        "alias": "name"
-      },
-      {
-        "columnKey": 5,
-        "tableKey": 1,
-        "tableName": "members",
-        "logicalName": "가입일시",
-        "physicalName": "created_at",
-        "dataType": "TIMESTAMP",
-        "dataDetail": null,
-        "isNullable": false,
-        "isPrimaryKey": false,
-        "isForeignKey": false,
-        "isUnique": false,
-        "alias": "createdAt"
-      }
-    ],
-    "relatedTables": [
-      {
-        "tableKey": 1,
-        "physicalName": "members",
-        "logicalName": "회원",
-        "displayName": "members (회원)"
-      }
-    ],
-    "createdAt": "2025-10-26T05:41:07.800089Z",
-    "updatedAt": "2025-10-26T05:41:07.800089Z"
-  }
-  ],
-  "meta": {
-    "page": 0,
-    "size": 10,
-    "numberOfElements": 5,
-    "totalElements": 5,
-    "totalPages": 1,
-    "first": true,
-    "last": true,
-    "empty": false,
-    "sort": {
-      "sorted": true,
-      "unsorted": false,
-      "empty": false
-    }
-  }
-}
+const initialDataModels: DataModelItem[] = [
+  {
+    dataModelKey: 101,
+    name: 'UserAccount',
+    type: 'entity',
+    description: '사용자 인증 및 기본 프로필 정보를 저장합니다.',
+    relatedEntities: ['UserSession', 'UserProfile', 'Team'],
+    createAt: new Date('2025-05-01T10:00:00Z'),
+    updatedAt: new Date('2025-11-01T12:00:00Z'),
+    typeScript: `export interface UserProfile {
+  id: number;
+  username: string;
+  email: string;
+  isVerified: boolean;
+  bio: string;
+}`,
+    java: `public class UserSummaryDto {
+  private Long userId;
+  private String nickname;
+  private String profileImageUrl;
+  private boolean hasUnreadNotifications;
+}`,
+  },
+  {
+    dataModelKey: 102,
+    name: 'ProjectDiagram',
+    type: 'entity',
+    description:
+      '캔버스에 배치된 모든 다이어그램 요소의 JSON 구조를 저장합니다.',
+    relatedEntities: ['Project', 'DiagramSnapshot', 'UserAccount'],
+    createAt: new Date('2025-06-15T15:30:00Z'),
+    typeScript: `export interface ProjectDiagram {
+  projectId: number;
+  diagramJson: string;
+  updatedAt: string;
+}`,
+    java: `public class ProjectDiagram {
+  private Long projectId;
+  private String diagramJson;
+  private String updatedAt;
+}`,
+  },
+  {
+    dataModelKey: 103,
+    name: 'NotificationLog',
+    type: 'entity',
+    description: '사용자에게 전송된 알림 기록 및 상태(읽음 여부)를 기록합니다.',
+    relatedEntities: ['UserAccount', 'Project'],
+    createAt: new Date('2025-10-20T08:45:00Z'),
+    typeScript: `export interface NotificationLog {
+  notificationId: number;
+  userId: number;
+  content: string;
+  sentAt: string;
+  isRead: boolean;
+}`,
+    java: `public class NotificationLog {
+  private Long notificationId;
+  private Long userId;
+  private String content;
+  private String sentAt;
+  private Boolean isRead;
+}`,
+  },
+];
 
 interface DataModelStore {
-  dataModels: DataModel[];
-  addDataModels: (items: DataModel[]) => void;
+  dataModels: DataModelItem[];
+  addDataModels: (items: DataModelItem[]) => void;
   updateDataModel: (
     dataModelKey: number,
-    updates: Partial<Omit<DataModel, 'dataModelKey'>>,
+    updates: Partial<Omit<DataModelItem, 'dataModelKey'>>,
   ) => void;
   deleteDataModel: (dataModelKey: number) => void;
   getNextKey: () => number;
 }
 
-const generateNextKey = (items: DataModel[]): number => {
+const generateNextKey = (items: DataModelItem[]): number => {
   const maxKey = items.reduce(
-    (max, item) => (item.modelKey > max ? item.modelKey : max),
+    (max, item) => (item.dataModelKey > max ? item.dataModelKey : max),
     0,
   );
   const timestampKey = Date.now();
@@ -133,7 +88,7 @@ const generateNextKey = (items: DataModel[]): number => {
 };
 
 export const useDataModelStore = create<DataModelStore>((set, get) => ({
-  dataModels: initialDataModels.data,
+  dataModels: initialDataModels,
   addDataModels: (items) =>
     set((state) => ({
       dataModels: [...items, ...state.dataModels],
@@ -141,13 +96,13 @@ export const useDataModelStore = create<DataModelStore>((set, get) => ({
   updateDataModel: (dataModelKey, updates) =>
     set((state) => ({
       dataModels: state.dataModels.map((item) =>
-        item.modelKey === dataModelKey ? { ...item, ...updates } : item,
+        item.dataModelKey === dataModelKey ? { ...item, ...updates } : item,
       ),
     })),
   deleteDataModel: (dataModelKey) =>
     set((state) => ({
       dataModels: state.dataModels.filter(
-        (item) => item.modelKey !== dataModelKey,
+        (item) => item.dataModelKey !== dataModelKey,
       ),
     })),
   getNextKey: () => generateNextKey(get().dataModels),

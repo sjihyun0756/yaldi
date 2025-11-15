@@ -96,7 +96,7 @@ const PublicVersionListPage: React.FC = () => {
   const [versionList, setVersionList] = React.useState<VersionItem[]>([]);
   const [project, setProject] = React.useState<Project | null>(null);
   const [pageInfo, setPagiInfo] = React.useState<PaginationInfo>({
-    currentPage: 1,
+    currentPage: 0,
     size: 10,
     totalElements: 0,
     hasNext: false,
@@ -216,7 +216,7 @@ const PublicVersionListPage: React.FC = () => {
       </div>
 
       {/* 페이지네이션 */}
-      {(pageInfo && pageInfo.totalElements > 0) && <Pagination totalPages={Math.ceil(pageInfo.totalElements / pageInfo.size)} currentPage={pageInfo.currentPage} onPageChange={(page: number) => setCurrentPage(page)} className="absolute top-[645px]" />}
+      {(pageInfo && pageInfo.totalElements > 0) && <Pagination totalPages={Math.ceil(pageInfo.totalElements / pageInfo.size)} currentPage={currentPage} onPageChange={(page: number) => setCurrentPage(page)} className="absolute top-[645px]" />}
 
     </div>
   );
