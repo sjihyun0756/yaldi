@@ -81,9 +81,9 @@ public class OAuth2Controller {
         }
 
         // 2. 쿠키에 리다이렉트 타겟 저장 (OAuth2 인증 완료 후 사용)
-        // CookieUtil을 사용하여 환경별 설정 자동 적용 (secure, sameSite, domain 등)
+        // OAuth 플로우는 Google을 거쳐서 돌아오므로, request 없이 호출 (domain 설정 안함)
         CookieUtil.addCookie(response, OAUTH2_REDIRECT_TARGET_COOKIE_NAME,
-                finalRedirectTarget, COOKIE_MAX_AGE, "/", "High", request);
+                finalRedirectTarget, COOKIE_MAX_AGE, "/", "High", null);
 
         log.info("OAuth2 login initiated for provider: {} with redirect_target: {}", provider, finalRedirectTarget);
 
