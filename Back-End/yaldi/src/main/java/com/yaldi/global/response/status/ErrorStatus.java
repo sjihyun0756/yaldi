@@ -255,7 +255,14 @@ public enum ErrorStatus {
     SSE (5600번대)
     =========================================================================
     */
-    SSEEMITTER_NOT_FOUND(HttpStatus.BAD_REQUEST,"SSE_5600","해당 사용자는 현재 접속중이지 않습니다.");
+    SSEEMITTER_NOT_FOUND(HttpStatus.BAD_REQUEST,"SSE_5600","해당 사용자는 현재 접속중이지 않습니다."),
+
+    /*
+    =========================================================================
+    Viewer (5700번대)
+    =========================================================================
+    */
+    INVALID_VIEWER_LINK(HttpStatus.BAD_REQUEST, "VIEWER_5700", "유효하지 않은 뷰어링크입니다");
 
     private final HttpStatus httpStatus;
     private final String code;

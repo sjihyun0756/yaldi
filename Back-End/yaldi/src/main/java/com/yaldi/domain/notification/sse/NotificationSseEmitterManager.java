@@ -1,7 +1,5 @@
 package com.yaldi.domain.notification.sse;
 
-import com.yaldi.global.exception.GeneralException;
-import com.yaldi.global.response.status.ErrorStatus;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -12,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 @Component
-public class SseEmitterManager {
+public class NotificationSseEmitterManager {
 
     private static final Long DEFAULT_TIMEOUT = 60L * 1000 * 10; // TIMEOUT 10분
     private final Map<Integer, SseEmitter> emitters = new ConcurrentHashMap<>();

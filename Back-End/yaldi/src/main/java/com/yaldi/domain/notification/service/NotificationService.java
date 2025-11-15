@@ -4,16 +4,13 @@ import com.yaldi.domain.notification.dto.NotificationConverter;
 import com.yaldi.domain.notification.dto.response.NotificationResponse;
 import com.yaldi.domain.notification.entity.Notification;
 import com.yaldi.domain.notification.repository.NotificationRepository;
-import com.yaldi.domain.notification.sse.SseEmitterManager;
+import com.yaldi.domain.notification.sse.NotificationSseEmitterManager;
 import com.yaldi.global.exception.GeneralException;
 import com.yaldi.global.response.status.ErrorStatus;
-import java.util.List;
 
 import com.yaldi.domain.team.entity.UserTeamActionType;
 import lombok.RequiredArgsConstructor;
-import org.aspectj.weaver.ast.Not;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class NotificationService {
 
     private final NotificationRepository notificationRepository;
-    private final SseEmitterManager sseEmitterManager;
+    private final NotificationSseEmitterManager notificationSseEmitterManager;
 
     /**
      * 알림 생성 및 SSE 푸시
@@ -38,7 +35,7 @@ public class NotificationService {
                 .build();
 
         notificationRepository.save(entity);
-        sseEmitterManager.sendToUser(userKey, entity);
+        notificationSseEmitterManager.sendToUser(userKey, entity);
     }
 
     @Transactional
