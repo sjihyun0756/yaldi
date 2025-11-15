@@ -47,7 +47,7 @@ apiController.interceptors.response.use(
       }).then(() => {
         useAuthStore.getState().logout();
         // 로컬 테스트 중이라 막음!!
-        // navigationService.goToLogin();
+        navigationService.goToLogin();
       })
     }
     return Promise.reject(error.response);
