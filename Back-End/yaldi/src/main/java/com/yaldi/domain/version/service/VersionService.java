@@ -17,6 +17,9 @@ import com.yaldi.global.response.status.ErrorStatus;
 import com.yaldi.global.asyncjob.service.AsyncJobService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -84,17 +87,16 @@ public class VersionService {
     }
 
     @Transactional(readOnly = true)
-    public List<VersionListResponse> getVersions(Integer userKey, Long projectKey) {
+    public Page<VersionListResponse> getVersions(Integer userKey, Long projectKey, int page) {
         projectRepository.findById(projectKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
 
         validateProjectMember(userKey, projectKey);
 
-        List<Version> versions = versionRepository.findByProjectKeyOrderByCreatedAtDesc(projectKey);
+        Pageable pageable = PageRequest.of(page, 10);
+        Page<Version> versions = versionRepository.findByProjectKeyOrderByVersionKeyDesc(projectKey, pageable);
 
-        return versions.stream()
-                .map(VersionListResponse::from)
-                .collect(Collectors.toList());
+        return versions.map(VersionListResponse::from);
     }
 
     @Transactional(readOnly = true)
