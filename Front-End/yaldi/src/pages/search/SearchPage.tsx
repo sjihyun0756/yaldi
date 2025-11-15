@@ -11,7 +11,7 @@ const SearchPage: React.FC = () => {
   const PAGE_SIZE = 8;
 
   const { query } = useSearchQuery();
-  const [currentPage, setCurrentPage] = React.useState<number>(0);
+  const [currentPage, setCurrentPage] = React.useState<number>(1);
 
   const {
     isLoading,
@@ -19,13 +19,14 @@ const SearchPage: React.FC = () => {
     error
   } = useSearchResults(query, currentPage, PAGE_SIZE);
 
-  const searchResults = data?.data || [];
-  const pageInfo = data?.meta || null;
+  // const searchResults = data?.data || [];
+  const searchResults = data || [];
+  // const pageInfo = data?.meta || null;
 
   // totalPages 계산 시 안전하게 처리
-  const totalPages = pageInfo?.totalElements && pageInfo.size > 0
-    ? Math.ceil(pageInfo.totalElements / pageInfo.size)
-    : 0;
+  // const totalPages = pageInfo?.totalElements && pageInfo.size > 0
+  //   ? Math.ceil(pageInfo.totalElements / pageInfo.size)
+  //   : 0;
 
   const handleClickProject = (projectKey: number) => {
     MyNavigation.goTo(`/search/${encodeURIComponent(projectKey)}`);
@@ -36,9 +37,6 @@ const SearchPage: React.FC = () => {
     setCurrentPage(0);
   }, [query]);
 
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page - 1); // API는 0-based, UI는 1-based
-  };
 
 
   return (
@@ -77,13 +75,13 @@ const SearchPage: React.FC = () => {
               />
             ))}
           </div>
-          {totalPages > 0 && (
+          {/* {totalPages > 0 && (
             <Pagination
-              currentPage={currentPage + 1} // API는 0-based, UI는 1-based
+              currentPage={currentPage}
               totalPages={totalPages}
-              onPageChange={handlePageChange}
+              onPageChange={(page: number) => setCurrentPage(page)}
             />
-          )}
+          )} */}
         </div>
       )}
     </div>

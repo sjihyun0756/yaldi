@@ -1,6 +1,7 @@
 import React from "react";
 import { fetchSearchResults } from "../apis/searchApi";
-import type { SearchResultResponse } from "../types/search";
+// import type { SearchResultResponse } from "../types/search";
+import type { Project } from "../types/search";
 
 // - useSearchResults(query: string | null)
 // - searchApi 호출
@@ -10,7 +11,8 @@ import type { SearchResultResponse } from "../types/search";
 
 export const useSearchResults = (query: string, page: number, size: number) => {
 
-  const [data, setData] = React.useState<SearchResultResponse | null>(null);
+  // const [data, setData] = React.useState<SearchResultResponse | null>(null);
+  const [data, setData] = React.useState<Project[] | null>(null);
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -19,7 +21,8 @@ export const useSearchResults = (query: string, page: number, size: number) => {
       try {
         setIsLoading(true);
         setError(null);
-        const results: SearchResultResponse = await fetchSearchResults(query, page, size);
+        // const results: SearchResultResponse = await fetchSearchResults(query, page - 1, size);
+        const results: Project[] = await fetchSearchResults(query, page - 1, size);
         console.log("새 데이터 불러오기 완료");
         setData(results);
       } catch (err) {
