@@ -12,8 +12,8 @@ const Login: React.FC = () => {
     console.log('Google 로그인');
 
     try {
-      window.location.replace(`${baseURL}/oauth2/authorization/google`);
-      // window.location.replace(`${baseURL}/api/v1/oauth2/authorization/google`)
+      // window.location.replace(`${baseURL}/oauth2/authorization/google`);
+      window.location.replace(`${baseURL}/api/v1/oauth2/authorization/google`)
     } catch (error) {
       console.log("로그인 요청 실패:", error);
     }
