@@ -1,5 +1,6 @@
 package com.yaldi.domain.auth.controller;
 
+import com.yaldi.infra.security.util.CookieUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,9 +39,6 @@ public class OAuth2Controller {
             "http://localhost:3000",
             "https://yaldi.kr"
     );
-
-    @Value("${spring.profiles.active:dev}")
-    private String activeProfile;
 
     /**
      * OAuth2 로그인 시작 (공통 엔드포인트)
@@ -83,18 +81,9 @@ public class OAuth2Controller {
         }
 
         // 2. 쿠키에 리다이렉트 타겟 저장 (OAuth2 인증 완료 후 사용)
-        Cookie cookie = new Cookie(OAUTH2_REDIRECT_TARGET_COOKIE_NAME, finalRedirectTarget);
-        cookie.setHttpOnly(true);
-        cookie.setPath("/");
-        cookie.setMaxAge(COOKIE_MAX_AGE);
-
-        // Prod 환경에서만 Secure, Domain 설정
-        if ("prod".equals(activeProfile)) {
-            cookie.setSecure(true);
-            cookie.setDomain("yaldi.kr");
-        }
-
-        response.addCookie(cookie);
+        // CookieUtil을 사용하여 환경별 설정 자동 적용 (secure, sameSite 등)
+        CookieUtil.addCookie(response, OAUTH2_REDIRECT_TARGET_COOKIE_NAME,
+                finalRedirectTarget, COOKIE_MAX_AGE, "/", "High");
 
         log.info("OAuth2 login initiated for provider: {} with redirect_target: {}", provider, finalRedirectTarget);
 

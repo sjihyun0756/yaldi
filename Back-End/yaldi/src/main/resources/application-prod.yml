@@ -75,8 +75,7 @@ cors:
 
 cookie:
   secure: true
-  same-site: "None"
-  domain: "yaldi.kr"
+  same-site: Lax
 
 # 로깅 레벨만 변경
 logging:

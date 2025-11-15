@@ -156,7 +156,6 @@ cors:
 cookie:
   secure: false
   same-site: Lax
-  domain: ""
 
 # AWS S3 설정
 aws:
@@ -177,11 +176,12 @@ ai:
 
 logging:
   level:
-    org.springframework.messaging: DEBUG
-    org.springframework.web.socket: DEBUG
-    com.zaxxer.hikari: INFO
-    org.hibernate.engine.jdbc.env.internal.LobCreatorBuilderImpl: WARN
-    org.hibernate.orm.connections.pooling: INFO
+    root: INFO
+#    org.springframework.messaging: DEBUG
+#    org.springframework.web.socket: DEBUG
+#    com.zaxxer.hikari: INFO
+#    org.hibernate.engine.jdbc.env.internal.LobCreatorBuilderImpl: WARN
+#    org.hibernate.orm.connections.pooling: INFO
 
 # Actuator & Prometheus
 management:
