@@ -7,7 +7,6 @@ import MailIcon from '../../assets/icons/mail_icon.svg?react';
 import ProjectCard from "../../components/common/ProjectCard";
 
 import type { Team, TeamProject, TeamMember, ModalState, Invitations } from "../../types/teams";
-import type { PaginationInfo } from "../../types/pagination";
 
 import InviteMember from "./InviteMember";
 import CreateProject from "../project/CreateProjectModal";
@@ -17,12 +16,12 @@ import TransferOwnership from "./TransferOwnership";
 import MemberOption from "./MemberOption";
 import InvitationOption from './InvitationOption';
 import DeleteTeam from './DeleteTeam';
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../stores/authStore";
 import MyNavigation from "../../utils/MyNavigation";
-// import { apiController } from "../../apis/apiController";
+import { apiController } from "../../apis/apiController";
+import Swal from "sweetalert2";
 
-// import { useNavigate } from "react-router-dom";
 
 interface MemberItemProps {
   member: TeamMember; // 컴포넌트가 받을 속성 정의
@@ -106,154 +105,21 @@ const InvitationItem: React.FC<InvitationItemProps> = ({
 
 const TeamPage: React.FC = () => {
 
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
   const currentTeamKey = Number(useParams().teamKey);
   const user = useAuthStore((state) => state.currentUser);
 
-  const dummyTeam: Team = {
-    "teamKey": currentTeamKey,
-    "ownedBy": 9,
-    "name": "지현이가만든팀~~",
-    "createdAt": "2025-11-05T06:36:51.926179Z",
-    "updatedAt": "2025-11-05T06:36:51.926179Z",
+  if (!user) {
+    MyNavigation.goToLogin();
+    return;
   }
 
-  const dummyMembers: TeamMember[] = [
-    {
-      "userKey": 2,
-      "nickname": "지윤",
-      "isOwner": false
-    },
-    {
-      "userKey": 4,
-      "nickname": "지윤2",
-      "isOwner": false
-    },
-    {
-      "userKey": 9,
-      "nickname": "갱밍9",
-      "isOwner": true
-    },
-    {
-      "userKey": 5,
-      "nickname": "정다현",
-      "isOwner": false
-    },
-    {
-      "userKey": 11,
-      "nickname": "지효니",
-      "isOwner": false
-    }]
 
-
-  const dummyProjects: TeamProject[] = [
-    {
-      "projectKey": 1,
-      "teamKey": 1,
-      "name": "이커머스 플랫폼",
-      "description": "쿠팡/11번가 스타일의 종합 쇼핑몰 플랫폼",
-      "imageUrl": "https://example.com/images/ecommerce.png",
-      "createdAt": "2025-10-15T00:07:45.465534Z",
-      "updatedAt": "2025-10-15T00:07:45.465534Z",
-      "isMember": true,
-      "projectMemberRole": "EDITOR"
-    },
-    {
-      "projectKey": 2,
-      "teamKey": 1,
-      "name": "배달앱 백엔드",
-      "description": "배달의민족 스타일 배달 주문 시스템",
-      "imageUrl": "https://example.com/images/delivery-api.png",
-      "createdAt": "2025-10-15T00:07:45.465534Z",
-      "updatedAt": "2025-10-15T00:07:45.465534Z",
-      "isMember": true,
-      "projectMemberRole": "ADMIN"
-    },
-    {
-      "projectKey": 8,
-      "teamKey": 1,
-      "name": "테스트 프로젝트",
-      "description": "",
-      "imageUrl": null,
-      "createdAt": "2025-10-15T00:07:45.465534Z",
-      "updatedAt": "2025-10-15T00:07:45.465534Z",
-      "isMember": false,
-      "projectMemberRole": "OWNER"
-    },
-    {
-      "projectKey": 9,
-      "teamKey": 1,
-      "name": "테스트 프로젝트",
-      "description": "",
-      "imageUrl": null,
-      "createdAt": "2025-10-15T00:07:45.465534Z",
-      "updatedAt": "2025-10-15T00:07:45.465534Z",
-      "isMember": false,
-      "projectMemberRole": null
-    },
-    {
-      "projectKey": 10,
-      "teamKey": 1,
-      "name": "테스트 프로젝트",
-      "description": "~~ 이것은 테스트 프로젝트 ~!~!  ₩1₩1",
-      "imageUrl": null,
-      "createdAt": "2025-10-15T00:07:45.465534Z",
-      "updatedAt": "2025-10-15T00:07:45.465534Z",
-      "isMember": false,
-      "projectMemberRole": null
-    },
-    {
-      "projectKey": 11,
-      "teamKey": 1,
-      "name": "여객기 프로젝트",
-      "description": "~~ 이것은 테스트 프로젝트 ~!~!  ₩1₩1",
-      "imageUrl": "https://images.unsplash.com/photo-1762100491553-e5402d1528a7?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1287",
-      "createdAt": "2025-10-15T00:07:45.465534Z",
-      "updatedAt": "2025-10-15T00:07:45.465534Z",
-      "isMember": false,
-      "projectMemberRole": null
-    }
-  ]
-
-  const dummyInvitations: Invitations[] = [
-    {
-      "invitationKey": 20,
-      "teamKey": 2,
-      "teamName": "베타개발팀",
-      "inviterUserKey": 2,
-      "inviterNickname": "이서연",
-      "invitedUserKey": 11,
-      "invitedNickname": "지효니",
-      "invitedEmail": "sjihyun0756@gmail.com",
-      "status": "INVITE_SENT",
-      "createdAt": "2025-11-06T05:37:15.182052Z",
-    },
-    {
-      "invitationKey": 29,
-      "teamKey": 2,
-      "teamName": "베타개발팀",
-      "inviterUserKey": 2,
-      "inviterNickname": "이서연",
-      "invitedUserKey": 3,
-      "invitedNickname": "박민수",
-      "invitedEmail": "parkms@gmail.com",
-      "status": "INVITE_SENT",
-      "createdAt": "2025-11-06T05:37:15.182052Z",
-    }
-  ];
-
-  const dummyPagination: PaginationInfo = {
-    "totalElements": 2,
-    "currentPage": 0,
-    "size": 15,
-    "hasNext": false
-  }
-
-  const [team, setTeam] = useState<Team>(dummyTeam);
-  const [members, setMembers] = useState<TeamMember[]>(dummyMembers);
-  const [invitations, setInvitations] = useState<Invitations[]>(dummyInvitations);
-  const [projects, setProjects] = useState<TeamProject[]>(dummyProjects);
-  const [pagination, setPagination] = useState<PaginationInfo>(dummyPagination);
+  const [team, setTeam] = useState<Team | null>(null);
+  const [members, setMembers] = useState<TeamMember[]>([]);
+  const [invitations, setInvitations] = useState<Invitations[]>([]);
+  const [projects, setProjects] = useState<TeamProject[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [modals, setModals] = useState<ModalState>({
     editTeam: false,
     deleteTeam: false,
@@ -266,31 +132,82 @@ const TeamPage: React.FC = () => {
     invitationOption: { isOpen: false, invitationKey: null },
   })
 
-
-  useEffect(() => {
-    setPagination(dummyPagination);
-  }, []);
-
-
-
-
-  useEffect(() => {
-    // Get projects of Team 요청 및 projects 상태
-    // Get Team Detail 요청 및 team 상태
-    // Get Team Member List 요청 및 team 상태
-    // Get Invitation List 요청 및 초대 상태..
-
-
-  }, [])
-
-
-
-  if (!user) {
-    MyNavigation.goToLogin();
-    return;
+  // API 함수들
+  const getTeamInfo = async () => {
+    try {
+      const response = await apiController({
+        url: `/api/v1/teams/${currentTeamKey}`,
+        method: 'get'
+      });
+      setTeam(response.data.result);
+    } catch (error: any) {
+      console.error("팀 정보 조회 실패:", error);
+      await Swal.fire({
+        icon: 'error',
+        title: '팀 정보 조회 실패',
+        text: error.response?.data?.message || '팀 정보를 불러올 수 없습니다.'
+      });
+      navigate('/mypage');
+    }
   };
 
-  const isThisUserOwner = user.userKey === team.ownedBy;
+  const getTeamMembers = async () => {
+    try {
+      const response = await apiController({
+        url: `/api/v1/teams/${currentTeamKey}/members?page=0&size=100`,
+        method: 'get'
+      });
+      setMembers(response.data.result.data || []);
+    } catch (error: any) {
+      console.error("팀 멤버 조회 실패:", error);
+      setMembers([]);
+    }
+  };
+
+  const getTeamProjects = async () => {
+    try {
+      const response = await apiController({
+        url: `/api/v1/projects/team/${currentTeamKey}`,
+        method: 'get'
+      });
+        setProjects(prev => [...prev, ...(response.data.result.data || [])]);
+    } catch (error: any) {
+      console.error("프로젝트 조회 실패:", error);
+      setProjects([]);
+    }
+  };
+
+  const getPendingInvitations = async () => {
+    try {
+      const response = await apiController({
+        url: `/api/v1/teams/${currentTeamKey}/invitations/pending`,
+        method: 'get'
+      });
+      setInvitations(response.data.result.invitations || []);
+    } catch (error: any) {
+      console.error("초대 목록 조회 실패:", error);
+      setInvitations([]);
+    }
+  };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setIsLoading(true);
+      await Promise.all([
+        getTeamInfo(),
+        getTeamMembers(),
+        getTeamProjects(),
+        getPendingInvitations()
+      ]);
+      setIsLoading(false);
+    };
+
+    fetchData();
+  }, [currentTeamKey])
+
+
+
+  const isThisUserOwner = team ? user.userKey === team.ownedBy : false;
 
 
   // 모달 열기/닫기 헬퍼 함수
@@ -333,7 +250,7 @@ const TeamPage: React.FC = () => {
   }
 
 
-  const handleEditTeamSuccess = (newTeam: Team) => {
+  const handleEditTeamSuccess = async (newTeam: Team) => {
     setTeam(newTeam);
     console.log("팀 이름 수정 완료");
   }
@@ -346,21 +263,31 @@ const TeamPage: React.FC = () => {
 
 
   // 초대 성공 콜백
-  // api 필요함.
-  const handleMemberInvited = (newMember: TeamMember) => {
-    console.log(`${newMember.nickname} 초대함`)
-    setInvitations(prev => [...prev, {
-      invitationKey: 123123,
-      teamKey: team.teamKey,
-      teamName: team.name,
-      inviterNickname: user.nickname,
-      inviterUserKey: user.userKey,
-      invitedEmail: newMember.email || "",
-      invitedNickname: newMember.nickname || "",
-      invitedUserKey: newMember.userKey,
-      status: "INVITE_SENT",
-      createdAt: new Date().toDateString(),
-    }]);
+  const handleMemberInvited = async (newMember: TeamMember) => {
+    try {
+      await apiController({
+        url: `/api/v1/teams/${currentTeamKey}/invite`,
+        method: 'post',
+        data: { targetUserKey: newMember.userKey }
+      });
+
+      console.log(`${newMember.nickname} 초대함`);
+      // 초대 목록 새로고침
+      await getPendingInvitations();
+
+      await Swal.fire({
+        icon: 'success',
+        title: '초대 성공',
+        text: `${newMember.nickname}님을 팀에 초대했습니다.`
+      });
+    } catch (error: any) {
+      console.error("멤버 초대 실패:", error);
+      await Swal.fire({
+        icon: 'error',
+        title: '초대 실패',
+        text: error.response?.data?.message || '멤버 초대에 실패했습니다.'
+      });
+    }
   };
 
 
@@ -377,11 +304,31 @@ const TeamPage: React.FC = () => {
   }
 
 
-  const handleConformRemove = (userKey: number | null) => {
-    // userKey가지고 Expel Team member 요청
+  const handleConformRemove = async (userKey: number | null) => {
     if (!userKey) return;
-    console.log(`${userKey} 내보내기`);
-    setMembers(prev => prev.filter(m => m.userKey !== userKey));
+
+    try {
+      await apiController({
+        url: `/api/v1/teams/${currentTeamKey}/members/${userKey}`,
+        method: 'delete'
+      });
+
+      console.log(`${userKey} 내보내기`);
+      setMembers(prev => prev.filter(m => m.userKey !== userKey));
+
+      await Swal.fire({
+        icon: 'success',
+        title: '멤버 제거 완료',
+        text: '팀 멤버를 제거했습니다.'
+      });
+    } catch (error: any) {
+      console.error("멤버 제거 실패:", error);
+      await Swal.fire({
+        icon: 'error',
+        title: '멤버 제거 실패',
+        text: error.response?.data?.message || '멤버 제거에 실패했습니다.'
+      });
+    }
   }
 
 
@@ -392,11 +339,32 @@ const TeamPage: React.FC = () => {
   }
 
 
-  const handleConfirmTransferOwnership = (userKey: number | null) => {
-    // userKey가지고 Update Team Owner 요청
+  const handleConfirmTransferOwnership = async (userKey: number | null) => {
     if (!userKey) return;
-    console.log(`${userKey} 에게 권한 넘기기`);
-    setTeam(prev => ({ ...prev, ["ownedBy"]: userKey }));
+
+    try {
+      await apiController({
+        url: `/api/v1/teams/${currentTeamKey}/owner`,
+        method: 'patch',
+        data: { newOwnerUserKey: userKey }
+      });
+
+      console.log(`${userKey} 에게 권한 넘기기`);
+      setTeam(prev => ({ ...prev!, ownedBy: userKey }));
+
+      await Swal.fire({
+        icon: 'success',
+        title: '권한 이전 완료',
+        text: '팀 오너 권한을 이전했습니다.'
+      });
+    } catch (error: any) {
+      console.error("권한 이전 실패:", error);
+      await Swal.fire({
+        icon: 'error',
+        title: '권한 이전 실패',
+        text: error.response?.data?.message || '권한 이전에 실패했습니다.'
+      });
+    }
   }
 
 
@@ -407,11 +375,31 @@ const TeamPage: React.FC = () => {
   }
 
 
-  const onClickCancleInvitation = (invitationKey: number) => {
+  const onClickCancleInvitation = async (invitationKey: number) => {
     if (!isThisUserOwner) return;
-    // 초대 취소 요청
-    console.log(`${invitationKey}번 초대 취소함`);
-    setInvitations(prev => prev.filter(i => i.invitationKey !== invitationKey));
+
+    try {
+      await apiController({
+        url: `/api/v1/teams/invitations/${invitationKey}`,
+        method: 'delete'
+      });
+
+      console.log(`${invitationKey}번 초대 취소함`);
+      setInvitations(prev => prev.filter(i => i.invitationKey !== invitationKey));
+
+      await Swal.fire({
+        icon: 'success',
+        title: '초대 취소 완료',
+        text: '초대를 취소했습니다.'
+      });
+    } catch (error: any) {
+      console.error("초대 취소 실패:", error);
+      await Swal.fire({
+        icon: 'error',
+        title: '초대 취소 실패',
+        text: error.response?.data?.message || '초대 취소에 실패했습니다.'
+      });
+    }
   }
 
 
@@ -426,13 +414,47 @@ const TeamPage: React.FC = () => {
   }
 
 
-  const handleConfirmDeleteTeam = () => {
-    console.log(`${team.teamKey} 팀 삭제`);
-    // navigate("/mypage");
-    closeModal("deleteTeam");
-    closeModal("editTeam");
+  const handleConfirmDeleteTeam = async () => {
+    if (!team) return;
+
+    try {
+      await apiController({
+        url: `/api/v1/teams/${currentTeamKey}`,
+        method: 'delete'
+      });
+
+      console.log(`${team.teamKey} 팀 삭제`);
+
+      await Swal.fire({
+        icon: 'success',
+        title: '팀 삭제 완료',
+        text: '팀이 삭제되었습니다.'
+      });
+
+      navigate("/mypage");
+    } catch (error: any) {
+      console.error("팀 삭제 실패:", error);
+      await Swal.fire({
+        icon: 'error',
+        title: '팀 삭제 실패',
+        text: error.response?.data?.message || '팀 삭제에 실패했습니다.'
+      });
+      closeModal("deleteTeam");
+    }
   }
 
+
+
+  // 로딩 중이거나 팀 정보가 없을 때
+  if (isLoading || !team) {
+    return (
+      <div className="flex flex-col w-10/12 max-w-[1187.5px] justify-self-center justify-center content-center items-center py-7 gap-6 text-my-black">
+        <div className="flex justify-center items-center h-screen">
+          <div className="text-xl">로딩 중...</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col w-10/12  max-w-[1187.5px] justify-self-center justify-center content-center items-center py-7 gap-6 text-my-black">
@@ -440,7 +462,7 @@ const TeamPage: React.FC = () => {
       {/* 모달들 */}
       <InviteMember
         isOpen={modals.inviteMember}
-        teamKey={team.teamKey!}
+        teamKey={team.teamKey}
         onClose={() => closeModal('inviteMember')}
         onSuccess={handleMemberInvited}
       />
@@ -566,9 +588,6 @@ const TeamPage: React.FC = () => {
                 프로젝트가 없습니다
               </div>
             )}
-            {pagination.hasNext && <button className="w-full justify-center">
-              더보기
-            </button>}
           </div>
         </div>
       </div>

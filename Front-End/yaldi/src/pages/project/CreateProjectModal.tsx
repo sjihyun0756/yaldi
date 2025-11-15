@@ -4,14 +4,12 @@ import FilledButton from '../../components/common/FilledButton';
 import InputBox from '../../components/common/InputBox';
 import type { TeamMember } from '../../types/teams';
 import { theme } from '../../styles/theme';
-import { compressImage } from '../../utils/imageCompression';
+import { compressImageToMaxLength } from '../../utils/imageCompression';
 import { useCreateProject } from '../../hooks/useCreateProject';
 import { useAddProjectMember } from '../../hooks/useAddProjectMember';
 import ToggleButton from '../../components/common/ToggleButton';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-
-
 
 interface modalProps {
   isOpen: boolean;
@@ -28,7 +26,6 @@ const CreateProject: React.FC<modalProps> = ({
   teamMembers,
   onClose,
 }) => {
-
   const navigate = useNavigate();
 
   const { createProject } = useCreateProject();
@@ -38,46 +35,68 @@ const CreateProject: React.FC<modalProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [name, setName] = useState<string>("");
   const [description, setDescription] = useState<string>("");
-  const [imageUrl, setImageUrl] = useState<string>("");
+
+  // 이미지 상태 - base64 문자열로 저장
+  const [imageBase64, setImageBase64] = useState<string>("");
   const [imagePreview, setImagePreview] = useState<string>("");
+
   const [isCompressing, setIsCompressing] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [aiAssistant, setAiAssistant] = useState<boolean>(false);
   const [aiAssistantContent, SetAiAssistantContent] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // 이미지 변경 핸들러 - 3000자 이내로 압축
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     // 이미지 파일인지 확인
     if (!file.type.startsWith('image/')) {
-      Swal.fire({ text: '이미지 파일만 업로드 가능합니다.', buttonsStyling: true, timer: 1300, timerProgressBar: true });
+      Swal.fire({
+        icon: 'error',
+        text: '이미지 파일만 업로드 가능합니다.'
+      });
       return;
     }
 
-    // 파일 크기 체크 (예: 10MB)
+    // 파일 크기 체크 (10MB)
     if (file.size > 10 * 1024 * 1024) {
-      Swal.fire({ text: '파일 크기는 10MB 이하여야 합니다.', showConfirmButton: false, timer: 1300, timerProgressBar: true });
+      Swal.fire({
+        icon: 'error',
+        text: '파일 크기는 10MB 이하여야 합니다.'
+      });
       return;
     }
 
     try {
       setIsCompressing(true);
-      const compressedImage = await compressImage(file);
-      setImageUrl(compressedImage);
-      setImagePreview(compressedImage);
+
+      // 3000자 이내의 base64로 압축
+      const compressedBase64 = await compressImageToMaxLength(file, 3000, 10);
+
+      // base64를 state에 저장
+      setImageBase64(compressedBase64);
+
+      // 미리보기에도 동일한 base64 사용
+      setImagePreview(compressedBase64);
+
     } catch (error) {
       console.error('이미지 압축 실패:', error);
-      Swal.fire({ text: '이미지 처리 중 오류가 발생했습니다.', showConfirmButton: false, timer: 1300, timerProgressBar: true });
+      Swal.fire({
+        icon: 'error',
+        text: error instanceof Error ? error.message : '이미지 처리 중 오류가 발생했습니다.'
+      });
     } finally {
       setIsCompressing(false);
     }
   };
 
+  // 이미지 제거 핸들러
   const handleRemoveImage = () => {
-    setImageUrl("");
+    setImageBase64("");
     setImagePreview("");
+
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -87,93 +106,118 @@ const CreateProject: React.FC<modalProps> = ({
     fileInputRef.current?.click();
   };
 
+  // 모달 닫기 핸들러
   const handleClose = () => {
     // 상태 초기화
     setName("");
     setDescription("");
-    setImageUrl("");
+    setImageBase64("");
     setImagePreview("");
     setSelectedMembers([]);
     setSearchQuery("");
+    setAiAssistant(false);
+    SetAiAssistantContent("");
+
     // 모달 닫기
     onClose();
-
   };
 
   // 팀원 검색 필터링
   const filteredMembers = teamMembers.filter((member) => {
-    // 현재 사용자는 제외
     if (member.userKey === userKey) return false;
-    // 이미 선택된 멤버는 제외
     if (selectedMembers.some(selected => selected.userKey === member.userKey)) return false;
-    // 검색어가 없으면 모두 표시
     if (!searchQuery.trim()) return true;
-    // 닉네임 또는 이메일로 검색
+    
     const query = searchQuery.toLowerCase();
     const nickname = member.nickname?.toLowerCase() || '';
     const email = member.email?.toLowerCase() || '';
     return nickname.includes(query) || email.includes(query);
   });
 
-  // 팀원 선택
   const handleSelectMember = (member: TeamMember) => {
     setSelectedMembers(prev => [...prev, member]);
-    setSearchQuery(''); // 선택 후 검색어 초기화
+    setSearchQuery('');
   };
 
-  // 팀원 선택 취소
   const handleRemoveMember = (memberKey: number) => {
     setSelectedMembers(prev => prev.filter(member => member.userKey !== memberKey));
   };
 
+  // 프로젝트 생성 제출 핸들러
   const handleSubmit = async () => {
     // 필수 값 검증
     if (!name.trim()) {
-
-      Swal.fire({ text: '프로젝트 이름을 입력해주세요.', buttonsStyling: true, timer: 1300, timerProgressBar: true });
+      Swal.fire({
+        icon: 'warning',
+        text: '프로젝트 이름을 입력해주세요.'
+      });
       return;
     }
 
     if (isCompressing) {
-      Swal.fire({ text: '이미지 압축 중입니다. 잠시만 기다려주세요.', buttonsStyling: true, timer: 1300, timerProgressBar: true });
+      Swal.fire({
+        icon: 'info',
+        text: '이미지 압축 중입니다. 잠시만 기다려주세요.'
+      });
+      return;
+    }
+
+    // Base64 길이 확인 (3000자 제한)
+    if (imageBase64 && imageBase64.length > 3000) {
+      Swal.fire({
+        icon: 'error',
+        text: `이미지 크기가 너무 큽니다. (${imageBase64.length}자 / 3000자)`
+      });
       return;
     }
 
     try {
       setIsSubmitting(true);
 
-      // 1. 프로젝트 생성
+      // 프로젝트 생성 (imageBase64는 이미 3000자 이내로 압축됨)
       const newProject = await createProject(
         teamKey,
         name,
-        description || undefined,
-        imageUrl || undefined
+        description.trim() || undefined,
+        imageBase64 || undefined
       );
 
-      // 2. 선택된 멤버가 있으면 초대
+      // 선택된 멤버가 있으면 초대
       if (selectedMembers.length > 0 && newProject.projectKey) {
         try {
           await addMembers(newProject.projectKey, {
             members: selectedMembers.map(member => ({
               memberKey: member.userKey,
-              role: 'EDITOR' // 기본 역할을 EDITOR로 설정
+              role: 'EDITOR'
             }))
           });
           console.log('✅ 멤버 초대 완료');
         } catch (memberError) {
           console.error('멤버 초대 실패:', memberError);
-          // 멤버 초대 실패는 프로젝트가 생성되었으므로 경고만 표시
-          Swal.fire({ text: '프로젝트는 생성되었으나 일부 멤버 초대에 실패했습니다.', timer: 1300, timerProgressBar: true });
+          Swal.fire({
+            icon: 'warning',
+            text: '프로젝트는 생성되었으나 일부 멤버 초대에 실패했습니다.'
+          });
         }
       }
 
       // 성공 후 처리
-      handleClose();
+      Swal.fire({
+        icon: 'success',
+        title: '프로젝트가 생성되었습니다!',
+        showConfirmButton: false,
+        timer: 1500
+      });
 
+      handleClose();
       navigate(`/project/${newProject.projectKey}/workspace`);
+
     } catch (error) {
       console.error('프로젝트 생성 실패:', error);
-      Swal.fire({ text: '프로젝트 생성에 실패했습니다. 다시 시도해주세요.', timer: 1300, timerProgressBar: true });
+      Swal.fire({
+        icon: 'error',
+        text: '프로젝트 생성에 실패했습니다. 다시 시도해주세요.'
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -181,19 +225,16 @@ const CreateProject: React.FC<modalProps> = ({
 
   return (
     <ModalSmall title="프로젝트 생성" isOpen={isOpen} onClose={handleClose}>
-      {/* 자식 컴포넌트 */}
       <div className='flex w-full flex-col justify-start gap-2.5 text-my-black'>
-
         <div className='text-xs'><span className='text-warning'>*</span>은 필수 입력값입니다.</div>
 
         {/* 인풋 영역 */}
         <div className='flex flex-col w-full justify-normal gap-2.5'>
+          {/* 프로젝트 이름 */}
           <div className='w-full flex flex-col'>
             <label className='text-xl font-semibold pb-2' htmlFor="projectName">
-              프로젝트 이름
-              <span className='text-warning'>*</span>
+              프로젝트 이름<span className='text-warning'>*</span>
             </label>
-
             <InputBox
               id='projectName'
               size="w-full p-2"
@@ -203,11 +244,10 @@ const CreateProject: React.FC<modalProps> = ({
               maxLength={25}
               required
             />
-            <div className="text-xs text-gray-500">
-              {name.length}/25
-            </div>
-
+            <div className="text-xs text-gray-500">{name.length}/25</div>
           </div>
+
+          {/* 설명 */}
           <div className='w-full flex flex-col'>
             <label className='text-xl font-semibold pb-2' htmlFor="projectDescription">
               설명 (선택)
@@ -219,14 +259,16 @@ const CreateProject: React.FC<modalProps> = ({
               onChange={e => setDescription(e.target.value)}
               maxLength={1000}
               className={`
-                      px-[20px] py-[10px]
-                      rounded-[10px]
-                      border-2 border-${theme.myBorder}
-                      focus:outline-none focus:border-${theme.myBlue}
-                      font-pretendard
-                    `}
+                px-[20px] py-[10px]
+                rounded-[10px]
+                border-2 border-${theme.myBorder}
+                focus:outline-none focus:border-${theme.myBlue}
+                font-pretendard
+              `}
             />
-            {description.length >= 1000 && <div className='text-sm'>* 1000자 이내로 작성해주세요.</div>}
+            {description.length >= 1000 && (
+              <div className='text-sm text-warning'>* 1000자 이내로 작성해주세요.</div>
+            )}
           </div>
 
           {/* 멤버 선택 */}
@@ -235,7 +277,6 @@ const CreateProject: React.FC<modalProps> = ({
               멤버
             </label>
 
-            {/* 팀원 검색 창 */}
             <div className='relative w-full'>
               <InputBox
                 id='searchMembers'
@@ -278,7 +319,7 @@ const CreateProject: React.FC<modalProps> = ({
                 {selectedMembers.map((member) => (
                   <div
                     key={member.userKey}
-                    className={`flex items-center gap-2 px-3 py-1.5 bg-${theme.myLightBlue}  text-myBlack rounded-full`}
+                    className={`flex items-center gap-2 px-3 py-1.5 bg-${theme.myLightBlue} text-myBlack rounded-full`}
                   >
                     <span className='text-sm font-medium'>{member.nickname}</span>
                     <button
@@ -294,32 +335,34 @@ const CreateProject: React.FC<modalProps> = ({
             )}
           </div>
 
-          {/* AI 보조 받을지 */}
+          {/* AI assistant */}
           <div className="w-full flex flex-col gap-2">
             <div className='text-xl font-semibold'>AI assistant</div>
             <ToggleButton
               onToggle={() => setAiAssistant(prev => !prev)}
               isOn={aiAssistant}
             />
-            {aiAssistant && <textarea
-              id='AIAssistantInput'
-              placeholder='어떤 프로젝트를 하는지 설명해 주세요. AI가 참고하여 유사한 프로젝트를 추천해 드릴게요.'
-              value={aiAssistantContent}
-              onChange={e => SetAiAssistantContent(e.target.value)}
-              maxLength={1000}
-              className={`
-                      px-[20px] py-[10px]
-                      rounded-[10px]
-                      border-2 border-${theme.myBorder}
-                      focus:outline-none focus:border-${theme.myBlue}
-                      font-pretendard
-                    `}
-            />}
+            {aiAssistant && (
+              <textarea
+                id='AIAssistantInput'
+                placeholder='어떤 프로젝트를 하는지 설명해 주세요. AI가 참고하여 유사한 프로젝트를 추천해 드릴게요.'
+                value={aiAssistantContent}
+                onChange={e => SetAiAssistantContent(e.target.value)}
+                maxLength={1000}
+                className={`
+                  px-[20px] py-[10px]
+                  rounded-[10px]
+                  border-2 border-${theme.myBorder}
+                  focus:outline-none focus:border-${theme.myBlue}
+                  font-pretendard
+                `}
+              />
+            )}
           </div>
 
           {/* 이미지 입력 */}
           <div className='w-full flex flex-col'>
-            <label className='text-xl font-semibold pb-2' htmlFor="projectImage">
+            <label className='w-fit text-xl font-semibold pb-2' htmlFor="projectImage">
               이미지 (선택)
             </label>
             <div className='flex flex-col gap-2'>
@@ -340,6 +383,7 @@ const CreateProject: React.FC<modalProps> = ({
                   </button>
                 </div>
               )}
+              
               {/* 이미지 업로드 버튼 */}
               <div className='flex items-center gap-2'>
                 <button
@@ -378,10 +422,7 @@ const CreateProject: React.FC<modalProps> = ({
               </div>
             </div>
           </div>
-
-
         </div>
-
 
         {/* 제출 버튼 */}
         <div className='flex w-full justify-end'>
