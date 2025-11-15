@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import LeftSideBar from './LeftSideBar';
 import RightSideBar from './RightSideBar';
 import WorkspaceCanvas, { type WorkspaceMode } from './WorkspaceCanvas';
@@ -10,6 +10,9 @@ import ImportResultModal from './components/ImportResultModal';
 import ImportRetryModal from './components/ImportRetryModal';
 import type { ExportDatabase } from './components/ExportModal';
 import BuildSuccessIcon from '../../assets/icons/build_success_icon.svg?react';
+import { ErdWebSocketClient } from '../../services/websocket';
+import { WebSocketTestPanel } from '../../components/common/WebSocketTestPanel';
+import { useAuthStore } from '../../stores/authStore';
 
 const dummySqlPreview: Record<ExportDatabase, string> = {
   mysql: `-- MySQL Export 예시
@@ -268,7 +271,7 @@ interface WorkspaceLayoutProps {
 }
 
 const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
-  const { activeTool, setActiveTool, replaceTables } = useWorkspace();
+  const { activeTool, setActiveTool, replaceTables, updateTablePosition } = useWorkspace();
   const isViewMode = mode === 'view';
   const [sqlPreview, setSqlPreview] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
@@ -280,6 +283,89 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
   );
   const [isImportResultOpen, setIsImportResultOpen] = useState(false);
   const [isImportRetryOpen, setIsImportRetryOpen] = useState(false);
+
+  // WebSocket 관련 상태
+  const wsClientRef = useRef<ErdWebSocketClient | null>(null);
+  const [isWsConnected, setIsWsConnected] = useState(false);
+  const currentUser = useAuthStore((state) => state.currentUser);
+
+  // WebSocket 초기화 (임시로 프로젝트 키와 토큰 하드코딩)
+  useEffect(() => {
+    if (isViewMode) return; // 뷰어 모드에서는 WebSocket 사용 안 함
+
+    // 임시 테스트용 값 (나중에 실제 값으로 변경 필요)
+    const projectKey = 1;
+    const accessToken = 'test-token';
+
+    console.log('🔌 Initializing WebSocket...');
+    console.log('Project Key:', projectKey);
+    console.log('User:', currentUser);
+
+    const wsClient = new ErdWebSocketClient({
+      projectKey,
+      accessToken,
+    });
+
+    // 이벤트 핸들러 등록
+    wsClient.setEventHandlers({
+      onTableMove: (event) => {
+        console.log('📥 Received TABLE_MOVE:', event);
+        const tableEvent = event.event as { tableKey: number; xPosition: number; yPosition: number };
+
+        // 자기 이벤트는 무시 (이미 로컬 업데이트 완료)
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+
+        // 다른 사용자의 테이블 이동 → 화면 업데이트
+        updateTablePosition(`table-${tableEvent.tableKey}`, {
+          x: tableEvent.xPosition,
+          y: tableEvent.yPosition,
+        });
+      },
+      onCursorMove: (event) => {
+        console.log('📥 Received CURSOR_MOVE:', event);
+      },
+      onTableLock: (event) => {
+        console.log('📥 Received TABLE_LOCK:', event);
+      },
+      onTableUnlock: (event) => {
+        console.log('📥 Received TABLE_UNLOCK:', event);
+      },
+    });
+
+    wsClientRef.current = wsClient;
+
+    return () => {
+      console.log('🔌 Cleaning up WebSocket...');
+      wsClient.disconnect();
+    };
+  }, [isViewMode, currentUser, updateTablePosition]);
+
+  // WebSocket 테스트 함수들
+  const handleWsConnect = useCallback(() => {
+    if (wsClientRef.current) {
+      wsClientRef.current.connect();
+      setIsWsConnected(true);
+      console.log('✅ WebSocket connection initiated');
+    }
+  }, []);
+
+  const handleWsDisconnect = useCallback(() => {
+    if (wsClientRef.current) {
+      wsClientRef.current.disconnect();
+      setIsWsConnected(false);
+      console.log('❌ WebSocket disconnected');
+    }
+  }, []);
+
+  const handleWsSendTest = useCallback(() => {
+    if (wsClientRef.current) {
+      // 테스트 메시지: 테이블 이동
+      wsClientRef.current.sendTableMove(1, 100, 200);
+      console.log('📤 Sent test TABLE_MOVE message');
+    }
+  }, []);
 
   const handleCloseImportModal = useCallback(() => {
     setActiveTool('cursor');
@@ -470,6 +556,16 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* WebSocket 테스트 패널 (개발 중에만 표시) */}
+      {!isViewMode && import.meta.env.DEV && (
+        <WebSocketTestPanel
+          isConnected={isWsConnected}
+          onConnect={handleWsConnect}
+          onDisconnect={handleWsDisconnect}
+          onSendTestMessage={handleWsSendTest}
+        />
       )}
     </>
   );
