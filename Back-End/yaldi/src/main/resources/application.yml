@@ -156,6 +156,7 @@ cors:
 cookie:
   secure: false
   same-site: Lax
+  domain:  # 빈 값: domain 설정 안함 (요청한 호스트가 자동으로 사용됨)
 
 # AWS S3 설정
 aws:
