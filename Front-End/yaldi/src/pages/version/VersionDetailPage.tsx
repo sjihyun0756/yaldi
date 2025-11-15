@@ -24,16 +24,18 @@ import AddIcon from "../../assets/icons/plus_icon.svg?react";
 import { apiController } from "../../apis/apiController";
 import DiffViewer from "./DiffViewer";
 import type { Diff } from "../../utils/schemaDiffParser";
+import Swal from "sweetalert2";
+// import { useAuthStore } from "../../stores/authStore";
 
 
 export interface MockData {
   "mockDataKey": number;
-  "status": string;// "COMPLETED",
+  "status": string;
   "versionKey": number;
   "rowCount": number;
   "fileName": string;
-  "downloadUrl": string;
 }
+
 
 export interface DummyDataItem {
   "mockDataKey": number;
@@ -43,7 +45,6 @@ export interface DummyDataItem {
   "fileName": string;
   "downloadUrl": string;
 }
-
 
 export interface Column {
   dataType: string;
@@ -149,7 +150,6 @@ export interface TableDiffItem {
   } | null;
 }
 
-
 export interface RelationDiffItem {
   changeType: "MODIFIED" | "ADDED" | "REMOVED"; // 변경 유형은 추가/제거/수정 중 하나일 수 있습니다.
   fromTableKey: number;
@@ -190,12 +190,14 @@ export interface SchemaDiff {
   summary: DiffSummary;
 }
 
-// export interface Diff {
-//   "previousVersion": Version;
-//   "currentVersion": Version;
-//   "schemaDiff": SchemaDiff;
-// }
-
+export interface MockDetail {
+  "mockDataKey": number;
+  "status": string;
+  "versionKey": number;
+  "rowCount": number;
+  "fileName": string;
+  "downloadUrl": string;
+}
 
 const VersionDetailPage: React.FC = () => {
 
@@ -370,8 +372,7 @@ const VersionDetailPage: React.FC = () => {
       "status": "COMPLETED",
       "versionKey": 8,
       "rowCount": 5,
-      "fileName": "mock_data_v1_0_0-test_1762765873819.sql",
-      "downloadUrl": "https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/mock_data_v1_0_0-test_1762765873819.sql?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20251110T091202Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Credential={{vault:aws-access-key}}%2F20251110%2Fap-northeast-2%2Fs3%2Faws4_request&X-Amz-Signature=3047d576129dc4e6c554fda78aa21ee784a39cf2043e765e32eaf8a63906ba51"
+      "fileName": "mock_data_v1_0_0-test_1762765873819.sql"
     }
   ]
 
@@ -986,9 +987,9 @@ const VersionDetailPage: React.FC = () => {
     }
   }
 
-
   const navigate = useNavigate();
   // const projectKey = useParams().projectKey || 0;
+  // const projectKey = useAuthStore((state) => state.projectKey);
   const versionKey = Number(useParams().versionKey) || 0;
 
 
@@ -1030,14 +1031,17 @@ const VersionDetailPage: React.FC = () => {
 
 
   // 버전 상세 정보 요청
-  const getVersionInfo = React.useCallback(async (versionKey: number) => {
+  const getVersionInfo = React.useCallback(async () => {
+    // if (!projectKey) return;
+
     setIsVersionLoading(true);
     try {
       const response = await apiController({
-        url: `/api/v1/projects/1/versions/${encodeURIComponent(versionKey)}`,
+        // 임의로 넣음. 어떻게 바뀔지 미정.
+        url: `/api/v1/versions/${encodeURIComponent(versionKey)}`,
+        // url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions/${encodeURIComponent(versionKey)}`,
         method: 'get',
       })
-
       setVersion(response.data.result);
       console.log("버전 정보 성공적으로 가져옴.");
     } catch (err) {
@@ -1049,17 +1053,17 @@ const VersionDetailPage: React.FC = () => {
   }, []);
 
   // 목데이터 목록 요청
-  const getMockDataList = React.useCallback(async (projectKey: number, versionKey: number) => {
+  const getMockDataList = React.useCallback(async () => {
     setIsMockLoading(true)
     try {
       const response = await apiController({
-        url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions/${encodeURIComponent(versionKey)}/mock-data`,
+        // 임의로 넣음. 어떻게 바뀔지 미정.
+        url: `/api/v1/versions/${encodeURIComponent(versionKey)}/mock-data`,
+        // url: `/api/v1/projects/${encodeURIComponent(projectKey ?? "")}/versions/${encodeURIComponent(versionKey)}/mock-data`,
         method: "get",
       })
-
       console.log("성공적으로 목데이터 불러 옴.");
       setMockDatas(response.data.result);
-
     } catch (err) {
       console.log("목 데이터 목록 못 불러옴: ", err);
       setMockDatas(dummyMockData);
@@ -1070,17 +1074,17 @@ const VersionDetailPage: React.FC = () => {
 
 
   // 이전 버전과 비교 요청
-  const getVersionDiff = React.useCallback(async (projectKey: number, versionKey: number) => {
+  const getVersionDiff = React.useCallback(async () => {
     setIsDiffLoading(true);
     try {
       const response = await apiController({
-        url: ` /api/v1/projects/${encodeURIComponent(projectKey)}/versions/${encodeURIComponent(versionKey)}/compare`,
+        // 임의로 넣음. 어떻게 바뀔지 미정.
+        url: `/api/v1/versions/${encodeURIComponent(versionKey)}/compare`,
+        // url: `/api/v1/projects/${encodeURIComponent(projectKey ?? "")}/versions/${encodeURIComponent(versionKey)}/compare`,
         method: 'get',
       })
-
       console.log("성공적으로 diff 불러 옴.");
       setDiff(response.data.result);
-
     } catch (err) {
       console.log("diff 로딩 실패:", err);
       setDiff(dummyDiff);
@@ -1091,43 +1095,93 @@ const VersionDetailPage: React.FC = () => {
 
 
   // 버전 정보 수정 요청
-  const handelEditSubmit = (name: string, description: string) => {
+  const handelEditSubmit = async (name: string, description: string) => {
+    if (!version?.projectKey) return null;
+    const projectKey: number = version?.projectKey;
+
     console.log(`[버전 수정 요청] 이름: ${name}, 설명: ${description}`);
-    // setDataModel(수정_결과);
-    setVersion(prev => prev ? { ...prev, versionName: name, description, updatedAt: new Date().toDateString() } : prev);
-  }
+    try {
+      await apiController({
+        url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions/${encodeURIComponent(versionKey)}`,
+        method: 'patch',
+        data: {
+          name,
+          description,
+        }
+      })
+      getVersionInfo();
+      console.log("버전 정보 수정 성공");
+    } catch (err) {
+      console.log("버전 정보 수정 실패", err);
+      Swal.fire({
+        text: "수정에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        showConfirmButton: false,
+        timer: 2000,
+        timerProgressBar: true,
+      })
+    }
+  };
 
-  const handleDeleteConfirm = () => {
-    // 삭제 요청
+  // 삭제 요청
+  const handleDeleteConfirm = async () => {
     console.log(`[데이터 모델 삭제 요청] 데이터 모델 키: ${versionKey}`);
-    // 목록 페이지로 이동
-    navigate(`/project/${version?.projectKey}/version`, { replace: true });
+    try {
+      await apiController({
+        url: ``,
+        method: 'delete',
+      })
+      console.log(versionKey, '버전 삭제');
+      // 목록 페이지로 이동
+      navigate(`/project/${version?.projectKey}/version`, { replace: true });
+    } catch (err) {
+      console.log("삭제 요청 에러 발생:", err);
+      Swal.fire({
+        text: "삭제 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        showConfirmButton: false,
+        timer: 2000,
+        timerProgressBar: true,
+      })
+    };
   }
 
-  const handleClickDelete = () => {
-    setIsOpenDeleteModal(true);
+  // isPublic 토글 요청
+  const handleToggle = async () => {
+    if (!version) return;
+
+    try {
+      await apiController({
+        url: `/api/v1/projects/${encodeURIComponent(version?.projectKey)}/versions/${encodeURIComponent(versionKey)}/visibility`,
+        method: 'patch',
+        data: {
+          isPublic: !version?.isPublic,
+        }
+      })
+    } catch (err) {
+      console.log("토글실패", err);
+      // Swal.fire({
+      //   text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+      // })
+      // setVersion((prev) => {...prev, isPublic: !prev.isPublic});
+    }
   }
+
+
 
   const STATUS_ICON: React.ReactNode = (() => {
     if (!version) return;
     switch (version.designVerificationStatus) {
       case "SUCCESS":
         return (<SuccessIcon />);
-      // return (<div className="flex gap-1"><SuccessIcon />정상적인 빌드가 가능합니다.</div>);
       case "WARNING":
         return (<WarningIcon />);
-      // return (<div className="flex gap-1"><WarningIcon />오류가 발견되었습니다.</div>);
       case "FAILED":
         return (<FailIcon />);
-      //  return (<div className="flex gap-1"><FailIcon />빌드에 실패했습니다.</div>);
       case "CANCELED":
         return (<CanceledIcon />);
       default:
-        // return (<div className="flex gap-1"><WaitingIcon />대기 중입니다.</div>); // 반드시 default 값과 반환(return)을 명시해야 합니다.
         return (<WaitingIcon />);
-      // return (<div className="flex gap-1"><WaitingIcon /></div>); // 반드시 default 값과 반환(return)을 명시해야 합니다.
     }
-  })(); // 💡 함수를 정의하고 즉시 호출 (())
+  })();
 
 
   // table 정보로부터 mySQL 뽑는 함수
@@ -1319,100 +1373,106 @@ const VersionDetailPage: React.FC = () => {
   };
 
 
-  const handleToggle = () => {
-    // isPublic 바꾸는 요청(versionKey, !versionList.versionKey.isPublic)
-    setVersion(prev => prev ? { ...prev, isPublic: !prev.isPublic, updatedAt: new Date().toDateString() } : prev);
-  };
-
-
+  // 더미데이터 생성 요청 후 목록에 추가
   const handleSubmitDummydata = async (count: number) => {
-    // count를 인자로 받으며, setVersion은 클로저를 통해 접근합니다.
 
     // 1. API 요청 시뮬레이션: 비동기 처리
     console.log(`[API 요청] 더미 데이터 ${count}개 생성 요청 시작`);
+    try {
 
-    // 실제로는 await axios.post('/generate-data', { count });
-    // UX를 위해 1초간 지연 시뮬레이션
-    await new Promise(resolve => setTimeout(resolve, 1000));
+      const response = await apiController({
+        url: `/api/v1/projects/${version?.projectKey}/versions/${versionKey}/mock-data`,
+        method: "post",
+        data: {
+          rowCount: count,
+        }
+      })
 
-    // 2. 새로운 더미 데이터 객체 생성 (API 응답이라고 가정)
-    const newDummydata: DummyDataItem = {
-      // mockDataKey는 유니크해야 하므로 Date.now()를 사용합니다.
-      "mockDataKey": Date.now(),
-      "status": "COMPLETED",
-      "versionKey": 1,
-      "rowCount": count, // 💡 사용자가 입력한 count 반영
-      "fileName": `mock_data_v${count}_${Date.now()}.sql`,
-      "downloadUrl": "https://yaldi-bucket.s3.ap-northeast-2.amazonaws.com/mock-data/..."
-    };
+      const newDummydata = response.data.result;
+      console.log(`[API 응답 완료] 더미 데이터 ${count}개 추가됨.`);
+      setMockDatas(prev => {
+        // prev가 null (또는 undefined)이면 상태를 변경하지 않고 그대로 반환합니다.
+        if (!prev) {
+          return prev;
+        }
 
-    // 3. setVersion 상태 업데이트 (불변성 유지)
-    setMockDatas(prev => {
-      // prev가 null (또는 undefined)이면 상태를 변경하지 않고 그대로 반환합니다.
-      if (!prev) {
-        return prev;
-      }
+        return {
+          ...prev, // 기존 version 객체의 다른 속성 유지
+          // 💡 스프레드 연산자(...)를 사용하여 새 배열을 생성하고 newDummydata를 추가
+          dummyDataList: [...prev, newDummydata]
+        };
+      });
 
-      return {
-        ...prev, // 기존 version 객체의 다른 속성 유지
-        // 💡 스프레드 연산자(...)를 사용하여 새 배열을 생성하고 newDummydata를 추가
-        dummyDataList: [...prev, newDummydata]
-      };
-    });
+    } catch (err) {
+      console.log("목데이터 생성 요청 실패", err);
 
-    console.log(`[API 응답 완료] 더미 데이터 ${count}개 추가됨.`);
+    }
+
   }
 
+  // 더미 데이터 다운로드
+  const onClickDownloadLink = React.useCallback((name: string, mockdataKey: number) => {
 
+    const getSrcUrl = async () => {
 
-  const onClickDownloadLink = React.useCallback((srcUrl: string, name: string) => {
-    fetch(srcUrl, { method: 'GET' }).then((res) => res.blob()).then((blob) => {
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = name;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        window.URL.revokeObjectURL(url);
-      }, 1000);
-      a.remove();
-    }).catch((err) => {
-      console.error('err', err);
-    });
+      try {
+        const response = await apiController({
+          url: `/api/v1/projects/versions/${encodeURIComponent(versionKey)}/mock-data/${encodeURIComponent(mockdataKey)}`,
+          // url: `/api/v1/projects/${encodeURIComponent(projectKey ?? "")}/versions/${encodeURIComponent(versionKey)}/mock-data/${encodeURIComponent(mockdataKey)}`,
+          method: 'get',
+        })
+        const srcUrl: string = response.data.result.downloadUrl;
+        return srcUrl;
+      } catch (err) {
+        console.log("더미 데이터 다운로드 링크 가져오기 실패", err);
+        return null;
+      }
+    }
+
+    getSrcUrl().then((srcUrl) => {
+      if (!srcUrl) return;
+      fetch(srcUrl, { method: 'GET' }).then((res) => res.blob()).then((blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          window.URL.revokeObjectURL(url);
+        }, 1000);
+        a.remove();
+      }).catch((err) => {
+        console.error('err', err);
+      });
+
+    })
+
   }, []);
 
 
-  const handleMoreAiContent = () => {
-    setIsAiContentOpen(prev => !prev);
-  }
+  // 롤백 요청 (projectKey, versionKey);
+  const handleRollbackConfirm = async () => {
+    try {
+      await apiController({
+        url: ``,
+        method: 'post',
+      })
 
+    } catch (err) {
+      console.log("롤백 실패:", err);
 
-  const handleClickRollback = () => {
-    setIsOpenRollbackModal(true);
-  }
-
-
-  const handleClickCreateDummy = () => {
-    setIsOpenDummyModal(true);
-  }
-
-
-  const handleRollbackConfirm = () => {
-    // 롤백 요청 (projectKey, versionKey);
+    }
     console.log(`version ${versionKey} 로 rollback`);
     // workspace로 이동?
   }
 
 
   React.useEffect(() => {
-    getVersionInfo(versionKey)
+    getVersionInfo()
       .then(() => {
-        if (version) {
-          const projectKey = version.projectKey;
-          getMockDataList(projectKey, versionKey);
-          getVersionDiff(projectKey, versionKey);
-        }
+        getMockDataList();
+        getVersionDiff();
       })
   }, [version, versionKey, getVersionInfo, getMockDataList, getVersionDiff]);
 
@@ -1420,12 +1480,11 @@ const VersionDetailPage: React.FC = () => {
   React.useEffect(() => {
     // dataModelKey로 상세 정보 요청
     // setDataModel(요청_결과);
-  }, []);
+  }, [versionKey]);
 
 
-  if (!version) return null;
 
-  if (isVersionLoading) {
+  if (!version || isVersionLoading) {
     return (
       <div className="flex flex-col w-10/12  max-w-[1187.5px] pt-96 justify-self-center justify-center content-center items-center py-7 gap-10 text-my-black">
         <div role="status">
@@ -1435,7 +1494,6 @@ const VersionDetailPage: React.FC = () => {
           </svg>
           <span className="sr-only">Loading...</span>
         </div>
-
       </div>
     )
   }
@@ -1451,7 +1509,7 @@ const VersionDetailPage: React.FC = () => {
         description={version ? version.description : ""}
         onClose={() => setIsOpenEditModal(false)}
         onSubmit={handelEditSubmit}
-        onClickDelete={handleClickDelete}
+        onClickDelete={() => setIsOpenDeleteModal(true)}
       />
       <DeleteVersionModal
         isOpen={isOpenDeleteModal}
@@ -1499,18 +1557,9 @@ const VersionDetailPage: React.FC = () => {
           <div className={`w-11/12 break-all ${isAiContentOpen ? "break-all" : "truncate"}`}>
             {version.verificationErrors ? version.verificationErrors : version.verificationWarnings ? version.verificationWarnings : ""}
           </div>
-          <button onClick={handleMoreAiContent}>
+          <button onClick={() => setIsAiContentOpen(prev => !prev)}>
             {isAiContentOpen ? <UpIcon /> : <DownIcon />}
           </button>
-
-          {/* </div>) : (<div className="flex w-full max-w-[1153px] rounded-2xl border border-my-border p-4 text-base justify-between items-start">
-          <div className="w-11/12 truncate">
-            {version.aiAdvise}
-          </div>
-          <button onClick={handleMoreAiContent}>
-            <DownIcon />
-          </button>
-        </div>))} */}
         </div>}
       </div>
 
@@ -1549,15 +1598,6 @@ const VersionDetailPage: React.FC = () => {
           {diff && <DiffViewer diff={diff} />}
         </div>
         }
-        {/* {(!isDiffLoading && diff) && <div className="flex w-full items-start justify-start gap-2">
-          <div className="flex-1 bg-gray-200 rounded-xl p-4 text-my-black text-md overflow-hidden">
-            {renderWithLineBreaks(generateMySQL(diff.previousVersion.schemaData.tables, diff.previousVersion.schemaData.relations))}
-          </div>
-          <div className="flex-1 bg-gray-200 rounded-xl p-4 text-my-black text-md overflow-hidden">
-            {renderWithLineBreaks(generateMySQL(diff.currentVersion.schemaData.tables, diff.currentVersion.schemaData.relations))}
-          </div>
-        </div>} */}
-
       </div>
 
       {/* 더미 데이터 부분 */}
@@ -1566,7 +1606,7 @@ const VersionDetailPage: React.FC = () => {
           <div className="text-xl font-bold">
             더미 데이터
           </div>
-          <button onClick={handleClickCreateDummy}>
+          <button onClick={() => setIsOpenDummyModal(true)}>
             <AddIcon />
           </button>
         </div>
@@ -1574,7 +1614,7 @@ const VersionDetailPage: React.FC = () => {
         {!isMockLoading &&
           <div className="relative flex w-full flex-col gap-2 justify-center">
             {mockDatas ? (mockDatas.map((item) => (
-              <a key={item.mockDataKey} href="" onClick={() => onClickDownloadLink(item.fileName, item.downloadUrl)} className="flex gap-2 text-gray-600 text-sm underline">
+              <a key={item.mockDataKey} href="" onClick={() => onClickDownloadLink(item.fileName, item.mockDataKey)} className="flex gap-2 text-gray-600 text-sm underline">
                 <DownloadIcon className="h-5 w-5" />
                 {item.fileName}
               </a>
@@ -1639,7 +1679,7 @@ const VersionDetailPage: React.FC = () => {
         />
         <FilledButton
           label="이 버전으로 되돌리기"
-          onClick={handleClickRollback}
+          onClick={() => setIsOpenRollbackModal(true)}
         />
       </div>
 

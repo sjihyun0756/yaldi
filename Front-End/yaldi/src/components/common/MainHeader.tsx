@@ -98,7 +98,7 @@ const MainHeader: React.FC = () => {
   const handleSearchSubmit = React.useCallback(() => {
     if (searchTerm.trim()) {
       setQuery(searchTerm.trim());
-      navigate(`/search?keyword=${searchTerm.trim()}`);
+      navigate(`/search?query=${searchTerm.trim()}`);
     }
   }, [searchTerm, navigate, setQuery]);
 
