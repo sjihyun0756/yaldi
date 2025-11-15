@@ -91,7 +91,7 @@ public class OAuth2Controller {
         // Prod 환경에서만 Secure, Domain 설정
         if ("prod".equals(activeProfile)) {
             cookie.setSecure(true);
-            cookie.setDomain(".yaldi.kr");
+            cookie.setDomain("yaldi.kr");
         }
 
         response.addCookie(cookie);
