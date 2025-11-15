@@ -18,6 +18,7 @@ import { LoginRedirect } from './pages/login/LoginCallbackPage';
 import NotFoundPage from './pages/NotFoundPage';
 import AlertPage from './pages/notification/NotificationListPage';
 import PublicVersionListPage from './pages/search/PulblicVersionListPage';
+import PublicVersionViewerPage from './pages/search/PublicVersionViewerPage';
 // import useNotificationStream from './hooks/useSSENotification';
 
 // 💡 최상위 라우팅 로직을 포함하는 메인 컴포넌트
@@ -86,7 +87,7 @@ const RootAppContent: React.FC = () => {
         <Route path="/teampage/:teamKey" element={<TeamPage />} />
         <Route path="/search" element={<SearchRestultsPage />} />
         <Route path="/search/:projectKey" element={<PublicVersionListPage />} />
-        {/* <Route path="/search/:projectKey/:versionKey" element={} /> */}
+        <Route path="/search/:projectKey/:versionKey" element={<PublicVersionViewerPage />} />
         <Route path="/notification" element={<AlertPage />} />
       </Route>
 
