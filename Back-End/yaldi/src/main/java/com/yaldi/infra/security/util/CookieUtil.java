@@ -25,6 +25,9 @@ public class CookieUtil {
     /** Cookie SameSite 속성 (application.yml에서 설정, 기본값: Lax) */
     private static String sameSite;
 
+    /** Cookie Domain 속성 (application.yml에서 설정, 빈 값이면 설정 안함) */
+    private static String domain;
+
     @Value("${cookie.secure:false}")
     public void setSecureEnabled(boolean secure) {
         CookieUtil.secureEnabled = secure;
@@ -33,6 +36,12 @@ public class CookieUtil {
     @Value("${cookie.same-site:Lax}")
     public void setSameSite(String sameSite) {
         CookieUtil.sameSite = sameSite;
+    }
+
+    @Value("${cookie.domain:}")
+    public void setDomain(String domain) {
+        // 빈 문자열이면 null로 저장 (domain 설정 안함)
+        CookieUtil.domain = (domain == null || domain.trim().isEmpty()) ? null : domain;
     }
 
     /**
@@ -69,14 +78,19 @@ public class CookieUtil {
      * @param priority 쿠키 우선순위 ("High", "Medium", "Low")
      */
     public static void addCookie(HttpServletResponse response, String name, String value, int maxAge, String path, String priority) {
-        ResponseCookie cookie = ResponseCookie.from(name, value)
+        ResponseCookie.ResponseCookieBuilder builder = ResponseCookie.from(name, value)
                 .path(path)
                 .httpOnly(true)         // XSS 방어
                 .maxAge(maxAge)
                 .secure(secureEnabled)  // 환경별 설정 (prod: true, dev: false)
-                .sameSite(sameSite)     // 환경별 설정 (기본: Lax)
-                .domain("")             // 빈 문자열로 domain 속성 명시적 제거 시도
-                .build();
+                .sameSite(sameSite);    // 환경별 설정 (기본: Lax)
+
+        // domain이 설정되어 있으면 추가, 없으면 설정 안함 (브라우저가 자동으로 요청한 호스트 사용)
+        if (domain != null) {
+            builder.domain(domain);
+        }
+
+        ResponseCookie cookie = builder.build();
 
         // Priority 속성 추가 (Set-Cookie 헤더에 직접 추가)
         String cookieHeader = cookie.toString() + "; Priority=" + priority;
