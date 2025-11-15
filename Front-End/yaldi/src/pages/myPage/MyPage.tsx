@@ -5,8 +5,6 @@ import ProjectCard from "../../components/common/ProjectCard";
 import EditUserModal from "./EditUserModal";
 import CreateTeamModal from '../team/CreateTeamModal';
 import type { Team, TeamProject } from "../../types/teams";
-// import type { PaginationInfo } from "../../types/pagination";
-import type { UserInfo } from "../../types/interfaces/mypage";
 import { useNavigate } from "react-router-dom";
 import { apiController } from "../../apis/apiController";
 import Swal from "sweetalert2";
@@ -35,13 +33,8 @@ const MyPage: React.FC = () => {
 
   const [isEditUserModalOpen, setIsEditUserModalOpen] = useState(false);
   const [isCreateTeamModalOpen, setIsCreateTeamModalOpen] = useState(false);
-
-
-
-  // const [user, setUser] = useState<UserInfo | null>(null);
   const [teams, setTeams] = useState<Team[] | null>(null);
   const [projects, setProjects] = useState<TeamProject[] | null>(null);
-  // const [pagination, setPagination] = useState<PaginationInfo>();
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
 
@@ -329,11 +322,7 @@ const MyPage: React.FC = () => {
                 프로젝트가 없습니다
               </div>
             )}
-            {/* {pagination?.hasNext && <button className="w-full justify-center">
-              더보기
-            </button>} */}
           </div>}
-
         </div>
       </div>
     </div >
