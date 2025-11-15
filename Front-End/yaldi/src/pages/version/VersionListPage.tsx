@@ -1,125 +1,109 @@
 import React from "react";
 import {
   useNavigate,
-  // useParams 
+  useParams
 } from "react-router-dom";
 import Pagination from "../../components/common/Pagination";
 import type { PaginationInfo } from "../../types/pagination";
 import ToggleButton from "../../components/common/ToggleButton";
+import { apiController } from "../../apis/apiController";
+
+import SuccessIcon from '../../assets/icons/build_success_icon.svg?react';
+import FailIcon from "../../assets/icons/build_fail_icon.svg?react";
+import WarningIcon from "../../assets/icons/build_warning_icon.svg?react";
+import CanceledIcon from "../../assets/icons/build_cancel_icon.svg?react";
+import WaitingIcon from "../../assets/icons/wait_icon.svg?react";
+import { useAuthStore } from "../../stores/authStore";
+// import Swal from "sweetalert2";
+
 
 interface VersionItem {
-  // 임의로 적은 것.
   versionKey: number;
-  versionName: string;
+  projectKey: number;
+  name: string;
   description: string;
-  createAt: Date;
-  status: string;
   isPublic: boolean;
+  designVerificationStatus: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 const VersionListPage: React.FC = () => {
 
   const navigate = useNavigate();
-  // const projectKey = useParams().projectKey || 0;
+  const projectKey = Number(useParams().projectKey) || 0;
+  const setProjectKey = useAuthStore((state) => state.setProjectKey);
 
   // 더미 데이터
-  const dummyVersionItems: VersionItem[] = [
+  const dummyVersionList: VersionItem[] = [
     {
-      versionKey: 101,
-      versionName: 'UserAccount UserAccount UserAccount UserAccount',
-      description: '사용자 인증 및 기본 프로필 정보를 저장합니다. 사용자 인증 및 기본 프로필 정보를 저장합니다.사용자 인증 및 기본 프로필 정보를 저장합니다.',
-      createAt: new Date('2025-05-01T10:00:00Z'),
-      status: 'success',
-      isPublic: true,
+      "versionKey": 8,
+      "projectKey": 1,
+      "name": "v1.0.0-test",
+      "description": "블로그 시스템 테스트 스키마",
+      "isPublic": false,
+      "designVerificationStatus": "SUCCESS",
+      "createdAt": "2025-11-11T08:05:02.272991Z",
+      "updatedAt": "2025-11-11T08:05:02.272991Z"
     },
     {
-      versionKey: 102,
-      versionName: 'UserAccount',
-      description: '사용자 인증 및 기본 프로필 정보를 저장합니다.',
-      createAt: new Date('2025-05-01T10:00:00Z'),
-      status: 'success',
-      isPublic: true,
+      "versionKey": 3,
+      "projectKey": 1,
+      "name": "v1.2.0",
+      "description": "주문 상태 관리 개선",
+      "isPublic": false,
+      "designVerificationStatus": "RUNNING",
+      "createdAt": "2025-11-09T08:04:59.721626Z",
+      "updatedAt": "2025-11-10T08:04:59.721626Z"
     },
     {
-      versionKey: 103,
-      versionName: 'UserAccount',
-      description: '사용자 인증 및 기본 프로필 정보를 저장합니다.',
-      createAt: new Date('2025-05-01T10:00:00Z'),
-      status: 'success',
-      isPublic: true,
+      "versionKey": 2,
+      "projectKey": 1,
+      "name": "v1.1.0",
+      "description": "결제 테이블 및 PG연동 추가",
+      "isPublic": true,
+      "designVerificationStatus": "SUCCESS",
+      "createdAt": "2025-10-24T08:04:59.721626Z",
+      "updatedAt": "2025-10-24T08:04:59.721626Z"
     },
     {
-      versionKey: 104,
-      versionName: 'UserAccount',
-      description: '사용자 인증 및 기본 프로필 정보를 저장합니다.',
-      createAt: new Date('2025-05-01T10:00:00Z'),
-      status: 'success',
-      isPublic: true,
-    },
-    {
-      versionKey: 105,
-      versionName: 'UserAccount',
-      description: '사용자 인증 및 기본 프로필 정보를 저장합니다.',
-      createAt: new Date('2025-05-01T10:00:00Z'),
-      status: 'success',
-      isPublic: true,
-    },
-    {
-      versionKey: 106,
-      versionName: 'UserAccount',
-      description: '사용자 인증 및 기본 프로필 정보를 저장합니다.',
-      createAt: new Date('2025-05-01T10:00:00Z'),
-      status: 'success',
-      isPublic: true,
-    },
-    {
-      versionKey: 107,
-      versionName: 'UserAccount',
-      description: '사용자 인증 및 기본 프로필 정보를 저장합니다.',
-      createAt: new Date('2025-05-01T10:00:00Z'),
-      status: 'success',
-      isPublic: true,
-    },
-    {
-      versionKey: 108,
-      versionName: 'UserAccount',
-      description: '사용자 인증 및 기본 프로필 정보를 저장합니다.',
-      createAt: new Date('2025-05-01T10:00:00Z'),
-      status: 'success',
-      isPublic: true,
-    },
-    {
-      versionKey: 109,
-      versionName: 'UserAccount',
-      description: '사용자 인증 및 기본 프로필 정보를 저장합니다.',
-      createAt: new Date('2025-05-01T10:00:00Z'),
-      status: 'success',
-      isPublic: true,
-    },
-    {
-      versionKey: 110,
-      versionName: 'UserAccount',
-      description: '사용자 인증 및 기본 프로필 정보를 저장합니다.',
-      createAt: new Date('2025-05-01T10:00:00Z'),
-      status: 'success',
-      isPublic: true,
+      "versionKey": 1,
+      "projectKey": 1,
+      "name": "v1.0.0",
+      "description": "이커머스 초기 스키마 설계",
+      "isPublic": true,
+      "designVerificationStatus": "SUCCESS",
+      "createdAt": "2025-10-23T08:04:59.721626Z",
+      "updatedAt": "2025-10-23T08:04:59.721626Z"
     },
   ];
-  const dymmyPaginationInfo: PaginationInfo = {
-    currentPage: 1,
+
+  const dummyPaginationInfo: PaginationInfo = {
+    currentPage: 0,
     size: 10,
     totalElements: 1,
     hasNext: false,
   };
 
-  React.useEffect(() => {
-    setVersionList(dummyVersionItems);
-    setPagiInfo(dymmyPaginationInfo);
-  }, []);
+  const STATUS_ICON = (designVerificationStatus: string) => {
+    switch (designVerificationStatus) {
+      case "SUCCESS":
+        return (<SuccessIcon />);
+      case "WARNING":
+        return (<WarningIcon />);
+      case "FAILED":
+        return (<FailIcon />);
+      case "CANCELED":
+        return (<CanceledIcon />);
+      default:
+        return (<WaitingIcon />);
+    }
+  }; // 💡 함수를 정의하고 즉시 호출 (())
 
+  const [currentPage, setCurrentPage] = React.useState<number>(1);
   const [versionList, setVersionList] = React.useState<VersionItem[]>([]);
   const [pageInfo, setPagiInfo] = React.useState<PaginationInfo>({
-    currentPage: 1,
+    currentPage: 0,
     size: 10,
     totalElements: 0,
     hasNext: false,
@@ -130,25 +114,55 @@ const VersionListPage: React.FC = () => {
     navigate(`/version/${versionKey}`);
   }
 
-  const handleToggle = (versionKey: number) => {
+  // isPublic 토글
+  const handleToggle = async (versionKey: number, newIsPublic: boolean) => {
     // isPublic 바꾸는 요청(versionKey, !versionList.versionKey.isPublic)
-    setVersionList(prevList =>
-      prevList.map(item => {
-        // 2. versionKey가 일치하는 아이템을 찾습니다.
-        if (item.versionKey === versionKey) {
-          // 3. 일치하면 해당 아이템의 isPublic만 토글합니다 (불변성 유지)
-          return {
-            ...item,
-            isPublic: !item.isPublic, // 현재 값의 반대로 설정
-            updatedAt: new Date()
-          };
+    try {
+      await apiController({
+        url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions/${encodeURIComponent(versionKey)}/visibility`,
+        method: 'patch',
+        data: {
+          isPublic: newIsPublic,
         }
-        // 4. 일치하지 않으면 원본 아이템 그대로 반환
-        return item;
       })
-    );
+      setVersionList((prev) => prev.map(i => i.versionKey === versionKey ? { ...i, isPublic: !i.isPublic } : i));
+    } catch (err) {
+      console.log("토글실패", err);
+      // Swal.fire({
+      //   text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+      // })
+      setVersionList((prev) => prev.map(i => i.versionKey === versionKey ? { ...i, isPublic: !i.isPublic } : i));
+    }
   }
 
+  React.useEffect(() => {
+    setProjectKey(projectKey);
+    // 이 프로젝트의 버전 목록 다 요청 api, 페이지네이션?
+    const getVersionList = async () => {
+      try {
+        const response = await apiController({
+          url: ` /api/v1/projects/${encodeURIComponent(projectKey)}/versions`,
+          method: 'get',
+          // params: {
+          //   page: currentPage,
+          //   size: 10,
+          // },
+        })
+        console.log("목록 불러오기 성공");
+
+        setVersionList(response.data.resulst);
+        setPagiInfo(dummyPaginationInfo);
+        // setVersionList(response.data.result.data);
+        // setPagiInfo(response.data.result.meta);
+      } catch (err) {
+        console.log("목록 불러오기 실패:", err);
+        setVersionList(dummyVersionList);
+
+      }
+    };
+
+    getVersionList();
+  }, [projectKey, currentPage]);
 
   return (
     <div className="relative flex flex-col w-10/12  max-w-[1187.5px] justify-self-center justify-center content-center items-center py-4 gap-4 text-my-black">
@@ -172,7 +186,7 @@ const VersionListPage: React.FC = () => {
           </colgroup>
           <thead className="text-md fond-semibold ">
             <tr>
-              <th className="p-3 text-left border-b border-my-border" scope="col">상태</th>
+              <th className="p-3 pl-10 text-left border-b border-my-border" scope="col">상태</th>
               <th className="p-3 text-left border-b border-my-border" scope="col">버전명</th>
               <th className="p-3 text-left border-b border-my-border" scope="col">설명</th>
               <th className="p-3 text-left border-b border-my-border" scope="col">생성일</th>
@@ -188,14 +202,14 @@ const VersionListPage: React.FC = () => {
             ) : (
               versionList.map((item) => (
                 <tr key={item.versionKey} className="h-[44px] overflow-hidden hover:bg-light-blue">
-                  <td className="p-2 text-left rounded-l-xl">
+                  <td className="p-2 pl-10 text-left rounded-l-xl">
                     <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
-                      {item.status}
+                      {STATUS_ICON(item.designVerificationStatus)}
                     </div>
                   </td>
                   <td className="p-2 text-left">
                     <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
-                      {item.versionName}
+                      {item.name}
                     </div>
                   </td>
                   <td className="p-2 text-left">
@@ -205,12 +219,12 @@ const VersionListPage: React.FC = () => {
                   </td>
                   <td className="p-2 text-left">
                     <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
-                      {item.createAt.toLocaleDateString()}
+                      {new Date(item.createdAt).toLocaleDateString()}
                     </div>
                   </td>
                   <td className="p-2 text-left rounded-r-xl h-full items-center">
                     <div className="flex w-full h-full items-center justify-start">
-                      <ToggleButton isOn={item.isPublic} onToggle={() => { handleToggle(item.versionKey); }} className="h-[30px]" />
+                      <ToggleButton isOn={item.isPublic} onToggle={() => { handleToggle(item.versionKey, !item.isPublic); }} className="h-[30px]" />
                     </div>
 
                   </td>
@@ -222,7 +236,7 @@ const VersionListPage: React.FC = () => {
       </div>
 
       {/* 페이지네이션 */}
-      {(pageInfo && pageInfo.totalElements > 0) && <Pagination totalPages={Math.ceil(pageInfo.totalElements / pageInfo.size)} currentPage={pageInfo.currentPage} onPageChange={(page: number) => setPagiInfo(prev => ({ ...(prev as PaginationInfo), currentPage: page }))} className="absolute top-[645px]" />}
+      {pageInfo.totalElements > 0 && <Pagination totalPages={Math.ceil(pageInfo.totalElements / pageInfo.size)} currentPage={currentPage} onPageChange={(page: number) => setCurrentPage(page)} className="absolute top-[645px]" />}
 
     </div>
   );

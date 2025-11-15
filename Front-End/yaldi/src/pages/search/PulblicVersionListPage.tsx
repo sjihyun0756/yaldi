@@ -216,7 +216,7 @@ const PublicVersionListPage: React.FC = () => {
       </div>
 
       {/* 페이지네이션 */}
-      {(pageInfo && pageInfo.totalElements > 0) && <Pagination totalPages={Math.ceil(pageInfo.totalElements / pageInfo.size)} currentPage={pageInfo.currentPage} onPageChange={(page: number) => setPagiInfo(prev => ({ ...(prev as PaginationInfo), currentPage: page }))} className="absolute top-[645px]" />}
+      {(pageInfo && pageInfo.totalElements > 0) && <Pagination totalPages={Math.ceil(pageInfo.totalElements / pageInfo.size)} currentPage={pageInfo.currentPage} onPageChange={(page: number) => setCurrentPage(page)} className="absolute top-[645px]" />}
 
     </div>
   );
