@@ -3,6 +3,7 @@ import ModalSmall from "../../components/common/ModalSmall";
 import FilledButton from "../../components/common/FilledButton";
 import InputBox from "../../components/common/InputBox";
 import { type Team } from "../../types/teams";
+import { apiController } from "../../apis/apiController";
 
 interface EditTeamProps {
   isOpen: boolean;
@@ -35,7 +36,6 @@ const EditTeam: React.FC<EditTeamProps> = ({
 
 
   const handleSubmit = useCallback(async () => {
-    // 1️⃣ 클라이언트 유효성 검사
     setErrorMessage(null);
     const name = nameInput.trim();
 
@@ -54,95 +54,29 @@ const EditTeam: React.FC<EditTeamProps> = ({
       return;
     }
 
-    // 2️⃣ 서버 요청 (모달 안에서 직접!)
     setIsSubmitting(true);
-    // try {
-    //   console.log(`[팀 이름 수정] 새 이름: ${name}`);
-
-    //   // 🎯 여기서 직접 API 호출
-    //   const updatedTeam = await apiController.patch<Team>(
-    //     `/teams/${team.teamKey}`,
-    //     { name: name }
-    //   );
-    //   // ✅ 성공
-    //   // toast.success('팀 이름이 변경되었습니다.');
-    //   onSuccess(updatedTeam); // 상위에 알려서 상태 업데이트
-    //   onClose(); // 모달 닫기
-
-    // } catch (error) {
-    //   // ❌ 실패
-    //   const err = error as Error;
-
-    //   // 3️⃣ 에러 처리
-    //   if (err.message.includes('이미')) {
-    //     setErrorMessage("이미 사용 중인 팀 이름입니다.");
-    //   } else if (err.message.includes('글자수') || err.message.includes('25자')) {
-    //     setErrorMessage("팀 이름은 25자 이내여야 합니다.");
-    //   } else if (err.message.includes('권한')) {
-    //     setErrorMessage("팀 이름을 수정할 권한이 없습니다.");
-    //   } else {
-    //     setErrorMessage(err.message || "팀 이름 변경에 실패했습니다.");
-    //   }
-
-    //   console.error('[팀 이름 수정 실패]', err);
-
-    // } finally {
-    //   setIsSubmitting(false);
-    // }
     try {
       console.log(`[팀 이름 수정] 새 이름: ${name}`);
 
+      const response = await apiController({
+        url: `/api/v1/teams/${team.teamKey}`,
+        method: 'patch',
+        data: {
+          name,
+        }
+      })
 
-      // 🎯 더미: 네트워크 지연 시뮬레이션
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      // 🎯 더미: 서버 응답 시뮬레이션
-      // 특정 조건에서 에러 발생시키기
-
-      // 테스트 케이스 1: 중복된 이름 (예: "테스트팀"이라고 입력하면 중복 에러)
-      if (name === "테스트팀") {
-        throw new Error("이미 사용 중인 팀 이름입니다.");
-      }
-
-      // 테스트 케이스 2: 권한 없음 (예: "권한없음"이라고 입력하면 권한 에러)
-      if (name === "권한없음") {
-        throw new Error("팀 이름을 수정할 권한이 없습니다.");
-      }
-
-      // 테스트 케이스 3: 성공 - 업데이트된 팀 객체 반환
-      const updatedTeam: Team = {
-        ...team,
-        name: name,
-      };
-
-      console.log('✅ [더미] 팀 이름 수정 성공:', updatedTeam);
-
-      // ✅ 성공
-      // toast.success('팀 이름이 변경되었습니다.');
-      onSuccess(updatedTeam); // 상위에 알려서 상태 업데이트
+      onSuccess(response.data.result); // 상위에 알려서 상태 업데이트
       onClose(); // 모달 닫기
 
     } catch (error) {
-      // ❌ 실패
       const err = error as Error;
-
-      // 3️⃣ 에러 처리
-      if (err.message.includes('이미')) {
-        setErrorMessage("이미 사용 중인 팀 이름입니다.");
-      } else if (err.message.includes('글자수') || err.message.includes('25자')) {
-        setErrorMessage("팀 이름은 25자 이내여야 합니다.");
-      } else if (err.message.includes('권한')) {
-        setErrorMessage("팀 이름을 수정할 권한이 없습니다.");
-      } else {
-        setErrorMessage(err.message || "팀 이름 변경에 실패했습니다.");
-      }
 
       console.error('[팀 이름 수정 실패]', err);
 
     } finally {
       setIsSubmitting(false);
     }
-
   }, [nameInput, team, onSuccess, onClose]);
 
   const handleEnterPress = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -168,7 +102,7 @@ const EditTeam: React.FC<EditTeamProps> = ({
               placeholder="팀 이름을 입력하세요"
               className="w-full"
               value={nameInput}
-              onChange={(e) => {setNameInput(e.target.value); setErrorMessage("")}}
+              onChange={(e) => { setNameInput(e.target.value); setErrorMessage("") }}
               onKeyDown={handleEnterPress}
               disabled={isSubmitting}
               maxLength={25}
