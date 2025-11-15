@@ -53,9 +53,9 @@ public class OAuth2Controller {
      * @param response HttpServletResponse
      */
     @Operation(
-        summary = "OAuth2 로그인",
-        description = "OAuth2 로그인을 시작합니다. Origin 헤더 또는 redirect_target 파라미터를 기반으로 로그인 후 리다이렉트될 URL을 결정합니다. " +
-                     "지원되는 provider: google, kakao, naver 등"
+            summary = "OAuth2 로그인",
+            description = "OAuth2 로그인을 시작합니다. Origin 헤더 또는 redirect_target 파라미터를 기반으로 로그인 후 리다이렉트될 URL을 결정합니다. " +
+                    "지원되는 provider: google, kakao, naver 등"
     )
     @GetMapping("/authorization/{provider}")
     public void oauth2Login(
@@ -81,9 +81,9 @@ public class OAuth2Controller {
         }
 
         // 2. 쿠키에 리다이렉트 타겟 저장 (OAuth2 인증 완료 후 사용)
-        // OAuth 플로우는 Google을 거쳐서 돌아오므로, request 없이 호출 (domain 설정 안함)
+        // CookieUtil을 사용하여 환경별 설정 자동 적용 (secure, sameSite 등)
         CookieUtil.addCookie(response, OAUTH2_REDIRECT_TARGET_COOKIE_NAME,
-                finalRedirectTarget, COOKIE_MAX_AGE, "/", "High", null);
+                finalRedirectTarget, COOKIE_MAX_AGE, "/", "High");
 
         log.info("OAuth2 login initiated for provider: {} with redirect_target: {}", provider, finalRedirectTarget);
 
@@ -146,3 +146,5 @@ public class OAuth2Controller {
         return origin + "/oauth2/redirect";
     }
 }
+
+
