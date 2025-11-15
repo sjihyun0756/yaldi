@@ -112,13 +112,14 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         // Secure: HTTPS에서만 전송 (Production 환경에서 활성화 필요)
 
         // Access Token: 모든 경로에서 전송 (Path="/")
+        // Request를 전달하여 Origin에 따라 쿠키 도메인 자동 결정
         CookieUtil.addCookie(response, JwtUtil.ACCESS_TOKEN_COOKIE_NAME,
-                accessToken, jwtUtil.getAccessTokenMaxAge(), "/");
+                accessToken, jwtUtil.getAccessTokenMaxAge(), "/", request);
 
         // Refresh Token: 모든 경로에서 전송 (Access Token 자동 갱신을 위해 필요)
         // JWT 필터에서 Access Token 만료 시 Refresh Token으로 자동 갱신하므로 모든 요청에서 필요
         CookieUtil.addCookie(response, JwtUtil.REFRESH_TOKEN_COOKIE_NAME,
-                refreshToken, jwtUtil.getRefreshTokenMaxAge(), "/");
+                refreshToken, jwtUtil.getRefreshTokenMaxAge(), "/", request);
 
         // 8. Request Attribute에서 AuthType 가져오기
         AuthType authType = (AuthType) request.getAttribute("authType");
