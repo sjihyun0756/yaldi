@@ -6,6 +6,7 @@ import ModalSmall from '../../components/common/ModalSmall';
 import { apiController } from '../../apis/apiController';
 import { useAuthStore } from '../../stores/authStore';
 import { AxiosError } from 'axios';
+import Swal from 'sweetalert2';
 
 const SignUp: React.FC = () => {
 
@@ -79,12 +80,16 @@ const SignUp: React.FC = () => {
 
       // 회원가입 성공 시 마이페이지로 이동
       navigate('/mypage');
-    } catch (error) {
+    } catch (error: any) {
       console.error('회원가입 실패:', error);
       // 409면 닉네임 중복.
       if (error instanceof AxiosError && error.status === 409) {
         setIsNicknameDuplicate(true);
       }
+      Swal.fire({
+        icon: 'error',
+        text: error.data.result
+      })
     } finally {
       setIsSubmitting(false);
     }

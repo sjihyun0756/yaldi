@@ -34,7 +34,7 @@ export const LoginRedirect: React.FC = () => {
         // 3. authType에 따른 리디렉션 처리
         if (actionType === "LOGIN") {
           navigate("/mypage", { replace: true });
-        } else if (actionType === "SIGNUP") {
+        } else if (actionType === "SIGNUP" || actionType === "REJOIN") {
           navigate("/signup", { replace: true });
         } else {
           console.warn("예상치 못한 actionType:", actionType);

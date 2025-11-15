@@ -20,7 +20,7 @@ interface AuthStore {
   collaborators: User[];
   // Actions
   setProjectName: (name: string) => void;
-  setProjectKey: (key: number) => void;
+  setProjectKey: (key: number | null) => void;
   setCurrentMode: (mode: 'ver' | 'erd' | 'datamodel') => void;
   login: (user: User) => void;
   logout: () => void;
