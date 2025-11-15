@@ -10,15 +10,15 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @RestController
 @RequestMapping("/api/v1/notifications")
 @RequiredArgsConstructor
-public class SseController {
+public class NotificationSseController {
 
-    private final SseEmitterManager sseEmitterManager;
+    private final NotificationSseEmitterManager notificationSseEmitterManager;
 
     /**
      * 사용자 SSE 연결
      */
     @GetMapping("/stream")
     public SseEmitter connect() {
-        return sseEmitterManager.createEmitter(SecurityUtil.getCurrentUserKey());
+        return notificationSseEmitterManager.createEmitter(SecurityUtil.getCurrentUserKey());
     }
 }
