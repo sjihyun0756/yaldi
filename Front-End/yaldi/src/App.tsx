@@ -16,15 +16,15 @@ import VersionDetailPage from './pages/version/VersionDetailPage';
 import SearchRestultsPage from './pages/search/SearchPage';
 import { LoginRedirect } from './pages/login/LoginCallbackPage';
 import NotFoundPage from './pages/NotFoundPage';
-import AlertPage from './pages/alert/AlertPage';
-import useNotificationStream from './hooks/useSSENotification';
+import AlertPage from './pages/notification/NotificationListPage';
+import PublicVersionListPage from './pages/search/PulblicVersionListPage';
+// import useNotificationStream from './hooks/useSSENotification';
 
 // 💡 최상위 라우팅 로직을 포함하는 메인 컴포넌트
 const RootAppContent: React.FC = () => {
-  // 로그인 상태는 Context에서 관리되지만, 여기서는 임시 상태로 관리
-  // const [isAuthenticated, setIsAuthenticated] = useState(true);
 
-  useNotificationStream();
+  // 알림 관련 SSE 연결.
+  // useNotificationStream();
 
   useEffect(() => {
     const onDragStart = (e: DragEvent) => {
@@ -58,7 +58,7 @@ const RootAppContent: React.FC = () => {
     );
   };
 
-  // 💡 ERD 헤더 레이아웃 (검색 기능이 없는 버전 가정)
+  // 💡 ERD 헤더 레이아웃 
   const LayoutWithErdHeader = () => {
     return (
       <div className="flex flex-col h-screen overflow-hidden">
@@ -85,6 +85,8 @@ const RootAppContent: React.FC = () => {
         <Route path="/mypage" element={<MyPage />} />
         <Route path="/teampage/:teamKey" element={<TeamPage />} />
         <Route path="/search" element={<SearchRestultsPage />} />
+        <Route path="/search/:projectKey" element={<PublicVersionListPage />} />
+        {/* <Route path="/search/:projectKey/:versionKey" element={} /> */}
         <Route path="/notification" element={<AlertPage />} />
       </Route>
 
@@ -106,10 +108,6 @@ const RootAppContent: React.FC = () => {
           path="/project/:projectKey/version"
           element={<VersionListPage />}
         />
-        {/* <Route
-          path="/project/:projectKey/version/:versionKey"
-          element={<VersionDetailPage />}
-        /> */}
         <Route
           path="/version/:versionKey"
           element={<VersionDetailPage />}

@@ -3,6 +3,7 @@ import { useSearchQuery } from "../../hooks/useSearchQuery";
 import { useSearchResults } from "../../hooks/useSearchResult";
 import ProjectCard from "../../components/common/ProjectCard";
 import Pagination from "../../components/common/Pagination";
+import MyNavigation from "../../utils/MyNavigation";
 
 
 const SearchPage: React.FC = () => {
@@ -25,6 +26,10 @@ const SearchPage: React.FC = () => {
   const totalPages = pageInfo?.totalElements && pageInfo.size > 0
     ? Math.ceil(pageInfo.totalElements / pageInfo.size)
     : 0;
+
+  const handleClickProject = (projectKey: number) => {
+    MyNavigation.goTo(`/search/${encodeURIComponent(projectKey)}`);
+  };
 
   React.useEffect(() => {
     // 검색어가 변경되면 페이지를 0으로 리셋
@@ -68,6 +73,7 @@ const SearchPage: React.FC = () => {
                 imageUrl={item.imageUrl || undefined}
                 isOwner={false}
                 onProjectDeleted={(projectKey) => { console.log(projectKey) }}
+                onClick={() => {handleClickProject(item.projectKey)}}
               />
             ))}
           </div>

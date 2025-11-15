@@ -1,8 +1,8 @@
 // import { apiController } from "./apiController";
 import type { SearchResultResponse } from "../types/search";
 
-export const fetchSearchResults = async (keyword: string, page?: number, size?: number): Promise<SearchResultResponse> => {
-  if (!keyword) {
+export const fetchSearchResults = async (query: string, page?: number, size?: number): Promise<SearchResultResponse> => {
+  if (!query) {
     return { data: [], meta: { totalElements: 0, currentPage: 0, size: size || 8, hasNext: false } };
   };
 

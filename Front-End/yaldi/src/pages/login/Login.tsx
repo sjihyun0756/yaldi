@@ -5,7 +5,7 @@ import SSAFYIcon from '../../assets/icons/ssafy-icon.svg?react';
 import LoginVideo from '../../assets/video/login-video.mp4';
 import { theme } from '../../styles/theme';
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+const baseURL = import.meta.env.VITE_API_BASE_URL || "";
 
 const Login: React.FC = () => {
   const handleGoogleLogin = async() => {
@@ -13,6 +13,7 @@ const Login: React.FC = () => {
 
     try {
       window.location.replace(`${baseURL}/oauth2/authorization/google`);
+      // window.location.replace(`${baseURL}/api/v1/oauth2/authorization/google`)
     } catch (error) {
       console.log("로그인 요청 실패:", error);
     }
@@ -22,6 +23,14 @@ const Login: React.FC = () => {
 
   const handleGitHubLogin = () => {
     console.log('GitHub 로그인');
+
+    try {
+      window.location.replace(`${baseURL}/oauth2/authorization/github`);
+    } catch (error) {
+      console.log("로그인 요청 실패:", error);
+    }
+
+
   };
 
   const handleSSAFYLogin = () => {

@@ -3,11 +3,17 @@ import { useNavigate } from 'react-router-dom';
 import LoginVideo from '../../assets/video/login-video.mp4';
 import { theme } from '../../styles/theme';
 import ModalSmall from '../../components/common/ModalSmall';
+import { apiController } from '../../apis/apiController';
+import { useAuthStore } from '../../stores/authStore';
 
 const SignUp: React.FC = () => {
+
+  const currentUser = useAuthStore((state) => state.currentUser);
+  const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+
   const navigate = useNavigate();
   const [nickname, setNickname] = useState('');
-  const [email, setEmail] = useState('yaldi@example.com');
+  // const [email, setEmail] = useState();
   const [isNicknameDuplicate, setIsNicknameDuplicate] = useState(false);
   const [isNicknameTooLong, setIsNicknameTooLong] = useState(false);
   const [isEmailDuplicateModalOpen, setIsEmailDuplicateModalOpen] =
@@ -15,10 +21,11 @@ const SignUp: React.FC = () => {
   const [isNicknameEmptyModalOpen, setIsNicknameEmptyModalOpen] =
     useState(false);
 
+
+  // 길이 체크 - 10자 초과 시 입력 제한
   const handleNicknameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
 
-    // 길이 체크 - 10자 초과 시 입력 제한
     if (value.length > 10) {
       setIsNicknameTooLong(true);
       setIsNicknameDuplicate(false);
@@ -29,40 +36,32 @@ const SignUp: React.FC = () => {
     setIsNicknameTooLong(false);
   };
 
-  // 닉네임 중복 체크 (디바운싱 적용)
-  useEffect(() => {
-    if (!nickname.trim() || nickname.length > 10) {
-      setIsNicknameDuplicate(false);
-      return;
-    }
+  // // 닉네임 중복 체크 (디바운싱 적용)
+  // useEffect(() => {
+  //   if (!nickname.trim() || nickname.length > 10) {
+  //     setIsNicknameDuplicate(false);
+  //     return;
+  //   }
 
-    const checkNicknameDuplicate = async () => {
-      try {
-        // TODO: 실제 API 호출로 변경
-        // const response = await checkNicknameAPI(nickname);
-        // setIsNicknameDuplicate(response.isDuplicate);
+  //   const checkNicknameDuplicate = async () => {
+  //     try {
+  //       // TODO: 실제 API 호출로 변경
+  //       // const response = await checkNicknameAPI(nickname);
+  //       // setIsNicknameDuplicate(response.isDuplicate);
 
-        // 임시: 중복 체크 시뮬레이션 (실제 API 연동 시 제거)
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        const existingNicknames = ['admin', 'test', 'user', 'test123']; // 테스트용
-        const isDuplicate = existingNicknames.includes(nickname.trim());
-        setIsNicknameDuplicate(isDuplicate);
-      } catch (error) {
-        console.error('닉네임 중복 체크 실패:', error);
-        setIsNicknameDuplicate(false);
-      }
-    };
+  //     } catch (error) {
 
-    const timeoutId = setTimeout(() => {
-      checkNicknameDuplicate();
-    }, 500); // 500ms 디바운싱
+  //       // console.error('닉네임 중복 체크 실패:', error);
+  //       // setIsNicknameDuplicate(false);
+  //     }
+  //   };
 
-    return () => clearTimeout(timeoutId);
-  }, [nickname]);
+  // }, [nickname]);
 
-  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setEmail(e.target.value);
-  };
+  // 이메일은 고정.
+  // const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   setEmail(e.target.value);
+  // };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,36 +72,29 @@ const SignUp: React.FC = () => {
       return;
     }
 
-    if (isNicknameDuplicate || isNicknameTooLong) {
+    if (isNicknameTooLong) {
       return;
     }
 
     try {
       // TODO: 회원가입 API 호출
-      // const response = await signupAPI({ nickname, email });
+      // 닉네임 수정 api 호출.
+      await apiController({
+        url: '/api/v1/users/me/nickname',
+        method: 'patch',
+        data: {
+          nickname: nickname.trim(),
+        }
+      })
 
-      // 임시: 이메일 중복 체크 시뮬레이션 (실제 API 연동 시 제거)
-      // 같은 이메일로 다른 OAuth 계정이 이미 존재하는지 확인
-      const existingEmails = [
-        'test@example.com',
-        'existing@example.com',
-        'yaldi@example.com',
-      ];
-      const isEmailExisting = existingEmails.includes(email);
-
-      if (isEmailExisting) {
-        // 같은 이메일로 가입한 계정이 있으면 모달 표시
-        setIsEmailDuplicateModalOpen(true);
-        return;
-      }
-
-      console.log('회원가입:', { nickname, email });
       // TODO: 정상 회원가입 처리
+      console.log('회원가입:', nickname, currentUser?.email );
 
       // 회원가입 성공 시 마이페이지로 이동
       navigate('/mypage');
     } catch (error) {
       console.error('회원가입 실패:', error);
+      // 에러에 따라 중복 또는 뭐 어쩌구 분기. 구현해라.
     }
   };
 
@@ -114,6 +106,13 @@ const SignUp: React.FC = () => {
     // 계정 통합 후 마이페이지로 이동
     navigate('/mypage');
   };
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      console.log("이 페이지는 회원 가입 중인 사용자만 접근 가능합니다.");
+      navigate("/login", {replace: true});
+    }
+  }, [isLoggedIn]);
 
   return (
     <>
@@ -160,11 +159,10 @@ const SignUp: React.FC = () => {
                   value={nickname}
                   onChange={handleNicknameChange}
                   placeholder="닉네임을 입력해주세요."
-                  className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-1 transition-all duration-200 text-my-black placeholder:text-my-border ${
-                    isNicknameDuplicate || isNicknameTooLong
+                  className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-1 transition-all duration-200 text-my-black placeholder:text-my-border ${isNicknameDuplicate || isNicknameTooLong
                       ? 'border-blue focus:border-blue focus:ring-blue'
                       : 'border-my-border focus:border-blue focus:ring-blue'
-                  }`}
+                    }`}
                 />
                 {isNicknameDuplicate && (
                   <div className="text-sm text-my-black">
@@ -189,8 +187,8 @@ const SignUp: React.FC = () => {
                 <input
                   id="email"
                   type="email"
-                  value={email}
-                  onChange={handleEmailChange}
+                  value={currentUser?.email}
+                  // onChange={handleEmailChange}
                   disabled
                   readOnly
                   className="w-full px-4 py-3 border border-my-border rounded-lg bg-ai-chat text-my-border cursor-not-allowed"

@@ -2,7 +2,7 @@ import React from "react";
 import { fetchSearchResults } from "../apis/searchApi";
 import type { SearchResultResponse } from "../types/search";
 
-// - useSearchResults(keyword: string | null)
+// - useSearchResults(query: string | null)
 // - searchApi 호출
 // - loading, error, data 상태 관리
 // - 페이지네이션 처리
