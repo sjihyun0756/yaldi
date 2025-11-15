@@ -2,8 +2,10 @@ import { create } from 'zustand';
 
 interface User {
   userKey: number;
-  nickname: string;
   email?: string;
+  nickname: string;
+  createdAt?: string;
+  updatedAt?: string;
   avatarColor?: string;
 }
 
@@ -25,22 +27,17 @@ interface AuthStore {
 export const useAuthStore = create<AuthStore>((set) => ({
 
   // 임시 데이터
-  // isLoggedIn: false,
-  // currentUser: {
-  //   userKey: 0,
-  //   nickname: '',
-  //   avatarColor: '',
-  // },
+  isLoggedIn: false,
+  currentUser: {
+    userKey: 0,
+    nickname: '',
+    email: '',
+    avatarColor: '',
+  },
   projectName: '',
   currentMode: 'erd',
   collaborators: [
   ],
-  isLoggedIn: true,
-  currentUser: {
-    userKey: 1,
-    nickname: '김은비',
-    avatarColor: 'user2',
-  },
     // projectName: 'Yaldi 프로젝트',
     // currentMode: 'erd',
     // collaborators: [
