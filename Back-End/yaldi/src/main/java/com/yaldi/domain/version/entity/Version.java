@@ -48,8 +48,8 @@ public class Version extends BaseSoftDeleteEntity {
     @Builder.Default
     private String description = "";
 
-    @Convert(converter = DesignVerificationStatusConverter.class)
-    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "design_verification_status", nullable = false)
     @Builder.Default
     private DesignVerificationStatus designVerificationStatus = DesignVerificationStatus.QUEUED;

@@ -26,16 +26,15 @@ public class VersionCompareService {
     private final ProjectMemberRelationRepository projectMemberRelationRepository;
 
     @Transactional(readOnly = true)
-    public VersionCompareResponse compareVersion(Integer userKey, Long projectKey, Long versionKey) {
+    public VersionCompareResponse compareVersion(Integer userKey, Long versionKey) {
+        Version currentVersion = versionRepository.findById(versionKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
+
+        Long projectKey = currentVersion.getProjectKey();
         projectRepository.findById(projectKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
 
         validateProjectMember(userKey, projectKey);
-
-        Version currentVersion = versionRepository.findById(versionKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
-
-        if (!currentVersion.getProjectKey().equals(projectKey)) throw new GeneralException(ErrorStatus.VERSION_NOT_FOUND);
 
         Version previousVersion = findPreviousVersion(projectKey, currentVersion);
         VersionResponse currentResponse = VersionResponse.from(currentVersion);

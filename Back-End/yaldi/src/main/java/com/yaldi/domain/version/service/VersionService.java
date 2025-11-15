@@ -98,31 +98,30 @@ public class VersionService {
     }
 
     @Transactional(readOnly = true)
-    public VersionResponse getVersion(Integer userKey, Long projectKey, Long versionKey) {
+    public VersionResponse getVersion(Integer userKey, Long versionKey) {
+        Version version = versionRepository.findById(versionKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
+
+        Long projectKey = version.getProjectKey();
         projectRepository.findById(projectKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
 
         validateProjectMember(userKey, projectKey);
-
-        Version version = versionRepository.findById(versionKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
-
-        if (!version.getProjectKey().equals(projectKey)) throw new GeneralException(ErrorStatus.VERSION_NOT_FOUND);
 
         return VersionResponse.from(version);
     }
 
     @Transactional
-    public VersionResponse updateVersion(Integer userKey, Long projectKey, Long versionKey, UpdateVersionRequest request) {
+    public VersionResponse updateVersion(Integer userKey, Long versionKey, UpdateVersionRequest request) {
+        Version version = versionRepository.findById(versionKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
+
+        Long projectKey = version.getProjectKey();
         projectRepository.findById(projectKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
 
         validateProjectMember(userKey, projectKey);
 
-        Version version = versionRepository.findById(versionKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
-
-        if (!version.getProjectKey().equals(projectKey)) { throw new GeneralException(ErrorStatus.VERSION_NOT_FOUND); }
         if (request.name() != null && !request.name().isBlank()) version.updateName(request.name());
         if (request.description() != null) version.updateDescription(request.description());
 
@@ -135,18 +134,15 @@ public class VersionService {
      * 버전 공개 여부 수정 (Public/Private 토글)
      */
     @Transactional
-    public VersionResponse updateVisibility(Integer userKey, Long projectKey, Long versionKey, UpdateVersionVisibilityRequest request) {
+    public VersionResponse updateVisibility(Integer userKey, Long versionKey, UpdateVersionVisibilityRequest request) {
+        Version version = versionRepository.findById(versionKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
+
+        Long projectKey = version.getProjectKey();
         projectRepository.findById(projectKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
 
         validateProjectMember(userKey, projectKey);
-
-        Version version = versionRepository.findById(versionKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
-
-        if (!version.getProjectKey().equals(projectKey)) {
-            throw new GeneralException(ErrorStatus.VERSION_NOT_FOUND);
-        }
 
         // Public/Private 설정
         if (request.isPublic()) {
