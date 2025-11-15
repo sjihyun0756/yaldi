@@ -44,16 +44,14 @@ public class MockDataService {
     @Transactional
     public MockDataResponse createMockData(
             Integer userKey,
-            Long projectKey,
             Long versionKey,
             MockDataCreateRequest request
     ) {
-        validatePermission(userKey, projectKey);
-
         Version version = versionRepository.findById(versionKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
 
-        if (!version.getProjectKey().equals(projectKey)) throw new GeneralException(ErrorStatus.VERSION_PROJECT_MISMATCH);
+        Long projectKey = version.getProjectKey();
+        validatePermission(userKey, projectKey);
 
         if (version.getDesignVerificationStatus() != DesignVerificationStatus.SUCCESS) throw new GeneralException(ErrorStatus.VERSION_NOT_VERIFIED);
 
@@ -92,15 +90,12 @@ public class MockDataService {
     }
 
     @Transactional(readOnly = true)
-    public List<MockDataResponse> getMockDataList( Integer userKey, Long projectKey, Long versionKey ) {
-        validatePermission(userKey, projectKey);
-
+    public List<MockDataResponse> getMockDataList( Integer userKey, Long versionKey ) {
         Version version = versionRepository.findById(versionKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
 
-        if (!version.getProjectKey().equals(projectKey)) {
-            throw new GeneralException(ErrorStatus.VERSION_PROJECT_MISMATCH);
-        }
+        Long projectKey = version.getProjectKey();
+        validatePermission(userKey, projectKey);
 
         List<MockData> mockDataList = mockDataRepository.findByVersionKeyOrderByCreatedAtDesc(versionKey);
 
@@ -118,15 +113,19 @@ public class MockDataService {
     }
 
     @Transactional(readOnly = true)
-    public MockDataResponse getMockData(Integer userKey, Long projectKey, Long versionKey, Long mockDataKey) {
-        validatePermission(userKey, projectKey);
-
+    public MockDataResponse getMockData(Integer userKey, Long versionKey, Long mockDataKey) {
         MockData mockData = mockDataRepository.findById(mockDataKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.MOCK_DATA_NOT_FOUND));
 
         if (!mockData.getVersionKey().equals(versionKey)) {
             throw new GeneralException(ErrorStatus.VERSION_MOCK_DATA_MISMATCH);
         }
+
+        Version version = versionRepository.findById(versionKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
+
+        Long projectKey = version.getProjectKey();
+        validatePermission(userKey, projectKey);
 
         AsyncJob asyncJob = mockData.getAsyncJob();
 
