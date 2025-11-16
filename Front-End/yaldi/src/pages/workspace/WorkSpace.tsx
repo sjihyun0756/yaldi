@@ -10,7 +10,8 @@ import React, {
 } from 'react';
 import { toPng } from 'html-to-image';
 import { useAuthStore } from '../../stores/authStore';
-import { DEFAULT_NOTE_COLOR } from './constants/colorOptions';
+import { DEFAULT_NOTE_COLOR, TABLE_COLOR_HEX_MAP } from './constants/colorOptions';
+import { createTable as createTableApi } from '../../apis/tableApi';
 
 export type SidebarTool =
   | 'cursor'
@@ -205,24 +206,62 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     [],
   );
 
-  const createTable = useCallback((name: string) => {
+  const createTable = useCallback(async (name: string) => {
     const trimmed = name.trim();
     if (!trimmed) {
       return;
     }
 
+    // 기본 색상과 위치 계산
+    const color: WorkspaceTableColor = 'blue';
+    const xPosition = 200;
+    const yPosition = 140;
+
+    // 로컬에서 임시 테이블 생성 (즉시 UI 업데이트)
+    const tempId = `table-${Date.now()}`;
     setTables((prev) => [
       ...prev,
       {
-        id: `table-${Date.now()}`,
+        id: tempId,
         name: trimmed,
         identifier: DEFAULT_IDENTIFIER,
-        x: 200 + prev.length * 32,
-        y: 140 + prev.length * 32,
-        color: 'blue',
+        x: xPosition,
+        y: yPosition,
+        color,
         columns: [],
       },
     ]);
+
+    // API 호출하여 서버에 테이블 생성
+    try {
+      const projectKey = useAuthStore.getState().projectKey;
+      if (!projectKey) {
+        console.error('프로젝트 키가 없습니다.');
+        return;
+      }
+
+      const response = await createTableApi({
+        projectKey,
+        logicalName: trimmed,
+        physicalName: trimmed,
+        xPosition,
+        yPosition,
+        colorHex: TABLE_COLOR_HEX_MAP[color].replace('#', '').toLowerCase(),
+      });
+
+      // API 응답으로 받은 tableKey로 로컬 테이블 업데이트
+      setTables((prev) =>
+        prev.map((table) =>
+          table.id === tempId
+            ? { ...table, key: response.tableKey }
+            : table,
+        ),
+      );
+    } catch (error) {
+      console.error('테이블 생성 실패:', error);
+      // 실패 시 로컬에서 생성한 테이블 제거
+      setTables((prev) => prev.filter((table) => table.id !== tempId));
+    }
   }, []);
 
   const duplicateTable = useCallback((tableId: string) => {

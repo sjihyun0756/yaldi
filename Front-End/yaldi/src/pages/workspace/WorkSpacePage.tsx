@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
+import { useParams } from 'react-router-dom';
 import LeftSideBar from './LeftSideBar';
 import RightSideBar from './RightSideBar';
 import WorkspaceCanvas, { type WorkspaceMode } from './WorkspaceCanvas';
@@ -286,6 +287,10 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
   const [isImportResultOpen, setIsImportResultOpen] = useState(false);
   const [isImportRetryOpen, setIsImportRetryOpen] = useState(false);
 
+  // URL에서 projectKey 가져오기
+  const params = useParams<{ projectKey: string }>();
+  const setProjectKey = useAuthStore((state) => state.setProjectKey);
+
   // WebSocket 관련 상태
   const wsClientRef = useRef<ErdWebSocketClient | null>(null);
   const [isWsConnected, setIsWsConnected] = useState(false);
@@ -293,6 +298,16 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
 
   // 원격 커서 상태 (다른 사용자들의 커서)
   const [remoteCursors, setRemoteCursors] = useState<Record<string, RemoteCursorType>>({});
+
+  // projectKey를 authStore에 저장
+  useEffect(() => {
+    if (params.projectKey) {
+      const projectKeyNum = parseInt(params.projectKey, 10);
+      if (!isNaN(projectKeyNum)) {
+        setProjectKey(projectKeyNum);
+      }
+    }
+  }, [params.projectKey, setProjectKey]);
 
   // WebSocket 초기화
   useEffect(() => {
