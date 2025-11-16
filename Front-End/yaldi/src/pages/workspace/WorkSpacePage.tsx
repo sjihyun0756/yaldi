@@ -13,7 +13,7 @@ import BuildSuccessIcon from '../../assets/icons/build_success_icon.svg?react';
 import { ErdWebSocketClient } from '../../services/websocket';
 import { WebSocketTestPanel } from '../../components/common/WebSocketTestPanel';
 import { useAuthStore } from '../../stores/authStore';
-import RemoteCursor from '../../components/workspace/RemoteCursor';
+import RemoteCursor from './components/RemoteCursor';
 import type { RemoteCursor as RemoteCursorType } from '../../services/websocket/types';
 
 const dummySqlPreview: Record<ExportDatabase, string> = {

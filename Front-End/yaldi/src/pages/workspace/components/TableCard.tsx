@@ -121,6 +121,14 @@ const TableCard: React.FC<TableCardProps> = ({
     }
   }, [isCommentOpen, isSelected, onCloseComments]);
 
+  // 편집 중일 때 선택 해제 방지
+  useEffect(() => {
+    if (!isSelected && isEditing) {
+      // 편집 중인데 선택이 해제되면 다시 선택
+      onSelect(table.id);
+    }
+  }, [isSelected, isEditing, onSelect, table.id]);
+
   const handleSelect = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
       event.stopPropagation();
