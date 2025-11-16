@@ -3,12 +3,9 @@ import { useSearchQuery } from "../../hooks/useSearchQuery";
 import { useSearchResults } from "../../hooks/useSearchResult";
 import ProjectCard from "../../components/common/ProjectCard";
 import MyNavigation from "../../utils/MyNavigation";
-import { useAuthStore } from "../../stores/authStore";
 
 
 const SearchPage: React.FC = () => {
-
-  const setSearchedProjectName = useAuthStore((state)=> state.setProjectName)
 
   const { query } = useSearchQuery();
 
