@@ -42,7 +42,14 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
 
   // 카드 클릭 핸들러 - workspace로 이동
   const handleCardClick = () => {
-    if (!isMember) return;
+    if (!isMember) {
+      Swal.fire({
+        icon: 'warning',
+        text: '이 프로젝트의 멤버가 아닙니다.',
+        confirmButtonColor: '#1e50af',
+      })
+      return;
+    }
     navigate(`/project/${projectKey}/workspace`);
   };
 
@@ -106,7 +113,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
     <>
       {/* 프로젝트 카드 */}
       <div
-        className={`w-72 rounded-[10px] border border-my-border inline-flex flex-col justify-start items-center overflow-hidden ${isMember ? 'cursor-pointer' : 'cursor-default'} transition-shadow hover:shadow-md relative ${className}`}
+        className={`w-72 rounded-[10px] border border-my-border inline-flex flex-col justify-start items-center overflow-hidden transition-shadow hover:shadow-md relative ${className}`}
         onClick={handleCardClick}
         role="button"
         tabIndex={0} // 키보드 접근성 활성화

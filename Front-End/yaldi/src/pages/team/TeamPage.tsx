@@ -57,7 +57,7 @@ const MemberItem: React.FC<MemberItemProps> = ({
       <button
         onClick={onClick}
         ref={buttonRef} // ✅ ref 연결
-        className={`relative flex rounded-lg w-full p-2 gap-1 ${isDisabled ? '' : 'hover:bg-light-blue cursor-pointer'}`}
+        className={`relative flex rounded-lg w-full p-2 gap-1 ${isDisabled ? '' : 'hover:bg-light-blue cursor-pointer'} truncate`}
         disabled={isDisabled}
       >
         {member.nickName}

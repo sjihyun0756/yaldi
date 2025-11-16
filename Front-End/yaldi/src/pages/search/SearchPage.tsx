@@ -53,6 +53,7 @@ const SearchPage: React.FC = () => {
                 updatedAt={item.updatedAt}
                 imageUrl={item.imageUrl || undefined}
                 isOwner={item.role === "OWNER"}
+                isMember={item.isMember}
                 onProjectDeleted={(projectKey) => { console.log(projectKey) }}
                 onClick={() => {handleClickProject(item.projectKey, item.name)}}
               />
