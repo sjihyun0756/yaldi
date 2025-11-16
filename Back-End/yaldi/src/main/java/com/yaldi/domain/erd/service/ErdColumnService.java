@@ -37,6 +37,15 @@ public class ErdColumnService {
     }
 
     /**
+     * 프로젝트의 모든 컬럼 조회 (1+N 쿼리 방지)
+     */
+    public List<ErdColumnResponse> getColumnsByProjectKey(Long projectKey) {
+        return erdColumnRepository.findByProjectKey(projectKey).stream()
+                .map(ErdColumnResponse::from)
+                .collect(Collectors.toList());
+    }
+
+    /**
      * ERD 컬럼 단건 조회
      */
     public ErdColumnResponse getColumnById(Long columnKey) {
