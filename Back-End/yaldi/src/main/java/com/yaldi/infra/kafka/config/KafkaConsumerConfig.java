@@ -135,15 +135,21 @@ public class KafkaConsumerConfig {
     public ConsumerFactory<String, ImportSqlEvent> importSqlConsumerFactory() {
         Map<String, Object> props = new HashMap<>();
         props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        props.put(ConsumerConfig.GROUP_ID_CONFIG, "yaldi-importsql-group");
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, "yaldi-async-group");
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
         props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, true);
 
-        JsonDeserializer<ImportSqlEvent> deserializer = new JsonDeserializer<>(ImportSqlEvent.class, objectMapper);
+        JsonDeserializer<ImportSqlEvent> deserializer =
+                new JsonDeserializer<>(ImportSqlEvent.class, objectMapper);
         deserializer.addTrustedPackages("*");
 
-        return new DefaultKafkaConsumerFactory<>(props, new StringDeserializer(), deserializer);
+        return new DefaultKafkaConsumerFactory<>(
+                props,
+                new StringDeserializer(),
+                deserializer
+        );
     }
+
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, ImportSqlEvent> importSqlKafkaListenerContainerFactory() {
         ConcurrentKafkaListenerContainerFactory<String, ImportSqlEvent> factory =
@@ -151,6 +157,7 @@ public class KafkaConsumerConfig {
         factory.setConsumerFactory(importSqlConsumerFactory());
         return factory;
     }
+
 
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, VersionProcessingMessage> versionProcessingKafkaListenerContainerFactory() {
