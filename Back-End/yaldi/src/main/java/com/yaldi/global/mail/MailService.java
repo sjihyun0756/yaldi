@@ -51,7 +51,7 @@ public class MailService {
                             "</div>" +
 
                             "<div style='text-align: center; margin: 30px 0;'>" +
-                            "<a href='" + frontendUrl + "/mypage' style='display: inline-block; background: #4A90E2; color: white; padding: 15px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px;'>" +
+                            "<a href='" + frontendUrl + "/notification' style='display: inline-block; background: #4A90E2; color: white; padding: 15px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px;'>" +
                             "초대 확인하러 가기" +
                             "</a>" +
                             "</div>" +
