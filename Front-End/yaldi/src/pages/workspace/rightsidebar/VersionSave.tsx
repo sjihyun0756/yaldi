@@ -1,25 +1,25 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import SaveIcon from '../../../assets/icons/save_icon.svg?react';
 import ModalSmall from '../../../components/common/ModalSmall';
 import LinedButton from '../../../components/common/LinedButton';
 import FilledButton from '../../../components/common/FilledButton';
 import ToggleButton from '../../../components/common/ToggleButton';
-
-export interface VersionSavePayload {
-  name: string;
-  description?: string;
-  isPublic: boolean;
-}
+import { apiController } from '../../../apis/apiController';
+import Swal from 'sweetalert2';
+import { useWorkspace } from '../WorkSpace';
 
 interface VersionSaveProps {
-  onSave: (payload: VersionSavePayload) => Promise<void>; // API 호출은 부모에서
   onModalChange?: (open: boolean) => void;
 }
 
 const VersionSave: React.FC<VersionSaveProps> = ({
-  onSave,
   onModalChange,
 }) => {
+  const navigate = useNavigate();
+  const projectKey = Number(useParams().projectKey);
+  const { tables, relations } = useWorkspace();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [versionName, setVersionName] = useState('');
   const [versionDescription, setVersionDescription] = useState('');
@@ -48,16 +48,43 @@ const VersionSave: React.FC<VersionSaveProps> = ({
     try {
       setIsLoading(true);
 
-      await onSave({
-        name: trimmedName,
-        description: trimmedDescription.length > 0 ? trimmedDescription : undefined,
-        isPublic,
+      const response = await apiController({
+        url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions`,
+        method: 'post',
+        data: {
+          name: trimmedName,
+          description: trimmedDescription.length > 0 ? trimmedDescription : undefined,
+          isPublic,
+          schemaData: {
+            tables,
+            relations,
+          },
+        },
+      });
+
+      console.log('버전 저장 성공:', response);
+
+      await Swal.fire({
+        icon: 'success',
+        title: '버전 저장 완료',
+        text: `버전 "${trimmedName}"이 성공적으로 저장되었습니다.`,
+        confirmButtonText: '확인',
       });
 
       setIsModalOpen(false);
       onModalChange?.(false);
+
+      // 버전 목록 페이지로 이동
+      navigate(`/project/${projectKey}/version`);
     } catch (err) {
       console.error('버전 저장 실패:', err);
+
+      await Swal.fire({
+        icon: 'error',
+        title: '버전 저장 실패',
+        text: '버전 저장 중 오류가 발생했습니다. 다시 시도해주세요.',
+        confirmButtonText: '확인',
+      });
     } finally {
       setIsLoading(false);
     }
