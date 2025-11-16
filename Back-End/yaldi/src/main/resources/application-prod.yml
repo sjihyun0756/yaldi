@@ -67,6 +67,9 @@ ai:
   server:
     url: ${AI_SERVER_URL}
 
+frontend:
+  url: ${FRONTEND_URL}
+
 oauth2:
   authorized-redirect-uris: ${OAUTH2_REDIRECT_URIS}
 
