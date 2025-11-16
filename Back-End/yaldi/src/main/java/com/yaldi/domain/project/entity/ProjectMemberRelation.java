@@ -47,12 +47,9 @@ public class ProjectMemberRelation extends BaseAuditEntity {
     /**
      * PostgreSQL ENUM 타입: project_member_role_type
      * Java Enum: ProjectMemberRole
-     *
-     * @JdbcTypeCode로 PostgreSQL ENUM 타입을 VARCHAR로 매핑합니다.
-     * 실제 변환은 ProjectMemberRoleConverter가 처리합니다.
      */
-    @Convert(converter = ProjectMemberRoleConverter.class)
-    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "role", nullable = false)
     private ProjectMemberRole role;
 
