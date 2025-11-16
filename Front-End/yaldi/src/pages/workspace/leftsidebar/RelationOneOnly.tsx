@@ -1,5 +1,5 @@
 import React from 'react';
-import RelationIcon11 from '../../../assets/icons/11_relation_icon.svg?react';
+import RelationIcon11 from '../../../assets/icons/relation-one-only.svg?react';
 
 type Relation11Props = {
   onClick?: () => void;

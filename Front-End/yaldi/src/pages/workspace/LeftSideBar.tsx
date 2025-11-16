@@ -6,16 +6,16 @@ import AddTable from './leftsidebar/AddTable';
 import Memo from './leftsidebar/Memo';
 import Import from './leftsidebar/Import';
 import Export from './leftsidebar/Export';
-import Relation013 from './leftsidebar/Relation013';
-import Relation011 from './leftsidebar/Relation011';
-import Relation01 from './leftsidebar/Relation01';
-import Relation13 from './leftsidebar/Relation13';
-import Relation11 from './leftsidebar/Relation11';
-import Relation1 from './leftsidebar/Relation1';
+import Relation013 from './leftsidebar/RelationZeroorOneorMany';
+import Relation011 from './leftsidebar/RelationZeroorMany';
+import Relation01 from './leftsidebar/RelationZeroorOne';
+import Relation13 from './leftsidebar/RelationOneorMany';
+import Relation11 from './leftsidebar/RelationOneOnly';
+import Relation1 from './leftsidebar/RelationOne';
 import { useWorkspace, type SidebarTool } from './WorkSpace';
 
 const LeftSideBar: React.FC = () => {
-  const { activeTool, setActiveTool } = useWorkspace();
+  const { activeTool, setActiveTool, tables } = useWorkspace();
 
   const handleIconClick = (iconName: SidebarTool) => {
     setActiveTool(iconName);
@@ -74,10 +74,12 @@ const LeftSideBar: React.FC = () => {
 
       <div className="mt-auto flex flex-col items-center">
         <div className="w-6 h-px bg-my-border my-2" />
-        <Import
-          onClick={() => handleIconClick('import')}
-          isActive={activeTool === 'import'}
-        />
+        {tables.length === 0 && (
+          <Import
+            onClick={() => handleIconClick('import')}
+            isActive={activeTool === 'import'}
+          />
+        )}
         <Export
           onClick={() => handleIconClick('export')}
           isActive={activeTool === 'export'}

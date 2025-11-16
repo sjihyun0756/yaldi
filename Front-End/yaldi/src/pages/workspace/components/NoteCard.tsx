@@ -16,9 +16,9 @@ import {
 
 type NoteCardProps = {
   note: WorkspaceNote;
-  onChangeContent: (noteId: string, content: string) => void;
-  onChangeColor: (noteId: string, color: WorkspaceNote['color']) => void;
-  onDelete: (noteId: string) => void;
+  onChangeContent?: (noteId: string, content: string) => void;
+  onChangeColor?: (noteId: string, color: WorkspaceNote['color']) => void;
+  onDelete?: (noteId: string) => void;
   autoFocus?: boolean;
 };
 
@@ -98,13 +98,13 @@ const NoteCard: React.FC<NoteCardProps> = ({
     (event: React.ChangeEvent<HTMLTextAreaElement>) => {
       const nextValue = event.target.value;
       setValue(nextValue);
-      onChangeContent(note.id, nextValue);
+      onChangeContent?.(note.id, nextValue);
     },
     [note.id, onChangeContent],
   );
 
   const handleDelete = useCallback(() => {
-    onDelete(note.id);
+    onDelete?.(note.id);
   }, [note.id, onDelete]);
 
   useEffect(() => {
@@ -166,36 +166,43 @@ const NoteCard: React.FC<NoteCardProps> = ({
         }}
       >
         <span>메모</span>
-        <div className="flex items-center gap-1">
-          <button
-            ref={paletteButtonRef}
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              setIsPaletteOpen((prev) => !prev);
-            }}
-            className="flex h-5 w-5 items-center justify-center rounded-full transition-colors hover:bg-black/10"
-            aria-label="메모 색상 변경"
-            title="메모 색상 변경"
-            style={{ color: headerTextColor }}
-          >
-            <PalatteIcon className="h-3 w-3" />
-          </button>
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              setIsPaletteOpen(false);
-              handleDelete();
-            }}
-            className="flex h-5 w-5 items-center justify-center rounded-full transition-colors hover:bg-black/10"
-            aria-label="메모 삭제"
-            title="메모 삭제"
-            style={{ color: headerTextColor }}
-          >
-            <DeleteIcon className="h-3 w-3" />
-          </button>
-        </div>
+        {/* 뷰어 모드에서는 편집 버튼 숨김 */}
+        {(onChangeColor || onDelete) && (
+          <div className="flex items-center gap-1">
+            {onChangeColor && (
+              <button
+                ref={paletteButtonRef}
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setIsPaletteOpen((prev) => !prev);
+                }}
+                className="flex h-5 w-5 items-center justify-center rounded-full transition-colors hover:bg-black/10"
+                aria-label="메모 색상 변경"
+                title="메모 색상 변경"
+                style={{ color: headerTextColor }}
+              >
+                <PalatteIcon className="h-3 w-3" />
+              </button>
+            )}
+            {onDelete && (
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setIsPaletteOpen(false);
+                  handleDelete();
+                }}
+                className="flex h-5 w-5 items-center justify-center rounded-full transition-colors hover:bg-black/10"
+                aria-label="메모 삭제"
+                title="메모 삭제"
+                style={{ color: headerTextColor }}
+              >
+                <DeleteIcon className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+        )}
         {isPaletteOpen ? (
           <div
             ref={paletteRef}
@@ -212,7 +219,7 @@ const NoteCard: React.FC<NoteCardProps> = ({
                   aria-label={`${key} 색상 선택`}
                   onClick={(event) => {
                     event.stopPropagation();
-                    onChangeColor(note.id, value);
+                    onChangeColor?.(note.id, value);
                     setIsPaletteOpen(false);
                   }}
                   className={`h-6 w-6 rounded-md border-2 transition-transform duration-150 ${
@@ -236,6 +243,7 @@ const NoteCard: React.FC<NoteCardProps> = ({
           color: '#1c2a4a',
         }}
         placeholder="메모를 입력하세요..."
+        readOnly={!onChangeContent}
       />
     </div>
   );

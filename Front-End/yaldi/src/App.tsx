@@ -6,6 +6,7 @@ import LandingPage from './pages/landing/LandingPage';
 import MyPage from './pages/myPage/MyPage';
 import TeamPage from './pages/team/TeamPage';
 import WorkSpacePage from './pages/workspace/WorkSpacePage';
+import WorkspaceViewerPage from './pages/workspace/WorkspaceViewerPage';
 import MainHeader from './components/common/MainHeader';
 import ErdHeader from './components/common/ErdHeader';
 import DataModelDetailPage from './pages/dataModel/DataModelDetailPage';
@@ -17,6 +18,7 @@ import { LoginRedirect } from './pages/login/LoginCallbackPage';
 import NotFoundPage from './pages/NotFoundPage';
 import AlertPage from './pages/notification/NotificationListPage';
 import PublicVersionListPage from './pages/search/PulblicVersionListPage';
+import PublicVersionViewerPage from './pages/search/PublicVersionViewerPage';
 // import useNotificationStream from './hooks/useSSENotification';
 
 // 💡 최상위 라우팅 로직을 포함하는 메인 컴포넌트
@@ -75,6 +77,8 @@ const RootAppContent: React.FC = () => {
       {/* 3. 헤더가 없는 독립 경로 */}
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<SignUp />} />
+      {/* 뷰어 전용 라우트 (헤더 없음, 읽기 전용) */}
+      <Route path="/viewer/:viewerLinkKey" element={<WorkspaceViewerPage />} />
 
       {/* 4. MainHeader를 사용하는 경로 그룹 */}
       <Route element={<LayoutWithMainHeader />}>
@@ -83,7 +87,7 @@ const RootAppContent: React.FC = () => {
         <Route path="/teampage/:teamKey" element={<TeamPage />} />
         <Route path="/search" element={<SearchRestultsPage />} />
         <Route path="/search/:projectKey" element={<PublicVersionListPage />} />
-        {/* <Route path="/search/:projectKey/:versionKey" element={} /> */}
+        <Route path="/search/:projectKey/:versionKey" element={<PublicVersionViewerPage />} />
         <Route path="/notification" element={<AlertPage />} />
       </Route>
 

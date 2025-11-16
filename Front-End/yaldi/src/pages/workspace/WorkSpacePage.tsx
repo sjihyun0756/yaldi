@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import LeftSideBar from './LeftSideBar';
 import RightSideBar from './RightSideBar';
-import WorkspaceCanvas from './WorkspaceCanvas';
+import WorkspaceCanvas, { type WorkspaceMode } from './WorkspaceCanvas';
 import { WorkspaceProvider, useWorkspace } from './WorkSpace';
 import type { WorkspaceTable } from './WorkSpace';
 import ImportModal from './components/ImportModal';
@@ -10,6 +10,11 @@ import ImportResultModal from './components/ImportResultModal';
 import ImportRetryModal from './components/ImportRetryModal';
 import type { ExportDatabase } from './components/ExportModal';
 import BuildSuccessIcon from '../../assets/icons/build_success_icon.svg?react';
+import { ErdWebSocketClient } from '../../services/websocket';
+import { WebSocketTestPanel } from '../../components/common/WebSocketTestPanel';
+import { useAuthStore } from '../../stores/authStore';
+import RemoteCursor from './components/RemoteCursor';
+import type { RemoteCursor as RemoteCursorType } from '../../services/websocket/types';
 
 const dummySqlPreview: Record<ExportDatabase, string> = {
   mysql: `-- MySQL Export 예시
@@ -263,8 +268,13 @@ const cloneTables = (tables: WorkspaceTable[]): WorkspaceTable[] =>
     columns: table.columns.map((column) => ({ ...column })),
   }));
 
-const WorkspaceLayout: React.FC = () => {
-  const { activeTool, setActiveTool, replaceTables } = useWorkspace();
+interface WorkspaceLayoutProps {
+  mode?: WorkspaceMode;
+}
+
+const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
+  const { activeTool, setActiveTool, replaceTables, updateTablePosition } = useWorkspace();
+  const isViewMode = mode === 'view';
   const [sqlPreview, setSqlPreview] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const [isCopying, setIsCopying] = useState(false);
@@ -275,6 +285,118 @@ const WorkspaceLayout: React.FC = () => {
   );
   const [isImportResultOpen, setIsImportResultOpen] = useState(false);
   const [isImportRetryOpen, setIsImportRetryOpen] = useState(false);
+
+  // WebSocket 관련 상태
+  const wsClientRef = useRef<ErdWebSocketClient | null>(null);
+  const [isWsConnected, setIsWsConnected] = useState(false);
+  const currentUser = useAuthStore((state) => state.currentUser);
+
+  // 원격 커서 상태 (다른 사용자들의 커서)
+  const [remoteCursors, setRemoteCursors] = useState<Record<string, RemoteCursorType>>({});
+
+  // WebSocket 초기화 (임시로 프로젝트 키와 토큰 하드코딩)
+  useEffect(() => {
+    if (isViewMode) return; // 뷰어 모드에서는 WebSocket 사용 안 함
+
+    // 임시 테스트용 값 (나중에 실제 값으로 변경 필요)
+    const projectKey = 1;
+    const accessToken = 'test-token';
+
+    console.log('🔌 Initializing WebSocket...');
+    console.log('Project Key:', projectKey);
+    console.log('User:', currentUser);
+
+    const wsClient = new ErdWebSocketClient({
+      projectKey,
+      accessToken,
+    });
+
+    // 이벤트 핸들러 등록
+    wsClient.setEventHandlers({
+      onTableMove: (event) => {
+        console.log('📥 Received TABLE_MOVE:', event);
+        const tableEvent = event.event as { tableKey: number; xPosition: number; yPosition: number };
+
+        // 자기 이벤트는 무시 (이미 로컬 업데이트 완료)
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+
+        // 다른 사용자의 테이블 이동 → 화면 업데이트
+        updateTablePosition(`table-${tableEvent.tableKey}`, {
+          x: tableEvent.xPosition,
+          y: tableEvent.yPosition,
+        });
+      },
+      onCursorMove: (event) => {
+        console.log('📥 Received CURSOR_MOVE:', event);
+        const cursorEvent = event.event as {
+          userEmail?: string;
+          userName?: string;
+          userColor?: string;
+          xPosition: number;
+          yPosition: number;
+        };
+
+        // 자기 커서는 무시
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+
+        // 다른 사용자의 커서 업데이트
+        const userEmail = cursorEvent.userEmail || `user-${event.userKey}`;
+        setRemoteCursors((prev) => ({
+          ...prev,
+          [userEmail]: {
+            userEmail,
+            userName: cursorEvent.userName || '익명',
+            userColor: cursorEvent.userColor || '#3b82f6',
+            xPosition: cursorEvent.xPosition,
+            yPosition: cursorEvent.yPosition,
+          },
+        }));
+      },
+      onTableLock: (event) => {
+        console.log('📥 Received TABLE_LOCK:', event);
+      },
+      onTableUnlock: (event) => {
+        console.log('📥 Received TABLE_UNLOCK:', event);
+      },
+    });
+
+    wsClientRef.current = wsClient;
+
+    return () => {
+      console.log('🔌 Cleaning up WebSocket...');
+      wsClient.disconnect();
+    };
+  }, [isViewMode, currentUser, updateTablePosition]);
+
+  // WebSocket 테스트 함수들
+  const handleWsConnect = useCallback(() => {
+    if (wsClientRef.current) {
+      wsClientRef.current.connect();
+      setIsWsConnected(true);
+      console.log('✅ WebSocket connection initiated');
+    }
+  }, []);
+
+  const handleWsDisconnect = useCallback(() => {
+    if (wsClientRef.current) {
+      wsClientRef.current.disconnect();
+      setIsWsConnected(false);
+      console.log('❌ WebSocket disconnected');
+    }
+  }, []);
+
+  const handleWsSendTest = useCallback(() => {
+    if (wsClientRef.current) {
+      // 테스트 메시지: 테이블 이동
+      wsClientRef.current.sendTableMove(1, 100, 200);
+      console.log('📤 Sent test TABLE_MOVE message');
+    }
+  }, []);
+
 
   const handleCloseImportModal = useCallback(() => {
     setActiveTool('cursor');
@@ -409,44 +531,51 @@ const WorkspaceLayout: React.FC = () => {
     <>
       <div className="flex w-full flex-col">
         <div className="flex h-[calc(100vh-70px)] min-h-[calc(100vh-70px)] overflow-hidden bg-my-white">
-          <LeftSideBar />
+          {/* 뷰어 모드에서는 왼쪽 사이드바 숨김 */}
+          {!isViewMode && <LeftSideBar />}
           <div className="flex min-h-0 flex-1 overflow-hidden">
-            <WorkspaceCanvas />
+            <WorkspaceCanvas mode={mode} />
           </div>
-          <RightSideBar />
+          {/* 뷰어 모드에서는 오른쪽 사이드바 숨김 */}
+          {!isViewMode && <RightSideBar />}
         </div>
       </div>
 
-      <ImportModal
-        isOpen={isImportModalOpen}
-        onClose={handleCloseImportModal}
-        onSubmit={handleImportSubmit}
-        isProcessing={isImportProcessing}
-      />
-      <ExportModal
-        isOpen={isExportModalOpen}
-        onClose={handleCloseExportModal}
-        sqlPreview={sqlPreview}
-        onClickPreview={handlePreviewClick}
-        onClickDownload={handleCopyClick}
-        isPreviewLoading={isPreviewLoading}
-        isDownloadLoading={isCopying}
-      />
-      {importResult && (
-        <ImportResultModal
-          isOpen={isImportResultOpen}
-          onClose={handleImportResultClose}
-          onConfirm={handleImportResultConfirm}
-          type={importResult.type}
-          correctedSql={importResult.correctedSql}
-          changeSummary={importResult.changeSummary}
-        />
+      {/* 뷰어 모드에서는 Import/Export 모달 숨김 */}
+      {!isViewMode && (
+        <>
+          <ImportModal
+            isOpen={isImportModalOpen}
+            onClose={handleCloseImportModal}
+            onSubmit={handleImportSubmit}
+            isProcessing={isImportProcessing}
+          />
+          <ExportModal
+            isOpen={isExportModalOpen}
+            onClose={handleCloseExportModal}
+            sqlPreview={sqlPreview}
+            onClickPreview={handlePreviewClick}
+            onClickDownload={handleCopyClick}
+            isPreviewLoading={isPreviewLoading}
+            isDownloadLoading={isCopying}
+          />
+          {importResult && (
+            <ImportResultModal
+              isOpen={isImportResultOpen}
+              onClose={handleImportResultClose}
+              onConfirm={handleImportResultConfirm}
+              type={importResult.type}
+              correctedSql={importResult.correctedSql}
+              changeSummary={importResult.changeSummary}
+            />
+          )}
+          <ImportRetryModal
+            isOpen={isImportRetryOpen}
+            message="SQL문을 다시 입력하시기 바랍니다."
+            onConfirm={handleImportRetryConfirm}
+          />
+        </>
       )}
-      <ImportRetryModal
-        isOpen={isImportRetryOpen}
-        message="SQL문을 다시 입력하시기 바랍니다."
-        onConfirm={handleImportRetryConfirm}
-      />
       {showCopyToast && (
         <div className="fixed bottom-6 left-1/2 z-50">
           <div className="-translate-x-1/2 transform">
@@ -459,14 +588,40 @@ const WorkspaceLayout: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* WebSocket 테스트 패널 (개발 중에만 표시) */}
+      {!isViewMode && import.meta.env.DEV && (
+        <WebSocketTestPanel
+          isConnected={isWsConnected}
+          onConnect={handleWsConnect}
+          onDisconnect={handleWsDisconnect}
+          onSendTestMessage={handleWsSendTest}
+        />
+      )}
+
+      {/* 원격 커서들 렌더링 */}
+      {!isViewMode &&
+        Object.values(remoteCursors).map((cursor) => (
+          <RemoteCursor
+            key={cursor.userEmail}
+            userName={cursor.userName}
+            userColor={cursor.userColor}
+            xPosition={cursor.xPosition}
+            yPosition={cursor.yPosition}
+          />
+        ))}
     </>
   );
 };
 
-const WorkSpacePage: React.FC = () => {
+interface WorkSpacePageProps {
+  mode?: WorkspaceMode;
+}
+
+const WorkSpacePage: React.FC<WorkSpacePageProps> = ({ mode = 'edit' }) => {
   return (
     <WorkspaceProvider>
-      <WorkspaceLayout />
+      <WorkspaceLayout mode={mode} />
     </WorkspaceProvider>
   );
 };
