@@ -5,6 +5,7 @@ import com.yaldi.domain.erd.dto.response.ErdRelationResponse;
 import com.yaldi.domain.erd.dto.request.ErdRelationUpdateRequest;
 import com.yaldi.domain.erd.entity.ErdRelation;
 import com.yaldi.domain.erd.repository.ErdRelationRepository;
+import com.yaldi.domain.edithistory.service.EditHistoryService;
 import com.yaldi.global.exception.GeneralException;
 import com.yaldi.global.response.status.ErrorStatus;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +13,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -25,6 +28,7 @@ import java.util.stream.Collectors;
 public class ErdRelationService {
 
     private final ErdRelationRepository erdRelationRepository;
+    private final EditHistoryService editHistoryService;
 
     /**
      * 프로젝트의 ERD 관계 목록 조회
@@ -48,7 +52,7 @@ public class ErdRelationService {
      * ERD 관계 생성
      */
     @Transactional
-    public ErdRelationResponse createRelation(Long projectKey, ErdRelationCreateRequest request) {
+    public ErdRelationResponse createRelation(Long projectKey, ErdRelationCreateRequest request, Integer userKey) {
         ErdRelation relation = ErdRelation.builder()
                 .projectKey(projectKey)
                 .fromTableKey(request.getFromTableKey())
@@ -63,6 +67,13 @@ public class ErdRelationService {
 
         ErdRelation savedRelation = erdRelationRepository.save(relation);
         log.info("Created ERD relation: {}", savedRelation.getRelationKey());
+
+        // 히스토리 기록
+        if (userKey != null) {
+            editHistoryService.recordRelationCreation(userKey, projectKey, savedRelation.getRelationKey(),
+                    convertRelationToMap(savedRelation));
+        }
+
         return ErdRelationResponse.from(savedRelation);
     }
 
@@ -70,9 +81,12 @@ public class ErdRelationService {
      * ERD 관계 수정
      */
     @Transactional
-    public ErdRelationResponse updateRelation(Long relationKey, ErdRelationUpdateRequest request) {
+    public ErdRelationResponse updateRelation(Long relationKey, ErdRelationUpdateRequest request, Integer userKey) {
         ErdRelation relation = erdRelationRepository.findById(relationKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.ERD_RELATION_NOT_FOUND));
+
+        // 수정 전 상태 저장 (히스토리용)
+        Map<String, Object> beforeState = convertRelationToMap(relation);
 
         if (request.getFromColumnKey() != null || request.getToColumnKey() != null) {
             relation.updateColumns(request.getFromColumnKey(), request.getToColumnKey());
@@ -88,6 +102,13 @@ public class ErdRelationService {
         }
 
         log.info("Updated ERD relation: {}", relationKey);
+
+        // 히스토리 기록
+        if (userKey != null) {
+            Map<String, Object> afterState = convertRelationToMap(relation);
+            editHistoryService.recordRelationUpdate(userKey, relation.getProjectKey(), relationKey, beforeState, afterState);
+        }
+
         return ErdRelationResponse.from(relation);
     }
 
@@ -95,11 +116,20 @@ public class ErdRelationService {
      * ERD 관계 삭제 (Soft Delete)
      */
     @Transactional
-    public void deleteRelation(Long relationKey) {
+    public void deleteRelation(Long relationKey, Integer userKey) {
         ErdRelation relation = erdRelationRepository.findById(relationKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.ERD_RELATION_NOT_FOUND));
+
+        // 삭제 전 상태 저장 (히스토리용)
+        Map<String, Object> beforeState = convertRelationToMap(relation);
+
         relation.softDelete();
         log.info("Deleted ERD relation: {}", relationKey);
+
+        // 히스토리 기록
+        if (userKey != null) {
+            editHistoryService.recordRelationDeletion(userKey, relation.getProjectKey(), relationKey, beforeState);
+        }
     }
 
     /**
@@ -109,5 +139,23 @@ public class ErdRelationService {
         ErdRelation relation = erdRelationRepository.findById(relationKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.ERD_RELATION_NOT_FOUND));
         return relation.getProjectKey();
+    }
+
+    /**
+     * ErdRelation을 Map으로 변환 (히스토리 기록용)
+     */
+    private Map<String, Object> convertRelationToMap(ErdRelation relation) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("relationKey", relation.getRelationKey());
+        map.put("projectKey", relation.getProjectKey());
+        map.put("fromTableKey", relation.getFromTableKey());
+        map.put("fromColumnKey", relation.getFromColumnKey());
+        map.put("toTableKey", relation.getToTableKey());
+        map.put("toColumnKey", relation.getToColumnKey());
+        map.put("relationType", relation.getRelationType().getValue());
+        map.put("constraintName", relation.getConstraintName());
+        map.put("onDeleteAction", relation.getOnDeleteAction().getValue());
+        map.put("onUpdateAction", relation.getOnUpdateAction().getValue());
+        return map;
     }
 }

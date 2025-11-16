@@ -5,6 +5,7 @@ import com.yaldi.global.response.status.ErrorStatus;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,9 @@ public class MailService {
 
     // S3 로고 이미지 URL
     private static final String LOGO_URL = "https://yaldi-public-bucket.s3.ap-northeast-2.amazonaws.com/yaldi-logo.png";
+
+    @Value("${frontend.url}")
+    private String frontendUrl;
 
     public void sendTeamInvitation(String toEmail, String teamName, String inviterNickname) {
         try {
@@ -47,7 +51,7 @@ public class MailService {
                             "</div>" +
 
                             "<div style='text-align: center; margin: 30px 0;'>" +
-                            "<a href='http://localhost:5173/mypage' style='display: inline-block; background: #4A90E2; color: white; padding: 15px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px;'>" +
+                            "<a href='" + frontendUrl + "/notification' style='display: inline-block; background: #4A90E2; color: white; padding: 15px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px;'>" +
                             "초대 확인하러 가기" +
                             "</a>" +
                             "</div>" +

@@ -3,7 +3,9 @@ package com.yaldi.infra.security.util;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
+import org.springframework.stereotype.Component;
 import org.springframework.util.SerializationUtils;
 
 import java.util.Base64;
@@ -14,12 +16,33 @@ import java.util.Optional;
  *
  * <p>JWT 토큰을 HttpOnly 쿠키에 저장하여 XSS 공격으로부터 보호합니다.</p>
  */
+@Component
 public class CookieUtil {
 
-    /** Cookie Secure 플래그 활성화 여부 (환경 변수로 설정, 기본값: false) */
-    private static boolean secureEnabled = Boolean.parseBoolean(
-            System.getenv().getOrDefault("COOKIE_SECURE_ENABLED", "false")
-    );
+    /** Cookie Secure 플래그 활성화 여부 (application.yml에서 설정) */
+    private static boolean secureEnabled;
+
+    /** Cookie SameSite 속성 (application.yml에서 설정, 기본값: Lax) */
+    private static String sameSite;
+
+    /** Cookie Domain 속성 (application.yml에서 설정, 빈 값이면 설정 안함) */
+    private static String domain;
+
+    @Value("${cookie.secure:false}")
+    public void setSecureEnabled(boolean secure) {
+        CookieUtil.secureEnabled = secure;
+    }
+
+    @Value("${cookie.same-site:Lax}")
+    public void setSameSite(String sameSite) {
+        CookieUtil.sameSite = sameSite;
+    }
+
+    @Value("${cookie.domain:}")
+    public void setDomain(String domain) {
+        // 빈 문자열이면 null로 저장 (domain 설정 안함)
+        CookieUtil.domain = (domain == null || domain.trim().isEmpty()) ? null : domain;
+    }
 
     /**
      * HTTP 응답에 쿠키를 추가합니다.
@@ -55,13 +78,19 @@ public class CookieUtil {
      * @param priority 쿠키 우선순위 ("High", "Medium", "Low")
      */
     public static void addCookie(HttpServletResponse response, String name, String value, int maxAge, String path, String priority) {
-        ResponseCookie cookie = ResponseCookie.from(name, value)
+        ResponseCookie.ResponseCookieBuilder builder = ResponseCookie.from(name, value)
                 .path(path)
-                .httpOnly(true)      // XSS 방어
+                .httpOnly(true)         // XSS 방어
                 .maxAge(maxAge)
-                .secure(true)        // HTTPS 환경
-                .sameSite("Lax")
-                .build();
+                .secure(secureEnabled)  // 환경별 설정 (prod: true, dev: false)
+                .sameSite(sameSite);    // 환경별 설정 (기본: Lax)
+
+        // domain이 설정되어 있으면 추가, 없으면 설정 안함 (브라우저가 자동으로 요청한 호스트 사용)
+        if (domain != null) {
+            builder.domain(domain);
+        }
+
+        ResponseCookie cookie = builder.build();
 
         // Priority 속성 추가 (Set-Cookie 헤더에 직접 추가)
         String cookieHeader = cookie.toString() + "; Priority=" + priority;

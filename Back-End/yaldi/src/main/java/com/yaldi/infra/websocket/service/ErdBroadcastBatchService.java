@@ -29,7 +29,6 @@ public class ErdBroadcastBatchService {
     );
 
     public void collectEvent(ErdBroadcastEvent event) {
-        System.out.println("event1234 = " + String.valueOf(event.getUserKey()));
         eventBuffer
                 .computeIfAbsent(event.getProjectKey(), k -> new ConcurrentHashMap<>())
                 .computeIfAbsent(String.valueOf(event.getUserKey()), k -> new ArrayList<>())
@@ -42,28 +41,37 @@ public class ErdBroadcastBatchService {
             senderMap.forEach((sender, events) -> {
                 if (events.isEmpty()) return;
 
-                // 이벤트 타입별로 그룹화
+                // 1. 타임스탬프 순으로 정렬 (순서 보장)
+                events.sort((e1, e2) -> Long.compare(e1.getTimestamp(), e2.getTimestamp()));
+
+                // 2. 이벤트 타입별로 그룹화 (순서 유지)
                 Map<String, List<ErdBroadcastEvent>> groupedByType = events.stream()
-                        .collect(Collectors.groupingBy(e -> e.getEvent().getType()));
+                        .collect(Collectors.groupingBy(
+                                e -> e.getEvent().getType(),
+                                java.util.LinkedHashMap::new,  // 순서 보장을 위해 LinkedHashMap 사용
+                                Collectors.toList()
+                        ));
 
                 int originalCount = events.size();
                 int compressedCount = 0;
 
-                // 타입별로 압축 처리
+                // 3. 타입별로 압축 처리
                 for (Map.Entry<String, List<ErdBroadcastEvent>> entry : groupedByType.entrySet()) {
                     String eventType = entry.getKey();
                     List<ErdBroadcastEvent> typeEvents = entry.getValue();
 
                     if (COMPRESSIBLE_EVENTS.contains(eventType) && typeEvents.size() > 1) {
-                        // 압축 가능한 이벤트: 마지막 것만 전송
-                        ErdBroadcastEvent latest = typeEvents.get(typeEvents.size() - 1);
+                        // 압축 가능한 이벤트: 타임스탬프가 가장 최근인 것만 전송
+                        ErdBroadcastEvent latest = typeEvents.stream()
+                                .max((e1, e2) -> Long.compare(e1.getTimestamp(), e2.getTimestamp()))
+                                .orElse(typeEvents.get(typeEvents.size() - 1));
                         kafkaProducerService.publish(latest);
                         compressedCount++;
 
                         log.debug("Compressed {} {} events to 1 (projectKey={}, user={})",
                                 typeEvents.size(), eventType, projectKey, sender);
                     } else {
-                        // 압축 불가능한 이벤트: 모두 전송
+                        // 압축 불가능한 이벤트: 타임스탬프 순으로 모두 전송
                         typeEvents.forEach(kafkaProducerService::publish);
                         compressedCount += typeEvents.size();
                     }
@@ -78,6 +86,12 @@ public class ErdBroadcastBatchService {
 
                 events.clear();
             });
+
+            // 4. 메모리 누수 방지: 빈 사용자 맵 제거
+            senderMap.entrySet().removeIf(entry -> entry.getValue().isEmpty());
         });
+
+        // 5. 메모리 누수 방지: 빈 프로젝트 맵 제거
+        eventBuffer.entrySet().removeIf(entry -> entry.getValue().isEmpty());
     }
 }

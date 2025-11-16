@@ -1,9 +1,11 @@
 package com.yaldi.domain.version.listener;
 
 import com.yaldi.domain.search.service.VersionSearchSyncService;
+import com.yaldi.domain.version.client.GraphRagAiClient;
 import com.yaldi.domain.version.client.VersionAiClient;
 import com.yaldi.domain.version.dto.kafka.VersionProcessingMessage;
 import com.yaldi.domain.version.dto.response.VersionVerificationResult;
+import com.yaldi.domain.version.entity.DesignVerificationStatus;
 import com.yaldi.domain.version.entity.Version;
 import com.yaldi.domain.version.repository.VersionRepository;
 import com.yaldi.global.asyncjob.enums.AsyncJobStatus;
@@ -26,6 +28,7 @@ import java.util.Map;
 public class VersionProcessingConsumerListener {
 
     private final VersionAiClient aiClient;
+    private final GraphRagAiClient graphRagAiClient;
     private final VersionRepository versionRepository;
     private final AsyncJobService asyncJobService;
     private final VersionSearchSyncService versionSearchSyncService;
@@ -87,6 +90,32 @@ public class VersionProcessingConsumerListener {
 
             // verification_result 저장
             versionRepository.save(version);
+
+            // Graph RAG 인덱싱 (검증 성공 시에만, 복구 가능한 외부 의존성)
+            if (verificationSuccess && version.getDesignVerificationStatus() == DesignVerificationStatus.SUCCESS) {
+                try {
+                    log.info("Neo4j Graph RAG 인덱싱 시작 - VersionKey: {}", message.versionKey());
+                    boolean indexingSuccess = graphRagAiClient.indexToGraph(
+                            message.versionKey(),
+                            message.versionName() != null ? message.versionName() : "",
+                            message.versionDescription() != null ? message.versionDescription() : "",
+                            message.projectName() != null ? message.projectName() : "",
+                            message.projectDescription() != null ? message.projectDescription() : "",
+                            message.schemaData(),
+                            version.getIsPublic(),
+                            version.getDesignVerificationStatus().getValue()
+                    );
+
+                    if (indexingSuccess) {
+                        log.info("Graph RAG 인덱싱 완료 - VersionKey: {}", message.versionKey());
+                    } else {
+                        log.warn("Graph RAG 인덱싱 실패했지만 원본 데이터는 정상 처리됨 - VersionKey: {}", message.versionKey());
+                    }
+                } catch (Exception graphException) {
+                    log.error("Graph RAG 인덱싱 중 예외 발생 - VersionKey: {}, 원본 데이터는 정상 처리됨",
+                            message.versionKey(), graphException);
+                }
+            }
 
             try {
                 log.info("AI 서버에 임베딩 생성 요청 중 - VersionKey: {}", message.versionKey());
