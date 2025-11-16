@@ -5,6 +5,8 @@ import Pagination from '../../components/common/Pagination';
 import { useDataModelStore } from '../../stores/dataModelStore';
 import type { DataModelType } from '../../types/dataModel';
 import { apiController } from '../../apis/apiController';
+import type { ApiError } from '../../types/api';
+import Swal from 'sweetalert2';
 
 interface RelatedTable {
   "tableKey": number;
@@ -241,9 +243,20 @@ const DataModelListPage: React.FC = () => {
 
       setDataModelList(response.data.result.data);
       setPaginationInfo(response.data.result.meta);
-      console.log("데이터 목록 불러옴.");
+      console.log("데이터 목록 불러옴.", response.data.result);
 
     } catch (err) {
+      const error = err as ApiError;
+
+      if (error.status === 403) {
+        Swal.fire({
+          icon: 'warning',
+          text: "이 프로젝트에 권한이 없습니다.",
+          confirmButtonColor: '#1e50af',
+        })
+        navigate("/mypage", { replace: true });
+        return;
+      }
 
       console.log("데이터 목록 불러오기 실패:", err);
       setDataModelList(dummyDataModelList);
@@ -289,9 +302,6 @@ const DataModelListPage: React.FC = () => {
     // 데이터모델 목록 조회 api
     fetchDataModelList(currentPage, filterCondition);
 
-    // 테스트용 더미 데이터.
-    // setDataModelList(dummyDataModelList);
-    // setPaginationInfo(dummyPagination);
 
   }, [currentPage, filterCondition, fetchDataModelList]);
 

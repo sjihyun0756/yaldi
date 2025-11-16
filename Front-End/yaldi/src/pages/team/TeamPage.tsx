@@ -21,6 +21,7 @@ import { useAuthStore } from "../../stores/authStore";
 import MyNavigation from "../../utils/MyNavigation";
 import { apiController } from "../../apis/apiController";
 import Swal from "sweetalert2";
+import type { ApiError } from "../../types/api";
 
 
 interface MemberItemProps {
@@ -132,20 +133,38 @@ const TeamPage: React.FC = () => {
     invitationOption: { isOpen: false, invitationKey: null },
   })
 
-  // API 함수들
+  // 팀 이름 조회.
   const getTeamInfo = async () => {
     try {
       const response = await apiController({
         url: `/api/v1/teams/${currentTeamKey}`,
         method: 'get'
       });
+
+      console.log("팀 이름 조회 성공");
       setTeam(response.data.result);
-    } catch (error: any) {
-      console.error("팀 정보 조회 실패:", error);
-      await Swal.fire({
+
+    } catch (err) {
+
+      console.error("팀 정보 조회 실패:", err);
+
+      const error = err as ApiError;
+
+      if (error.status === 403) {
+        Swal.fire({
+          icon: 'warning',
+          text: "이 팀에 권한이 없습니다.",
+          confirmButtonColor: '#1e50af',
+        })
+        navigate("/mypage", { replace: true });
+        return;
+      }
+
+      Swal.fire({
         icon: 'error',
         title: '팀 정보 조회 실패',
-        text: error.response?.data?.message || '팀 정보를 불러올 수 없습니다.'
+        text: '팀 정보를 불러올 수 없습니다.',
+        confirmButtonColor: '#1e50af',
       });
       navigate('/mypage');
     }
@@ -157,6 +176,7 @@ const TeamPage: React.FC = () => {
         url: `/api/v1/teams/${currentTeamKey}/members?page=0&size=100`,
         method: 'get'
       });
+      console.log("팀 멤버 목록 조회 성공");
       setMembers(response.data.result.data || []);
     } catch (error: any) {
       console.error("팀 멤버 조회 실패:", error);
@@ -170,7 +190,8 @@ const TeamPage: React.FC = () => {
         url: `/api/v1/projects/team/${currentTeamKey}`,
         method: 'get'
       });
-        setProjects(prev => [...prev, ...(response.data.result.data || [])]);
+      console.log("프로젝트 목록 조회 성공");
+      setProjects(response.data.result.data)
     } catch (error: any) {
       console.error("프로젝트 조회 실패:", error);
       setProjects([]);
@@ -183,6 +204,7 @@ const TeamPage: React.FC = () => {
         url: `/api/v1/teams/${currentTeamKey}/invitations/pending`,
         method: 'get'
       });
+      console.log("초대 목록 조회 성공");
       setInvitations(response.data.result.invitations || []);
     } catch (error: any) {
       console.error("초대 목록 조회 실패:", error);
@@ -264,15 +286,16 @@ const TeamPage: React.FC = () => {
 
   // 초대 성공 콜백
   const handleMemberInvited = async (newInvitation: Invitations) => {
-      // 초대 목록 새로고침
-      await getPendingInvitations();
+    // 초대 목록 새로고침
+    await getPendingInvitations();
 
-      await Swal.fire({
-        icon: 'success',
-        title: '초대 성공',
-        text: `${newInvitation.invitedNickname}님을 팀에 초대했습니다.`
-      });
-    
+    await Swal.fire({
+      icon: 'success',
+      title: '초대 성공',
+      text: `${newInvitation.invitedNickname}님을 팀에 초대했습니다.`,
+      confirmButtonColor: '#1e50af',
+    });
+
   };
 
 
@@ -284,10 +307,31 @@ const TeamPage: React.FC = () => {
 
   const onClickRemoveMember = (userKey: number) => {
     if (!isThisUserOwner) return;
-    console.log(`${userKey} 팀원을 제거할건가요?`);
+    console.log(`${userKey} 팀원 제거 시도`);
     openModal("removeMember", { isOpen: true, userKey: userKey });
   }
 
+  const handleLeaveTeam = async () => {
+    try {
+      await apiController({
+        url: `/api/v1/teams/${currentTeamKey}/members/me`,
+        method: 'delete',
+      })
+
+      console.log("팀 나가기 성공");
+      navigate("/mypage", { replace: true });
+
+    } catch (err: any) {
+      console.log("팀 나가기 실패", err);
+
+      await Swal.fire({
+        icon: 'error',
+        title: '팀 나가기 실패',
+        text: err.response?.data?.message || '팀 나가기에 실패했습니다.',
+        confirmButtonColor: '#1e50af',
+      });
+    };
+  };
 
   const handleConformRemove = async (userKey: number | null) => {
     if (!userKey) return;
@@ -304,14 +348,16 @@ const TeamPage: React.FC = () => {
       await Swal.fire({
         icon: 'success',
         title: '멤버 제거 완료',
-        text: '팀 멤버를 제거했습니다.'
+        text: '팀 멤버를 제거했습니다.',
+        confirmButtonColor: '#1e50af',
       });
     } catch (error: any) {
       console.error("멤버 제거 실패:", error);
       await Swal.fire({
         icon: 'error',
         title: '멤버 제거 실패',
-        text: error.response?.data?.message || '멤버 제거에 실패했습니다.'
+        text: error.response?.data?.message || '멤버 제거에 실패했습니다.',
+        confirmButtonColor: '#1e50af',
       });
     }
   }
@@ -340,14 +386,16 @@ const TeamPage: React.FC = () => {
       await Swal.fire({
         icon: 'success',
         title: '권한 이전 완료',
-        text: '팀 오너 권한을 이전했습니다.'
+        text: '팀 오너 권한을 이전했습니다.',
+        confirmButtonColor: '#1e50af',
       });
     } catch (error: any) {
       console.error("권한 이전 실패:", error);
       await Swal.fire({
         icon: 'error',
         title: '권한 이전 실패',
-        text: error.response?.data?.message || '권한 이전에 실패했습니다.'
+        text: error.response?.data?.message || '권한 이전에 실패했습니다.',
+        confirmButtonColor: '#1e50af',
       });
     }
   }
@@ -375,14 +423,16 @@ const TeamPage: React.FC = () => {
       await Swal.fire({
         icon: 'success',
         title: '초대 취소 완료',
-        text: '초대를 취소했습니다.'
+        text: '초대를 취소했습니다.',
+        confirmButtonColor: '#1e50af',
       });
     } catch (error: any) {
       console.error("초대 취소 실패:", error);
       await Swal.fire({
         icon: 'error',
         title: '초대 취소 실패',
-        text: error.response?.data?.message || '초대 취소에 실패했습니다.'
+        text: error.response?.data?.message || '초대 취소에 실패했습니다.',
+        confirmButtonColor: '#1e50af',
       });
     }
   }
@@ -413,7 +463,8 @@ const TeamPage: React.FC = () => {
       await Swal.fire({
         icon: 'success',
         title: '팀 삭제 완료',
-        text: '팀이 삭제되었습니다.'
+        text: '팀이 삭제되었습니다.',
+        confirmButtonColor: '#1e50af',
       });
 
       navigate("/mypage");
@@ -422,7 +473,8 @@ const TeamPage: React.FC = () => {
       await Swal.fire({
         icon: 'error',
         title: '팀 삭제 실패',
-        text: error.response?.data?.message || '팀 삭제에 실패했습니다.'
+        text: error.response?.data?.message || '팀 삭제에 실패했습니다.',
+        confirmButtonColor: '#1e50af',
       });
       closeModal("deleteTeam");
     }
@@ -491,11 +543,16 @@ const TeamPage: React.FC = () => {
           <div className="w-auto text-2xl font-bold">
             {team.name}
           </div>
-          {isThisUserOwner && <button
+          {isThisUserOwner ? <button
             onClick={onClickEditTeam}
           >
             <EditIcon />
-          </button>}
+          </button> :
+            <button
+              className="text-gray-500"
+              onClick={handleLeaveTeam}>
+              팀 나가기
+            </button>}
         </div>
       </div>
 
@@ -562,7 +619,7 @@ const TeamPage: React.FC = () => {
                   name={item.name}
                   updatedAt={item.updatedAt}
                   imageUrl={item.imageUrl || undefined}
-                  isOwner={item.projectMemberRole === "OWNER"}
+                  isOwner={item.role === "OWNER"}
                   onProjectDeleted={(projectKey) => {
                     setProjects(prev => prev.filter(p => p.projectKey !== projectKey));
                   }}

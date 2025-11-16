@@ -38,7 +38,7 @@ export interface TeamProject {
   createdAt: string;
   updatedAt: string;
   isMember: boolean;
-  projectMemberRole?: "OWNER" | "ADMIN" | "EDITOR" | null;
+  role?: "OWNER" | "ADMIN" | "EDITOR" | null;
 }
 
 export interface ModalState {

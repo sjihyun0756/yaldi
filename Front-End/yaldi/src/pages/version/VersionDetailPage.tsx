@@ -5,7 +5,6 @@ import FilledButton from "../../components/common/FilledButton";
 import LinedButton from "../../components/common/LinedButton";
 import ToggleButton from "../../components/common/ToggleButton";
 import EditVersionModal from "./EditVersionModal";
-import DeleteVersionModal from "./DeleteVersionModal";
 import DummyDataModal from "./DummyDataModal";
 import RollbackModal from "./RollbackModal";
 
@@ -25,6 +24,7 @@ import { apiController } from "../../apis/apiController";
 import DiffViewer from "./DiffViewer";
 import type { Diff } from "../../utils/schemaDiffParser";
 import Swal from "sweetalert2";
+import type { ApiError } from "../../types/api";
 // import { useAuthStore } from "../../stores/authStore";
 
 
@@ -201,792 +201,6 @@ export interface MockDetail {
 
 const VersionDetailPage: React.FC = () => {
 
-  const dummyVersionDetail: Version = {
-    "versionKey": 15,
-    "projectKey": 1,
-    "name": "v1.0-test",
-    "description": "Verification과 Embedding 전체 흐름테스트",
-    "schemaData": {
-      "tables": [
-        {
-          "columns": [
-            {
-              "dataType": "INT",
-              "isUnique": true,
-              "columnKey": 1,
-              "dataDetail": [],
-              "isNullable": false,
-              "logicalName": "사용자ID",
-              "defaultValue": null,
-              "isForeignKey": false,
-              "isPrimaryKey": true,
-              "physicalName": "id",
-              "isIncremental": true
-            },
-            {
-              "dataType": "VARCHAR",
-              "isUnique": true,
-              "columnKey": 2,
-              "dataDetail": [
-                "255"
-              ],
-              "isNullable": false,
-              "logicalName": "이메일",
-              "defaultValue": null,
-              "isForeignKey": false,
-              "isPrimaryKey": false,
-              "physicalName": "email",
-              "isIncremental": false
-            },
-            {
-              "dataType": "VARCHAR",
-              "isUnique": false,
-              "columnKey": 3,
-              "dataDetail": [
-                "100"
-              ],
-              "isNullable": false,
-              "logicalName": "이름",
-              "defaultValue": null,
-              "isForeignKey": false,
-              "isPrimaryKey": false,
-              "physicalName": "name",
-              "isIncremental": false
-            },
-            {
-              "dataType": "INT",
-              "isUnique": false,
-              "columnKey": 4,
-              "dataDetail": [],
-              "isNullable": true,
-              "logicalName": "나이",
-              "defaultValue": null,
-              "isForeignKey": false,
-              "isPrimaryKey": false,
-              "physicalName": "age",
-              "isIncremental": false
-            },
-            {
-              "dataType": "TIMESTAMP",
-              "isUnique": false,
-              "columnKey": 5,
-              "dataDetail": [],
-              "isNullable": false,
-              "logicalName": "생성일시",
-              "defaultValue": "CURRENT_TIMESTAMP",
-              "isForeignKey": false,
-              "isPrimaryKey": false,
-              "physicalName": "created_at",
-              "isIncremental": false
-            }
-          ],
-          "tableKey": 1,
-          "logicalName": "사용자",
-          "physicalName": "users"
-        },
-        {
-          "columns": [
-            {
-              "dataType": "INT",
-              "isUnique": true,
-              "columnKey": 6,
-              "dataDetail": [],
-              "isNullable": false,
-              "logicalName": "게시글ID",
-              "defaultValue": null,
-              "isForeignKey": false,
-              "isPrimaryKey": true,
-              "physicalName": "id",
-              "isIncremental": true
-            },
-            {
-              "dataType": "INT",
-              "isUnique": false,
-              "columnKey": 7,
-              "dataDetail": [],
-              "isNullable": false,
-              "logicalName": "작성자ID",
-              "defaultValue": null,
-              "isForeignKey": true,
-              "isPrimaryKey": false,
-              "physicalName": "user_id",
-              "isIncremental": false
-            },
-            {
-              "dataType": "VARCHAR",
-              "isUnique": false,
-              "columnKey": 8,
-              "dataDetail": [
-                "200"
-              ],
-              "isNullable": false,
-              "logicalName": "제목",
-              "defaultValue": null,
-              "isForeignKey": false,
-              "isPrimaryKey": false,
-              "physicalName": "title",
-              "isIncremental": false
-            },
-            {
-              "dataType": "TEXT",
-              "isUnique": false,
-              "columnKey": 9,
-              "dataDetail": [],
-              "isNullable": true,
-              "logicalName": "내용",
-              "defaultValue": null,
-              "isForeignKey": false,
-              "isPrimaryKey": false,
-              "physicalName": "content",
-              "isIncremental": false
-            }
-          ],
-          "tableKey": 2,
-          "logicalName": "게시글",
-          "physicalName": "posts"
-        }
-      ],
-      "relations": [
-        {
-          "toTableKey": 1,
-          "fromTableKey": 2,
-          "relationType": "OPTIONAL_ONE_TO_MANY",
-          "constraintName": "fk_posts_user",
-          "onDeleteAction": "CASCADE",
-          "onUpdateAction": "CASCADE"
-        }
-      ]
-    },
-    "isPublic": false,
-    "designVerificationStatus": "SUCCESS",
-    "verificationErrors": null,
-    "verificationWarnings": null,
-    "verificationMessage": "스키마 검증이 완료되었습니다. 문제가 없습니다.",
-    "verificationSuggestions": null,
-    "createdAt": "2025-11-11T12:44:21.849525Z",
-    "updatedAt": "2025-11-11T12:44:21.849525Z",
-  }
-  const dummyMockData: MockData[] = [
-    {
-      "mockDataKey": 6,
-      "status": "COMPLETED",
-      "versionKey": 8,
-      "rowCount": 5,
-      "fileName": "mock_data_v1_0_0-test_1762765873819.sql"
-    }
-  ]
-
-  const dummyDiff: Diff = {
-    "previousVersion": {
-      "versionKey": 14,
-      "projectKey": 1,
-      "name": "테스트-이전버전",
-      "description": "기본 스키마",
-      "schemaData": {
-        "tables": [
-          {
-            "columns": [
-              {
-                "dataType": "INT",
-                "isUnique": true,
-                "columnKey": 1,
-                "dataDetail": [],
-                "isNullable": false,
-                "logicalName": "사용자ID",
-                "defaultValue": null,
-                "isForeignKey": false,
-                "isPrimaryKey": true,
-                "physicalName": "id",
-                "isIncremental": true
-              },
-              {
-                "dataType": "VARCHAR",
-                "isUnique": true,
-                "columnKey": 2,
-                "dataDetail": [
-                  100
-                ],
-                "isNullable": false,
-                "logicalName": "이메일",
-                "defaultValue": null,
-                "isForeignKey": false,
-                "isPrimaryKey": false,
-                "physicalName": "email",
-                "isIncremental": false
-              },
-              {
-                "dataType": "VARCHAR",
-                "isUnique": false,
-                "columnKey": 3,
-                "dataDetail": [
-                  50
-                ],
-                "isNullable": false,
-                "logicalName": "이름",
-                "defaultValue": null,
-                "isForeignKey": false,
-                "isPrimaryKey": false,
-                "physicalName": "name",
-                "isIncremental": false
-              }
-            ],
-            "tableKey": 1,
-            "logicalName": "사용자",
-            "physicalName": "users"
-          },
-          {
-            "columns": [
-              {
-                "dataType": "INT",
-                "isUnique": true,
-                "columnKey": 4,
-                "dataDetail": [],
-                "isNullable": false,
-                "logicalName": "게시글ID",
-                "defaultValue": null,
-                "isForeignKey": false,
-                "isPrimaryKey": true,
-                "physicalName": "id",
-                "isIncremental": true
-              },
-              {
-                "dataType": "INT",
-                "isUnique": false,
-                "columnKey": 5,
-                "dataDetail": [],
-                "isNullable": false,
-                "logicalName": "작성자ID",
-                "defaultValue": null,
-                "isForeignKey": true,
-                "isPrimaryKey": false,
-                "physicalName": "user_id",
-                "isIncremental": false
-              },
-              {
-                "dataType": "VARCHAR",
-                "isUnique": false,
-                "columnKey": 6,
-                "dataDetail": [
-                  200
-                ],
-                "isNullable": false,
-                "logicalName": "제목",
-                "defaultValue": null,
-                "isForeignKey": false,
-                "isPrimaryKey": false,
-                "physicalName": "title",
-                "isIncremental": false
-              }
-            ],
-            "tableKey": 2,
-            "logicalName": "게시글",
-            "physicalName": "posts"
-          }
-        ],
-        "relations": [
-          {
-            "toTableKey": 1,
-            "fromTableKey": 2,
-            "relationType": "OPTIONAL_ONE_TO_MANY",
-            "constraintName": "fk_posts_user",
-            "onDeleteAction": "CASCADE",
-            "onUpdateAction": "CASCADE"
-          }
-        ]
-      },
-      "isPublic": false,
-      "designVerificationStatus": "FAILED",
-      "verificationErrors": [
-        "AI 서버 검증 호출 실패: AI 서버 호출 실패: 422 Unprocessable Entity from POST http://localhost:8000/api/v1/version/verification"
-      ],
-      "verificationWarnings": [],
-      "verificationMessage": "검증 중 오류가 발생했습니다.",
-      "verificationSuggestions": [],
-      "createdAt": "2025-11-12T04:58:58.453675Z",
-      "updatedAt": "2025-11-12T04:58:58.603954Z"
-    },
-    "currentVersion": {
-      "versionKey": 15,
-      "projectKey": 1,
-      "name": "테스트-이후버전",
-      "description": "스키마 업데이트 - 테이블/컬럼 추가및 수정",
-      "schemaData": {
-        "tables": [
-          {
-            "columns": [
-              {
-                "dataType": "INT",
-                "isUnique": true,
-                "columnKey": 1,
-                "dataDetail": [],
-                "isNullable": false,
-                "logicalName": "사용자ID",
-                "defaultValue": null,
-                "isForeignKey": false,
-                "isPrimaryKey": true,
-                "physicalName": "id",
-                "isIncremental": true
-              },
-              {
-                "dataType": "VARCHAR",
-                "isUnique": true,
-                "columnKey": 2,
-                "dataDetail": [
-                  255
-                ],
-                "isNullable": false,
-                "logicalName": "이메일",
-                "defaultValue": null,
-                "isForeignKey": false,
-                "isPrimaryKey": false,
-                "physicalName": "email",
-                "isIncremental": false
-              },
-              {
-                "dataType": "VARCHAR",
-                "isUnique": false,
-                "columnKey": 3,
-                "dataDetail": [
-                  50
-                ],
-                "isNullable": false,
-                "logicalName": "이름",
-                "defaultValue": null,
-                "isForeignKey": false,
-                "isPrimaryKey": false,
-                "physicalName": "name",
-                "isIncremental": false
-              },
-              {
-                "dataType": "INT",
-                "isUnique": false,
-                "columnKey": 7,
-                "dataDetail": [],
-                "isNullable": true,
-                "logicalName": "나이",
-                "defaultValue": null,
-                "isForeignKey": false,
-                "isPrimaryKey": false,
-                "physicalName": "age",
-                "isIncremental": false
-              },
-              {
-                "dataType": "TIMESTAMP",
-                "isUnique": false,
-                "columnKey": 8,
-                "dataDetail": [],
-                "isNullable": false,
-                "logicalName": "생성일시",
-                "defaultValue": "CURRENT_TIMESTAMP",
-                "isForeignKey": false,
-                "isPrimaryKey": false,
-                "physicalName": "created_at",
-                "isIncremental": false
-              }
-            ],
-            "tableKey": 1,
-            "logicalName": "회원",
-            "physicalName": "users"
-          },
-          {
-            "columns": [
-              {
-                "dataType": "INT",
-                "isUnique": true,
-                "columnKey": 4,
-                "dataDetail": [],
-                "isNullable": false,
-                "logicalName": "게시글ID",
-                "defaultValue": null,
-                "isForeignKey": false,
-                "isPrimaryKey": true,
-                "physicalName": "id",
-                "isIncremental": true
-              },
-              {
-                "dataType": "INT",
-                "isUnique": false,
-                "columnKey": 5,
-                "dataDetail": [],
-                "isNullable": false,
-                "logicalName": "작성자ID",
-                "defaultValue": null,
-                "isForeignKey": true,
-                "isPrimaryKey": false,
-                "physicalName": "user_id",
-                "isIncremental": false
-              },
-              {
-                "dataType": "VARCHAR",
-                "isUnique": false,
-                "columnKey": 6,
-                "dataDetail": [
-                  200
-                ],
-                "isNullable": false,
-                "logicalName": "제목",
-                "defaultValue": null,
-                "isForeignKey": false,
-                "isPrimaryKey": false,
-                "physicalName": "title",
-                "isIncremental": false
-              }
-            ],
-            "tableKey": 2,
-            "logicalName": "게시글",
-            "physicalName": "posts"
-          },
-          {
-            "columns": [
-              {
-                "dataType": "INT",
-                "isUnique": true,
-                "columnKey": 9,
-                "dataDetail": [],
-                "isNullable": false,
-                "logicalName": "주문ID",
-                "defaultValue": null,
-                "isForeignKey": false,
-                "isPrimaryKey": true,
-                "physicalName": "id",
-                "isIncremental": true
-              },
-              {
-                "dataType": "INT",
-                "isUnique": false,
-                "columnKey": 10,
-                "dataDetail": [],
-                "isNullable": false,
-                "logicalName": "주문자ID",
-                "defaultValue": null,
-                "isForeignKey": true,
-                "isPrimaryKey": false,
-                "physicalName": "user_id",
-                "isIncremental": false
-              },
-              {
-                "dataType": "DECIMAL",
-                "isUnique": false,
-                "columnKey": 11,
-                "dataDetail": [
-                  10,
-                  2
-                ],
-                "isNullable": false,
-                "logicalName": "주문금액",
-                "defaultValue": null,
-                "isForeignKey": false,
-                "isPrimaryKey": false,
-                "physicalName": "amount",
-                "isIncremental": false
-              }
-            ],
-            "tableKey": 3,
-            "logicalName": "주문",
-            "physicalName": "orders"
-          }
-        ],
-        "relations": [
-          {
-            "toTableKey": 1,
-            "fromTableKey": 2,
-            "relationType": "OPTIONAL_ONE_TO_MANY",
-            "constraintName": "fk_posts_user",
-            "onDeleteAction": "SET NULL",
-            "onUpdateAction": "CASCADE"
-          },
-          {
-            "toTableKey": 1,
-            "fromTableKey": 3,
-            "relationType": "STRICT_ONE_TO_MANY",
-            "constraintName": "fk_orders_user",
-            "onDeleteAction": "CASCADE",
-            "onUpdateAction": "CASCADE"
-          }
-        ]
-      },
-      "isPublic": false,
-      "designVerificationStatus": "FAILED",
-      "verificationErrors": [
-        "AI 서버 검증 호출 실패: AI 서버 호출 실패: 422 Unprocessable Entity from POST http://localhost:8000/api/v1/version/verification"
-      ],
-      "verificationWarnings": [],
-      "verificationMessage": "검증 중 오류가 발생했습니다.",
-      "verificationSuggestions": [],
-      "createdAt": "2025-11-12T05:00:22.956424Z",
-      "updatedAt": "2025-11-12T05:00:23.013114Z"
-    },
-    "schemaDiff": {
-      "tableDiffs": [
-        {
-          "changeType": "MODIFIED",
-          "tableKey": 1,
-          "physicalName": "users",
-          "logicalName": "회원",
-          "columnDiffs": [
-            {
-              "changeType": "UNCHANGED",
-              "columnKey": 1,
-              "physicalName": "id",
-              "logicalName": "사용자ID",
-              "dataType": "INT",
-              "dataDetail": [],
-              "isPrimaryKey": true,
-              "isNullable": false,
-              "isUnique": true,
-              "isForeignKey": false,
-              "isIncremental": true,
-              "defaultValue": null,
-              "changedFields": null,
-              "previousValues": null
-            },
-            {
-              "changeType": "MODIFIED",
-              "columnKey": 2,
-              "physicalName": "email",
-              "logicalName": "이메일",
-              "dataType": "VARCHAR",
-              "dataDetail": [
-                255
-              ],
-              "isPrimaryKey": false,
-              "isNullable": false,
-              "isUnique": true,
-              "isForeignKey": false,
-              "isIncremental": false,
-              "defaultValue": null,
-              "changedFields": [
-                "dataDetail"
-              ],
-              "previousValues": {
-                "dataDetail": [
-                  100
-                ]
-              }
-            },
-            {
-              "changeType": "UNCHANGED",
-              "columnKey": 3,
-              "physicalName": "name",
-              "logicalName": "이름",
-              "dataType": "VARCHAR",
-              "dataDetail": [
-                50
-              ],
-              "isPrimaryKey": false,
-              "isNullable": false,
-              "isUnique": false,
-              "isForeignKey": false,
-              "isIncremental": false,
-              "defaultValue": null,
-              "changedFields": null,
-              "previousValues": null
-            },
-            {
-              "changeType": "ADDED",
-              "columnKey": 7,
-              "physicalName": "age",
-              "logicalName": "나이",
-              "dataType": "INT",
-              "dataDetail": [],
-              "isPrimaryKey": false,
-              "isNullable": true,
-              "isUnique": false,
-              "isForeignKey": false,
-              "isIncremental": false,
-              "defaultValue": null,
-              "changedFields": null,
-              "previousValues": null
-            },
-            {
-              "changeType": "ADDED",
-              "columnKey": 8,
-              "physicalName": "created_at",
-              "logicalName": "생성일시",
-              "dataType": "TIMESTAMP",
-              "dataDetail": [],
-              "isPrimaryKey": false,
-              "isNullable": false,
-              "isUnique": false,
-              "isForeignKey": false,
-              "isIncremental": false,
-              "defaultValue": "CURRENT_TIMESTAMP",
-              "changedFields": null,
-              "previousValues": null
-            }
-          ],
-          "changedFields": [
-            "logicalName"
-          ],
-          "previousValues": {
-            "logicalName": "사용자"
-          }
-        },
-        {
-          "changeType": "UNCHANGED",
-          "tableKey": 2,
-          "physicalName": "posts",
-          "logicalName": "게시글",
-          "columnDiffs": [
-            {
-              "changeType": "UNCHANGED",
-              "columnKey": 4,
-              "physicalName": "id",
-              "logicalName": "게시글ID",
-              "dataType": "INT",
-              "dataDetail": [],
-              "isPrimaryKey": true,
-              "isNullable": false,
-              "isUnique": true,
-              "isForeignKey": false,
-              "isIncremental": true,
-              "defaultValue": null,
-              "changedFields": null,
-              "previousValues": null
-            },
-            {
-              "changeType": "UNCHANGED",
-              "columnKey": 5,
-              "physicalName": "user_id",
-              "logicalName": "작성자ID",
-              "dataType": "INT",
-              "dataDetail": [],
-              "isPrimaryKey": false,
-              "isNullable": false,
-              "isUnique": false,
-              "isForeignKey": true,
-              "isIncremental": false,
-              "defaultValue": null,
-              "changedFields": null,
-              "previousValues": null
-            },
-            {
-              "changeType": "UNCHANGED",
-              "columnKey": 6,
-              "physicalName": "title",
-              "logicalName": "제목",
-              "dataType": "VARCHAR",
-              "dataDetail": [
-                200
-              ],
-              "isPrimaryKey": false,
-              "isNullable": false,
-              "isUnique": false,
-              "isForeignKey": false,
-              "isIncremental": false,
-              "defaultValue": null,
-              "changedFields": null,
-              "previousValues": null
-            }
-          ],
-          "changedFields": null,
-          "previousValues": null
-        },
-        {
-          "changeType": "ADDED",
-          "tableKey": 3,
-          "physicalName": "orders",
-          "logicalName": "주문",
-          "columnDiffs": [
-            {
-              "changeType": "ADDED",
-              "columnKey": 9,
-              "physicalName": "id",
-              "logicalName": "주문ID",
-              "dataType": "INT",
-              "dataDetail": [],
-              "isPrimaryKey": true,
-              "isNullable": false,
-              "isUnique": true,
-              "isForeignKey": false,
-              "isIncremental": true,
-              "defaultValue": null,
-              "changedFields": null,
-              "previousValues": null
-            },
-            {
-              "changeType": "ADDED",
-              "columnKey": 10,
-              "physicalName": "user_id",
-              "logicalName": "주문자ID",
-              "dataType": "INT",
-              "dataDetail": [],
-              "isPrimaryKey": false,
-              "isNullable": false,
-              "isUnique": false,
-              "isForeignKey": true,
-              "isIncremental": false,
-              "defaultValue": null,
-              "changedFields": null,
-              "previousValues": null
-            },
-            {
-              "changeType": "ADDED",
-              "columnKey": 11,
-              "physicalName": "amount",
-              "logicalName": "주문금액",
-              "dataType": "DECIMAL",
-              "dataDetail": [
-                10,
-                2
-              ],
-              "isPrimaryKey": false,
-              "isNullable": false,
-              "isUnique": false,
-              "isForeignKey": false,
-              "isIncremental": false,
-              "defaultValue": null,
-              "changedFields": null,
-              "previousValues": null
-            }
-          ],
-          "changedFields": null,
-          "previousValues": null
-        }
-      ],
-      "relationDiffs": [
-        {
-          "changeType": "MODIFIED",
-          "fromTableKey": 2,
-          "toTableKey": 1,
-          "relationType": "OPTIONAL_ONE_TO_MANY",
-          "constraintName": "fk_posts_user",
-          "onDeleteAction": "SET NULL",
-          "onUpdateAction": "CASCADE",
-          "changedFields": [
-            "onDeleteAction"
-          ],
-          "previousValues": {
-            "onDeleteAction": "CASCADE"
-          }
-        },
-        {
-          "changeType": "ADDED",
-          "fromTableKey": 3,
-          "toTableKey": 1,
-          "relationType": "STRICT_ONE_TO_MANY",
-          "constraintName": "fk_orders_user",
-          "onDeleteAction": "CASCADE",
-          "onUpdateAction": "CASCADE",
-          "changedFields": null,
-          "previousValues": null
-        }
-      ],
-      "summary": {
-        "addedTables": 1,
-        "modifiedTables": 1,
-        "deletedTables": 0,
-        "addedColumns": 5,
-        "modifiedColumns": 1,
-        "deletedColumns": 0,
-        "addedRelations": 1,
-        "modifiedRelations": 1,
-        "deletedRelations": 0,
-        "hasChanges": true
-      }
-    }
-  }
-
   const navigate = useNavigate();
   // const projectKey = useParams().projectKey || 0;
   // const projectKey = useAuthStore((state) => state.projectKey);
@@ -1021,7 +235,7 @@ const VersionDetailPage: React.FC = () => {
   const [isOpenEditModal, setIsOpenEditModal] = React.useState<boolean>(false);
   const [isOpenDummyModal, setIsOpenDummyModal] = React.useState<boolean>(false);
   const [isOpenRollbackModal, setIsOpenRollbackModal] = React.useState<boolean>(false);
-  const [isOpenDeleteModal, setIsOpenDeleteModal] = React.useState<boolean>(false);
+  // const [isOpenDeleteModal, setIsOpenDeleteModal] = React.useState<boolean>(false);
   const [selectedLanguage, setSelectedLanguage] = React.useState<'mySql' | 'postgres'>('mySql');
   const [buttonText, setButtonText] = React.useState(<CopyIcon />);
   const [isAiContentOpen, setIsAiContentOpen] = React.useState<boolean>(false);
@@ -1032,21 +246,35 @@ const VersionDetailPage: React.FC = () => {
 
   // 버전 상세 정보 요청
   const getVersionInfo = React.useCallback(async () => {
-    // if (!projectKey) return;
 
     setIsVersionLoading(true);
     try {
       const response = await apiController({
-        // 임의로 넣음. 어떻게 바뀔지 미정.
         url: `/api/v1/versions/${encodeURIComponent(versionKey)}`,
-        // url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions/${encodeURIComponent(versionKey)}`,
         method: 'get',
       })
       setVersion(response.data.result);
       console.log("버전 정보 성공적으로 가져옴.");
     } catch (err) {
+      const error = err as ApiError;
+
+      if (error.status === 403) {
+        Swal.fire({
+          icon: 'warning',
+          text: "이 프로젝트에 권한이 없습니다.",
+          confirmButtonColor: '#1e50af',
+        })
+        navigate("/mypage", { replace: true });
+        return;
+      }
+
       console.log("버전 정보 못 가져옴.:", err);
-      setVersion(dummyVersionDetail);
+      Swal.fire({
+        icon: 'error',
+        text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+        confirmButtonColor: '#1e50af',
+      })
+      setVersion(null);
     } finally {
       setIsVersionLoading(false);
     }
@@ -1057,16 +285,33 @@ const VersionDetailPage: React.FC = () => {
     setIsMockLoading(true)
     try {
       const response = await apiController({
-        // 임의로 넣음. 어떻게 바뀔지 미정.
         url: `/api/v1/versions/${encodeURIComponent(versionKey)}/mock-data`,
-        // url: `/api/v1/projects/${encodeURIComponent(projectKey ?? "")}/versions/${encodeURIComponent(versionKey)}/mock-data`,
         method: "get",
       })
+
       console.log("성공적으로 목데이터 불러 옴.");
       setMockDatas(response.data.result);
+
     } catch (err) {
+      const error = err as ApiError;
+
+      if (error.status === 403) {
+        Swal.fire({
+          icon: 'warning',
+          text: "이 프로젝트에 권한이 없습니다.",
+          confirmButtonColor: '#1e50af',
+        })
+        navigate("/mypage", { replace: true });
+        return;
+      }
+
       console.log("목 데이터 목록 못 불러옴: ", err);
-      setMockDatas(dummyMockData);
+      Swal.fire({
+        icon: 'error',
+        text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+        confirmButtonColor: '#1e50af',
+      })
+      setMockDatas([]);
     } finally {
       setIsMockLoading(false);
     }
@@ -1078,16 +323,20 @@ const VersionDetailPage: React.FC = () => {
     setIsDiffLoading(true);
     try {
       const response = await apiController({
-        // 임의로 넣음. 어떻게 바뀔지 미정.
         url: `/api/v1/versions/${encodeURIComponent(versionKey)}/compare`,
-        // url: `/api/v1/projects/${encodeURIComponent(projectKey ?? "")}/versions/${encodeURIComponent(versionKey)}/compare`,
         method: 'get',
       })
       console.log("성공적으로 diff 불러 옴.");
       setDiff(response.data.result);
     } catch (err) {
       console.log("diff 로딩 실패:", err);
-      setDiff(dummyDiff);
+      Swal.fire({
+        icon: 'error',
+        text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+        confirmButtonColor: '#1e50af',
+      })
+
+      setDiff(null);
     } finally {
       setIsDiffLoading(false);
     }
@@ -1097,12 +346,11 @@ const VersionDetailPage: React.FC = () => {
   // 버전 정보 수정 요청
   const handelEditSubmit = async (name: string, description: string) => {
     if (!version?.projectKey) return null;
-    const projectKey: number = version?.projectKey;
 
     console.log(`[버전 수정 요청] 이름: ${name}, 설명: ${description}`);
     try {
       await apiController({
-        url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions/${encodeURIComponent(versionKey)}`,
+        url: `/api/v1/versions/${encodeURIComponent(versionKey)}`,
         method: 'patch',
         data: {
           name,
@@ -1115,34 +363,31 @@ const VersionDetailPage: React.FC = () => {
       console.log("버전 정보 수정 실패", err);
       Swal.fire({
         text: "수정에 실패했습니다. 잠시 후 다시 시도해 주세요.",
-        showConfirmButton: false,
-        timer: 2000,
-        timerProgressBar: true,
+        confirmButtonColor: '#1e50af',
+        icon: 'error',
       })
     }
   };
 
   // 삭제 요청
-  const handleDeleteConfirm = async () => {
-    console.log(`[데이터 모델 삭제 요청] 데이터 모델 키: ${versionKey}`);
-    try {
-      await apiController({
-        url: ``,
-        method: 'delete',
-      })
-      console.log(versionKey, '버전 삭제');
-      // 목록 페이지로 이동
-      navigate(`/project/${version?.projectKey}/version`, { replace: true });
-    } catch (err) {
-      console.log("삭제 요청 에러 발생:", err);
-      Swal.fire({
-        text: "삭제 실패했습니다. 잠시 후 다시 시도해 주세요.",
-        showConfirmButton: false,
-        timer: 2000,
-        timerProgressBar: true,
-      })
-    };
-  }
+  // const handleDeleteConfirm = async () => {
+  //   console.log(`[데이터 모델 삭제 요청] 데이터 모델 키: ${versionKey}`);
+  //   try {
+  //     await apiController({
+  //       url: ``,
+  //       method: 'delete',
+  //     })
+  //     console.log(versionKey, '버전 삭제');
+  //     // 목록 페이지로 이동
+  //     navigate(`/project/${version?.projectKey}/version`, { replace: true });
+  //   } catch (err) {
+  //     console.log("삭제 요청 에러 발생:", err);
+  //     Swal.fire({
+  //       text: "삭제 실패했습니다. 잠시 후 다시 시도해 주세요.",
+  //       icon: 'error',
+  //     })
+  //   };
+  // }
 
   // isPublic 토글 요청
   const handleToggle = async () => {
@@ -1405,7 +650,11 @@ const VersionDetailPage: React.FC = () => {
 
     } catch (err) {
       console.log("목데이터 생성 요청 실패", err);
-
+      Swal.fire({
+        icon: 'error',
+        text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+        confirmButtonColor: '#1e50af',
+      })
     }
 
   }
@@ -1425,6 +674,11 @@ const VersionDetailPage: React.FC = () => {
         return srcUrl;
       } catch (err) {
         console.log("더미 데이터 다운로드 링크 가져오기 실패", err);
+        Swal.fire({
+          icon: 'error',
+          text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+          confirmButtonColor: '#1e50af',
+        })
         return null;
       }
     }
@@ -1461,6 +715,11 @@ const VersionDetailPage: React.FC = () => {
 
     } catch (err) {
       console.log("롤백 실패:", err);
+      Swal.fire({
+        icon: 'error',
+        text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+        confirmButtonColor: '#1e50af',
+      })
 
     }
     console.log(`version ${versionKey} 로 rollback`);
@@ -1509,13 +768,13 @@ const VersionDetailPage: React.FC = () => {
         description={version ? version.description : ""}
         onClose={() => setIsOpenEditModal(false)}
         onSubmit={handelEditSubmit}
-        onClickDelete={() => setIsOpenDeleteModal(true)}
+      // onClickDelete={() => setIsOpenDeleteModal(true)}
       />
-      <DeleteVersionModal
+      {/* <DeleteVersionModal
         isOpen={isOpenDeleteModal}
         onClose={() => setIsOpenDeleteModal(false)}
         onConfirm={handleDeleteConfirm}
-      />
+      /> */}
       <DummyDataModal
         isOpen={isOpenDummyModal}
         onClose={() => setIsOpenDummyModal(false)}

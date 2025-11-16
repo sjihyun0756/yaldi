@@ -65,6 +65,7 @@ export const useUserSearch = (): UseUserSearchReturn => {
       Swal.fire({
         text: "검색에 실패했습니다.",
         icon: 'error',
+        confirmButtonColor: '#1e50af',
       })
     } finally {
       setIsSearching(false);

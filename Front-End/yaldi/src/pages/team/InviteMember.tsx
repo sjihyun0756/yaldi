@@ -107,8 +107,8 @@ const InviteMember: React.FC<InviteMemberProps> = ({
   return (
     <ModalSmall isOpen={isOpen} onClose={handleCloseModal} title="팀원 추가">
       <div className='flex w-full flex-col items-center justify-between gap-4 p-2.5'>
-        <div className='flex w-full text-my-black items-center justify-between gap-2'>
-          <div className="flex-shrink-0 text-lg font-medium w-auto">
+        <div className='flex w-full text-my-black items-start justify-between gap-2'>
+          <div className="flex-shrink-0 text-lg font-medium w-auto mt-3">
             유저 검색
           </div>
           <div className="flex flex-col flex-grow justify-start ">
@@ -130,13 +130,13 @@ const InviteMember: React.FC<InviteMemberProps> = ({
                 disabled={isSearching || isInviting || searchKeyword.trim().length < 2}
               />
             </div>
+            {searchError && (
+              <div className="text-sm text-red-500 font-medium">
+                * {searchError}
+              </div>
+            )}
           </div>
 
-          {searchError && (
-            <div className="text-sm text-red-500 font-medium">
-              * {searchError}
-            </div>
-          )}
         </div>
 
         {/* 검색 결과 영역 */}
