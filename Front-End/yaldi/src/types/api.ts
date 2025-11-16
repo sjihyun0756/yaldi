@@ -7,6 +7,7 @@ export interface ApiErrorResponse {
   message: string;
   code?: string;
   statusCode?: number;
+  retult?: any;
 }
 
 // Axios 에러 타입
