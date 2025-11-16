@@ -143,7 +143,7 @@ const TeamPage: React.FC = () => {
 
       console.log("팀 이름 조회 성공");
       setTeam(response.data.result);
-      
+
     } catch (err) {
 
       console.error("팀 정보 조회 실패:", err);
@@ -155,7 +155,7 @@ const TeamPage: React.FC = () => {
           icon: 'warning',
           text: "이 팀에 권한이 없습니다.",
         })
-        navigate("/mypage", {replace: true});
+        navigate("/mypage", { replace: true });
         return;
       }
 
@@ -304,10 +304,30 @@ const TeamPage: React.FC = () => {
 
   const onClickRemoveMember = (userKey: number) => {
     if (!isThisUserOwner) return;
-    console.log(`${userKey} 팀원을 제거할건가요?`);
+    console.log(`${userKey} 팀원 제거 시도`);
     openModal("removeMember", { isOpen: true, userKey: userKey });
   }
 
+  const handleLeaveTeam = async () => {
+    try {
+      await apiController({
+        url: `/api/v1/teams/${currentTeamKey}/members/me`,
+        method: 'delete',
+      })
+
+      console.log("팀 나가기 성공");
+      navigate("/mypage", {replace: true});
+
+    } catch (err: any) {
+      console.log("팀 나가기 실패", err);
+
+      await Swal.fire({
+        icon: 'error',
+        title: '팀 나가기 실패',
+        text: err.response?.data?.message || '팀 나가기에 실패했습니다.'
+      });
+    };
+  };
 
   const handleConformRemove = async (userKey: number | null) => {
     if (!userKey) return;
@@ -511,11 +531,16 @@ const TeamPage: React.FC = () => {
           <div className="w-auto text-2xl font-bold">
             {team.name}
           </div>
-          {isThisUserOwner && <button
+          {isThisUserOwner ? <button
             onClick={onClickEditTeam}
           >
             <EditIcon />
-          </button>}
+          </button> :
+            <button
+              className="text-gray-500"
+              onClick={handleLeaveTeam}>
+              팀 나가기
+            </button>}
         </div>
       </div>
 
