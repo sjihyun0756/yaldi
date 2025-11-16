@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDtoSelectionStore } from '../../../stores/dtoSelectionStore';
 import { useEntitySelectionStore } from '../../../stores/entitySelectionStore';
 import TableCardHeader from './TableCardHeader';
 import TableCardBody from './TableCardBody';
 import TableCardActionButtons from './TableCardActionButtons';
 import TableCardCommentPanel from './TableCardCommentPanel';
+import TableCardFooter from './TableCardFooter';
 import type {
   WorkspaceTable,
   TableActionButton,
@@ -106,6 +107,9 @@ const TableCard: React.FC<TableCardProps> = ({
   const cardRef = useRef<HTMLDivElement | null>(null);
   const memoButtonRef = useRef<HTMLButtonElement | null>(null);
 
+  const [isEditing, setIsEditing] = useState(false);
+  const [originalTable, setOriginalTable] = useState<WorkspaceTable | null>(null);
+
   const memoAction = useMemo(
     () => actions.find((action) => action.key === 'create-memo'),
     [actions],
@@ -121,9 +125,33 @@ const TableCard: React.FC<TableCardProps> = ({
     (event: React.MouseEvent<HTMLDivElement>) => {
       event.stopPropagation();
       onSelect(table.id);
+      if (!isEditing) {
+        setIsEditing(true);
+        setOriginalTable(table);
+      }
     },
-    [onSelect, table.id],
+    [onSelect, table, isEditing],
   );
+
+  const handleApply = useCallback(() => {
+    setIsEditing(false);
+    setOriginalTable(null);
+    onSelect(''); // 테이블 선택 해제
+    // TODO: 웹소켓으로 unlock 메시지 전송
+  }, [onSelect]);
+
+  const handleCancel = useCallback(() => {
+    if (originalTable) {
+      // 원래 상태로 복구
+      onUpdateName(table.id, originalTable.name);
+      onUpdateIdentifier(table.id, originalTable.identifier);
+      // 컬럼도 원래대로 복구 필요시 추가
+    }
+    setIsEditing(false);
+    setOriginalTable(null);
+    onSelect(''); // 테이블 선택 해제
+    // TODO: 웹소켓으로 unlock 메시지 전송
+  }, [originalTable, table.id, onUpdateName, onUpdateIdentifier, onSelect]);
 
   const handleHeaderMouseDown = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
@@ -233,6 +261,11 @@ const TableCard: React.FC<TableCardProps> = ({
         onUpdateColumn={onUpdateColumn}
         onReorderColumn={onReorderColumn}
         onDeleteColumn={onDeleteColumn}
+      />
+      <TableCardFooter
+        isVisible={isSelected && isEditing}
+        onApply={handleApply}
+        onCancel={handleCancel}
       />
     </div>
   );

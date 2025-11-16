@@ -173,15 +173,12 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
 
   const handleCellKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter') {
+      if (event.key === 'Enter' || event.key === 'Escape') {
         event.preventDefault();
-        handleCellConfirm();
-      } else if (event.key === 'Escape') {
-        event.preventDefault();
-        stopEditCell();
+        // 엔터/ESC 키로 즉시 적용하지 않음 - 적용/취소 버튼으로만 제어
       }
     },
-    [handleCellConfirm, stopEditCell],
+    [],
   );
 
   const handleColumnDragStart = useCallback(
@@ -438,7 +435,6 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
                         ref={cellInputRef}
                         value={cellValue}
                         onChange={(event) => setCellValue(event.target.value)}
-                        onBlur={handleCellConfirm}
                         onKeyDown={handleCellKeyDown}
                         onFocus={() => setFocusedColumnId(column.id)}
                         className="w-full rounded border border-[#A5B5E0] bg-white px-2 py-1 text-xs text-[#1c2a4a] outline-none focus:border-blue focus:ring-1 focus:ring-blue"

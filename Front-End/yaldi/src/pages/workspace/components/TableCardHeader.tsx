@@ -97,30 +97,22 @@ const TableCardHeader: React.FC<TableCardHeaderProps> = ({
 
   const handleNameKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter') {
+      if (event.key === 'Enter' || event.key === 'Escape') {
         event.preventDefault();
-        handleNameConfirm();
-      } else if (event.key === 'Escape') {
-        event.preventDefault();
-        setIsEditingName(false);
-        setNameValue(table.name);
+        // 엔터/ESC 키로 즉시 적용하지 않음 - 적용/취소 버튼으로만 제어
       }
     },
-    [handleNameConfirm, table.name],
+    [],
   );
 
   const handleIdentifierKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter') {
+      if (event.key === 'Enter' || event.key === 'Escape') {
         event.preventDefault();
-        handleIdentifierConfirm();
-      } else if (event.key === 'Escape') {
-        event.preventDefault();
-        setIsEditingIdentifier(false);
-        setIdentifierValue(table.identifier);
+        // 엔터/ESC 키로 즉시 적용하지 않음 - 적용/취소 버튼으로만 제어
       }
     },
-    [handleIdentifierConfirm, table.identifier],
+    [],
   );
 
   return (
@@ -133,7 +125,6 @@ const TableCardHeader: React.FC<TableCardHeaderProps> = ({
           ref={nameInputRef}
           value={nameValue}
           onChange={(event) => setNameValue(event.target.value)}
-          onBlur={handleNameConfirm}
           onKeyDown={handleNameKeyDown}
           className="w-full max-w-[200px] rounded border border-[#2f4c92] bg-white px-2 py-1 text-base font-semibold text-[#1c2a4a] outline-none focus:border-blue focus:ring-1 focus:ring-blue"
         />
@@ -160,7 +151,6 @@ const TableCardHeader: React.FC<TableCardHeaderProps> = ({
             ref={identifierInputRef}
             value={identifierValue}
             onChange={(event) => setIdentifierValue(event.target.value)}
-            onBlur={handleIdentifierConfirm}
             onKeyDown={handleIdentifierKeyDown}
             className="w-full max-w-[140px] rounded border border-[#2f4c92] bg-white px-2 py-1 text-xs font-semibold tracking-wide text-[#1c2a4a] outline-none focus:border-blue focus:ring-1 focus:ring-blue"
           />
