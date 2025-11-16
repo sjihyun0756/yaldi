@@ -1,12 +1,12 @@
 import React from 'react';
-import RelationIcon01 from '../../../assets/icons/01_relation_icon.svg?react';
+import RelationIcon1 from '../../../assets/icons/relation-one.svg?react';
 
-type Relation01Props = {
+type Relation1Props = {
   onClick?: () => void;
   isActive?: boolean;
 };
 
-const Relation01: React.FC<Relation01Props> = ({ onClick, isActive }) => {
+const Relation1: React.FC<Relation1Props> = ({ onClick, isActive }) => {
   const buttonClasses = `w-8 h-8 flex items-center justify-center mb-2 rounded transition-colors hover:bg-ai-chat ${
     isActive ? 'bg-ai-chat' : 'bg-transparent'
   }`;
@@ -16,11 +16,12 @@ const Relation01: React.FC<Relation01Props> = ({ onClick, isActive }) => {
       type="button"
       onClick={onClick}
       className={buttonClasses}
-      aria-label="01 relation"
+      aria-label="1 relation"
     >
-      <RelationIcon01 className="w-6 h-6 text-my-black" />
+      <RelationIcon1 className="w-6 h-6 text-my-black" />
     </button>
   );
 };
 
-export default Relation01;
+export default Relation1;
+

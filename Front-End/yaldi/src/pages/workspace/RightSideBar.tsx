@@ -26,28 +26,17 @@ import type { DtoColumnInfo } from '../../types/dataModel';
 
 type DtoKind = 'requestDto' | 'responseDto';
 
-const toPascalCase = (value: string): string => {
-  return value
-    .split(/[\s_-]+/)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('');
-};
-
-const toCamelCase = (value: string): string => {
-  const pascal = toPascalCase(value);
-  if (!pascal) {
-    return pascal;
-  }
-  return pascal.charAt(0).toLowerCase() + pascal.slice(1);
-};
-
 const ensureDtoName = (name: string): string => {
   const trimmed = name.trim();
   if (!trimmed) {
     return 'NewDto';
   }
-  const pascal = toPascalCase(trimmed);
+  // 간단한 Pascal Case 변환
+  const pascal = trimmed
+    .split(/[\s_-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
   return pascal.endsWith('Dto') ? pascal : `${pascal}Dto`;
 };
 
@@ -73,106 +62,6 @@ const createUniqueDtoName = (name: string, existingNames: string[]): string => {
     }
     counter += 1;
   }
-};
-
-const mapTypeScriptType = (dataType: string): string => {
-  const normalized = dataType?.toLowerCase() ?? '';
-  if (normalized.includes('int') || normalized.includes('number')) {
-    return 'number';
-  }
-  if (
-    normalized.includes('decimal') ||
-    normalized.includes('float') ||
-    normalized.includes('double')
-  ) {
-    return 'number';
-  }
-  if (normalized.includes('bool')) {
-    return 'boolean';
-  }
-  if (normalized.includes('json')) {
-    return 'Record<string, unknown>';
-  }
-  if (normalized.includes('date') || normalized.includes('time')) {
-    return 'string';
-  }
-  return 'string';
-};
-
-const mapJavaType = (dataType: string): string => {
-  const normalized = dataType?.toLowerCase() ?? '';
-  if (normalized.includes('bigint')) {
-    return 'Long';
-  }
-  if (normalized.includes('int')) {
-    return 'Integer';
-  }
-  if (
-    normalized.includes('decimal') ||
-    normalized.includes('double') ||
-    normalized.includes('float')
-  ) {
-    return 'Double';
-  }
-  if (normalized.includes('bool')) {
-    return 'Boolean';
-  }
-  if (normalized.includes('date') || normalized.includes('time')) {
-    return 'String';
-  }
-  return 'String';
-};
-
-const generateTypeScriptDto = (
-  dtoName: string,
-  columns: DtoColumnInfo[],
-): string => {
-  const interfaceName = ensureDtoName(dtoName);
-  const body = columns
-    .map((column) => {
-      const comment = column.logicalName
-        ? `  /** ${column.logicalName} */\n`
-        : '';
-      const propertyName = toCamelCase(column.physicalName || column.id);
-      const tsType = mapTypeScriptType(column.dataType);
-      const isRequired =
-        column.allowNull?.toLowerCase().includes('not null') ?? false;
-      const optionalSuffix = isRequired ? '' : '?';
-      return `${comment}  ${propertyName}${optionalSuffix}: ${tsType};`;
-    })
-    .join('\n\n');
-
-  return `export interface ${interfaceName} {\n${body}\n}\n`;
-};
-
-const generateJavaDto = (dtoName: string, columns: DtoColumnInfo[]): string => {
-  const className = ensureDtoName(dtoName);
-
-  const fieldLines = columns
-    .map((column) => {
-      const javaType = mapJavaType(column.dataType);
-      const fieldName = toCamelCase(column.physicalName || column.id);
-      const comment = column.logicalName
-        ? `    // ${column.logicalName}\n`
-        : '';
-      return `${comment}    private ${javaType} ${fieldName};`;
-    })
-    .join('\n\n');
-
-  const accessorLines = columns
-    .map((column) => {
-      const javaType = mapJavaType(column.dataType);
-      const fieldName = toCamelCase(column.physicalName || column.id);
-      const pascalField = toPascalCase(fieldName);
-      const getterName =
-        javaType === 'Boolean' ? `is${pascalField}` : `get${pascalField}`;
-      const setterName = `set${pascalField}`;
-
-      return `    public ${javaType} ${getterName}() {\n        return ${fieldName};\n    }\n\n    public void ${setterName}(${javaType} ${fieldName}) {\n        this.${fieldName} = ${fieldName};\n    }`;
-    })
-    .join('\n\n');
-
-  return `public class ${className} {\n\n${fieldLines}\n\n${accessorLines}\n}\n`;
 };
 
 const MIN_ZOOM = 0.1;
@@ -412,7 +301,6 @@ const RightSideBar: React.FC = () => {
       dtoNameInput || fallbackBase,
       existingDtoNames,
     );
-    const identifierBase = stripDuplicateSuffix(displayName);
     const relatedEntities = Array.from(
       new Set(selectedColumns.map((column) => column.sourceTableName)),
     );
@@ -431,8 +319,9 @@ const RightSideBar: React.FC = () => {
         relatedEntities,
         createAt: new Date(),
         updatedAt: new Date(),
-        typeScript: generateTypeScriptDto(identifierBase, selectedColumns),
-        java: generateJavaDto(identifierBase, selectedColumns),
+        // TODO: 백엔드 API 연결 시 TypeScript/Java 코드 생성
+        typeScript: '',
+        java: '',
         sourceTableName:
           relatedEntities.length === 1 ? relatedEntities[0] : undefined,
         fields: selectedColumns,

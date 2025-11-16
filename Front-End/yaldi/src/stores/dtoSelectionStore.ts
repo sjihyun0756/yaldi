@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-interface SelectedColumn {
+export interface SelectedColumn {
   tableId: string;
   columnId: string;
 }
