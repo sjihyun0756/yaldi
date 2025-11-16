@@ -54,7 +54,7 @@ export const useUserSearch = (): UseUserSearchReturn => {
           keyword,
         }
       })
-      console.log("검색 성공");
+      console.log("검색 성공", response);
       setSearchResults(response.data.result);
 
     } catch (err) {

@@ -10,6 +10,7 @@ export interface TeamMember {
   userKey: number;
   isOwner: boolean;
   nickname?: string;
+  nickName?: string;
   email?: string;
   updatedAt?: string;
   invitedAt?: string;

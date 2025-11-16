@@ -5,6 +5,7 @@ import AddIcon from '../../assets/icons/plus_icon.svg?react';
 import OwnerIcon from '../../assets/icons/owner_icon.svg?react';
 import MailIcon from '../../assets/icons/mail_icon.svg?react';
 import ProjectCard from "../../components/common/ProjectCard";
+import LeaveIcon from "../../assets/icons/logout_icon.svg?react";
 
 import type { Team, TeamProject, TeamMember, ModalState, Invitations } from "../../types/teams";
 
@@ -56,7 +57,7 @@ const MemberItem: React.FC<MemberItemProps> = ({
         className="relative flex rounded-lg w-full p-2 hover:bg-light-blue gap-1"
         disabled={isMe}
       >
-        {member.nickname}
+        {member.nickName}
         {isMe && "(나)"}
         {isOwner && <OwnerIcon />}
       </button>
@@ -176,8 +177,8 @@ const TeamPage: React.FC = () => {
         url: `/api/v1/teams/${currentTeamKey}/members?page=0&size=100`,
         method: 'get'
       });
-      console.log("팀 멤버 목록 조회 성공");
-      setMembers(response.data.result.data || []);
+      console.log("팀 멤버 목록 조회 성공", response);
+      setMembers(response.data.result || []);
     } catch (error: any) {
       console.error("팀 멤버 조회 실패:", error);
       setMembers([]);
@@ -199,6 +200,9 @@ const TeamPage: React.FC = () => {
   };
 
   const getPendingInvitations = async () => {
+
+    if (!isThisUserOwner) return;
+
     try {
       const response = await apiController({
         url: `/api/v1/teams/${currentTeamKey}/invitations/pending`,
@@ -212,20 +216,6 @@ const TeamPage: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    const fetchData = async () => {
-      setIsLoading(true);
-      await Promise.all([
-        getTeamInfo(),
-        getTeamMembers(),
-        getTeamProjects(),
-        getPendingInvitations()
-      ]);
-      setIsLoading(false);
-    };
-
-    fetchData();
-  }, [currentTeamKey])
 
 
 
@@ -481,6 +471,20 @@ const TeamPage: React.FC = () => {
   }
 
 
+  useEffect(() => {
+    const fetchData = async () => {
+      setIsLoading(true);
+      await Promise.all([
+        getTeamInfo(),
+        getTeamMembers(),
+        getTeamProjects(),
+        getPendingInvitations()
+      ]);
+      setIsLoading(false);
+    };
+
+    fetchData();
+  }, [currentTeamKey])
 
   // 로딩 중이거나 팀 정보가 없을 때
   if (isLoading || !team) {
@@ -539,19 +543,19 @@ const TeamPage: React.FC = () => {
       {/* 상단 블럭 */}
       <div className="flex flex-col w-full p-2 border border-my-border rounded-xl">
         {/* 제목 */}
-        <div className="flex w-full items-center p-2">
+        <div className="flex w-full items-center p-2 gap-1">
           <div className="w-auto text-2xl font-bold">
             {team.name}
           </div>
-          {isThisUserOwner ? <button
-            onClick={onClickEditTeam}
-          >
-            <EditIcon />
-          </button> :
+          {isThisUserOwner ?
             <button
-              className="text-gray-500"
+              onClick={onClickEditTeam}
+            >
+              <EditIcon />
+            </button> :
+            <button
               onClick={handleLeaveTeam}>
-              팀 나가기
+              <LeaveIcon />
             </button>}
         </div>
       </div>
