@@ -5,6 +5,7 @@ import com.yaldi.domain.erd.dto.response.ErdColumnResponse;
 import com.yaldi.domain.erd.dto.request.ErdColumnUpdateRequest;
 import com.yaldi.domain.erd.entity.ErdColumn;
 import com.yaldi.domain.erd.repository.ErdColumnRepository;
+import com.yaldi.domain.edithistory.service.EditHistoryService;
 import com.yaldi.global.exception.GeneralException;
 import com.yaldi.global.response.status.ErrorStatus;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +13,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -26,6 +30,8 @@ public class ErdColumnService {
 
     private final ErdColumnRepository erdColumnRepository;
     private final ErdTableService erdTableService;
+    private final ErdLockService erdLockService;
+    private final EditHistoryService editHistoryService;
 
     /**
      * 테이블의 컬럼 목록 조회
@@ -58,7 +64,10 @@ public class ErdColumnService {
      * ERD 컬럼 생성
      */
     @Transactional
-    public ErdColumnResponse createColumn(Long tableKey, ErdColumnCreateRequest request) {
+    public ErdColumnResponse createColumn(Long tableKey, ErdColumnCreateRequest request, Integer userKey) {
+        // 컬럼 생성은 중요한 작업이므로 Lock 검증 필요
+        erdLockService.validateTableLock(tableKey);
+
         ErdColumn column = ErdColumn.builder()
                 .tableKey(tableKey)
                 .logicalName(request.getLogicalName())
@@ -77,6 +86,14 @@ public class ErdColumnService {
 
         ErdColumn savedColumn = erdColumnRepository.save(column);
         log.info("Created ERD column: {}", savedColumn.getColumnKey());
+
+        // 히스토리 기록
+        if (userKey != null) {
+            Long projectKey = erdTableService.getProjectKeyByTableKey(tableKey);
+            editHistoryService.recordColumnCreation(userKey, projectKey, savedColumn.getColumnKey(),
+                    convertColumnToMap(savedColumn));
+        }
+
         return ErdColumnResponse.from(savedColumn);
     }
 
@@ -84,9 +101,23 @@ public class ErdColumnService {
      * ERD 컬럼 수정
      */
     @Transactional
-    public ErdColumnResponse updateColumn(Long columnKey, ErdColumnUpdateRequest request) {
+    public ErdColumnResponse updateColumn(Long columnKey, ErdColumnUpdateRequest request, Integer userKey) {
         ErdColumn column = erdColumnRepository.findById(columnKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.ERD_COLUMN_NOT_FOUND));
+
+        // 수정 전 상태 저장 (히스토리용)
+        Map<String, Object> beforeState = convertColumnToMap(column);
+
+        // 중요한 컬럼 속성 변경 시에만 Lock 검증
+        boolean isImportantUpdate = request.getLogicalName() != null ||
+                request.getPhysicalName() != null ||
+                request.getDataType() != null ||
+                request.getIsPrimaryKey() != null ||
+                request.getIsForeignKey() != null;
+
+        if (isImportantUpdate) {
+            erdLockService.validateTableLock(column.getTableKey());
+        }
 
         if (request.getLogicalName() != null) {
             column.updateLogicalName(request.getLogicalName());
@@ -119,6 +150,14 @@ public class ErdColumnService {
         }
 
         log.info("Updated ERD column: {}", columnKey);
+
+        // 히스토리 기록
+        if (userKey != null) {
+            Long projectKey = erdTableService.getProjectKeyByTableKey(column.getTableKey());
+            Map<String, Object> afterState = convertColumnToMap(column);
+            editHistoryService.recordColumnUpdate(userKey, projectKey, columnKey, beforeState, afterState);
+        }
+
         return ErdColumnResponse.from(column);
     }
 
@@ -126,11 +165,24 @@ public class ErdColumnService {
      * ERD 컬럼 삭제 (Soft Delete)
      */
     @Transactional
-    public void deleteColumn(Long columnKey) {
+    public void deleteColumn(Long columnKey, Integer userKey) {
         ErdColumn column = erdColumnRepository.findById(columnKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.ERD_COLUMN_NOT_FOUND));
+
+        // 삭제 전 상태 저장 (히스토리용)
+        Map<String, Object> beforeState = convertColumnToMap(column);
+
+        // 컬럼 삭제는 중요한 작업이므로 Lock 검증 필요
+        erdLockService.validateTableLock(column.getTableKey());
+
         column.softDelete();
         log.info("Deleted ERD column: {}", columnKey);
+
+        // 히스토리 기록
+        if (userKey != null) {
+            Long projectKey = erdTableService.getProjectKeyByTableKey(column.getTableKey());
+            editHistoryService.recordColumnDeletion(userKey, projectKey, columnKey, beforeState);
+        }
     }
 
     /**
@@ -151,5 +203,29 @@ public class ErdColumnService {
         ErdColumn column = erdColumnRepository.findById(columnKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.ERD_COLUMN_NOT_FOUND));
         return erdTableService.getProjectKeyByTableKey(column.getTableKey());
+    }
+
+    /**
+     * ErdColumn을 Map으로 변환 (히스토리 기록용)
+     */
+    private Map<String, Object> convertColumnToMap(ErdColumn column) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("columnKey", column.getColumnKey());
+        map.put("tableKey", column.getTableKey());
+        map.put("logicalName", column.getLogicalName());
+        map.put("physicalName", column.getPhysicalName());
+        map.put("dataType", column.getDataType());
+        if (column.getDataDetail() != null) {
+            map.put("dataDetail", Arrays.asList(column.getDataDetail()));
+        }
+        map.put("isNullable", column.getIsNullable());
+        map.put("isPrimaryKey", column.getIsPrimaryKey());
+        map.put("isForeignKey", column.getIsForeignKey());
+        map.put("isUnique", column.getIsUnique());
+        map.put("isIncremental", column.getIsIncremental());
+        map.put("defaultValue", column.getDefaultValue());
+        map.put("comment", column.getComment());
+        map.put("columnOrder", column.getColumnOrder());
+        return map;
     }
 }

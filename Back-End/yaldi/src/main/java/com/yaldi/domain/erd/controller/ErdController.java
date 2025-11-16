@@ -70,7 +70,7 @@ public class ErdController {
         Integer userKey = SecurityUtil.getCurrentUserKey();
         projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        ErdTableResponse table = erdTableService.createTable(projectKey, request);
+        ErdTableResponse table = erdTableService.createTable(projectKey, request, userKey);
 
         // Kafka 브로드캐스트 (전체 데이터)
         broadcast(TableNewEvent.builder()
@@ -101,7 +101,7 @@ public class ErdController {
         Long projectKey = erdTableService.getProjectKeyByTableKey(tableKey);
         projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        ErdTableResponse table = erdTableService.updateTable(tableKey, request);
+        ErdTableResponse table = erdTableService.updateTable(tableKey, request, userKey);
 
         // Kafka 브로드캐스트 (변경된 필드만)
         if (request.getLogicalName() != null) {
@@ -137,7 +137,7 @@ public class ErdController {
         Long projectKey = erdTableService.getProjectKeyByTableKey(tableKey);
         projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        erdTableService.deleteTable(tableKey);
+        erdTableService.deleteTable(tableKey, userKey);
 
         // Kafka 브로드캐스트 (최소 정보)
         broadcast(TableDelEvent.builder()
@@ -162,7 +162,7 @@ public class ErdController {
         Long projectKey = erdTableService.getProjectKeyByTableKey(tableKey);
         projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        ErdColumnResponse column = erdColumnService.createColumn(tableKey, request);
+        ErdColumnResponse column = erdColumnService.createColumn(tableKey, request, userKey);
 
         // Kafka 브로드캐스트
         broadcast(ColumnNewEvent.from(column));
@@ -183,7 +183,7 @@ public class ErdController {
         Long projectKey = erdColumnService.getProjectKeyByColumnKey(columnKey);
         projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        ErdColumnResponse column = erdColumnService.updateColumn(columnKey, request);
+        ErdColumnResponse column = erdColumnService.updateColumn(columnKey, request, userKey);
 
         // Kafka 브로드캐스트
         broadcast(ColumnUpdateEvent.from(column));
@@ -202,7 +202,7 @@ public class ErdController {
         Long projectKey = erdColumnService.getProjectKeyByColumnKey(columnKey);
         projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        erdColumnService.deleteColumn(columnKey);
+        erdColumnService.deleteColumn(columnKey, userKey);
 
         // Kafka 브로드캐스트
         broadcast(ColumnDelEvent.builder()
@@ -226,7 +226,7 @@ public class ErdController {
         Integer userKey = SecurityUtil.getCurrentUserKey();
         projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        ErdRelationResponse relation = erdRelationService.createRelation(projectKey, request);
+        ErdRelationResponse relation = erdRelationService.createRelation(projectKey, request, userKey);
 
         // Kafka 브로드캐스트
         broadcast(RelationNewEvent.from(relation));
@@ -247,7 +247,7 @@ public class ErdController {
         Long projectKey = erdRelationService.getProjectKeyByRelationKey(relationKey);
         projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        ErdRelationResponse relation = erdRelationService.updateRelation(relationKey, request);
+        ErdRelationResponse relation = erdRelationService.updateRelation(relationKey, request, userKey);
 
         // Kafka 브로드캐스트
         broadcast(RelationUpdateEvent.from(relation));
@@ -266,7 +266,7 @@ public class ErdController {
         Long projectKey = erdRelationService.getProjectKeyByRelationKey(relationKey);
         projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        erdRelationService.deleteRelation(relationKey);
+        erdRelationService.deleteRelation(relationKey, userKey);
 
         // Kafka 브로드캐스트
         broadcast(RelationDelEvent.builder()
