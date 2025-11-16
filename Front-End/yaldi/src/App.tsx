@@ -86,8 +86,8 @@ const RootAppContent: React.FC = () => {
         <Route path="/mypage" element={<MyPage />} />
         <Route path="/teampage/:teamKey" element={<TeamPage />} />
         <Route path="/search" element={<SearchRestultsPage />} />
-        <Route path="/search/:projectKey" element={<PublicVersionListPage />} />
-        <Route path="/search/:projectKey/:versionKey" element={<PublicVersionViewerPage />} />
+        <Route path="/search/:projectKey/:projectName" element={<PublicVersionListPage />} />
+        <Route path="/search/:projectKey/:projectName/:versionKey" element={<PublicVersionViewerPage />} />
         <Route path="/notification" element={<AlertPage />} />
       </Route>
 

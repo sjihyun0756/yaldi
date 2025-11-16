@@ -3,9 +3,11 @@ import {
   useNavigate,
   useParams,
 } from "react-router-dom";
-import Pagination from "../../components/common/Pagination";
-import type { PaginationInfo } from "../../types/pagination";
+// import Pagination from "../../components/common/Pagination";
+// import type { PaginationInfo } from "../../types/pagination";
 import { apiController } from "../../apis/apiController";
+import Swal from "sweetalert2";
+// import type { ApiError } from "../../types/api";
 
 interface VersionItem {
   versionKey: number;
@@ -18,94 +20,40 @@ interface VersionItem {
   updatedAt: string;
 }
 
-interface Project {
-  "projectKey": number;
-  "teamKey": number;
-  "name": string;
-  "description": string;
-  "imageUrl": string;
-  "createdAt": string;
-  "updatedAt": string;
-  "lastActivityAt": string;
-  "isMember": boolean;
-  "role": string;
-}
+// interface Project {
+//   "projectKey": number;
+//   "teamKey": number;
+//   "name": string;
+//   "description": string;
+//   "imageUrl": string;
+//   "createdAt": string;
+//   "updatedAt": string;
+//   "lastActivityAt": string;
+//   "isMember": boolean;
+//   "role": string;
+// }
 
 
 const PublicVersionListPage: React.FC = () => {
 
   const navigate = useNavigate();
   const projectKey = useParams().projectKey || 0;
-
-  // 더미 데이터
-  const dummyProject: Project = {
-    "projectKey": 36,
-    "teamKey": 1,
-    "name": "여객기 프로젝트",
-    "description": "~~ 이것은 테스트 프로젝트   ~!~!",
-    "imageUrl": "https://images.unsplash.com/photo-1762100491553-e5402d1528a7?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1287",
-    "createdAt": "2025-11-08T23:13:52.057103Z",
-    "updatedAt": "2025-11-08T23:13:52.057103Z",
-    "lastActivityAt": "2025-11-08T23:13:52.061172Z",
-    "isMember": true,
-    "role": "OWNER"
-  }
-
-  const dummyVersionItems: VersionItem[] = [
-    {
-      "versionKey": 9,
-      "projectKey": 1,
-      "name": "v3.0.0",
-      "description": "주문 및 결제 통합 시스템. 실시간 재고 연동 및 PG사 결제 처리. 쿠폰/포인트 할인 기능 포함",
-      "isPublic": true,
-      "designVerificationStatus": "SUCCESS",
-      "createdAt": "2025-11-14T04:13:34.209976Z",
-      "updatedAt": "2025-11-14T04:13:35.55006Z"
-    },
-    {
-      "versionKey": 2,
-      "projectKey": 1,
-      "name": "v1.1.0",
-      "description": "결제 테이블 및 PG연동 추가",
-      "isPublic": true,
-      "designVerificationStatus": "SUCCESS",
-      "createdAt": "2025-10-27T04:13:27.365668Z",
-      "updatedAt": "2025-10-27T04:13:27.365668Z"
-    },
-    {
-      "versionKey": 1,
-      "projectKey": 1,
-      "name": "v1.0.0",
-      "description": "이커머스 초기 스키마 설계",
-      "isPublic": true,
-      "designVerificationStatus": "SUCCESS",
-      "createdAt": "2025-10-26T04:13:27.365668Z",
-      "updatedAt": "2025-10-26T04:13:27.365668Z"
-    }
-  ];
+  const projectName = useParams().projectName || "";
 
 
-  const dymmyPaginationInfo: PaginationInfo = {
-    currentPage: 0,
-    size: 10,
-    totalElements: 4,
-    hasNext: false,
-  };
-
-  const [currentPage, setCurrentPage] = React.useState<number>(1);
+  // const [currentPage, setCurrentPage] = React.useState<number>(1);
   const [versionList, setVersionList] = React.useState<VersionItem[]>([]);
-  const [project, setProject] = React.useState<Project | null>(null);
-  const [pageInfo, setPagiInfo] = React.useState<PaginationInfo>({
-    currentPage: 0,
-    size: 10,
-    totalElements: 0,
-    hasNext: false,
-  });
+  // const [pageInfo, setPagiInfo] = React.useState<PaginationInfo>({
+  //   currentPage: 0,
+  //   size: 10,
+  //   totalElements: 0,
+  //   hasNext: false,
+  // });
 
 
   const handleItemClick = (versionKey: number) => {
     // 검색 타고 들어간 사용자가 볼 라우터로.
-    navigate(`/search/${encodeURIComponent(projectKey)}/${versionKey}`);
+    navigate(`/search/${encodeURIComponent(projectKey)}/${projectName}/${versionKey}`);
   }
 
 
@@ -123,31 +71,43 @@ const PublicVersionListPage: React.FC = () => {
           // }
         })
 
-        console.log("목록 불러오기 성공");
+        console.log("목록 불러오기 성공", response.data);
         setVersionList(response.data.result);
       } catch (err) {
         console.log("이 프로젝트의 버전 목록을 불러오는 데 실패.", err);
-        setVersionList(dummyVersionItems);
-        setPagiInfo(dymmyPaginationInfo);
+        Swal.fire({
+          icon: 'error',
+          text: '오류가 발생하여 정보를 불러오는 데 실패했습니다.',
+          confirmButtonColor: '#1e50af',
+        });
+        setVersionList([]);
+        // setPagiInfo(dymmyPaginationInfo);
       }
     }
 
-    const getProjectInfo = async () => {
-      try {
-        const response = await apiController({
-          url: `/api/v1/projects/${encodeURIComponent(projectKey)}`,
-          method: 'get',
-        })
+    // const getProjectInfo = async () => {
+    //   try {
+    //     const response = await apiController({
+    //       url: `/api/v1/projects/${encodeURIComponent(projectKey)}`,
+    //       method: 'get',
+    //     })
 
-        console.log("프로젝트 정보 불러오기 성공");
-        setProject(response.data.result);
-      } catch (err) {
-        console.log("프로젝트 정보 불러오는 데 실패.", err);
-        setProject(dummyProject);
-      }
-    }
+    //     console.log("프로젝트 정보 불러오기 성공");
+    //     setProject(response.data.result);
+    //   } catch (err) {
 
-    getProjectInfo();
+    //     const error = err as ApiError;
+
+    //     if (error.status === 403) {
+
+    //     }
+    //     console.log("프로젝트 정보 불러오는 데 실패.", err);
+    //     // setProject(dummyProject);
+    //     setProject(null);
+    //   }
+    // }
+
+    // getProjectInfo();
     getPublicVersionList();
   }, [projectKey]);
 
@@ -158,7 +118,8 @@ const PublicVersionListPage: React.FC = () => {
       {/* 상단 제목 및 필터 */}
       <div className="flex flex-col w-full justify-start gap-[5px]">
         <div className="text-xl font-bold">
-          {!project ? " " : project.name}
+          {/* {!project ? " " : project.name} */}
+          {projectName}
         </div>
       </div>
 
@@ -216,7 +177,7 @@ const PublicVersionListPage: React.FC = () => {
       </div>
 
       {/* 페이지네이션 */}
-      {(pageInfo && pageInfo.totalElements > 0) && <Pagination totalPages={Math.ceil(pageInfo.totalElements / pageInfo.size)} currentPage={currentPage} onPageChange={(page: number) => setCurrentPage(page)} className="absolute top-[645px]" />}
+      {/* {(pageInfo && pageInfo.totalElements > 0) && <Pagination totalPages={Math.ceil(pageInfo.totalElements / pageInfo.size)} currentPage={currentPage} onPageChange={(page: number) => setCurrentPage(page)} className="absolute top-[645px]" />} */}
 
     </div>
   );
