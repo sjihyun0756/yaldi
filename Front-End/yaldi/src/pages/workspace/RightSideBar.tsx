@@ -23,6 +23,7 @@ import { useDataModelStore } from '../../stores/dataModelStore';
 import { useDtoSelectionStore } from '../../stores/dtoSelectionStore';
 import { useEntitySelectionStore } from '../../stores/entitySelectionStore';
 import type { DtoColumnInfo } from '../../types/dataModel';
+import { createDto } from './rightsidebar/Dto';
 
 type DtoKind = 'requestDto' | 'responseDto';
 
@@ -116,8 +117,6 @@ const RightSideBar: React.FC = () => {
   );
 
   const dataModels = useDataModelStore((state) => state.dataModels);
-  const addDataModels = useDataModelStore((state) => state.addDataModels);
-  const getNextKey = useDataModelStore((state) => state.getNextKey);
   const navigate = useNavigate();
   const { projectKey } = useParams();
 
@@ -272,12 +271,14 @@ const RightSideBar: React.FC = () => {
     startDtoSelection,
   ]);
 
-  const handleCompleteSelection = useCallback(() => {
+  const handleCompleteSelection = useCallback(async () => {
     if (selectedColumnCount === 0) {
       return;
     }
 
     const selectedColumns: DtoColumnInfo[] = [];
+    const apiSelectedColumns: { columnKey: number; tableKey: number }[] = [];
+
     tables.forEach((table) => {
       table.columns.forEach((column) => {
         const key = `${table.id}:${column.id}`;
@@ -288,6 +289,14 @@ const RightSideBar: React.FC = () => {
             sourceTableName: table.name,
             sourceTableIdentifier: table.identifier,
           });
+
+          // API용 데이터 수집
+          if (table.key && column.key) {
+            apiSelectedColumns.push({
+              columnKey: column.key,
+              tableKey: table.key,
+            });
+          }
         }
       });
     });
@@ -301,52 +310,48 @@ const RightSideBar: React.FC = () => {
       dtoNameInput || fallbackBase,
       existingDtoNames,
     );
-    const relatedEntities = Array.from(
-      new Set(selectedColumns.map((column) => column.sourceTableName)),
-    );
-    const descriptionBase = relatedEntities.length
-      ? `${relatedEntities.join(', ')} 테이블 컬럼 기반 자동 생성 DTO`
-      : '워크스페이스 컬럼 기반 자동 생성 DTO';
 
-    const dataModelKey = getNextKey();
+    console.log('DTO 생성 시도:', {
+      projectKey,
+      apiSelectedColumns,
+      selectedColumnsCount: selectedColumns.length,
+    });
 
-    addDataModels([
-      {
-        dataModelKey,
-        name: displayName,
-        type: dtoType,
-        description: descriptionBase,
-        relatedEntities,
-        createAt: new Date(),
-        updatedAt: new Date(),
-        // TODO: 백엔드 API 연결 시 TypeScript/Java 코드 생성
-        typeScript: '',
-        java: '',
-        sourceTableName:
-          relatedEntities.length === 1 ? relatedEntities[0] : undefined,
-        fields: selectedColumns,
-      },
-    ]);
+    // 백엔드 API 호출
+    if (projectKey && apiSelectedColumns.length > 0) {
+      try {
+        await createDto(Number(projectKey), {
+          name: displayName,
+          type: dtoType === 'responseDto' ? 'DTO_RESPONSE' : 'DTO_REQUEST',
+          selectedColumns: apiSelectedColumns,
+        });
+        console.log('DTO 백엔드 저장 성공');
 
-    setLastGeneratedDtoCount(1);
-    setLastGeneratedDtoNames([displayName]);
-    setLastGeneratedFieldCount(selectedColumns.length);
-    cancelDtoSelection();
-    setDtoNameInput('');
-    setDtoType('responseDto');
-    setIsDtoResultModalOpen(true);
-    handleModalChange(true);
+        setLastGeneratedDtoCount(1);
+        setLastGeneratedDtoNames([displayName]);
+        setLastGeneratedFieldCount(selectedColumns.length);
+        cancelDtoSelection();
+        setDtoNameInput('');
+        setDtoType('responseDto');
+        setIsDtoResultModalOpen(true);
+        handleModalChange(true);
+      } catch (error) {
+        console.error('DTO 백엔드 저장 실패:', error);
+        cancelDtoSelection();
+        setDtoNameInput('');
+        setDtoType('responseDto');
+      }
+    }
   }, [
-    addDataModels,
     cancelDtoSelection,
     dtoNameInput,
     dtoType,
-    getNextKey,
     handleModalChange,
     existingDtoNames,
     selectedColumnCount,
     selectedDtoColumns,
     tables,
+    projectKey,
   ]);
 
   const handleEntityButtonClick = useCallback(() => {
