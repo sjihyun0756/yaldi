@@ -103,7 +103,7 @@ const VersionListPage: React.FC = () => {
     const getVersionList = async () => {
       try {
         const response = await apiController({
-          url: ` /api/v1/projects/${encodeURIComponent(projectKey)}/versions`,
+          url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions`,
           method: 'get',
           params: {
             page: currentPage - 1,
