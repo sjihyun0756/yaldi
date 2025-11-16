@@ -6,7 +6,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.SQLRestriction;
+import org.hibernate.type.SqlTypes;
 
 /**
  * ErdRelation 엔티티
@@ -40,21 +42,24 @@ public class ErdRelation extends BaseSoftDeleteEntity {
     @Column(name = "to_column_key")
     private Long toColumnKey;
 
-    @Convert(converter = RelationTypeConverter.class)
-    @Column(name = "relation_type", nullable = false, columnDefinition = "relation_type")
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "relation_type", nullable = false)
     private RelationType relationType;
 
     @Column(name = "constraint_name", length = 255)
     @Builder.Default
     private String constraintName = "";
 
-    @Convert(converter = ReferentialActionTypeConverter.class)
-    @Column(name = "on_delete_action", nullable = false, columnDefinition = "referential_action_type")
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "on_delete_action", nullable = false)
     @Builder.Default
     private ReferentialActionType onDeleteAction = ReferentialActionType.NO_ACTION;
 
-    @Convert(converter = ReferentialActionTypeConverter.class)
-    @Column(name = "on_update_action", nullable = false, columnDefinition = "referential_action_type")
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "on_update_action", nullable = false)
     @Builder.Default
     private ReferentialActionType onUpdateAction = ReferentialActionType.NO_ACTION;
 
