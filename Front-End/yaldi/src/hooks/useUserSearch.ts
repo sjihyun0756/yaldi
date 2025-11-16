@@ -54,7 +54,7 @@ export const useUserSearch = (): UseUserSearchReturn => {
           keyword,
         }
       })
-      console.log("검색 성공");
+      console.log("검색 성공", response);
       setSearchResults(response.data.result);
 
     } catch (err) {
@@ -65,6 +65,7 @@ export const useUserSearch = (): UseUserSearchReturn => {
       Swal.fire({
         text: "검색에 실패했습니다.",
         icon: 'error',
+        confirmButtonColor: '#1e50af',
       })
     } finally {
       setIsSearching(false);

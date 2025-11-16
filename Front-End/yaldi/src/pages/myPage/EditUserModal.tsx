@@ -65,7 +65,8 @@ const EditUserModal: React.FC<ModalProps> = ({
       console.log('이름 수정 실패:', err);
       Swal.fire({
         text: '일시적인 에러로 요청에 실패했습니다. 다시 시도해 주세요.',
-        icon: "error"
+        icon: "error",
+        confirmButtonColor: '#1e50af',
       })
     }
 

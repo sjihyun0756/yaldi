@@ -53,6 +53,7 @@ export const useCreateProject = (): UseCreateProjectReturn => {
       Swal.fire({
         // text: err.data.result ,
         text: err.data.message,
+        confirmButtonColor: '#1e50af',
         icon: 'error',
       })
 

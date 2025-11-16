@@ -10,6 +10,7 @@ export interface TeamMember {
   userKey: number;
   isOwner: boolean;
   nickname?: string;
+  nickName?: string;
   email?: string;
   updatedAt?: string;
   invitedAt?: string;
@@ -38,7 +39,7 @@ export interface TeamProject {
   createdAt: string;
   updatedAt: string;
   isMember: boolean;
-  projectMemberRole?: "OWNER" | "ADMIN" | "EDITOR" | null;
+  role?: "OWNER" | "ADMIN" | "EDITOR" | null;
 }
 
 export interface ModalState {

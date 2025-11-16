@@ -27,7 +27,6 @@ const DeleteProject: React.FC<modalProps> = ({
 
     setIsSubmitting(true);
     try {
-      console.log('[모달] 프로젝트 삭제 확인:', projectKey);
       
       // 🎯 부모에게서 받은 함수 실행
       await onConfirm(projectKey);

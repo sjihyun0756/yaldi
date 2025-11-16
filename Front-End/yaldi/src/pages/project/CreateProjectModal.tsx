@@ -55,7 +55,8 @@ const CreateProject: React.FC<modalProps> = ({
     if (!file.type.startsWith('image/')) {
       Swal.fire({
         icon: 'error',
-        text: '이미지 파일만 업로드 가능합니다.'
+        text: '이미지 파일만 업로드 가능합니다.',
+        confirmButtonColor: '#1e50af',
       });
       return;
     }
@@ -64,7 +65,8 @@ const CreateProject: React.FC<modalProps> = ({
     if (file.size > 10 * 1024 * 1024) {
       Swal.fire({
         icon: 'error',
-        text: '파일 크기는 10MB 이하여야 합니다.'
+        text: '파일 크기는 10MB 이하여야 합니다.,',
+        confirmButtonColor: '#1e50af',
       });
       return;
     }
@@ -85,7 +87,8 @@ const CreateProject: React.FC<modalProps> = ({
       console.error('이미지 압축 실패:', error);
       Swal.fire({
         icon: 'error',
-        text: error instanceof Error ? error.message : '이미지 처리 중 오류가 발생했습니다.'
+        text: error instanceof Error ? error.message : '이미지 처리 중 오류가 발생했습니다.',
+        confirmButtonColor: '#1e50af',
       });
     } finally {
       setIsCompressing(false);
@@ -127,11 +130,12 @@ const CreateProject: React.FC<modalProps> = ({
     if (member.userKey === userKey) return false;
     if (selectedMembers.some(selected => selected.userKey === member.userKey)) return false;
     if (!searchQuery.trim()) return true;
-    
+
     const query = searchQuery.toLowerCase();
     const nickname = member.nickname?.toLowerCase() || '';
+    const nickName = member.nickName?.toLowerCase() || '';
     const email = member.email?.toLowerCase() || '';
-    return nickname.includes(query) || email.includes(query);
+    return nickname.includes(query) || email.includes(query) || nickName.includes(query);
   });
 
   const handleSelectMember = (member: TeamMember) => {
@@ -149,7 +153,8 @@ const CreateProject: React.FC<modalProps> = ({
     if (!name.trim()) {
       Swal.fire({
         icon: 'warning',
-        text: '프로젝트 이름을 입력해주세요.'
+        text: '프로젝트 이름을 입력해주세요.',
+        confirmButtonColor: '#1e50af',
       });
       return;
     }
@@ -157,7 +162,8 @@ const CreateProject: React.FC<modalProps> = ({
     if (isCompressing) {
       Swal.fire({
         icon: 'info',
-        text: '이미지 압축 중입니다. 잠시만 기다려주세요.'
+        text: '이미지 압축 중입니다. 잠시만 기다려주세요.',
+        confirmButtonColor: '#1e50af',
       });
       return;
     }
@@ -166,7 +172,8 @@ const CreateProject: React.FC<modalProps> = ({
     if (imageBase64 && imageBase64.length > 3000) {
       Swal.fire({
         icon: 'error',
-        text: `이미지 크기가 너무 큽니다. (${imageBase64.length}자 / 3000자)`
+        text: `이미지 크기가 너무 큽니다. (${imageBase64.length}자 / 3000자)`,
+        confirmButtonColor: '#1e50af',
       });
       return;
     }
@@ -196,7 +203,8 @@ const CreateProject: React.FC<modalProps> = ({
           console.error('멤버 초대 실패:', memberError);
           Swal.fire({
             icon: 'warning',
-            text: '프로젝트는 생성되었으나 일부 멤버 초대에 실패했습니다.'
+            text: '프로젝트는 생성되었으나 일부 멤버 초대에 실패했습니다.',
+            confirmButtonColor: '#1e50af',
           });
         }
       }
@@ -206,7 +214,7 @@ const CreateProject: React.FC<modalProps> = ({
         icon: 'success',
         title: '프로젝트가 생성되었습니다!',
         showConfirmButton: false,
-        timer: 1500
+        timer: 2000
       });
 
       handleClose();
@@ -216,7 +224,8 @@ const CreateProject: React.FC<modalProps> = ({
       console.error('프로젝트 생성 실패:', error);
       Swal.fire({
         icon: 'error',
-        text: '프로젝트 생성에 실패했습니다. 다시 시도해주세요.'
+        text: '프로젝트 생성에 실패했습니다. 다시 시도해주세요.',
+        confirmButtonColor: '#1e50af',
       });
     } finally {
       setIsSubmitting(false);
@@ -296,7 +305,7 @@ const CreateProject: React.FC<modalProps> = ({
                       onClick={() => handleSelectMember(member)}
                       className='w-full px-4 py-2 text-left hover:bg-gray-100 transition-colors flex flex-col'
                     >
-                      <span className='font-medium'>{member.nickname}</span>
+                      <span className='font-medium'>{member.nickName}</span>
                       {member.email && (
                         <span className='text-xs text-gray-500'>{member.email}</span>
                       )}
@@ -321,7 +330,7 @@ const CreateProject: React.FC<modalProps> = ({
                     key={member.userKey}
                     className={`flex items-center gap-2 px-3 py-1.5 bg-${theme.myLightBlue} text-myBlack rounded-full`}
                   >
-                    <span className='text-sm font-medium'>{member.nickname}</span>
+                    <span className='text-sm font-medium'>{member.nickName}</span>
                     <button
                       type='button'
                       onClick={() => handleRemoveMember(member.userKey)}
@@ -383,7 +392,7 @@ const CreateProject: React.FC<modalProps> = ({
                   </button>
                 </div>
               )}
-              
+
               {/* 이미지 업로드 버튼 */}
               <div className='flex items-center gap-2'>
                 <button
