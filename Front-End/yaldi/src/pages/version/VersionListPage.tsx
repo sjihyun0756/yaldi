@@ -4,7 +4,7 @@ import {
   useParams
 } from "react-router-dom";
 import Pagination from "../../components/common/Pagination";
-import type { PaginationInfo } from "../../types/pagination";
+import type { LongPaginationInfo } from "../../types/pagination";
 import ToggleButton from "../../components/common/ToggleButton";
 import { apiController } from "../../apis/apiController";
 
@@ -14,7 +14,8 @@ import WarningIcon from "../../assets/icons/build_warning_icon.svg?react";
 import CanceledIcon from "../../assets/icons/build_cancel_icon.svg?react";
 import WaitingIcon from "../../assets/icons/wait_icon.svg?react";
 import { useAuthStore } from "../../stores/authStore";
-// import Swal from "sweetalert2";
+import type { ApiError } from "../../types/api";
+import Swal from "sweetalert2";
 
 
 interface VersionItem {
@@ -34,56 +35,6 @@ const VersionListPage: React.FC = () => {
   const projectKey = Number(useParams().projectKey) || 0;
   const setProjectKey = useAuthStore((state) => state.setProjectKey);
 
-  // 더미 데이터
-  const dummyVersionList: VersionItem[] = [
-    {
-      "versionKey": 8,
-      "projectKey": 1,
-      "name": "v1.0.0-test",
-      "description": "블로그 시스템 테스트 스키마",
-      "isPublic": false,
-      "designVerificationStatus": "SUCCESS",
-      "createdAt": "2025-11-11T08:05:02.272991Z",
-      "updatedAt": "2025-11-11T08:05:02.272991Z"
-    },
-    {
-      "versionKey": 3,
-      "projectKey": 1,
-      "name": "v1.2.0",
-      "description": "주문 상태 관리 개선",
-      "isPublic": false,
-      "designVerificationStatus": "RUNNING",
-      "createdAt": "2025-11-09T08:04:59.721626Z",
-      "updatedAt": "2025-11-10T08:04:59.721626Z"
-    },
-    {
-      "versionKey": 2,
-      "projectKey": 1,
-      "name": "v1.1.0",
-      "description": "결제 테이블 및 PG연동 추가",
-      "isPublic": true,
-      "designVerificationStatus": "SUCCESS",
-      "createdAt": "2025-10-24T08:04:59.721626Z",
-      "updatedAt": "2025-10-24T08:04:59.721626Z"
-    },
-    {
-      "versionKey": 1,
-      "projectKey": 1,
-      "name": "v1.0.0",
-      "description": "이커머스 초기 스키마 설계",
-      "isPublic": true,
-      "designVerificationStatus": "SUCCESS",
-      "createdAt": "2025-10-23T08:04:59.721626Z",
-      "updatedAt": "2025-10-23T08:04:59.721626Z"
-    },
-  ];
-
-  const dummyPaginationInfo: PaginationInfo = {
-    currentPage: 0,
-    size: 10,
-    totalElements: 1,
-    hasNext: false,
-  };
 
   const STATUS_ICON = (designVerificationStatus: string) => {
     switch (designVerificationStatus) {
@@ -102,11 +53,20 @@ const VersionListPage: React.FC = () => {
 
   const [currentPage, setCurrentPage] = React.useState<number>(1);
   const [versionList, setVersionList] = React.useState<VersionItem[]>([]);
-  const [pageInfo, setPagiInfo] = React.useState<PaginationInfo>({
-    currentPage: 0,
-    size: 10,
-    totalElements: 0,
-    hasNext: false,
+  const [pageInfo, setPagiInfo] = React.useState<LongPaginationInfo>({
+    "page": 0,
+    "size": 10,
+    "numberOfElements": 0,
+    "totalElements": 0,
+    "totalPages": 0,
+    "first": true,
+    "last": true,
+    "empty": true,
+    "sort": {
+      "sorted": false,
+      "unsorted": true,
+      "empty": true
+    }
   });
 
 
@@ -116,7 +76,6 @@ const VersionListPage: React.FC = () => {
 
   // isPublic 토글
   const handleToggle = async (versionKey: number, newIsPublic: boolean) => {
-    // isPublic 바꾸는 요청(versionKey, !versionList.versionKey.isPublic)
     try {
       await apiController({
         url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions/${encodeURIComponent(versionKey)}/visibility`,
@@ -125,38 +84,59 @@ const VersionListPage: React.FC = () => {
           isPublic: newIsPublic,
         }
       })
+      console.log("토글 성공");
       setVersionList((prev) => prev.map(i => i.versionKey === versionKey ? { ...i, isPublic: !i.isPublic } : i));
     } catch (err) {
       console.log("토글실패", err);
-      // Swal.fire({
-      //   text: "일시적인 오류로 인하여 요청에 실패했습니다.",
-      // })
+      Swal.fire({
+        text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+        icon: 'error',
+      })
       setVersionList((prev) => prev.map(i => i.versionKey === versionKey ? { ...i, isPublic: !i.isPublic } : i));
     }
   }
 
   React.useEffect(() => {
+
     setProjectKey(projectKey);
-    // 이 프로젝트의 버전 목록 다 요청 api, 페이지네이션?
+    // 이 프로젝트의 버전 목록 다 요청 api
     const getVersionList = async () => {
       try {
         const response = await apiController({
           url: ` /api/v1/projects/${encodeURIComponent(projectKey)}/versions`,
           method: 'get',
-          // params: {
-          //   page: currentPage,
-          //   size: 10,
-          // },
+          params: {
+            page: currentPage - 1,
+            size: 10,
+          },
         })
-        console.log("목록 불러오기 성공");
+        console.log("목록 불러오기 성공", response.data.result);
 
-        setVersionList(response.data.resulst);
-        setPagiInfo(dummyPaginationInfo);
-        // setVersionList(response.data.result.data);
-        // setPagiInfo(response.data.result.meta);
+        setVersionList(response.data.result.data);
+        setPagiInfo(response.data.result.meta);
       } catch (err) {
+
+        const error = err as ApiError;
+
+        if (error.status === 403) {
+          Swal.fire({
+            icon: 'warning',
+            text: "이 프로젝트에 권한이 없습니다.",
+          })
+          navigate("/mypage", { replace: true });
+        }
+
+        //  else if (error.status === 404) {
+        //   Swal.fire({
+        //     icon: 'warning',
+        //     text: "요청하신 정보를 찾을 수 없습니다.",
+        //   })
+        //   // navigate("/mypage", { replace: true });
+        // }
+
+
         console.log("목록 불러오기 실패:", err);
-        setVersionList(dummyVersionList);
+        setVersionList([]);
 
       }
     };

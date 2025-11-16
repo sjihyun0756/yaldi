@@ -21,6 +21,7 @@ import { useAuthStore } from "../../stores/authStore";
 import MyNavigation from "../../utils/MyNavigation";
 import { apiController } from "../../apis/apiController";
 import Swal from "sweetalert2";
+import type { ApiError } from "../../types/api";
 
 
 interface MemberItemProps {
@@ -139,13 +140,28 @@ const TeamPage: React.FC = () => {
         url: `/api/v1/teams/${currentTeamKey}`,
         method: 'get'
       });
+
+      console.log("팀 이름 조회 성공");
       setTeam(response.data.result);
-    } catch (error: any) {
-      console.error("팀 정보 조회 실패:", error);
-      await Swal.fire({
+      
+    } catch (err) {
+
+      console.error("팀 정보 조회 실패:", err);
+
+      const error = err as ApiError;
+
+      if (error.status === 403) {
+        Swal.fire({
+          icon: 'warning',
+          text: "이 팀에 권한이 없습니다.",
+        })
+        navigate("/mypage", {replace: true});
+      }
+      
+      Swal.fire({
         icon: 'error',
         title: '팀 정보 조회 실패',
-        text: error.response?.data?.message || '팀 정보를 불러올 수 없습니다.'
+        text: '팀 정보를 불러올 수 없습니다.'
       });
       navigate('/mypage');
     }
@@ -157,6 +173,7 @@ const TeamPage: React.FC = () => {
         url: `/api/v1/teams/${currentTeamKey}/members?page=0&size=100`,
         method: 'get'
       });
+      console.log("팀 멤버 목록 조회 성공");
       setMembers(response.data.result.data || []);
     } catch (error: any) {
       console.error("팀 멤버 조회 실패:", error);
@@ -170,7 +187,8 @@ const TeamPage: React.FC = () => {
         url: `/api/v1/projects/team/${currentTeamKey}`,
         method: 'get'
       });
-        setProjects(prev => [...prev, ...(response.data.result.data || [])]);
+      console.log("프로젝트 목록 조회 성공");
+      setProjects(prev => [...prev, ...(response.data.result.data || [])]);
     } catch (error: any) {
       console.error("프로젝트 조회 실패:", error);
       setProjects([]);
@@ -183,6 +201,7 @@ const TeamPage: React.FC = () => {
         url: `/api/v1/teams/${currentTeamKey}/invitations/pending`,
         method: 'get'
       });
+      console.log("초대 목록 조회 성공");
       setInvitations(response.data.result.invitations || []);
     } catch (error: any) {
       console.error("초대 목록 조회 실패:", error);
@@ -264,15 +283,15 @@ const TeamPage: React.FC = () => {
 
   // 초대 성공 콜백
   const handleMemberInvited = async (newInvitation: Invitations) => {
-      // 초대 목록 새로고침
-      await getPendingInvitations();
+    // 초대 목록 새로고침
+    await getPendingInvitations();
 
-      await Swal.fire({
-        icon: 'success',
-        title: '초대 성공',
-        text: `${newInvitation.invitedNickname}님을 팀에 초대했습니다.`
-      });
-    
+    await Swal.fire({
+      icon: 'success',
+      title: '초대 성공',
+      text: `${newInvitation.invitedNickname}님을 팀에 초대했습니다.`
+    });
+
   };
 
 
@@ -562,7 +581,7 @@ const TeamPage: React.FC = () => {
                   name={item.name}
                   updatedAt={item.updatedAt}
                   imageUrl={item.imageUrl || undefined}
-                  isOwner={item.projectMemberRole === "OWNER"}
+                  isOwner={item.role === "OWNER"}
                   onProjectDeleted={(projectKey) => {
                     setProjects(prev => prev.filter(p => p.projectKey !== projectKey));
                   }}

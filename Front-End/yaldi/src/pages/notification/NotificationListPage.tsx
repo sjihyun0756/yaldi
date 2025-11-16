@@ -42,52 +42,18 @@ const AlertPage: React.FC = () => {
   }, [markAllAsRead]);
 
 
-  const dummyNotifications: Notification[] = [
-    {
-      "notificationKey": 1,
-      "type": "ADDED_TO_PROJECT",
-      "content": "이커머스 플랫폼 프로젝트에 추가되었습니다.",
-      "createdAt": "2025-11-03T04:47:02.949457Z",
-      "isRead": false
-    },
-    {
-      "notificationKey": 2,
-      "type": "ADDED_TO_TEAM",
-      "content": "자율 프로젝트 팀에 초대되었습니다.",
-      targetKey: 3,
-      "createdAt": "2025-11-03T04:47:02.949457Z",
-      "isRead": false
-    }
-
-  ]
-
-  const dummyMetaData: NotiMeta = {
-    "page": 0,
-    "size": 20,
-    "numberOfElements": 1,
-    "totalElements": 1,
-    "totalPages": 1,
-    "first": true,
-    "last": true,
-    "empty": false,
-    "sort": {
-      "sorted": true,
-      "unsorted": false,
-      "empty": false
-    }
-  }
 
   const [notifications, setNotifications] = React.useState<Notification[]>([]);
   const [currentPage, setCurrentPage] = React.useState<number>(1);
   const [paginationInfo, setPaginationInfo] = React.useState<NotiMeta>({
     "page": 0,
     "size": 20,
-    "numberOfElements": 1,
-    "totalElements": 1,
-    "totalPages": 1,
+    "numberOfElements": 0,
+    "totalElements": 0,
+    "totalPages": 0,
     "first": true,
     "last": true,
-    "empty": false,
+    "empty": true,
     "sort": {
       "sorted": true,
       "unsorted": false,
@@ -165,9 +131,7 @@ const AlertPage: React.FC = () => {
       console.log("초대 수락 에러:", err);
       Swal.fire({
         text: "처리 중 오류가 발생하였습니다.",
-        timerProgressBar: true,
-        showConfirmButton: false,
-        timer: 1300,
+        icon: 'error',
       })
     }
 
@@ -188,9 +152,7 @@ const AlertPage: React.FC = () => {
       console.log("초대 거절 에러:", err);
       Swal.fire({
         text: "처리 중 오류가 발생하였습니다.",
-        timerProgressBar: true,
-        showConfirmButton: false,
-        timer: 1300,
+        icon: 'error',
       })
     }
   };
@@ -207,9 +169,7 @@ const AlertPage: React.FC = () => {
 
     } catch (error) {
       console.error('알림 조회 실패:', error);
-      // 에러 시 더미 데이터 사용
-      setNotifications(dummyNotifications);
-      setPaginationInfo(dummyMetaData);
+      setNotifications([]);
     }
   }, [currentPage]);
 
@@ -276,8 +236,8 @@ const AlertPage: React.FC = () => {
                         {item.content}
                       </div>
                       {(item.type === "ADDED_TO_TEAM" && !item.isRead) && <div className="min-w-[89px]">
-                        <WarningButton label="거절" size="px-2 py-1 mr-1" onClick={() => { rejectInvitation(item.targetKey || 0) }} />
-                        <FilledButton label="수락" size="px-2 py-1" onClick={() => { accetpInvitation(item.targetKey || 0) }} />
+                        <WarningButton label="거절" size="px-2 py-1 mr-1" onClick={() => { item.targetKey ? rejectInvitation(item.targetKey) : console.log("팀 키가 없음") }} />
+                        <FilledButton label="수락" size="px-2 py-1" onClick={() => { item.targetKey ? accetpInvitation(item.targetKey) : console.log("팀 키가 없음") }} />
                       </div>}
                     </div>
                   </td>
@@ -295,7 +255,7 @@ const AlertPage: React.FC = () => {
 
       {/* 페이지네이션 */}
       {
-        paginationInfo.totalElements > 0 && totalPages > 1 && (
+        paginationInfo.totalElements > 0 && (
           <Pagination
             totalPages={totalPages}
             currentPage={currentPage}
