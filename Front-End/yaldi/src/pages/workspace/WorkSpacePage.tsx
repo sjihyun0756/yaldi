@@ -13,6 +13,8 @@ import BuildSuccessIcon from '../../assets/icons/build_success_icon.svg?react';
 import { ErdWebSocketClient } from '../../services/websocket';
 import { WebSocketTestPanel } from '../../components/common/WebSocketTestPanel';
 import { useAuthStore } from '../../stores/authStore';
+import RemoteCursor from '../../components/workspace/RemoteCursor';
+import type { RemoteCursor as RemoteCursorType } from '../../services/websocket/types';
 
 const dummySqlPreview: Record<ExportDatabase, string> = {
   mysql: `-- MySQL Export 예시
@@ -289,6 +291,9 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
   const [isWsConnected, setIsWsConnected] = useState(false);
   const currentUser = useAuthStore((state) => state.currentUser);
 
+  // 원격 커서 상태 (다른 사용자들의 커서)
+  const [remoteCursors, setRemoteCursors] = useState<Record<string, RemoteCursorType>>({});
+
   // WebSocket 초기화 (임시로 프로젝트 키와 토큰 하드코딩)
   useEffect(() => {
     if (isViewMode) return; // 뷰어 모드에서는 WebSocket 사용 안 함
@@ -325,6 +330,31 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       },
       onCursorMove: (event) => {
         console.log('📥 Received CURSOR_MOVE:', event);
+        const cursorEvent = event.event as {
+          userEmail?: string;
+          userName?: string;
+          userColor?: string;
+          xPosition: number;
+          yPosition: number;
+        };
+
+        // 자기 커서는 무시
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+
+        // 다른 사용자의 커서 업데이트
+        const userEmail = cursorEvent.userEmail || `user-${event.userKey}`;
+        setRemoteCursors((prev) => ({
+          ...prev,
+          [userEmail]: {
+            userEmail,
+            userName: cursorEvent.userName || '익명',
+            userColor: cursorEvent.userColor || '#3b82f6',
+            xPosition: cursorEvent.xPosition,
+            yPosition: cursorEvent.yPosition,
+          },
+        }));
       },
       onTableLock: (event) => {
         console.log('📥 Received TABLE_LOCK:', event);
@@ -366,6 +396,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       console.log('📤 Sent test TABLE_MOVE message');
     }
   }, []);
+
 
   const handleCloseImportModal = useCallback(() => {
     setActiveTool('cursor');
@@ -567,6 +598,18 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
           onSendTestMessage={handleWsSendTest}
         />
       )}
+
+      {/* 원격 커서들 렌더링 */}
+      {!isViewMode &&
+        Object.values(remoteCursors).map((cursor) => (
+          <RemoteCursor
+            key={cursor.userEmail}
+            userName={cursor.userName}
+            userColor={cursor.userColor}
+            xPosition={cursor.xPosition}
+            yPosition={cursor.yPosition}
+          />
+        ))}
     </>
   );
 };
