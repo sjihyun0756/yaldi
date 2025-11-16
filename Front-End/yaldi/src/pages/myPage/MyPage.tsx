@@ -5,11 +5,10 @@ import ProjectCard from "../../components/common/ProjectCard";
 import EditUserModal from "./EditUserModal";
 import CreateTeamModal from '../team/CreateTeamModal';
 import type { Team, TeamProject } from "../../types/teams";
-// import type { PaginationInfo } from "../../types/pagination";
-import type { UserInfo } from "../../types/interfaces/mypage";
 import { useNavigate } from "react-router-dom";
 import { apiController } from "../../apis/apiController";
 import Swal from "sweetalert2";
+import { useAuthStore } from "../../stores/authStore";
 
 interface TeamItemProps {
   team: Team; // 컴포넌트가 받을 속성 정의
@@ -30,109 +29,15 @@ const TeamItem: React.FC<TeamItemProps> = ({ team, onClick }) => {
 const MyPage: React.FC = () => {
 
   const navigate = useNavigate();
+  const user = useAuthStore((state) => state.currentUser);
 
   const [isEditUserModalOpen, setIsEditUserModalOpen] = useState(false);
   const [isCreateTeamModalOpen, setIsCreateTeamModalOpen] = useState(false);
-
-
-  const dummyUser: UserInfo = {
-    "userKey": 9,
-    "email": "choikk6333@gmail.com",
-    "nickname": "갱밍9",
-    "createdAt": "2025-11-04T00:23:46.694705Z",
-    "updatedAt": "2025-11-05T06:19:23.372479Z"
-  }
-
-  const dummyProjects: TeamProject[] = [
-    {
-      "projectKey": 1,
-      "teamKey": 1,
-      "name": "이커머스 플랫폼",
-      "description": "쿠팡/11번가 스타일의 종합 쇼핑몰 플랫폼",
-      "imageUrl": "https://example.com/images/ecommerce.png",
-      "createdAt": "2025-11-04T00:23:46.694705Z",
-      "updatedAt": "2025-11-05T06:19:23.372479Z",
-      "isMember": true,
-      "projectMemberRole": "EDITOR"
-    },
-    {
-      "projectKey": 2,
-      "teamKey": 1,
-      "name": "배달앱 백엔드",
-      "description": "배달의민족 스타일 배달 주문 시스템",
-      "imageUrl": "https://example.com/images/delivery-api.png",
-      "createdAt": "2025-11-04T00:23:46.694705Z",
-      "updatedAt": "2025-11-05T06:19:23.372479Z",
-      "isMember": true,
-      "projectMemberRole": "ADMIN"
-    },
-
-    {
-      "projectKey": 11,
-      "teamKey": 1,
-      "name": "여객기 프로젝트",
-      "description": "~~ 이것은 테스트 프로젝트 ~!~!  ₩1₩1",
-      "imageUrl": "https://images.unsplash.com/photo-1762100491553-e5402d1528a7?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1287",
-      "createdAt": "2025-11-04T00:23:46.694705Z",
-      "updatedAt": "2025-11-05T06:19:23.372479Z",
-      "isMember": false,
-      "projectMemberRole": null
-    }
-  ]
-
-  const dummyTeams: Team[] = [
-    {
-      "teamKey": 1,
-      "ownedBy": 1,
-      "name": "알파팀",
-      "createdAt": "2025-11-04T00:23:46.694705Z",
-      "updatedAt": "2025-11-05T06:19:23.372479Z",
-    },
-    {
-      "teamKey": 2,
-      "ownedBy": 2,
-      "name": "베타개발팀",
-      "createdAt": "2025-11-04T00:23:46.694705Z",
-      "updatedAt": "2025-11-05T06:19:23.372479Z",
-    }
-  ]
-
-  // const dummyPagination: PaginationInfo = {
-  //   "totalElements": 2,
-  //   "currentPage": 0,
-  //   "size": 15,
-  //   "hasNext": false
-  // }
-
-
-
-  const [user, setUser] = useState<UserInfo | null>(null);
   const [teams, setTeams] = useState<Team[] | null>(null);
   const [projects, setProjects] = useState<TeamProject[] | null>(null);
-  // const [pagination, setPagination] = useState<PaginationInfo>();
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
 
-  const getUserInfo = async () => {
-    try {
-      const response = await apiController({
-        url: '/api/v1/users/me',
-        method: 'get',
-      });
-
-      setUser(response.data.result);
-
-    } catch (err) {
-      console.log("내 정보 불러오기 에러", err);
-      Swal.fire({
-        text: "내 정보 불러오기에 실패했습니다.",
-        timer: 2000,
-        timerProgressBar: true,
-        showConfirmButton: false,
-      });
-      setUser(dummyUser);
-    }
-  };
 
   // 참여 프로젝트 목록 불러오기
   const getMyProjectList = async () => {
@@ -141,6 +46,7 @@ const MyPage: React.FC = () => {
         url: '/api/v1/projects/my',
         method: 'get'
       });
+      console.log("내 프로젝트 불러오기 성공");
       setProjects(response.data.result);
     } catch (err) {
       console.log("내 프로젝트 불러오기 에러", err);
@@ -150,7 +56,8 @@ const MyPage: React.FC = () => {
         timerProgressBar: true,
         showConfirmButton: false,
       });
-      setProjects(dummyProjects);
+      // setProjects(dummyProjects);
+      setProjects([]);
     }
   }
 
@@ -165,6 +72,7 @@ const MyPage: React.FC = () => {
           size: 1000,
         }
       });
+      console.log("내 팀 불러오기 성공");
       setTeams(response.data.result.data);
     } catch (err) {
       console.log("내 팀 불러오기 에러", err);
@@ -174,7 +82,8 @@ const MyPage: React.FC = () => {
         timerProgressBar: true,
         showConfirmButton: false,
       });
-      setTeams(dummyTeams);
+      // setTeams(dummyTeams);
+      setTeams([]);
     }
   };
 
@@ -183,23 +92,114 @@ const MyPage: React.FC = () => {
     navigate(`/teampage/${teamKey}`);
   }
 
+  const onCreateNewTeam = async (newTeamName: string) => {
+    try {
+      const response = await apiController({
+        url: '/api/v1/teams',
+        method: 'post',
+        data: {
+          name: newTeamName
+        }
+      });
 
-  const onCreateNewTeam = (newTeamName: string) => {
-    console.log(`$${newTeamName} 팀을 생성함.`);
-    // 구현해야 함.
+      // 새로운 팀을 기존 목록에 추가
+      if (teams) {
+        setTeams([...teams, response.data.result]);
+      } else {
+        setTeams([response.data.result]);
+      }
+
+      Swal.fire({
+        icon: 'success',
+        text: '팀이 생성되었습니다.',
+        timer: 2000,
+        timerProgressBar: true,
+        showConfirmButton: false,
+      });
+    } catch (err) {
+      console.error("팀 생성 에러:", err);
+      Swal.fire({
+        icon: 'error',
+        text: '팀 생성에 실패했습니다.',
+        timer: 2000,
+        timerProgressBar: true,
+        showConfirmButton: false,
+      });
+    }
   };
 
-  
-  useEffect(() => {
-    setIsLoading(true);
 
-    getUserInfo().then(() => {
-      getMyProjectList();
-      getMyTeamList();
-    }).then(() => {
-      setIsLoading(false);
-  })
+  const handleUserUpdate = (newNickname: string) => {
+    // zustand store 업데이트
+    if (user) {
+      useAuthStore.setState({
+        currentUser: {
+          ...user,
+          nickname: newNickname
+        }
+      });
+    }
+
+    Swal.fire({
+      icon: 'success',
+      text: '닉네임이 변경되었습니다.',
+      timer: 2000,
+      timerProgressBar: true,
+      showConfirmButton: false,
+    });
+  };
+
+
+  // 프로젝트 삭제
+  const handleProjectDelete = async (projectKey: number) => {
+    try {
+      await apiController({
+        url: `/api/v1/projects/${projectKey}`,
+        method: 'delete'
+      });
+
+      // 프로젝트 목록에서 삭제된 항목 제거
+      setProjects(prev =>
+        prev ? prev.filter(p => p.projectKey !== projectKey) : null
+      );
+
+      Swal.fire({
+        icon: 'success',
+        text: '프로젝트가 삭제되었습니다.',
+        timer: 2000,
+        timerProgressBar: true,
+        showConfirmButton: false,
+      });
+    } catch (err) {
+      console.error("프로젝트 삭제 에러:", err);
+      Swal.fire({
+        icon: 'error',
+        text: '프로젝트 삭제에 실패했습니다.',
+        timer: 2000,
+        timerProgressBar: true,
+        showConfirmButton: false,
+      });
+    }
+  };
+
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        await Promise.all([
+          getMyProjectList(),
+          getMyTeamList()
+        ]);
+      } catch (err) {
+        console.error("데이터 로딩 실패:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
   }, []);
+
 
   if (isLoading) {
     return (
@@ -228,8 +228,17 @@ const MyPage: React.FC = () => {
   return (
     <div className="flex flex-col w-10/12  max-w-[1187.5px] justify-self-center justify-center content-center items-center py-7 gap-6 text-my-black">
       {/* 모달들 */}
-      <EditUserModal isOpen={isEditUserModalOpen} onClose={() => setIsEditUserModalOpen(false)} onSuccess={(newName) => console.log("여기 구현해랴", newName)} nickname={user.nickname} />
-      <CreateTeamModal isOpen={isCreateTeamModalOpen} onClose={() => setIsCreateTeamModalOpen(false)} onCreate={onCreateNewTeam} />
+      <EditUserModal
+        isOpen={isEditUserModalOpen}
+        onClose={() => setIsEditUserModalOpen(false)}
+        onSuccess={handleUserUpdate}
+        nickname={user.nickname}
+      />
+      <CreateTeamModal
+        isOpen={isCreateTeamModalOpen}
+        onClose={() => setIsCreateTeamModalOpen(false)}
+        onCreate={onCreateNewTeam}
+      />
 
       {/* 상단 블럭 */}
       <div className="flex flex-col w-full p-2 border border-my-border rounded-xl">
@@ -305,9 +314,7 @@ const MyPage: React.FC = () => {
                   updatedAt={item.updatedAt}
                   imageUrl={item.imageUrl || undefined}
                   isOwner={item.projectMemberRole === "OWNER"}
-                  onProjectDeleted={(projectKey) => {
-                    console.log(`프로젝트 삭제 요청 구현 안 됨.`, projectKey);
-                  }}
+                  onProjectDeleted={handleProjectDelete}
                 />
               ))
             ) : (
@@ -315,11 +322,7 @@ const MyPage: React.FC = () => {
                 프로젝트가 없습니다
               </div>
             )}
-            {/* {pagination?.hasNext && <button className="w-full justify-center">
-              더보기
-            </button>} */}
           </div>}
-
         </div>
       </div>
     </div >

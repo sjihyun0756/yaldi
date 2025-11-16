@@ -2,42 +2,31 @@ import React from "react";
 import { useSearchQuery } from "../../hooks/useSearchQuery";
 import { useSearchResults } from "../../hooks/useSearchResult";
 import ProjectCard from "../../components/common/ProjectCard";
-import Pagination from "../../components/common/Pagination";
 import MyNavigation from "../../utils/MyNavigation";
 
 
 const SearchPage: React.FC = () => {
 
-  const PAGE_SIZE = 8;
 
   const { query } = useSearchQuery();
-  const [currentPage, setCurrentPage] = React.useState<number>(0);
 
   const {
     isLoading,
     data,
     error
-  } = useSearchResults(query, currentPage, PAGE_SIZE);
+  } = useSearchResults(query);
 
-  const searchResults = data?.data || [];
-  const pageInfo = data?.meta || null;
+  // const searchResults = data?.data || [];
+  const searchResults = data || [];
+  // const pageInfo = data?.meta || null;
 
   // totalPages 계산 시 안전하게 처리
-  const totalPages = pageInfo?.totalElements && pageInfo.size > 0
-    ? Math.ceil(pageInfo.totalElements / pageInfo.size)
-    : 0;
+  // const totalPages = pageInfo?.totalElements && pageInfo.size > 0
+  //   ? Math.ceil(pageInfo.totalElements / pageInfo.size)
+  //   : 0;
 
   const handleClickProject = (projectKey: number) => {
     MyNavigation.goTo(`/search/${encodeURIComponent(projectKey)}`);
-  };
-
-  React.useEffect(() => {
-    // 검색어가 변경되면 페이지를 0으로 리셋
-    setCurrentPage(0);
-  }, [query]);
-
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page - 1); // API는 0-based, UI는 1-based
   };
 
 
@@ -77,13 +66,6 @@ const SearchPage: React.FC = () => {
               />
             ))}
           </div>
-          {totalPages > 0 && (
-            <Pagination
-              currentPage={currentPage + 1} // API는 0-based, UI는 1-based
-              totalPages={totalPages}
-              onPageChange={handlePageChange}
-            />
-          )}
         </div>
       )}
     </div>

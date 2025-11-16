@@ -1,98 +1,24 @@
-// import { apiController } from "./apiController";
-import type { SearchResultResponse } from "../types/search";
+import type { projectInfo } from "../types/project";
+import { apiController } from "./apiController";
 
-export const fetchSearchResults = async (query: string, page?: number, size?: number): Promise<SearchResultResponse> => {
+export const fetchSearchResults = async (query: string): Promise<projectInfo[]> => {
   if (!query) {
-    return { data: [], meta: { totalElements: 0, currentPage: 0, size: size || 8, hasNext: false } };
+    return [];
   };
 
   try {
 
-    const response = {
-      data: {
-        result: {
-          data: [
-            {
-              "projectKey": 1,
-              "teamKey": 1,
-              "name": "샘플 프로젝트 1",
-              "description": "이것은 샘플 프로젝트 1의 설명입니다.",
-              "createdAt": new Date().toDateString(),
-              "updatedAt": new Date().toDateString(),
-              "isMember": true,
-            },
-            {
-              "projectKey": 2,
-              "teamKey": 1,
-              "name": "샘플 프로젝트 1",
-              "description": "이것은 샘플 프로젝트 1의 설명입니다.",
-              "imageUrl": "",
-              "createdAt": new Date().toDateString(),
-              "updatedAt": new Date().toDateString(),
-              "isMember": true,
-            },
-            {
-              "projectKey": 3,
-              "teamKey": 1,
-              "name": "샘플 프로젝트 1",
-              "description": "이것은 샘플 프로젝트 1의 설명입니다.",
-              "imageUrl": "https://via.placeholder.com/150",
-              "createdAt": new Date().toDateString(),
-              "updatedAt": new Date().toDateString(),
-              "isMember": true,
-            },
-            {
-              "projectKey": 4,
-              "teamKey": 1,
-              "name": "샘플 프로젝트 1",
-              "description": "이것은 샘플 프로젝트 1의 설명입니다.",
-              "imageUrl": "https://via.placeholder.com/150",
-              "createdAt": new Date().toDateString(),
-              "updatedAt": new Date().toDateString(),
-              "isMember": true,
-            },
-            {
-              "projectKey": 5,
-              "teamKey": 1,
-              "name": "샘플 프로젝트 1",
-              "description": "이것은 샘플 프로젝트 1의 설명입니다.",
-              "imageUrl": "https://via.placeholder.com/150",
-              "createdAt": new Date().toDateString(),
-              "updatedAt": new Date().toDateString(),
-              "isMember": true,
-            },
-            {
-              "projectKey": 6,
-              "teamKey": 1,
-              "name": "샘플 프로젝트 1",
-              "description": "이것은 샘플 프로젝트 1의 설명입니다.",
-              "imageUrl": "https://via.placeholder.com/150",
-              "createdAt": new Date().toDateString(),
-              "updatedAt": new Date().toDateString(),
-              "isMember": true,
-            },
-            {
-              "projectKey": 7,
-              "teamKey": 1,
-              "name": "샘플 프로젝트 1",
-              "description": "이것은 샘플 프로젝트 1의 설명입니다.",
-              "imageUrl": "https://via.placeholder.com/150",
-              "createdAt": new Date().toDateString(),
-              "updatedAt": new Date().toDateString(),
-              "isMember": true,
-            },
-          ],
-          meta: {
-            "totalElements": 7,
-            "currentPage": page ?? 0,
-            "size": size ?? 15,
-            "hasNext": true
-          }
-        }
+    const response = await apiController({
+      url: `/api/v1/search/projects`,
+      method: 'get',
+      params: {
+        query,
       }
-    }
+    })
 
+    console.log(query, "검색 성공");
     return response.data.result;
+
   } catch (error) {
     console.error("검색 API 호출 실패:", error);
     throw error;

@@ -5,37 +5,16 @@ import SSAFYIcon from '../../assets/icons/ssafy-icon.svg?react';
 import LoginVideo from '../../assets/video/login-video.mp4';
 import { theme } from '../../styles/theme';
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || "";
+const baseURL = import.meta.env.VITE_API_BASE_URL;
 
 const Login: React.FC = () => {
-  const handleGoogleLogin = async() => {
-    console.log('Google 로그인');
 
-    try {
-      // window.location.replace(`${baseURL}/oauth2/authorization/google`);
-      window.location.replace(`${baseURL}/api/v1/oauth2/authorization/google`)
-    } catch (error) {
-      console.log("로그인 요청 실패:", error);
-    }
-
-
+  // ✅ 수정 - 공통 함수로 통합
+  const handleOAuthLogin = (provider: 'google' | 'github' | 'ssafy') => {
+    console.log(`${provider} 로그인`);
+    window.location.replace(`${baseURL}/oauth2/authorization/${provider}`);
   };
 
-  const handleGitHubLogin = () => {
-    console.log('GitHub 로그인');
-
-    try {
-      window.location.replace(`${baseURL}/oauth2/authorization/github`);
-    } catch (error) {
-      console.log("로그인 요청 실패:", error);
-    }
-
-
-  };
-
-  const handleSSAFYLogin = () => {
-    console.log('SSAFY 로그인');
-  };
 
   return (
     <div className="flex h-screen w-full bg-loginleft">
@@ -63,29 +42,30 @@ const Login: React.FC = () => {
 
           {/* Google 로그인 버튼 */}
           <button
-            onClick={handleGoogleLogin}
+            onClick={() => handleOAuthLogin('google')}
             className="w-full flex items-center justify-center gap-4 px-6 py-4 bg-my-white border-2 border-my-border rounded-xl hover:border-blue hover:shadow-md transition-all duration-200 font-semibold text-my-black"
           >
             <GoogleIcon className="w-6 h-6" />
-            <span>Login in with Google</span>
+            <span>Log in with Google</span>
           </button>
 
           {/* GitHub 로그인 버튼 */}
           <button
-            onClick={handleGitHubLogin}
+            onClick={() => handleOAuthLogin('github')}
             className="w-full flex items-center justify-center gap-4 px-6 py-4 bg-my-white border-2 border-my-border rounded-xl hover:border-blue hover:shadow-md transition-all duration-200 font-semibold text-my-black"
           >
             <GitHubIcon className="w-6 h-6" />
-            <span>Login in with GitHub</span>
+            <span>Log in with GitHub</span>
           </button>
 
           {/* SSAFY 로그인 버튼 */}
           <button
-            onClick={handleSSAFYLogin}
+            disabled={true}
+            onClick={() => handleOAuthLogin('ssafy')}
             className="w-full flex items-center justify-center gap-4 px-6 py-4 bg-my-white border-2 border-my-border rounded-xl hover:border-blue hover:shadow-md transition-all duration-200 font-semibold text-my-black"
           >
             <SSAFYIcon className="w-6 h-6" />
-            <span>Login in with SSAFY</span>
+            <span>Log in with SSAFY</span>
           </button>
         </div>
       </div>

@@ -1,7 +1,8 @@
 // hooks/useUserSearch.ts
 
 import { useState, useCallback } from 'react';
-// import { apiController } from '../apis/apiController.ts';
+import { apiController } from '../apis/apiController';
+import Swal from 'sweetalert2';
 
 export interface SearchedUser {
   userKey: number;
@@ -11,19 +12,19 @@ export interface SearchedUser {
 }
 
 interface UseUserSearchReturn {
-  searchResults: SearchedUser[];
+  searchResults: SearchedUser[] | null;
   isSearching: boolean;
   searchError: string | null;
-  searchUsers: (keyword: string) => Promise<void>;
+  searchUsers: (keyword: string, teamKey: number) => Promise<void>;
   clearSearch: () => void;
 }
 
 export const useUserSearch = (): UseUserSearchReturn => {
-  const [searchResults, setSearchResults] = useState<SearchedUser[]>([]);
+  const [searchResults, setSearchResults] = useState<SearchedUser[] | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
 
-  const searchUsers = useCallback(async (keyword: string) => {
+  const searchUsers = useCallback(async (keyword: string, teamKey: number) => {
     const trimmedKeyword = keyword.trim();
 
     // 빈 검색어면 결과 클리어
@@ -45,63 +46,26 @@ export const useUserSearch = (): UseUserSearchReturn => {
     try {
       console.log('🔍 [useUserSearch] Searching users:', trimmedKeyword);
 
-      // 🎯 더미 데이터 (실제로는 API 호출)
-      await new Promise(resolve => setTimeout(resolve, 500));
 
-      // 더미: 검색 결과
-      const dummyResults: SearchedUser[] = [
-        {
-            "userKey": 233,
-            "nickname": "이서연",
-            "email": "leesy@kakao.com",
-            "status": "ALREADY_MEMBER"
-        },
-        {
-            "userKey": 311,
-            "nickname": "박민수",
-            "email": "parkms@gmail.com",
-            "status": "INVITABLE"
-        },
-        {
-            "userKey": 337,
-            "nickname": "한수진",
-            "email": "hansu@naver.com",
-            "status": "INVITABLE"
-        },
-        {
-            "userKey": 811,
-            "nickname": "오준석",
-            "email": "ohjs@gmail.com",
-            "status": "INVITABLE"
-        },
-        {
-            "userKey": 933,
-            "nickname": "테스트",
-            "email": "test@naver.com",
-            "status": "INVITABLE"
-        },
-        {
-            "userKey": 1111,
-            "nickname": "지효니",
-            "email": "sjihyun0756@gmail.com",
-            "status": "ALREADY_MEMBER"
+      const response = await apiController({
+        url: `/api/v1/teams/${teamKey}/invite/search`,
+        method: 'get',
+        params: {
+          keyword,
         }
-    ];
-
-      // 실제 API 호출 시:
-      // const response = await apiController.get<SearchedUser[]>(
-      //   `/users/search?keyword=${encodeURIComponent(trimmedKeyword)}`
-      // );
-      // setSearchResults(response.data);
-
-      setSearchResults(dummyResults);
-      console.log('✅ [useUserSearch] Search completed:', dummyResults);
+      })
+      console.log("검색 성공");
+      setSearchResults(response.data.result);
 
     } catch (err) {
       const error = err as Error;
       console.error('❌ [useUserSearch] Search failed:', error);
       setSearchError('사용자 검색에 실패했습니다.');
       setSearchResults([]);
+      Swal.fire({
+        text: "검색에 실패했습니다.",
+        icon: 'error',
+      })
     } finally {
       setIsSearching(false);
     }
