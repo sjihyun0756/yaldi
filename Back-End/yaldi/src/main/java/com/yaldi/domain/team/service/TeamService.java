@@ -551,26 +551,27 @@ public class TeamService {
                 .filter(h -> !h.isExpired())
                 .collect(Collectors.toList());
 
-        // 취소된 초대 목록 조회
-        List<UserTeamHistory> canceledInvitations = userTeamHistoryRepository
-                .findByTeam_TeamKeyAndActionType(teamKey, UserTeamActionType.INVITE_CANCELED);
-
-        // 이메일별로 취소 기록 그룹핑 (효율적인 필터링을 위해)
-        Map<String, List<UserTeamHistory>> canceledByEmail = canceledInvitations.stream()
-                .collect(Collectors.groupingBy(UserTeamHistory::getEmail));
-
-        // 취소되지 않은 초대만 필터링
+        // 실제로 대기 중인 초대만 필터링 (이메일별 최신 이력이 INVITE_SENT인 경우만)
         List<UserTeamHistory> pendingInvitations = sentInvitations.stream()
                 .filter(invitation -> {
-                    List<UserTeamHistory> cancellations = canceledByEmail.get(
-                            invitation.getEmail());
-                    if (cancellations == null) {
-                        return true;
+                    // 해당 이메일의 최신 이력 조회
+                    Optional<UserTeamHistory> latestHistory = userTeamHistoryRepository
+                            .findFirstByTeam_TeamKeyAndEmailOrderByCreatedAtDesc(
+                                    teamKey,
+                                    invitation.getEmail()
+                            );
+
+                    // 최신 이력이 없거나, 최신 이력이 현재 초대가 아니면 제외
+                    if (latestHistory.isEmpty()) {
+                        return false;
                     }
 
-                    // 이 초대 이후에 취소 기록이 있는지 확인
-                    return cancellations.stream()
-                            .noneMatch(c -> c.getCreatedAt().isAfter(invitation.getCreatedAt()));
+                    UserTeamHistory latest = latestHistory.get();
+
+                    // 최신 이력이 현재 조회된 INVITE_SENT와 동일한지 확인 (같은 레코드인지)
+                    // 그리고 최신 이력의 액션 타입이 INVITE_SENT인지 확인
+                    return latest.getUserTeamHistoryKey().equals(invitation.getUserTeamHistoryKey())
+                            && latest.getActionType() == UserTeamActionType.INVITE_SENT;
                 })
                 .collect(Collectors.toList());
 
