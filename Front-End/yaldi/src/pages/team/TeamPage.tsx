@@ -133,7 +133,7 @@ const TeamPage: React.FC = () => {
     invitationOption: { isOpen: false, invitationKey: null },
   })
 
-  // API 함수들
+  // 팀 이름 조회.
   const getTeamInfo = async () => {
     try {
       const response = await apiController({
@@ -156,8 +156,9 @@ const TeamPage: React.FC = () => {
           text: "이 팀에 권한이 없습니다.",
         })
         navigate("/mypage", {replace: true});
+        return;
       }
-      
+
       Swal.fire({
         icon: 'error',
         title: '팀 정보 조회 실패',

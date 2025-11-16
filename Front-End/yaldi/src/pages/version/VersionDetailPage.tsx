@@ -264,6 +264,7 @@ const VersionDetailPage: React.FC = () => {
           text: "이 프로젝트에 권한이 없습니다.",
         })
         navigate("/mypage", { replace: true });
+        return;
       }
 
       console.log("버전 정보 못 가져옴.:", err);
@@ -298,6 +299,7 @@ const VersionDetailPage: React.FC = () => {
           text: "이 프로젝트에 권한이 없습니다.",
         })
         navigate("/mypage", { replace: true });
+        return;
       }
 
       console.log("목 데이터 목록 못 불러옴: ", err);
