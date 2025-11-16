@@ -61,6 +61,9 @@ public class VersionDocument {
     @Field(type = FieldType.Boolean)
     private Boolean isPublic;
 
+    @Field(type = FieldType.Keyword)
+    private String designVerificationStatus;
+
     @Field(type = FieldType.Date)
     private OffsetDateTime  createdAt;
 }

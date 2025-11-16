@@ -20,6 +20,12 @@ public interface UserTeamHistoryRepository extends JpaRepository<UserTeamHistory
             UserTeamActionType actionType
     );
 
+    // 특정 팀과 이메일로 가장 최신 히스토리 조회 (초대 상태 확인용)
+    Optional<UserTeamHistory> findFirstByTeam_TeamKeyAndEmailOrderByCreatedAtDesc(
+            Integer teamKey,
+            String email
+    );
+
     //특정 팀과 액션 타입으로 히스토리 조회 (초대 상태 확인용)
     List<UserTeamHistory> findByTeam_TeamKeyAndActionType(Integer teamKey, UserTeamActionType actionType);
 
@@ -32,4 +38,6 @@ public interface UserTeamHistoryRepository extends JpaRepository<UserTeamHistory
             @Param("teamKey") Integer teamKey,
             @Param("actionType") UserTeamActionType actionType
     );
+
+    List<UserTeamHistory> findByTeam_TeamKeyAndEmailOrderByCreatedAtAsc(Integer teamKey, String email);
 }
