@@ -34,6 +34,7 @@ interface MemberItemProps {
   onClick: () => void;
   onRemove: (userKey: number) => void;
   onTransferOwnership: (userKey: number) => void;
+  isCurrentUserOwner: boolean;
 }
 
 const MemberItem: React.FC<MemberItemProps> = ({
@@ -45,17 +46,19 @@ const MemberItem: React.FC<MemberItemProps> = ({
   onClick,
   onRemove,
   onTransferOwnership,
+  isCurrentUserOwner,
 }) => {
 
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const isDisabled = isMe || !isCurrentUserOwner;
 
   return (
     <>
       <button
         onClick={onClick}
         ref={buttonRef} // ✅ ref 연결
-        className="relative flex rounded-lg w-full p-2 hover:bg-light-blue gap-1"
-        disabled={isMe}
+        className={`relative flex rounded-lg w-full p-2 gap-1 ${isDisabled ? '' : 'hover:bg-light-blue cursor-pointer'}`}
+        disabled={isDisabled}
       >
         {member.nickName}
         {isMe && "(나)"}
@@ -200,15 +203,12 @@ const TeamPage: React.FC = () => {
   };
 
   const getPendingInvitations = async () => {
-
-    if (!isThisUserOwner) return;
-
     try {
       const response = await apiController({
         url: `/api/v1/teams/${currentTeamKey}/invitations/pending`,
         method: 'get'
       });
-      console.log("초대 목록 조회 성공");
+      console.log("초대 목록 조회 성공", response);
       setInvitations(response.data.result.invitations || []);
     } catch (error: any) {
       console.error("초대 목록 조회 실패:", error);
@@ -474,17 +474,39 @@ const TeamPage: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
-      await Promise.all([
-        getTeamInfo(),
-        getTeamMembers(),
-        getTeamProjects(),
-        getPendingInvitations()
-      ]);
+
+      // 먼저 팀 정보를 불러옴
+      await getTeamInfo();
+
       setIsLoading(false);
     };
 
     fetchData();
-  }, [currentTeamKey])
+  }, [currentTeamKey]);
+
+  // 팀 정보가 로드된 후, 오너 여부에 따라 나머지 데이터 불러오기
+  useEffect(() => {
+    if (!team) return;
+
+    const fetchAdditionalData = async () => {
+      if (isThisUserOwner) {
+        // 오너인 경우: 모든 데이터 불러오기
+        await Promise.all([
+          getTeamMembers(),
+          getTeamProjects(),
+          getPendingInvitations()
+        ]);
+      } else {
+        // 오너가 아닌 경우: 초대 목록 제외하고 불러오기
+        await Promise.all([
+          getTeamMembers(),
+          getTeamProjects()
+        ]);
+      }
+    };
+
+    fetchAdditionalData();
+  }, [team?.teamKey, isThisUserOwner])
 
   // 로딩 중이거나 팀 정보가 없을 때
   if (isLoading || !team) {
@@ -582,7 +604,7 @@ const TeamPage: React.FC = () => {
             {members.length > 0 ? (
               members.map((item) => (
                 <MemberItem member={item} isOwner={team.ownedBy === item.userKey} onClick={() => onClickMember(item.userKey)} isOpenOption={modals.memberOption.isOpen && modals.memberOption.userKey === item.userKey
-                } onCloseOption={() => closeModal("memberOption")} key={item.userKey} isMe={item.userKey === user.userKey} onRemove={onClickRemoveMember} onTransferOwnership={onClickTransferOwnership} />
+                } onCloseOption={() => closeModal("memberOption")} key={item.userKey} isMe={item.userKey === user.userKey} onRemove={onClickRemoveMember} onTransferOwnership={onClickTransferOwnership} isCurrentUserOwner={isThisUserOwner} />
               ))) : (
               <div className="flex rounded-lg w-full p-2 text-gray-500">
                 멤버가 없습니다
