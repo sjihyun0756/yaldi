@@ -38,15 +38,13 @@ apiController.interceptors.response.use(
     const { status } = error.response;
     console.log('Error response:', error.response);
 
-    if (status === 401 || status === 403) {
+    if (status === 401) {
       // 401 토큰 만료
-      // 403 Forbidden
 
       Swal.fire({
-        text: status === 401 ? '로그인 정보가 만료되었습니다. 다시 로그인해주세요.' : '인증이 필요합니다.',
+        text: '로그인 정보가 만료되었습니다. 다시 로그인해주세요.',
       }).then(() => {
         useAuthStore.getState().logout();
-        // 로컬 테스트 중이라 막음!!
         navigationService.goToLogin();
       })
     }
