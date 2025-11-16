@@ -37,19 +37,16 @@ const EditDataModelModal: React.FC<EditDataModelModalProps> = ({
   }, [onClose]);
 
   const handleSubmit = () => {
-    // try, catch로 에러 처리 가능
     setIsSubmitting(true);
     try {
-      // 유효성 검사 등 로직 추가 가능
       onSubmit(newNameInput);
+      onClose();
     } catch (error) {
       console.error("데이터 모델 수정 중 오류 발생:", error);
       setErrorMessage("데이터 모델 수정에 실패했습니다. 다시 시도해주세요.");
     } finally {
-      // 모달 닫기
       setIsSubmitting(false);
     }
-    onClose();
   };
 
 

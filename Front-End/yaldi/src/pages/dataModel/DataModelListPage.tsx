@@ -47,164 +47,6 @@ interface DmPageInfo {
 
 const DataModelListPage: React.FC = () => {
 
-  const dummyPagination: DmPageInfo = {
-    "page": 0,
-    "size": 10,
-    "numberOfElements": 5,
-    "totalElements": 5,
-    "totalPages": 1,
-    "first": true,
-    "last": true,
-    "empty": false,
-    "sort": {
-      "sorted": true,
-      "unsorted": false,
-      "empty": false
-    }
-  }
-
-  const dummyDataModelList: Datamodel[] = [
-    {
-      "modelKey": 5,
-      "projectKey": 1,
-      "name": "DuplicateColumnTest",
-      "type": "DTO_RESPONSE",
-      "syncStatus": "IN_SYNC",
-      "syncMessage": "동기화됨",
-      "lastSyncedAt": "2025-11-12T17:07:53.152001Z",
-      "relatedTables": [
-        {
-          "tableKey": 1,
-          "physicalName": "members",
-          "logicalName": "회원",
-          "displayName": "members (회원)"
-        },
-        {
-          "tableKey": 2,
-          "physicalName": "orders",
-          "logicalName": "주문",
-          "displayName": "orders (주문)"
-        }
-      ],
-      "columnCount": 2,
-      "createdAt": "2025-11-12T17:07:53.152662Z",
-      "updatedAt": "2025-11-12T17:07:53.152662Z"
-    },
-    {
-      "modelKey": 4,
-      "projectKey": 1,
-      "name": "OrderWithMemberResponse",
-      "type": "DTO_RESPONSE",
-      "syncStatus": "IN_SYNC",
-      "syncMessage": "동기화됨",
-      "lastSyncedAt": "2025-11-12T17:06:00.549883Z",
-      "relatedTables": [
-        {
-          "tableKey": 1,
-          "physicalName": "members",
-          "logicalName": "회원",
-          "displayName": "members (회원)"
-        },
-        {
-          "tableKey": 2,
-          "physicalName": "orders",
-          "logicalName": "주문",
-          "displayName": "orders (주문)"
-        }
-      ],
-      "columnCount": 4,
-      "createdAt": "2025-11-12T17:06:00.550562Z",
-      "updatedAt": "2025-11-12T17:06:00.550562Z"
-    },
-    {
-      "modelKey": 3,
-      "projectKey": 1,
-      "name": "MemberResponse",
-      "type": "DTO_RESPONSE",
-      "syncStatus": "IN_SYNC",
-      "syncMessage": "동기화됨",
-      "lastSyncedAt": "2025-11-12T17:02:39.53485Z",
-      "relatedTables": [
-        {
-          "tableKey": 1,
-          "physicalName": "members",
-          "logicalName": "회원",
-          "displayName": "members (회원)"
-        }
-      ],
-      "columnCount": 3,
-      "createdAt": "2025-11-12T17:02:39.535969Z",
-      "updatedAt": "2025-11-12T17:02:39.535969Z"
-    },
-    {
-      "modelKey": 2,
-      "projectKey": 1,
-      "name": "OrdersEntity",
-      "type": "ENTITY",
-      "syncStatus": "IN_SYNC",
-      "syncMessage": "동기화됨",
-      "lastSyncedAt": "2025-11-12T16:36:18.23805Z",
-      "relatedTables": [
-        {
-          "tableKey": 2,
-          "physicalName": "orders",
-          "logicalName": "주문",
-          "displayName": "orders (주문)"
-        }
-      ],
-      "columnCount": 5,
-      "createdAt": "2025-11-12T16:36:18.23805Z",
-      "updatedAt": "2025-11-12T16:36:18.23805Z"
-    },
-    {
-      "modelKey": 10,
-      "projectKey": 1,
-      "name": "MembersEntity",
-      "type": "ENTITY",
-      "syncStatus": "IN_SYNC",
-      "syncMessage": "동기화됨",
-      "lastSyncedAt": "2025-11-12T16:32:37.798457Z",
-      "relatedTables": [
-        {
-          "tableKey": 1,
-          "physicalName": "members",
-          "logicalName": "회원",
-          "displayName": "members (회원)"
-        }
-      ],
-      "columnCount": 5,
-      "createdAt": "2025-11-12T16:32:37.839904Z",
-      "updatedAt": "2025-11-12T16:32:37.839904Z"
-    },
-    {
-      "modelKey": 5,
-      "projectKey": 1,
-      "name": "CreateOrderRequest",
-      "type": "DTO_REQUEST",
-      "syncStatus": "IN_SYNC",
-      "syncMessage": "동기화됨",
-      "lastSyncedAt": "2025-11-14T09:30:15.123456Z",
-      "relatedTables": [
-        {
-          "tableKey": 1,
-          "physicalName": "members",
-          "logicalName": "회원",
-          "displayName": "members (회원)"
-        },
-        {
-          "tableKey": 2,
-          "physicalName": "orders",
-          "logicalName": "주문",
-          "displayName": "orders (주문)"
-        }
-      ],
-      "columnCount": 3,
-      "createdAt": "2025-11-14T09:30:15.123456Z",
-      "updatedAt": "2025-11-14T09:30:15.123456Z"
-    }
-
-  ]
-
   const navigate = useNavigate();
   const projectKey = useParams().projectKey || 1;
   const dataModels = useDataModelStore((state) => state.dataModels);
@@ -259,13 +101,11 @@ const DataModelListPage: React.FC = () => {
       }
 
       console.log("데이터 목록 불러오기 실패:", err);
-      setDataModelList(dummyDataModelList);
-      setPaginationInfo(dummyPagination);
 
     } finally {
-
       setIsLoading(false);
     }
+
   }, [projectKey]);
 
   const handleItemClick = (dataModelKey: number) => {
@@ -299,10 +139,7 @@ const DataModelListPage: React.FC = () => {
 
 
   React.useEffect(() => {
-    // 데이터모델 목록 조회 api
     fetchDataModelList(currentPage, filterCondition);
-
-
   }, [currentPage, filterCondition, fetchDataModelList]);
 
   return (

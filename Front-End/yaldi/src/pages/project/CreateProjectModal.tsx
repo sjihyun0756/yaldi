@@ -10,6 +10,7 @@ import { useAddProjectMember } from '../../hooks/useAddProjectMember';
 import ToggleButton from '../../components/common/ToggleButton';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import { useAiDraftStore } from '../../stores/aiDraftStore';
 
 interface modalProps {
   isOpen: boolean;
@@ -30,6 +31,7 @@ const CreateProject: React.FC<modalProps> = ({
 
   const { createProject } = useCreateProject();
   const { addMembers } = useAddProjectMember();
+  const { setAiDraftData } = useAiDraftStore();
 
   const [selectedMembers, setSelectedMembers] = useState<TeamMember[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -43,7 +45,7 @@ const CreateProject: React.FC<modalProps> = ({
   const [isCompressing, setIsCompressing] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [aiAssistant, setAiAssistant] = useState<boolean>(false);
-  const [aiAssistantContent, SetAiAssistantContent] = useState<string>("");
+  const [aiPrompt, SetAiPrompt] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // 이미지 변경 핸들러 - 3000자 이내로 압축
@@ -119,7 +121,7 @@ const CreateProject: React.FC<modalProps> = ({
     setSelectedMembers([]);
     setSearchQuery("");
     setAiAssistant(false);
-    SetAiAssistantContent("");
+    SetAiPrompt("");
 
     // 모달 닫기
     onClose();
@@ -154,6 +156,16 @@ const CreateProject: React.FC<modalProps> = ({
       Swal.fire({
         icon: 'warning',
         text: '프로젝트 이름을 입력해주세요.',
+        confirmButtonColor: '#1e50af',
+      });
+      return;
+    }
+
+    // AI assistant 활성화 시 프롬프트 입력 확인
+    if (aiAssistant && !aiPrompt.trim()) {
+      Swal.fire({
+        icon: 'warning',
+        text: 'AI 도움을 받기 위해서는 프로젝트 설명을 입력해주세요.',
         confirmButtonColor: '#1e50af',
       });
       return;
@@ -216,6 +228,15 @@ const CreateProject: React.FC<modalProps> = ({
         showConfirmButton: false,
         timer: 2000
       });
+
+      if (aiAssistant && aiPrompt.trim()) {
+        // aiDraftStore에 name, description, aiPrompt 저장.
+        setAiDraftData({
+          projectName: name,
+          projectDescription: description.trim() || undefined,
+          userPrompt: aiPrompt
+        });
+      }
 
       handleClose();
       navigate(`/project/${newProject.projectKey}/workspace`);
@@ -355,8 +376,8 @@ const CreateProject: React.FC<modalProps> = ({
               <textarea
                 id='AIAssistantInput'
                 placeholder='어떤 프로젝트를 하는지 설명해 주세요. AI가 참고하여 유사한 프로젝트를 추천해 드릴게요.'
-                value={aiAssistantContent}
-                onChange={e => SetAiAssistantContent(e.target.value)}
+                value={aiPrompt}
+                onChange={e => SetAiPrompt(e.target.value)}
                 maxLength={1000}
                 className={`
                   px-[20px] py-[10px]

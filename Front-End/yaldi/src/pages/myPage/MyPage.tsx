@@ -19,7 +19,7 @@ const TeamItem: React.FC<TeamItemProps> = ({ team, onClick }) => {
   return (
     <button
       onClick={onClick}
-      className="flex rounded-lg w-full p-2 hover:bg-light-blue">
+      className="flex rounded-lg w-full p-2 hover:bg-light-blue truncate">
       {team.name}
     </button>
   );
@@ -306,6 +306,7 @@ const MyPage: React.FC = () => {
                   updatedAt={item.updatedAt}
                   imageUrl={item.imageUrl || undefined}
                   isOwner={item.role === "OWNER"}
+                  isMember={item.isMember}
                   onProjectDeleted={handleProjectDelete}
                 />
               ))
