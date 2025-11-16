@@ -189,7 +189,7 @@ const TeamPage: React.FC = () => {
         method: 'get'
       });
       console.log("프로젝트 목록 조회 성공");
-      setProjects(prev => [...prev, ...(response.data.result.data || [])]);
+      setProjects(response.data.result.data)
     } catch (error: any) {
       console.error("프로젝트 조회 실패:", error);
       setProjects([]);
