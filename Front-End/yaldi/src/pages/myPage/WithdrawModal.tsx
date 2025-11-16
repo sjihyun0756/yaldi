@@ -38,6 +38,7 @@ const WithdrawModal: React.FC<ModalProps> = ({
 
       Swal.fire({
         text: '지금까지 Yaldi를 이용해주셔서 감사합니다.',
+        confirmButtonColor: '#1e50af',
       })
       setProjectKey(null);
       setProjectName('');
@@ -48,6 +49,7 @@ const WithdrawModal: React.FC<ModalProps> = ({
       Swal.fire({
         text: "일시적인 오류로 요청을 처리하지 못했습니다.",
         icon: 'error',
+        confirmButtonColor: '#1e50af',
       })
     }
     onConfirm();

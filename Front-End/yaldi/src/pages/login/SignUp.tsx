@@ -88,7 +88,8 @@ const SignUp: React.FC = () => {
       }
       Swal.fire({
         icon: 'error',
-        text: error.data.result
+        text: error.data.result,
+        confirmButtonColor: '#1e50af',
       })
     } finally {
       setIsSubmitting(false);

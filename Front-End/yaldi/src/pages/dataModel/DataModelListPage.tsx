@@ -252,8 +252,9 @@ const DataModelListPage: React.FC = () => {
         Swal.fire({
           icon: 'warning',
           text: "이 프로젝트에 권한이 없습니다.",
+          confirmButtonColor: '#1e50af',
         })
-        navigate( "/mypage", { replace: true });
+        navigate("/mypage", { replace: true });
         return;
       }
 

@@ -91,6 +91,7 @@ const VersionListPage: React.FC = () => {
       Swal.fire({
         text: "일시적인 오류로 인하여 요청에 실패했습니다.",
         icon: 'error',
+        confirmButtonColor: '#1e50af',
       })
       setVersionList((prev) => prev.map(i => i.versionKey === versionKey ? { ...i, isPublic: !i.isPublic } : i));
     }
@@ -122,6 +123,7 @@ const VersionListPage: React.FC = () => {
           Swal.fire({
             icon: 'warning',
             text: "이 프로젝트에 권한이 없습니다.",
+            confirmButtonColor: '#1e50af',
           })
           navigate("/mypage", { replace: true });
           return;

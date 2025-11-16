@@ -132,6 +132,7 @@ const AlertPage: React.FC = () => {
       Swal.fire({
         text: "처리 중 오류가 발생하였습니다.",
         icon: 'error',
+        confirmButtonColor: '#1e50af',
       })
     }
 
@@ -153,6 +154,7 @@ const AlertPage: React.FC = () => {
       Swal.fire({
         text: "처리 중 오류가 발생하였습니다.",
         icon: 'error',
+        confirmButtonColor: '#1e50af',
       })
     }
   };

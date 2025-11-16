@@ -42,7 +42,9 @@ apiController.interceptors.response.use(
       // 401 토큰 만료
 
       Swal.fire({
+        icon: 'warning',
         text: '로그인 정보가 만료되었습니다. 다시 로그인해주세요.',
+        confirmButtonColor: '#1e50af'
       }).then(() => {
         useAuthStore.getState().logout();
         navigationService.goToLogin();

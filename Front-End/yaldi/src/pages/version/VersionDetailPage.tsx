@@ -262,6 +262,7 @@ const VersionDetailPage: React.FC = () => {
         Swal.fire({
           icon: 'warning',
           text: "이 프로젝트에 권한이 없습니다.",
+          confirmButtonColor: '#1e50af',
         })
         navigate("/mypage", { replace: true });
         return;
@@ -271,6 +272,7 @@ const VersionDetailPage: React.FC = () => {
       Swal.fire({
         icon: 'error',
         text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+        confirmButtonColor: '#1e50af',
       })
       setVersion(null);
     } finally {
@@ -297,6 +299,7 @@ const VersionDetailPage: React.FC = () => {
         Swal.fire({
           icon: 'warning',
           text: "이 프로젝트에 권한이 없습니다.",
+          confirmButtonColor: '#1e50af',
         })
         navigate("/mypage", { replace: true });
         return;
@@ -306,6 +309,7 @@ const VersionDetailPage: React.FC = () => {
       Swal.fire({
         icon: 'error',
         text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+        confirmButtonColor: '#1e50af',
       })
       setMockDatas([]);
     } finally {
@@ -329,6 +333,7 @@ const VersionDetailPage: React.FC = () => {
       Swal.fire({
         icon: 'error',
         text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+        confirmButtonColor: '#1e50af',
       })
 
       setDiff(null);
@@ -358,6 +363,7 @@ const VersionDetailPage: React.FC = () => {
       console.log("버전 정보 수정 실패", err);
       Swal.fire({
         text: "수정에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+        confirmButtonColor: '#1e50af',
         icon: 'error',
       })
     }
@@ -647,6 +653,7 @@ const VersionDetailPage: React.FC = () => {
       Swal.fire({
         icon: 'error',
         text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+        confirmButtonColor: '#1e50af',
       })
     }
 
@@ -670,6 +677,7 @@ const VersionDetailPage: React.FC = () => {
         Swal.fire({
           icon: 'error',
           text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+          confirmButtonColor: '#1e50af',
         })
         return null;
       }
@@ -710,6 +718,7 @@ const VersionDetailPage: React.FC = () => {
       Swal.fire({
         icon: 'error',
         text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+        confirmButtonColor: '#1e50af',
       })
 
     }
@@ -759,7 +768,7 @@ const VersionDetailPage: React.FC = () => {
         description={version ? version.description : ""}
         onClose={() => setIsOpenEditModal(false)}
         onSubmit={handelEditSubmit}
-        // onClickDelete={() => setIsOpenDeleteModal(true)}
+      // onClickDelete={() => setIsOpenDeleteModal(true)}
       />
       {/* <DeleteVersionModal
         isOpen={isOpenDeleteModal}

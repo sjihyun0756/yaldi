@@ -77,7 +77,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
       await Swal.fire({
         icon: 'success',
         title: '프로젝트 나가기 완료',
-        text: '프로젝트에서 나갔습니다.'
+        text: '프로젝트에서 나갔습니다.',
+        confirmButtonColor: '#1e50af'
+
       });
 
       // 페이지 새로고침 또는 프로젝트 목록 업데이트
@@ -90,7 +92,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
       await Swal.fire({
         icon: 'error',
         title: '프로젝트 나가기 실패',
-        text: err.response?.data?.message || '프로젝트 나가기에 실패했습니다.'
+        text: err.response?.data?.message || '프로젝트 나가기에 실패했습니다.',
+        confirmButtonColor: '#1e50af'
+
       });
     }
   };

@@ -38,7 +38,6 @@ const MyPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
 
-
   // 참여 프로젝트 목록 불러오기
   const getMyProjectList = async () => {
     try {
@@ -46,15 +45,14 @@ const MyPage: React.FC = () => {
         url: '/api/v1/projects/my',
         method: 'get'
       });
-      console.log("내 프로젝트 불러오기 성공");
-      setProjects(response.data.result);
+      console.log("내 프로젝트 불러오기 성공", response.data);
+      setProjects(response.data.result.data);
     } catch (err) {
       console.log("내 프로젝트 불러오기 에러", err);
       Swal.fire({
         text: "내 프로젝트 불러오기에 실패했습니다.",
-        timer: 2000,
-        timerProgressBar: true,
-        showConfirmButton: false,
+        icon: "error",
+        confirmButtonColor: '#1e50af',
       });
       // setProjects(dummyProjects);
       setProjects([]);
@@ -72,17 +70,15 @@ const MyPage: React.FC = () => {
           size: 1000,
         }
       });
-      console.log("내 팀 불러오기 성공");
-      setTeams(response.data.result.data);
+      console.log("내 팀 불러오기 성공", response.data);
+      setTeams(response.data.result);
     } catch (err) {
       console.log("내 팀 불러오기 에러", err);
       Swal.fire({
         text: "내 팀 불러오기에 실패했습니다.",
-        timer: 2000,
-        timerProgressBar: true,
-        showConfirmButton: false,
+        icon: "error",
+        confirmButtonColor: '#1e50af',
       });
-      // setTeams(dummyTeams);
       setTeams([]);
     }
   };
@@ -121,9 +117,7 @@ const MyPage: React.FC = () => {
       Swal.fire({
         icon: 'error',
         text: '팀 생성에 실패했습니다.',
-        timer: 2000,
-        timerProgressBar: true,
-        showConfirmButton: false,
+        confirmButtonColor: '#1e50af',
       });
     }
   };
@@ -175,9 +169,7 @@ const MyPage: React.FC = () => {
       Swal.fire({
         icon: 'error',
         text: '프로젝트 삭제에 실패했습니다.',
-        timer: 2000,
-        timerProgressBar: true,
-        showConfirmButton: false,
+        confirmButtonColor: '#1e50af',
       });
     }
   };
@@ -313,7 +305,7 @@ const MyPage: React.FC = () => {
                   name={item.name}
                   updatedAt={item.updatedAt}
                   imageUrl={item.imageUrl || undefined}
-                  isOwner={item.projectMemberRole === "OWNER"}
+                  isOwner={item.role === "OWNER"}
                   onProjectDeleted={handleProjectDelete}
                 />
               ))
