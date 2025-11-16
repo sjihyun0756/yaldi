@@ -19,13 +19,13 @@ import NotFoundPage from './pages/NotFoundPage';
 import AlertPage from './pages/notification/NotificationListPage';
 import PublicVersionListPage from './pages/search/PulblicVersionListPage';
 import PublicVersionViewerPage from './pages/search/PublicVersionViewerPage';
-// import useNotificationStream from './hooks/useSSENotification';
+import useNotificationStream from './hooks/useSSENotification';
 
 // 💡 최상위 라우팅 로직을 포함하는 메인 컴포넌트
 const RootAppContent: React.FC = () => {
 
   // 알림 관련 SSE 연결.
-  // useNotificationStream();
+  useNotificationStream();
 
   useEffect(() => {
     const onDragStart = (e: DragEvent) => {
