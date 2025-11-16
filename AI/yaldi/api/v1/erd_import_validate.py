@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from models.requests.erd_requests import ImportValidationRequest
 from models.responses.erd_responses import ImportValidationResponse
-from services.erd_service import erd_service
+from services.erd_import_service import erd_import_service
 import logging
 
 logger = logging.getLogger(__name__)
@@ -23,7 +23,7 @@ async def validate_import(request: ImportValidationRequest) -> ImportValidationR
         logger.info(f"SQL Import 검증 API 시작: {request.request_id}")
         logger.info(f" User: {request.user_id}, Project: {request.project_id}")
 
-        response = await erd_service.process_import_validation(request)
+        response = await erd_import_service.process_import_validation(request)
 
         logger.info(f"Request {request.request_id} completed - Status: {response.status}, Has Errors: {response.has_errors}")
         return response

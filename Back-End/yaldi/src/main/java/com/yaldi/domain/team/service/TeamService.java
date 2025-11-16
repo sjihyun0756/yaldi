@@ -253,7 +253,8 @@ public class TeamService {
 
     @Transactional
     public TeamInvitationResponse inviteTeamMember(Integer userKey, Integer teamKey,
-            InviteTeamMemberRequest request) {
+                                                   InviteTeamMemberRequest request) {
+
         Team team = getTeamWithOwnerCheck(teamKey, userKey);
 
         User invitedUser = getUser(request.targetUserKey());
@@ -268,14 +269,20 @@ public class TeamService {
             throw new GeneralException(ErrorStatus.TEAM_DUPLICATE_MEMBER);
         }
 
-        // 이미 대기 중인 초대가 있는지 확인 - 만료되지 않은 것만
-        Optional<UserTeamHistory> pendingInvitation = userTeamHistoryRepository
-                .findByTeam_TeamKeyAndEmailAndActionType(teamKey, invitedUser.getEmail(),
-                        UserTeamActionType.INVITE_SENT);
-        if (pendingInvitation.isPresent() && !pendingInvitation.get().isExpired()) {
-            throw new GeneralException(ErrorStatus.TEAM_INVITATION_ALREADY_EXISTS);
-        }
+        List<UserTeamHistory> histories = userTeamHistoryRepository
+                .findByTeam_TeamKeyAndEmailOrderByCreatedAtAsc(
+                        teamKey,
+                        invitedUser.getEmail()
+                );
 
+        if (!histories.isEmpty()) {
+            UserTeamHistory latest = histories.get(histories.size() - 1);
+
+            // 최신 상태가 INVITE_SENT이고 만료되지 않았다면 → 재초대 불가
+            if (latest.getActionType() == UserTeamActionType.INVITE_SENT && !latest.isExpired()) {
+                throw new GeneralException(ErrorStatus.TEAM_INVITATION_ALREADY_EXISTS);
+            }
+        }
         User inviter = getUser(userKey);
 
         // 초대 기록 저장
@@ -296,21 +303,23 @@ public class TeamService {
                 team.getName(),
                 savedInvitation.getUserTeamHistoryKey()
         );
-        // 초대 이메일 발송 (실패해도 초대는 저장됨)
+
         try {
             mailService.sendTeamInvitation(invitedUser.getEmail(), team.getName(),
                     inviter.getNickname());
-            log.info("팀 초대 이메일 발송 완료 :: 팀키={}, 초대자={}, 피초대자={}", teamKey, userKey,
-                    invitedUser.getUserKey());
+            log.info("팀 초대 이메일 발송 완료 :: 팀키={}, 초대자={}, 피초대자={}",
+                    teamKey, userKey, invitedUser.getUserKey());
         } catch (Exception e) {
             log.warn("팀 초대 이메일 발송 실패 (초대는 저장됨) :: 팀키={}, 초대자={}, 피초대자={}, 에러={}",
                     teamKey, userKey, invitedUser.getUserKey(), e.getMessage());
         }
 
-        log.info("팀 초대 완료 :: 팀키={}, 초대자={}, 피초대자={}", teamKey, userKey, invitedUser.getUserKey());
+        log.info("팀 초대 완료 :: 팀키={}, 초대자={}, 피초대자={}",
+                teamKey, userKey, invitedUser.getUserKey());
 
         return TeamInvitationResponse.from(savedInvitation, team.getName(), inviter.getNickname());
     }
+
 
     @Transactional
     public InvitationActionResponse acceptInvitation(Integer userKey, Long invitationKey) {
@@ -481,7 +490,7 @@ public class TeamService {
         userTeamHistoryRepository.save(canceledHistory);
 
         Notification notification = notificationService.getNotification(
-                UserTeamActionType.INVITE_ACCEPTED.getValue(), userKey, invitationKey);
+                UserTeamActionType.INVITE_SENT.getValue(), invitation.getTarget().getUserKey(), invitationKey);
         notification.markAsRead();
         notification.changeType(UserTeamActionType.INVITE_CANCELED.getValue());
 
