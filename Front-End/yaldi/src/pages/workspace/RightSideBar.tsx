@@ -9,7 +9,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import SnapShot from './rightsidebar/SnapShot';
 import Dto from './rightsidebar/Dto';
 import Entity from './rightsidebar/Entity';
-import VersionSave from './rightsidebar/VersionSave';
+import VersionSave, { type VersionSavePayload } from './rightsidebar/VersionSave';
 import History from './rightsidebar/History';
 import Chat from './rightsidebar/Chat';
 import Share from './rightsidebar/Share';
@@ -23,6 +23,8 @@ import { useDataModelStore } from '../../stores/dataModelStore';
 import { useDtoSelectionStore } from '../../stores/dtoSelectionStore';
 import { useEntitySelectionStore } from '../../stores/entitySelectionStore';
 import type { DtoColumnInfo } from '../../types/dataModel';
+import { apiController } from '../../apis/apiController';
+import Swal from 'sweetalert2';
 
 type DtoKind = 'requestDto' | 'responseDto';
 
@@ -71,7 +73,7 @@ const ZOOM_OUT_FACTOR = 0.9;
 const ZOOM_EPSILON = 0.0001;
 
 const RightSideBar: React.FC = () => {
-  const { zoom, setZoom, setPan, tables } = useWorkspace();
+  const { zoom, setZoom, setPan, tables, relations } = useWorkspace();
   const [isMiniMapOpen, setIsMiniMapOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<
     'snapshot' | 'history' | 'comments' | 'ai' | null
@@ -402,6 +404,52 @@ const RightSideBar: React.FC = () => {
     navigate(`/project/${projectKey}/data-model`);
   }, [closeEntityConfirmModal, navigate, projectKey]);
 
+  const handleVersionSave = useCallback(
+    async (payload: VersionSavePayload) => {
+      if (!projectKey) return;
+
+      try {
+        const response = await apiController({
+          url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions`,
+          method: 'post',
+          data: {
+            name: payload.name,
+            description: payload.description,
+            schemaData: {
+              tables,
+              relations,
+            },
+            isPublic: payload.isPublic,
+          },
+        });
+
+        console.log('버전 저장 성공:', response);
+
+        await Swal.fire({
+          icon: 'success',
+          title: '버전 저장 완료',
+          text: `버전 "${payload.name}"이 성공적으로 저장되었습니다.`,
+          confirmButtonText: '확인',
+        });
+
+        // 버전 목록 페이지로 이동
+        navigate(`/project/${projectKey}/version`);
+      } catch (err) {
+        console.log('버전 저장 실패:', err);
+
+        await Swal.fire({
+          icon: 'error',
+          title: '버전 저장 실패',
+          text: '버전 저장 중 오류가 발생했습니다. 다시 시도해주세요.',
+          confirmButtonText: '확인',
+        });
+
+        throw err;
+      }
+    },
+    [projectKey, tables, relations, navigate],
+  );
+
   const isZoomInDisabled = zoom >= MAX_ZOOM - ZOOM_EPSILON;
   const isZoomOutDisabled = zoom <= MIN_ZOOM + ZOOM_EPSILON;
 
@@ -526,7 +574,10 @@ const RightSideBar: React.FC = () => {
           onClick={handleEntityButtonClick}
           isActive={isEntitySelecting}
         />
-        <VersionSave onModalChange={handleModalChange} />
+        <VersionSave
+          onSave={handleVersionSave}
+          onModalChange={handleModalChange}
+        />
         <History
           isOpen={activePanel === 'history'}
           onToggle={() => togglePanel('history')}
