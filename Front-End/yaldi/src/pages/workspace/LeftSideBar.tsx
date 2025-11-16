@@ -8,7 +8,7 @@ import Import from './leftsidebar/Import';
 import Export from './leftsidebar/Export';
 import Relation013 from './leftsidebar/RelationZeroorOneorMany';
 import Relation011 from './leftsidebar/RelationZeroorMany';
-import Relation01 from './leftsidebar/RelationZeroOrOne';
+import Relation01 from './leftsidebar/RelationZeroorOne';
 import Relation13 from './leftsidebar/RelationOneorMany';
 import Relation11 from './leftsidebar/RelationOneOnly';
 import Relation1 from './leftsidebar/RelationOne';
