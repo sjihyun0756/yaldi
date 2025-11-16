@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from config.settings import settings
-from api.v1 import erd_import_validate, search_embedding, version_embedding, mockdata, verification, erd_generation
+from api.v1 import erd_import_validate, search_embedding, version_embedding, mockdata, verification, erd_generation, consultation
 import logging
 import sys
 
@@ -39,6 +39,7 @@ app.include_router(search_embedding.router, prefix="/api/v1")
 app.include_router(version_embedding.router, prefix="/api/v1")
 app.include_router(mockdata.router, prefix="/api/v1")
 app.include_router(verification.router, prefix="/api/v1")
+app.include_router(consultation.router, prefix="/api/v1")  # 🔥 Multi-Agent Consultation Chatbot
 
 
 @app.get("/")
