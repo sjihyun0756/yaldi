@@ -1,4 +1,4 @@
-package com.yaldi.domain.version.entity;
+package com.yaldi.domain.edithistory.entity;
 
 import com.yaldi.global.common.BaseAuditEntity;
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
