@@ -508,12 +508,20 @@ public class TeamService {
         Set<Integer> memberUserKeys = userTeamRelationRepository.findUserKeysByTeam_TeamKey(
                 teamKey);
 
-        // 대기 중인 초대 조회
-        Set<String> invitedEmails = userTeamHistoryRepository.findByTeam_TeamKeyAndActionType(
-                        teamKey, UserTeamActionType.INVITE_SENT)
-                .stream()
-                .filter(h -> !h.isExpired())
-                .map(UserTeamHistory::getEmail)
+        // 대기 중인 초대 이메일 추출 (각 사용자별 가장 최신 상태 확인)
+        Set<String> invitedEmails = users.stream()
+                .map(User::getEmail)
+                .filter(email -> {
+                    // 각 이메일별 가장 최신 히스토리 조회
+                    Optional<UserTeamHistory> latestHistory =
+                            userTeamHistoryRepository.findFirstByTeam_TeamKeyAndEmailOrderByCreatedAtDesc(
+                                    teamKey, email);
+
+                    // 가장 최신 상태가 INVITE_SENT이면서 만료되지 않은 경우만 true
+                    return latestHistory.isPresent()
+                            && latestHistory.get().getActionType() == UserTeamActionType.INVITE_SENT
+                            && !latestHistory.get().isExpired();
+                })
                 .collect(Collectors.toSet());
 
         // 각 사용자에 대해 상태 결정
