@@ -5,6 +5,8 @@ import { theme } from '../../styles/theme';
 import ModalSmall from '../../components/common/ModalSmall';
 import { apiController } from '../../apis/apiController';
 import { useAuthStore } from '../../stores/authStore';
+import { AxiosError } from 'axios';
+import Swal from 'sweetalert2';
 
 const SignUp: React.FC = () => {
 
@@ -12,14 +14,11 @@ const SignUp: React.FC = () => {
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
 
   const navigate = useNavigate();
-  const [nickname, setNickname] = useState('');
-  // const [email, setEmail] = useState();
+  const [nicknameInput, setNicknameInput] = useState('');
   const [isNicknameDuplicate, setIsNicknameDuplicate] = useState(false);
   const [isNicknameTooLong, setIsNicknameTooLong] = useState(false);
-  const [isEmailDuplicateModalOpen, setIsEmailDuplicateModalOpen] =
-    useState(false);
-  const [isNicknameEmptyModalOpen, setIsNicknameEmptyModalOpen] =
-    useState(false);
+  const [isNicknameEmptyModalOpen, setIsNicknameEmptyModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
 
   // 길이 체크 - 10자 초과 시 입력 제한
@@ -32,42 +31,20 @@ const SignUp: React.FC = () => {
       return; // 10자 초과 입력 방지
     }
 
-    setNickname(value);
+    setNicknameInput(value);
     setIsNicknameTooLong(false);
+    setIsNicknameDuplicate(false);
   };
 
-  // // 닉네임 중복 체크 (디바운싱 적용)
-  // useEffect(() => {
-  //   if (!nickname.trim() || nickname.length > 10) {
-  //     setIsNicknameDuplicate(false);
-  //     return;
-  //   }
-
-  //   const checkNicknameDuplicate = async () => {
-  //     try {
-  //       // TODO: 실제 API 호출로 변경
-  //       // const response = await checkNicknameAPI(nickname);
-  //       // setIsNicknameDuplicate(response.isDuplicate);
-
-  //     } catch (error) {
-
-  //       // console.error('닉네임 중복 체크 실패:', error);
-  //       // setIsNicknameDuplicate(false);
-  //     }
-  //   };
-
-  // }, [nickname]);
-
-  // 이메일은 고정.
-  // const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   setEmail(e.target.value);
-  // };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (isSubmitting) return;  // 중복 제출 방지
+
+
     // 닉네임이 비어있는지 확인
-    if (!nickname.trim()) {
+    if (!nicknameInput.trim()) {
       setIsNicknameEmptyModalOpen(true);
       return;
     }
@@ -76,48 +53,61 @@ const SignUp: React.FC = () => {
       return;
     }
 
+    setIsSubmitting(true);  // 로딩 시작
+
     try {
-      // TODO: 회원가입 API 호출
       // 닉네임 수정 api 호출.
       await apiController({
         url: '/api/v1/users/me/nickname',
         method: 'patch',
         data: {
-          nickname: nickname.trim(),
+          nickname: nicknameInput.trim(),
         }
       })
 
-      // TODO: 정상 회원가입 처리
-      console.log('회원가입:', nickname, currentUser?.email );
+      console.log('회원가입:', nicknameInput, currentUser?.email);
+
+      // 업데이트된 유저 정보 다시 가져오기
+      const userResponse = await apiController({
+        url: '/api/v1/users/me',
+        method: 'get',
+      });
+
+      // zustand store 전체 업데이트
+      useAuthStore.setState({
+        currentUser: userResponse.data.result
+      });
 
       // 회원가입 성공 시 마이페이지로 이동
       navigate('/mypage');
-    } catch (error) {
+    } catch (error: any) {
       console.error('회원가입 실패:', error);
-      // 에러에 따라 중복 또는 뭐 어쩌구 분기. 구현해라.
+      // 409면 닉네임 중복.
+      if (error instanceof AxiosError && error.status === 409) {
+        setIsNicknameDuplicate(true);
+      }
+      Swal.fire({
+        icon: 'error',
+        text: error.data.result
+      })
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const handleModalConfirm = () => {
-    setIsEmailDuplicateModalOpen(false);
-    // TODO: 계정 통합 처리 로직
-    console.log('계정 통합 처리');
-
-    // 계정 통합 후 마이페이지로 이동
-    navigate('/mypage');
-  };
 
   useEffect(() => {
     if (!isLoggedIn) {
       console.log("이 페이지는 회원 가입 중인 사용자만 접근 가능합니다.");
-      navigate("/login", {replace: true});
+      navigate("/login", { replace: true });
     }
   }, [isLoggedIn]);
+
 
   return (
     <>
       {/* SignUp 페이지 전용 블러 강화 스타일 */}
-      {(isEmailDuplicateModalOpen || isNicknameEmptyModalOpen) && (
+      {(isNicknameEmptyModalOpen) && (
         <style>{`
           div.fixed.inset-0.z-50.flex.items-center.justify-center {
             backdrop-filter: blur(12px) !important;
@@ -156,12 +146,12 @@ const SignUp: React.FC = () => {
                 <input
                   id="nickname"
                   type="text"
-                  value={nickname}
+                  value={nicknameInput}
                   onChange={handleNicknameChange}
                   placeholder="닉네임을 입력해주세요."
                   className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-1 transition-all duration-200 text-my-black placeholder:text-my-border ${isNicknameDuplicate || isNicknameTooLong
-                      ? 'border-blue focus:border-blue focus:ring-blue'
-                      : 'border-my-border focus:border-blue focus:ring-blue'
+                    ? 'border-blue focus:border-blue focus:ring-blue'
+                    : 'border-my-border focus:border-blue focus:ring-blue'
                     }`}
                 />
                 {isNicknameDuplicate && (
@@ -187,8 +177,7 @@ const SignUp: React.FC = () => {
                 <input
                   id="email"
                   type="email"
-                  value={currentUser?.email}
-                  // onChange={handleEmailChange}
+                  value={currentUser?.email || ''}
                   disabled
                   readOnly
                   className="w-full px-4 py-3 border border-my-border rounded-lg bg-ai-chat text-my-border cursor-not-allowed"
@@ -199,33 +188,13 @@ const SignUp: React.FC = () => {
               <button
                 type="submit"
                 className="w-full py-3 bg-blue text-my-white rounded-lg font-semibold hover:bg-opacity-90 transition-all duration-200 shadow-sm hover:shadow-md"
+                disabled={isSubmitting}
               >
-                확인
+                {isSubmitting ? '처리 중...' : '확인'}
               </button>
             </form>
           </div>
         </div>
-
-        {/* 이메일 중복 모달 */}
-        <ModalSmall
-          isOpen={isEmailDuplicateModalOpen}
-          onClose={() => setIsEmailDuplicateModalOpen(false)}
-          title="이메일 통합 안내"
-        >
-          <div className="flex flex-col items-center gap-6 py-4">
-            <p className="text-my-black text-center">
-              이전에 같은 계정으로 가입한 계정이 있어
-              <br />
-              통합됩니다.
-            </p>
-            <button
-              onClick={handleModalConfirm}
-              className="px-8 py-3 bg-blue text-my-white rounded-lg font-semibold hover:bg-opacity-90 transition-all duration-200"
-            >
-              확인
-            </button>
-          </div>
-        </ModalSmall>
 
         {/* 닉네임 미입력 모달 */}
         <ModalSmall

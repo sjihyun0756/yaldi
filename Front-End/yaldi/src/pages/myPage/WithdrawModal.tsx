@@ -1,6 +1,10 @@
 import React from 'react';
 import ModalSmall from '../../components/common/ModalSmall';
 import WarningButton from '../../components/common/WarningButton';
+import Swal from 'sweetalert2';
+import { apiController } from '../../apis/apiController';
+import { useNavigate } from 'react-router-dom';
+import { useAuthStore } from '../../stores/authStore';
 
 
 interface ModalProps extends React.ComponentPropsWithoutRef<'div'> {
@@ -17,11 +21,35 @@ const WithdrawModal: React.FC<ModalProps> = ({
   ...rest
 }) => {
 
+  const navigate = useNavigate();
+  const logout = useAuthStore((state) => state.logout);
+  const setProjectKey = useAuthStore((state) => state.setProjectKey);
+  const setProjectName = useAuthStore((state) => state.setProjectName);
 
   const WITHDRAW_MESSAGE: string = "삭제된 계정은 복구할 수 없습니다. 정말로 탈퇴하시겠습니까?";
-  
-  const handleWithdraw = () => {
+
+  const handleWithdraw = async () => {
     console.log("진짜 탈퇴 요청.");
+    try {
+      await apiController({
+        url: `/api/v1/users/me`,
+        method: 'delete'
+      })
+
+      Swal.fire({
+        text: '지금까지 Yaldi를 이용해주셔서 감사합니다.',
+      })
+      setProjectKey(null);
+      setProjectName('');
+      logout();
+      navigate("/", { replace: true });
+    } catch (err) {
+      console.log("탈퇴 실패", err);
+      Swal.fire({
+        text: "일시적인 오류로 요청을 처리하지 못했습니다.",
+        icon: 'error',
+      })
+    }
     onConfirm();
   }
 

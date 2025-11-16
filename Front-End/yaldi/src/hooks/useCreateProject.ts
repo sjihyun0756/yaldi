@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { apiController } from "../apis/apiController";
 import type { Project } from "../types/search";
 import type { ApiError } from '../types/api';
+import Swal from 'sweetalert2';
 
 interface UseCreateProjectReturn {
   createProject: (teamKey: number, name: string, description?: string, imageUrl?: string) => Promise<Project>;
@@ -36,12 +37,25 @@ export const useCreateProject = (): UseCreateProjectReturn => {
         }
       });
 
-      console.log('✅ [useCreateProject] Project created successfully');
+      console.log('프로젝트 생성 성공.');
+      Swal.fire({
+        text: '프로젝트가 생성되었습니다.',
+        icon: 'success',
+        timer: 2000,
+        showConfirmButton: false,
+        timerProgressBar: true,
+      })
       return response.data.result;
 
-    } catch (err) {
+    } catch (err: any) {
       const error = err as ApiError;
-      console.error('❌ [useCreateProject] Failed to create project:', error);
+      console.error('프로젝트 생성 중 에러 발생:', error);
+      Swal.fire({
+        // text: err.data.result ,
+        text: err.data.message,
+        icon: 'error',
+      })
+
 
       let errorMessage = '프로젝트 생성에 실패했습니다.';
 

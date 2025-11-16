@@ -1,16 +1,13 @@
 import React from "react";
 import { apiController } from "../../apis/apiController";
 import { useAuthStore } from "../../stores/authStore";
-// import { useNavigate, useSearchParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 
-// BASE_URL/oauth2/redirect?authType=LOGIN
 
 export const LoginRedirect: React.FC = () => {
   const [isLoading, setIsLoading] = React.useState<boolean>(true); // ✅ 수정 1: 초기값을 true로 변경
   const login = useAuthStore((state) => state.login);
   const navigate = useNavigate();
-  // const [searchParams] = useSearchParams();
   let params = new URL(document.location.toString()).searchParams;
 
   // ✅ 수정 2: 함수명 오타 수정 (getUesr -> getUser)
@@ -24,17 +21,12 @@ export const LoginRedirect: React.FC = () => {
 
   React.useEffect(() => {
 
-    console.log("현재 URL:", window.location.href);
-    // console.log("SearchParams:", Object.fromEntries(searchParams));
-    console.log('params', params);
-
     const handleAuthCallback = async () => {
       try {
         // 1. 사용자 정보 가져오기
         await getUser();
 
         // 2. URL 쿼리 파라미터에서 authType 추출
-        // const actionType = searchParams.get("authType");
         const actionType = params.get("authType");
 
         console.log("인증 타입 확인:", actionType);
@@ -42,7 +34,7 @@ export const LoginRedirect: React.FC = () => {
         // 3. authType에 따른 리디렉션 처리
         if (actionType === "LOGIN") {
           navigate("/mypage", { replace: true });
-        } else if (actionType === "SIGNUP") {
+        } else if (actionType === "SIGNUP" || actionType === "REJOIN") {
           navigate("/signup", { replace: true });
         } else {
           console.warn("예상치 못한 actionType:", actionType);
@@ -58,7 +50,6 @@ export const LoginRedirect: React.FC = () => {
 
     handleAuthCallback();
     // ✅ 수정 3: 의존성 배열 최적화 - 빈 배열로 변경하여 마운트 시 한 번만 실행
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
 

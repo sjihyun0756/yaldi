@@ -4,14 +4,14 @@ import FilledButton from "../../components/common/FilledButton";
 import InputBox from "../../components/common/InputBox";
 import { useUserSearch, type SearchedUser } from '../../hooks/useUserSearch';
 import { useInviteMember } from '../../hooks/useInviteTeamMember';
-import { type TeamMember } from "../../types/teams";
+import { type Invitations } from "../../types/teams";
 
 
 interface InviteMemberProps {
   isOpen: boolean;
   teamKey: number;
   onClose: () => void;
-  onSuccess: (newMember: TeamMember) => void; // ← 성공 시 상위에 알림
+  onSuccess: (newInvitation: Invitations) => void; // ← 성공 시 상위에 알림
 }
 
 
@@ -54,7 +54,7 @@ const InviteMember: React.FC<InviteMemberProps> = ({
 
   // 검색 실행
   const handleSearch = useCallback(async () => {
-    await searchUsers(searchKeyword);
+    await searchUsers(searchKeyword, teamKey);
   }, [searchKeyword, searchUsers]);
 
   // Enter 키로 검색
@@ -86,8 +86,8 @@ const InviteMember: React.FC<InviteMemberProps> = ({
     }
 
     try {
-      const newMember = await inviteMember(teamKey, {userKey: selectedUser.userKey, nickname: selectedUser.nickname, isOwner: false});
-      onSuccess(newMember);
+      const newInvitation = await inviteMember(teamKey, selectedUser.userKey);
+      onSuccess(newInvitation);
       onClose();
     } catch (error) {
       // 에러는 hook에서 처리했지만, UI에 표시
@@ -140,36 +140,42 @@ const InviteMember: React.FC<InviteMemberProps> = ({
         </div>
 
         {/* 검색 결과 영역 */}
-        {searchResults.length > 0 && (
+        {searchResults !== null && (
           <div className='flex w-full flex-col gap-2'>
-            <div className="flex flex-col gap-2 max-h-48 overflow-y-auto border border-gray-200 rounded-lg p-2">
-              {searchResults.map(user => (
-                <button
-                  key={user.userKey}
-                  onClick={() => handleSelectUser(user)}
-                  disabled={isInviting || user.status !== "INVITABLE"}
-                  className={`
-                    flex items-center gap-3 p-3 rounded-lg text-left transition-colors
-                    ${selectedUser?.userKey === user.userKey
-                      ? 'bg-blue-100 border-2 border-blue-500'
-                      : 'bg-gray-50 hover:bg-gray-100 border-2 border-transparent'
-                    }
-                    disabled:opacity-50
-                    `}
-                >
-                  <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-white font-bold">
-                    {user.nickname.charAt(0)}
-                  </div>
-                  <div className="flex-1">
-                    <div className="font-medium">{user.nickname}</div>
-                    <div className="text-sm text-gray-500">{user.email}</div>
-                  </div>
-                  {selectedUser?.userKey === user.userKey && (
-                    <div className="text-blue-500 font-bold">✓</div>
-                  )}
-                </button>
-              ))}
-            </div>
+            {searchResults.length > 0 ? (
+              <div className="flex flex-col gap-2 max-h-48 overflow-y-auto border border-gray-200 rounded-lg p-2">
+                {searchResults.map(user => (
+                  <button
+                    key={user.userKey}
+                    onClick={() => handleSelectUser(user)}
+                    disabled={isInviting || user.status !== "INVITABLE"}
+                    className={`
+                      flex items-center gap-3 p-3 rounded-lg text-left transition-colors
+                      ${selectedUser?.userKey === user.userKey
+                        ? 'bg-blue-100 border-2 border-blue-500'
+                        : 'bg-gray-50 hover:bg-gray-100 border-2 border-transparent'
+                      }
+                      disabled:opacity-50
+                      `}
+                  >
+                    <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-white font-bold">
+                      {user.nickname.charAt(0)}
+                    </div>
+                    <div className="flex-1">
+                      <div className="font-medium">{user.nickname}</div>
+                      <div className="text-sm text-gray-500">{user.email}</div>
+                    </div>
+                    {selectedUser?.userKey === user.userKey && (
+                      <div className="text-blue-500 font-bold">✓</div>
+                    )}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center text-gray-500 py-4">
+                검색 결과가 없습니다
+              </div>
+            )}
           </div>
         )}
 

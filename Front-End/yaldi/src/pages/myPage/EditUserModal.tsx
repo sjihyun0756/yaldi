@@ -4,6 +4,8 @@ import InputBox from '../../components/common/InputBox';
 import FilledButton from '../../components/common/FilledButton';
 import { theme } from '../../styles/theme';
 import WithdrawModal from "./WithdrawModal";
+import { apiController } from '../../apis/apiController';
+import Swal from 'sweetalert2';
 
 interface ModalProps extends React.ComponentPropsWithoutRef<'div'> {
   isOpen: boolean;
@@ -28,7 +30,7 @@ const EditUserModal: React.FC<ModalProps> = ({
   // 유효성 검사 메시지를 상태로 관리
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = useCallback(async () => {
     // 1. 유효성 초기화
     setErrorMessage(null);
 
@@ -47,12 +49,27 @@ const EditUserModal: React.FC<ModalProps> = ({
     }
 
     // 3. 제출 로직 실행
-    // 🚨🚨🚨🚨🚨🚨🚨
     console.log(`[수정 요청] 새 닉네임: ${newName}`);
 
+    try {
+      await apiController({
+        url: '/api/v1/users/me/nickname',
+        method: 'patch',
+        data: {
+          nickname: newName
+        }
+      })
+      onSuccess(newName);
+      onClose();
+    } catch (err) {
+      console.log('이름 수정 실패:', err);
+      Swal.fire({
+        text: '일시적인 에러로 요청에 실패했습니다. 다시 시도해 주세요.',
+        icon: "error"
+      })
+    }
+
     // 4. 요청 성공 가정 후 모달 닫기 및 상태 초기화
-    onSuccess(newName);
-    onClose();
   }, [newNameInput, onClose]);
 
   // ESC 또는 닫기 버튼으로 모달 닫힐 때 상태 초기화
@@ -106,7 +123,7 @@ const EditUserModal: React.FC<ModalProps> = ({
           </div>
         </div>
       </ModalSmall>
-      <WithdrawModal isOpen={isWithdrawModalOpen} onClose={() => setIsWithdrawModalOpen(false)} onConfirm={() => {setIsWithdrawModalOpen(false); onClose();}} />
+      <WithdrawModal isOpen={isWithdrawModalOpen} onClose={() => setIsWithdrawModalOpen(false)} onConfirm={() => { setIsWithdrawModalOpen(false); onClose(); }} />
     </>
   )
 };
