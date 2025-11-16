@@ -76,24 +76,25 @@ const TableCardHeader: React.FC<TableCardHeaderProps> = ({
     setIdentifierValue(table.identifier);
   }, [isEditingDisabled, table.identifier, table.name]);
 
-  const handleNameConfirm = useCallback(() => {
-    const trimmed = nameValue.trim();
+  const handleNameChange = useCallback(
+    (value: string) => {
+      setNameValue(value);
+      const trimmed = value.trim();
+      if (trimmed) {
+        onUpdateName(table.id, trimmed);
+      }
+    },
+    [onUpdateName, table.id],
+  );
 
-    if (!trimmed) {
-      setIsEditingName(false);
-      setNameValue(table.name);
-      return;
-    }
-
-    onUpdateName(table.id, trimmed);
-    setIsEditingName(false);
-  }, [nameValue, onUpdateName, table.id, table.name]);
-
-  const handleIdentifierConfirm = useCallback(() => {
-    const trimmed = identifierValue.trim();
-    onUpdateIdentifier(table.id, trimmed);
-    setIsEditingIdentifier(false);
-  }, [identifierValue, onUpdateIdentifier, table.id]);
+  const handleIdentifierChange = useCallback(
+    (value: string) => {
+      setIdentifierValue(value);
+      const trimmed = value.trim();
+      onUpdateIdentifier(table.id, trimmed);
+    },
+    [onUpdateIdentifier, table.id],
+  );
 
   const handleNameKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -124,7 +125,7 @@ const TableCardHeader: React.FC<TableCardHeaderProps> = ({
         <input
           ref={nameInputRef}
           value={nameValue}
-          onChange={(event) => setNameValue(event.target.value)}
+          onChange={(event) => handleNameChange(event.target.value)}
           onKeyDown={handleNameKeyDown}
           className="w-full max-w-[200px] rounded border border-[#2f4c92] bg-white px-2 py-1 text-base font-semibold text-[#1c2a4a] outline-none focus:border-blue focus:ring-1 focus:ring-blue"
         />
@@ -150,7 +151,7 @@ const TableCardHeader: React.FC<TableCardHeaderProps> = ({
           <input
             ref={identifierInputRef}
             value={identifierValue}
-            onChange={(event) => setIdentifierValue(event.target.value)}
+            onChange={(event) => handleIdentifierChange(event.target.value)}
             onKeyDown={handleIdentifierKeyDown}
             className="w-full max-w-[140px] rounded border border-[#2f4c92] bg-white px-2 py-1 text-xs font-semibold tracking-wide text-[#1c2a4a] outline-none focus:border-blue focus:ring-1 focus:ring-blue"
           />

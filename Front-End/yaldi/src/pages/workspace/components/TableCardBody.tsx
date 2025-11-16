@@ -155,21 +155,17 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
     [isEditingDisabled, table.columns],
   );
 
-  const stopEditCell = useCallback(() => {
-    setEditingCell(null);
-    setCellValue('');
-  }, []);
-
-  const handleCellConfirm = useCallback(() => {
-    if (!editingCell) {
-      return;
-    }
-
-    onUpdateColumn(table.id, editingCell.columnId, {
-      [editingCell.field]: cellValue,
-    });
-    stopEditCell();
-  }, [cellValue, editingCell, onUpdateColumn, stopEditCell, table.id]);
+  const handleCellChange = useCallback(
+    (value: string) => {
+      setCellValue(value);
+      if (editingCell) {
+        onUpdateColumn(table.id, editingCell.columnId, {
+          [editingCell.field]: value,
+        });
+      }
+    },
+    [editingCell, onUpdateColumn, table.id],
+  );
 
   const handleCellKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -434,7 +430,7 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
                       <input
                         ref={cellInputRef}
                         value={cellValue}
-                        onChange={(event) => setCellValue(event.target.value)}
+                        onChange={(event) => handleCellChange(event.target.value)}
                         onKeyDown={handleCellKeyDown}
                         onFocus={() => setFocusedColumnId(column.id)}
                         className="w-full rounded border border-[#A5B5E0] bg-white px-2 py-1 text-xs text-[#1c2a4a] outline-none focus:border-blue focus:ring-1 focus:ring-blue"
