@@ -1,7 +1,7 @@
 package com.yaldi.domain.consultation.client;
 
-import com.yaldi.domain.consultation.dto.ai.ConsultationAiRequest;
-import com.yaldi.domain.consultation.dto.ai.ConsultationAiResponse;
+import com.yaldi.domain.consultation.dto.request.ConsultationAiRequest;
+import com.yaldi.domain.consultation.dto.response.ConsultationAiResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;

@@ -1,8 +1,8 @@
 package com.yaldi.domain.consultation.service;
 
 import com.yaldi.domain.consultation.client.ConsultationAiClient;
-import com.yaldi.domain.consultation.dto.ai.ConsultationAiRequest;
-import com.yaldi.domain.consultation.dto.ai.ConsultationAiResponse;
+import com.yaldi.domain.consultation.dto.request.ConsultationAiRequest;
+import com.yaldi.domain.consultation.dto.response.ConsultationAiResponse;
 import com.yaldi.domain.consultation.dto.response.ConsultationHistoryResponse;
 import com.yaldi.domain.consultation.dto.response.ConsultationMessageResponse;
 import com.yaldi.domain.consultation.dto.request.SendConsultationRequest;
