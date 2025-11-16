@@ -16,7 +16,7 @@ from datetime import datetime
 logger = logging.getLogger(__name__)
 
 
-class ERDService:
+class ERDImportService:
     """ERD 관련 AI 서비스"""
 
     async def process_import_validation(
@@ -163,4 +163,4 @@ class ERDService:
             return "postgresql"
 
 
-erd_service = ERDService()
+erd_import_service = ERDImportService()
