@@ -16,6 +16,7 @@ interface ProjectCardProps extends React.ComponentPropsWithoutRef<'div'> {
   imageUrl?: string;
   updatedAt: string;
   isOwner: boolean;
+  isMember: boolean;
   onProjectDeleted?: (projectKey: number) => void;
 }
 
@@ -26,6 +27,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   imageUrl,
   updatedAt,
   isOwner,
+  isMember,
   onProjectDeleted,
   className,   // 기존 className을 받아 루트 요소에 적용
   ...rest
@@ -40,6 +42,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
 
   // 카드 클릭 핸들러 - workspace로 이동
   const handleCardClick = () => {
+    if (!isMember) return;
     navigate(`/project/${projectKey}/workspace`);
   };
 
@@ -103,7 +106,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
     <>
       {/* 프로젝트 카드 */}
       <div
-        className={`w-72 rounded-[10px] border border-my-border inline-flex flex-col justify-start items-center overflow-hidden cursor-pointer transition-shadow hover:shadow-md relative ${className}`}
+        className={`w-72 rounded-[10px] border border-my-border inline-flex flex-col justify-start items-center overflow-hidden ${isMember ? 'cursor-pointer' : 'cursor-default'} transition-shadow hover:shadow-md relative ${className}`}
         onClick={handleCardClick}
         role="button"
         tabIndex={0} // 키보드 접근성 활성화
@@ -132,12 +135,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         {isOwner ? (<button className={`${deleteButtonHiddenClass} top-2 right-2 absolute`} onClick={handleDeleteClick}>
           <DeleteIcon />
         </button>
-        ) : (
+        ) : isMember ? (
           <button className='top-2 right-2 absolute' onClick={handleLeaveProject}>
             {/* 나가기 */}
             <LeaveIcon />
           </button>
-        )}
+        ) : <></>}
         {/* 프로젝트 정보 */}
         <div className="self-stretch px-4 py-3 border-t border-my-border flex flex-col justify-start items-start gap-2">
 

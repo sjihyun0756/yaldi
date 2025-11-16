@@ -306,6 +306,7 @@ const MyPage: React.FC = () => {
                   updatedAt={item.updatedAt}
                   imageUrl={item.imageUrl || undefined}
                   isOwner={item.role === "OWNER"}
+                  isMember={item.isMember}
                   onProjectDeleted={handleProjectDelete}
                 />
               ))
