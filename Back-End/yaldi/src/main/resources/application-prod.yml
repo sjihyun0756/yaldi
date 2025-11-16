@@ -3,6 +3,10 @@ spring:
   config:
     import: ""  # prod에서는 .env 파일 안 씀
 
+  mvc:
+    async:
+      request-timeout: -1   # SSE 무제한
+
   # 환경별로 다른 설정만
   jpa:
     hibernate:
@@ -62,10 +66,18 @@ spring:
 jwt:
   secret: ${JWT_SECRET}
 
+server:
+  tomcat:
+    connection-timeout: 3600000     # 1시간
+    keep-alive-timeout: 3600000     # 1시간
+    max-keep-alive-requests: 10000
 
 ai:
   server:
     url: ${AI_SERVER_URL}
+
+frontend:
+  url: ${FRONTEND_URL}
 
 oauth2:
   authorized-redirect-uris: ${OAUTH2_REDIRECT_URIS}
