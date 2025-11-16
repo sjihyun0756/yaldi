@@ -34,7 +34,7 @@ public class EditHistoryService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordHistory(
             Integer userKey,
-            Long versionKey,
+            Long projectKey,
             Long targetKey,
             EditHistoryTargetType targetType,
             EditHistoryActionType actionType,
@@ -45,7 +45,7 @@ public class EditHistoryService {
 
         EditHistory history = EditHistory.builder()
                 .userKey(userKey)
-                .versionKey(versionKey)
+                .projectKey(projectKey)
                 .targetKey(targetKey)
                 .targetType(targetType)
                 .actionType(actionType)
@@ -55,8 +55,8 @@ public class EditHistoryService {
                 .build();
 
         editHistoryRepository.save(history);
-        log.info("Recorded edit history: user={}, version={}, target={}, type={}, action={}",
-                userKey, versionKey, targetKey, targetType, actionType);
+        log.info("Recorded edit history: user={}, project={}, target={}, type={}, action={}",
+                userKey, projectKey, targetKey, targetType, actionType);
     }
 
     /**
@@ -65,7 +65,7 @@ public class EditHistoryService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordHistoryWithDelta(
             Integer userKey,
-            Long versionKey,
+            Long projectKey,
             Long targetKey,
             EditHistoryTargetType targetType,
             EditHistoryActionType actionType,
@@ -73,7 +73,7 @@ public class EditHistoryService {
     ) {
         EditHistory history = EditHistory.builder()
                 .userKey(userKey)
-                .versionKey(versionKey)
+                .projectKey(projectKey)
                 .targetKey(targetKey)
                 .targetType(targetType)
                 .actionType(actionType)
@@ -81,15 +81,15 @@ public class EditHistoryService {
                 .build();
 
         editHistoryRepository.save(history);
-        log.info("Recorded edit history (delta only): user={}, version={}, target={}, type={}, action={}",
-                userKey, versionKey, targetKey, targetType, actionType);
+        log.info("Recorded edit history (delta only): user={}, project={}, target={}, type={}, action={}",
+                userKey, projectKey, targetKey, targetType, actionType);
     }
 
     /**
-     * 버전의 편집 히스토리 조회 (최신순)
+     * 프로젝트의 편집 히스토리 조회 (최신순)
      */
-    public List<EditHistory> getHistoryByVersion(Long versionKey) {
-        return editHistoryRepository.findByVersionKeyOrderByCreatedAtDesc(versionKey);
+    public List<EditHistory> getHistoryByProject(Long projectKey) {
+        return editHistoryRepository.findByProjectKeyOrderByCreatedAtDesc(projectKey);
     }
 
     /**
@@ -107,10 +107,10 @@ public class EditHistoryService {
     }
 
     /**
-     * 버전의 특정 타입 편집 히스토리 조회
+     * 프로젝트의 특정 타입 편집 히스토리 조회
      */
-    public List<EditHistory> getHistoryByVersionAndType(Long versionKey, EditHistoryTargetType targetType) {
-        return editHistoryRepository.findByVersionKeyAndTargetType(versionKey, targetType);
+    public List<EditHistory> getHistoryByProjectAndType(Long projectKey, EditHistoryTargetType targetType) {
+        return editHistoryRepository.findByProjectKeyAndTargetType(projectKey, targetType);
     }
 
     /**
@@ -146,8 +146,8 @@ public class EditHistoryService {
      * 테이블 생성 히스토리 기록
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void recordTableCreation(Integer userKey, Long versionKey, Long tableKey, Map<String, Object> state) {
-        recordHistory(userKey, versionKey, tableKey, EditHistoryTargetType.TABLE,
+    public void recordTableCreation(Integer userKey, Long projectKey, Long tableKey, Map<String, Object> state) {
+        recordHistory(userKey, projectKey, tableKey, EditHistoryTargetType.TABLE,
                      EditHistoryActionType.ADD, null, state);
     }
 
@@ -155,9 +155,9 @@ public class EditHistoryService {
      * 테이블 수정 히스토리 기록
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void recordTableUpdate(Integer userKey, Long versionKey, Long tableKey,
+    public void recordTableUpdate(Integer userKey, Long projectKey, Long tableKey,
                                   Map<String, Object> beforeState, Map<String, Object> afterState) {
-        recordHistory(userKey, versionKey, tableKey, EditHistoryTargetType.TABLE,
+        recordHistory(userKey, projectKey, tableKey, EditHistoryTargetType.TABLE,
                      EditHistoryActionType.UPDATE, beforeState, afterState);
     }
 
@@ -165,8 +165,8 @@ public class EditHistoryService {
      * 테이블 삭제 히스토리 기록
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void recordTableDeletion(Integer userKey, Long versionKey, Long tableKey, Map<String, Object> state) {
-        recordHistory(userKey, versionKey, tableKey, EditHistoryTargetType.TABLE,
+    public void recordTableDeletion(Integer userKey, Long projectKey, Long tableKey, Map<String, Object> state) {
+        recordHistory(userKey, projectKey, tableKey, EditHistoryTargetType.TABLE,
                      EditHistoryActionType.DELETE, state, null);
     }
 
@@ -174,8 +174,8 @@ public class EditHistoryService {
      * 컬럼 생성 히스토리 기록
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void recordColumnCreation(Integer userKey, Long versionKey, Long columnKey, Map<String, Object> state) {
-        recordHistory(userKey, versionKey, columnKey, EditHistoryTargetType.COLUMN,
+    public void recordColumnCreation(Integer userKey, Long projectKey, Long columnKey, Map<String, Object> state) {
+        recordHistory(userKey, projectKey, columnKey, EditHistoryTargetType.COLUMN,
                      EditHistoryActionType.ADD, null, state);
     }
 
@@ -183,9 +183,9 @@ public class EditHistoryService {
      * 컬럼 수정 히스토리 기록
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void recordColumnUpdate(Integer userKey, Long versionKey, Long columnKey,
+    public void recordColumnUpdate(Integer userKey, Long projectKey, Long columnKey,
                                    Map<String, Object> beforeState, Map<String, Object> afterState) {
-        recordHistory(userKey, versionKey, columnKey, EditHistoryTargetType.COLUMN,
+        recordHistory(userKey, projectKey, columnKey, EditHistoryTargetType.COLUMN,
                      EditHistoryActionType.UPDATE, beforeState, afterState);
     }
 
@@ -193,8 +193,8 @@ public class EditHistoryService {
      * 컬럼 삭제 히스토리 기록
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void recordColumnDeletion(Integer userKey, Long versionKey, Long columnKey, Map<String, Object> state) {
-        recordHistory(userKey, versionKey, columnKey, EditHistoryTargetType.COLUMN,
+    public void recordColumnDeletion(Integer userKey, Long projectKey, Long columnKey, Map<String, Object> state) {
+        recordHistory(userKey, projectKey, columnKey, EditHistoryTargetType.COLUMN,
                      EditHistoryActionType.DELETE, state, null);
     }
 
@@ -202,8 +202,8 @@ public class EditHistoryService {
      * 관계 생성 히스토리 기록
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void recordRelationCreation(Integer userKey, Long versionKey, Long relationKey, Map<String, Object> state) {
-        recordHistory(userKey, versionKey, relationKey, EditHistoryTargetType.RELATION,
+    public void recordRelationCreation(Integer userKey, Long projectKey, Long relationKey, Map<String, Object> state) {
+        recordHistory(userKey, projectKey, relationKey, EditHistoryTargetType.RELATION,
                      EditHistoryActionType.ADD, null, state);
     }
 
@@ -211,9 +211,9 @@ public class EditHistoryService {
      * 관계 수정 히스토리 기록
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void recordRelationUpdate(Integer userKey, Long versionKey, Long relationKey,
+    public void recordRelationUpdate(Integer userKey, Long projectKey, Long relationKey,
                                     Map<String, Object> beforeState, Map<String, Object> afterState) {
-        recordHistory(userKey, versionKey, relationKey, EditHistoryTargetType.RELATION,
+        recordHistory(userKey, projectKey, relationKey, EditHistoryTargetType.RELATION,
                      EditHistoryActionType.UPDATE, beforeState, afterState);
     }
 
@@ -221,8 +221,8 @@ public class EditHistoryService {
      * 관계 삭제 히스토리 기록
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void recordRelationDeletion(Integer userKey, Long versionKey, Long relationKey, Map<String, Object> state) {
-        recordHistory(userKey, versionKey, relationKey, EditHistoryTargetType.RELATION,
+    public void recordRelationDeletion(Integer userKey, Long projectKey, Long relationKey, Map<String, Object> state) {
+        recordHistory(userKey, projectKey, relationKey, EditHistoryTargetType.RELATION,
                      EditHistoryActionType.DELETE, state, null);
     }
 }

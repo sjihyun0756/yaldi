@@ -27,28 +27,28 @@ public class EditHistoryController {
 
     private final EditHistoryService editHistoryService;
 
-    @Operation(summary = "버전 편집 히스토리 조회", description = "특정 버전의 편집 히스토리를 조회합니다 (최신순)")
-    @GetMapping("/versions/{versionKey}")
-    public ResponseEntity<ApiResponse<List<EditHistoryResponse>>> getVersionEditHistory(
-            @Parameter(description = "버전 ID", required = true)
-            @PathVariable @Min(value = 1, message = "버전 ID는 1 이상이어야 합니다") Long versionKey
+    @Operation(summary = "프로젝트 편집 히스토리 조회", description = "특정 프로젝트의 편집 히스토리를 조회합니다 (최신순)")
+    @GetMapping("/projects/{projectKey}")
+    public ResponseEntity<ApiResponse<List<EditHistoryResponse>>> getProjectEditHistory(
+            @Parameter(description = "프로젝트 ID", required = true)
+            @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey
     ) {
-        List<EditHistoryResponse> response = editHistoryService.getHistoryByVersion(versionKey)
+        List<EditHistoryResponse> response = editHistoryService.getHistoryByProject(projectKey)
                 .stream()
                 .map(EditHistoryResponse::from)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(ApiResponse.onSuccess(response));
     }
 
-    @Operation(summary = "버전의 특정 타입 편집 히스토리 조회", description = "특정 버전의 특정 타입(TABLE/COLUMN/RELATION)의 편집 히스토리를 조회합니다")
-    @GetMapping("/versions/{versionKey}/types/{targetType}")
-    public ResponseEntity<ApiResponse<List<EditHistoryResponse>>> getVersionEditHistoryByType(
-            @Parameter(description = "버전 ID", required = true)
-            @PathVariable @Min(value = 1, message = "버전 ID는 1 이상이어야 합니다") Long versionKey,
+    @Operation(summary = "프로젝트의 특정 타입 편집 히스토리 조회", description = "특정 프로젝트의 특정 타입(TABLE/COLUMN/RELATION)의 편집 히스토리를 조회합니다")
+    @GetMapping("/projects/{projectKey}/types/{targetType}")
+    public ResponseEntity<ApiResponse<List<EditHistoryResponse>>> getProjectEditHistoryByType(
+            @Parameter(description = "프로젝트 ID", required = true)
+            @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey,
             @Parameter(description = "타겟 타입 (TABLE/COLUMN/RELATION)", required = true)
             @PathVariable EditHistoryTargetType targetType
     ) {
-        List<EditHistoryResponse> response = editHistoryService.getHistoryByVersionAndType(versionKey, targetType)
+        List<EditHistoryResponse> response = editHistoryService.getHistoryByProjectAndType(projectKey, targetType)
                 .stream()
                 .map(EditHistoryResponse::from)
                 .collect(Collectors.toList());

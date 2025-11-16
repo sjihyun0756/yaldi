@@ -22,7 +22,7 @@ public class EditHistoryResponse {
 
     private Long editHistoryKey;
     private Integer userKey;
-    private Long versionKey;
+    private Long projectKey;
     private Long targetKey;
     private EditHistoryTargetType targetType;
     private EditHistoryActionType actionType;
@@ -35,7 +35,7 @@ public class EditHistoryResponse {
         return EditHistoryResponse.builder()
                 .editHistoryKey(editHistory.getEditHistoryKey())
                 .userKey(editHistory.getUserKey())
-                .versionKey(editHistory.getVersionKey())
+                .projectKey(editHistory.getProjectKey())
                 .targetKey(editHistory.getTargetKey())
                 .targetType(editHistory.getTargetType())
                 .actionType(editHistory.getActionType())

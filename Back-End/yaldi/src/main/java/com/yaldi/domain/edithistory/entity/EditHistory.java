@@ -30,8 +30,8 @@ public class EditHistory extends BaseAuditEntity {
     @Column(name = "user_key", nullable = false)
     private Integer userKey;
 
-    @Column(name = "version_key", nullable = false)
-    private Long versionKey;
+    @Column(name = "project_key", nullable = false)
+    private Long projectKey;
 
     @Column(name = "target_key")
     private Long targetKey;
