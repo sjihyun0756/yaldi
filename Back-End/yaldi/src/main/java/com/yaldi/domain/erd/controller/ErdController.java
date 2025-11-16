@@ -7,7 +7,9 @@ import com.yaldi.domain.erd.dto.response.ErdResponse;
 import com.yaldi.domain.erd.dto.response.ErdTableResponse;
 import com.yaldi.infra.websocket.dto.WebSocketEvent;
 import com.yaldi.domain.erd.dto.websocket.event.*;
+import com.yaldi.domain.erd.entity.SqlDialect;
 import com.yaldi.domain.erd.service.ErdColumnService;
+import com.yaldi.domain.erd.service.ErdExportService;
 import com.yaldi.domain.erd.service.ErdRelationService;
 import com.yaldi.domain.erd.service.ErdService;
 import com.yaldi.domain.erd.service.ErdTableService;
@@ -39,6 +41,7 @@ public class ErdController {
     private final ErdTableService erdTableService;
     private final ErdColumnService erdColumnService;
     private final ErdRelationService erdRelationService;
+    private final ErdExportService erdExportService;
     private final ErdBroadcastBatchService erdBroadcastBatchService;
     private final ProjectAccessValidator projectAccessValidator;
 
@@ -54,6 +57,23 @@ public class ErdController {
 
         ErdResponse erd = erdService.getErdByProjectKey(projectKey);
         return ApiResponse.onSuccess(erd);
+    }
+
+    /**
+     * ERD SQL Export
+     */
+    @Operation(summary = "ERD SQL Export", description = "프로젝트의 ERD를 SQL DDL로 Export합니다.")
+    @GetMapping("/projects/{projectKey}/export/sql")
+    public ApiResponse<String> exportErdToSql(
+            @PathVariable Long projectKey,
+            @RequestParam(defaultValue = "POSTGRESQL") SqlDialect dialect
+    ) {
+        // 프로젝트 접근 권한 검증
+        Integer userKey = SecurityUtil.getCurrentUserKey();
+        projectAccessValidator.validateProjectAccess(projectKey, userKey);
+
+        String sqlDdl = erdExportService.exportToSql(projectKey, dialect);
+        return ApiResponse.onSuccess(sqlDdl);
     }
 
     // ========== ERD Table API ==========
