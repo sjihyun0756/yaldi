@@ -32,6 +32,7 @@ public class VersionSearchSyncService {
                     .projectImageUrl(projectImageUrl)
                     .vector(vectorArray)
                     .isPublic(version.getIsPublic())
+                    .designVerificationStatus(version.getDesignVerificationStatus().getValue())
                     .createdAt(version.getCreatedAt())
                     .build();
 
