@@ -1,4 +1,4 @@
-package com.yaldi.domain.version.entity;
+package com.yaldi.domain.edithistory.entity;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

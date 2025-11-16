@@ -1,7 +1,6 @@
 package com.yaldi.domain.erd.controller;
 
 import com.yaldi.domain.erd.dto.websocket.event.*;
-import com.yaldi.domain.erd.dto.redis.LockInfo;
 import com.yaldi.domain.erd.service.ErdTableService;
 import com.yaldi.domain.erd.service.ErdColumnService;
 import com.yaldi.domain.erd.service.ErdLockService;
@@ -9,7 +8,6 @@ import com.yaldi.domain.user.entity.User;
 import com.yaldi.domain.user.repository.UserRepository;
 import com.yaldi.infra.websocket.dto.ErdBroadcastEvent;
 import com.yaldi.infra.websocket.service.ErdBroadcastBatchService;
-import com.yaldi.infra.kafka.service.ErdBroadcastKafkaProducerService;
 import com.yaldi.global.exception.GeneralException;
 import com.yaldi.global.response.status.ErrorStatus;
 import lombok.RequiredArgsConstructor;
@@ -37,7 +35,6 @@ public class ErdWebSocketController {
     private final ErdLockService erdLockService;
     private final UserRepository userRepository;
     private final ErdBroadcastBatchService erdBroadcastBatchService;
-    private final ErdBroadcastKafkaProducerService erdBroadcastKafkaProducerService;
     private final SimpMessagingTemplate messagingTemplate;
 
 

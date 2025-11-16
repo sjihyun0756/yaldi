@@ -43,4 +43,15 @@ public interface ErdColumnRepository extends JpaRepository<ErdColumn, Long> {
      * 테이블의 Foreign Key 컬럼 조회
      */
     List<ErdColumn> findByTableKeyAndIsForeignKeyTrue(Long tableKey);
+
+    /**
+     * 프로젝트의 모든 컬럼 조회 (1+N 쿼리 방지)
+     * ErdTable과 JOIN하여 한 번에 조회
+     */
+    @Query("SELECT c FROM ErdColumn c " +
+           "JOIN ErdTable t ON c.tableKey = t.tableKey " +
+           "WHERE t.projectKey = :projectKey " +
+           "AND c.deletedAt IS NULL " +
+           "AND t.deletedAt IS NULL")
+    List<ErdColumn> findByProjectKey(Long projectKey);
 }
