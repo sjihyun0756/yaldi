@@ -3,10 +3,12 @@ import { useSearchQuery } from "../../hooks/useSearchQuery";
 import { useSearchResults } from "../../hooks/useSearchResult";
 import ProjectCard from "../../components/common/ProjectCard";
 import MyNavigation from "../../utils/MyNavigation";
+import { useAuthStore } from "../../stores/authStore";
 
 
 const SearchPage: React.FC = () => {
 
+  const setSearchedProjectName = useAuthStore((state)=> state.setProjectName)
 
   const { query } = useSearchQuery();
 
@@ -16,17 +18,10 @@ const SearchPage: React.FC = () => {
     error
   } = useSearchResults(query);
 
-  // const searchResults = data?.data || [];
   const searchResults = data || [];
-  // const pageInfo = data?.meta || null;
 
-  // totalPages 계산 시 안전하게 처리
-  // const totalPages = pageInfo?.totalElements && pageInfo.size > 0
-  //   ? Math.ceil(pageInfo.totalElements / pageInfo.size)
-  //   : 0;
-
-  const handleClickProject = (projectKey: number) => {
-    MyNavigation.goTo(`/search/${encodeURIComponent(projectKey)}`);
+  const handleClickProject = (projectKey: number, projectName: string) => {
+    MyNavigation.goTo(`/search/${encodeURIComponent(projectKey)}/${encodeURIComponent(projectName)}`);
   };
 
 
@@ -60,9 +55,9 @@ const SearchPage: React.FC = () => {
                 name={item.name}
                 updatedAt={item.updatedAt}
                 imageUrl={item.imageUrl || undefined}
-                isOwner={false}
+                isOwner={item.role === "OWNER"}
                 onProjectDeleted={(projectKey) => { console.log(projectKey) }}
-                onClick={() => {handleClickProject(item.projectKey)}}
+                onClick={() => {handleClickProject(item.projectKey, item.name)}}
               />
             ))}
           </div>

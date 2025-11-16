@@ -56,8 +56,8 @@ const MainHeader: React.FC = () => {
 
   // ⭐ 알림 상태 구독
   const hasUnread = useNotificationStore((state) => state.hasUnread);
-  const unreadCount = useNotificationStore((state) => state.unreadCount);
-
+  // const unreadCount = useNotificationStore((state) => state.unreadCount);
+  const markAllAsRead = useNotificationStore((state) => state.markAllAsRead);
 
   const isAuthenticated = useAuthStore((state) => state.isLoggedIn);
   const logout = useAuthStore((state) => state.logout);
@@ -92,6 +92,10 @@ const MainHeader: React.FC = () => {
     handleNavigate('/login');
   }, [handleNavigate, setQuery, logout]);
 
+  const handleClickNoti = () => {
+    markAllAsRead();
+    handleNavigate("/notification");
+  }
 
 
   // 검색어 입력하고 제출하면 검색 결과 페이지로 이동, 쿼리 파라미터로 검색어 전달.
@@ -134,7 +138,7 @@ const MainHeader: React.FC = () => {
             <>
               {/* 알림 버튼: 상위 컴포넌트의 토글 함수 호출 */}
               <button
-                onClick={() => navigate("/notification")}
+                onClick={handleClickNoti }
                 className="relative p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
                 aria-label="알림 확인"
               >
@@ -144,14 +148,14 @@ const MainHeader: React.FC = () => {
                 {hasUnread && (
                   <>
                     {/* 옵션 1: 단순 빨간 점 */}
-                    {/* <span className="absolute top-0 right-0 block h-2 w-2 rounded-full ring-2 ring-white bg-red-500" /> */}
+                    <span className="absolute top-0 right-0 block h-2 w-2 rounded-full ring-2 ring-white bg-red-500" />
 
                     {/* 옵션 2: 숫자 표시 (선택) */}
-                    {unreadCount > 0 && (
+                    {/* {unreadCount > 0 && (
                       <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-bold text-white bg-red-500 rounded-full ring-2 ring-white">
                         {unreadCount > 99 ? '99+' : unreadCount}
                       </span>
-                    )}
+                    )} */}
                   </>
                 )}
               </button>

@@ -133,8 +133,9 @@ const CreateProject: React.FC<modalProps> = ({
 
     const query = searchQuery.toLowerCase();
     const nickname = member.nickname?.toLowerCase() || '';
+    const nickName = member.nickName?.toLowerCase() || '';
     const email = member.email?.toLowerCase() || '';
-    return nickname.includes(query) || email.includes(query);
+    return nickname.includes(query) || email.includes(query) || nickName.includes(query);
   });
 
   const handleSelectMember = (member: TeamMember) => {
@@ -304,7 +305,7 @@ const CreateProject: React.FC<modalProps> = ({
                       onClick={() => handleSelectMember(member)}
                       className='w-full px-4 py-2 text-left hover:bg-gray-100 transition-colors flex flex-col'
                     >
-                      <span className='font-medium'>{member.nickname}</span>
+                      <span className='font-medium'>{member.nickName}</span>
                       {member.email && (
                         <span className='text-xs text-gray-500'>{member.email}</span>
                       )}
@@ -329,7 +330,7 @@ const CreateProject: React.FC<modalProps> = ({
                     key={member.userKey}
                     className={`flex items-center gap-2 px-3 py-1.5 bg-${theme.myLightBlue} text-myBlack rounded-full`}
                   >
-                    <span className='text-sm font-medium'>{member.nickname}</span>
+                    <span className='text-sm font-medium'>{member.nickName}</span>
                     <button
                       type='button'
                       onClick={() => handleRemoveMember(member.userKey)}
