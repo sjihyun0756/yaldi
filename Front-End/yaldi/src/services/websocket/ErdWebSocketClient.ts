@@ -18,7 +18,7 @@ import type {
   CursorMoveEvent,
 } from './types';
 
-const WS_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const WS_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export class ErdWebSocketClient {
   private stompClient: Client | null = null;

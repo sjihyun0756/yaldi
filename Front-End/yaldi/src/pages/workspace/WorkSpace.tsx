@@ -29,6 +29,7 @@ export type SidebarTool =
 
 export type WorkspaceTableColumn = {
   id: string;
+  key?: number; // 백엔드 columnKey
   isKey: boolean;
   logicalName: string;
   physicalName: string;
@@ -69,6 +70,7 @@ export type WorkspaceRelation = {
 
 export type WorkspaceTable = {
   id: string;
+  key?: number; // 백엔드 tableKey
   name: string;
   identifier: string;
   x: number;
