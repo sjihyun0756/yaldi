@@ -33,19 +33,19 @@ public class ProjectVersionController {
 
     @Operation(summary = "버전 생성", description = "프로젝트에 새로운 버전을 생성합니다")
     @PostMapping
-    public ResponseEntity<ApiResponse<VersionResponse>> createVersion(
+    public ApiResponse<VersionResponse> createVersion(
             @Parameter(description = "프로젝트 ID", required = true)
             @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey,
             @Valid @RequestBody CreateVersionRequest request
     ) {
         Integer userKey = SecurityUtil.getCurrentUserKey();
         VersionResponse response = versionService.createVersion(userKey, projectKey, request);
-        return ResponseEntity.ok(ApiResponse.onSuccess(response));
+        return ApiResponse.onSuccess(response);
     }
 
     @Operation(summary = "버전 목록 조회", description = "프로젝트의 모든 버전을 조회합니다 (간단한 정보만, version_key 기준 최신순, 페이지당 10개)")
     @GetMapping
-    public ResponseEntity<ApiResponse<PageResponse<VersionListResponse>>> getVersions(
+    public ApiResponse<PageResponse<VersionListResponse>> getVersions(
             @Parameter(description = "프로젝트 ID", required = true)
             @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey,
             @Parameter(description = "페이지 번호 (0부터 시작)", required = false)
@@ -53,7 +53,6 @@ public class ProjectVersionController {
     ) {
         Integer userKey = SecurityUtil.getCurrentUserKey();
         Page<VersionListResponse> versionsPage = versionService.getVersions(userKey, projectKey, page);
-        return ResponseEntity.ok(ApiResponse.onSuccess(PageResponse.of(versionsPage)));
+        return ApiResponse.onSuccess(PageResponse.of(versionsPage));
     }
-
 }
