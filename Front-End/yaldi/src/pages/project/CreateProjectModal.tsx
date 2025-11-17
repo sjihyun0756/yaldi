@@ -228,8 +228,7 @@ const CreateProject: React.FC<modalProps> = ({
       Swal.fire({
         icon: 'success',
         title: '프로젝트가 생성되었습니다!',
-        showConfirmButton: false,
-        timer: 2000
+        confirmButtonColor: '#1e50af',
       });
 
       if (aiAssistant && aiPrompt.trim()) {
