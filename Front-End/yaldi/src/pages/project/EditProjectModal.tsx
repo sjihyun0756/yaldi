@@ -1,33 +1,35 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import ModalSmall from '../../components/common/ModalSmall';
 import FilledButton from '../../components/common/FilledButton';
 import InputBox from '../../components/common/InputBox';
-import type { getTeamMemberListResponse } from '../../types/teams';
+import { type getTeamMemberListResponse } from '../../types/teams';
 import { theme } from '../../styles/theme';
-import { compressImage } from '../../utils/imageCompression';
+import { compressImageToMaxLength } from '../../utils/imageCompression';
+
 import { useGetProjectInfo } from '../../hooks/useGetProjectInfo';
 import { useGetProjectMemberList } from "../../hooks/useGetProjectMemberList";
 import { useUpdateProject } from '../../hooks/useUpdateProject';
 import type { addProjectMemberRequestItem, getProjectMemberListResponseItem } from '../../types/project';
+import { apiController } from '../../apis/apiController';
+import Swal from 'sweetalert2';
+import { useAuthStore } from '../../stores/authStore';
 
 
 
 interface modalProps {
   isOpen: boolean;
-  userKey: number;
   teamKey: number;
   projectKey: number;
-  teamMembers: getTeamMemberListResponse[];
   onClose: () => void;
+  onSuccess: () => void;
 }
 
 const EditProject: React.FC<modalProps> = ({
   isOpen,
-  userKey,
-  // teamKey,
+  teamKey,
   projectKey,
-  teamMembers,
   onClose,
+  onSuccess,
 }) => {
 
   const {
@@ -36,43 +38,79 @@ const EditProject: React.FC<modalProps> = ({
     error: projectError,
   } = useGetProjectInfo(projectKey);
 
+
   const {
     isLoading: isLoadingMember,
     data: memberListData,
     error: memberError
   } = useGetProjectMemberList(projectKey);
 
+  const user = useAuthStore((state) => state.currentUser);
+
+  const getTeamMembers = useCallback(async () => {
+
+    if (!teamKey) return;
+    try {
+      const response = await apiController({
+        url: `/api/v1/teams/${teamKey}/members?page=0&size=1000`,
+        method: 'get',
+      });
+      setTeamMembers(response.data.result.data);
+      console.log('팀 멤버 조회 성공', response);
+    } catch (err) {
+      console.log("멤버 목록 에러", err);
+      Swal.fire({
+        icon: 'error',
+        text: '팀원 목록을 로드하는 데 실패했습니다.',
+        confirmButtonColor: '#1e50af',
+      });
+    }
+  }, [teamKey]);
+
+
+  const { currentUser } = useAuthStore();
   const { updateProject, isLoading: isUpdatingProject, error: updateError } = useUpdateProject();
 
+  const [teamMembers, setTeamMembers] = useState<getTeamMemberListResponse[]>([]);
   const [selectedMembers, setSelectedMembers] = useState<addProjectMemberRequestItem[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [name, setName] = useState<string>("");
   const [description, setDescription] = useState<string>("");
-  const [imageUrl, setImageUrl] = useState<string>("");
-  const [imagePreview, setImagePreview] = useState<string>("");
   const [isCompressing, setIsCompressing] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // 이미지 상태 - base64 문자열로 저장
+  const [imageBase64, setImageBase64] = useState<string>("");
+  const [imagePreview, setImagePreview] = useState<string>("");
+
+
+  useEffect(() => {
+    if (!teamKey) return;
+    getTeamMembers();
+  }, [teamKey, getTeamMembers]);
 
   // 프로젝트 데이터가 로드되면 초기값 설정
   useEffect(() => {
     if (projectData) {
       setName(projectData.name || "");
       setDescription(projectData.description || "");
-      setImageUrl(projectData.imageUrl || "");
+      setImageBase64(projectData.imageUrl || "");
       setImagePreview(projectData.imageUrl || "");
     }
   }, [projectData]);
+
 
   // 멤버 리스트가 로드되면 초기값 설정
   useEffect(() => {
     if (memberListData) {
       setSelectedMembers(memberListData.map(member => ({
         memberKey: member.memberKey,
-        role: member.role as "OWNER" | "EDITOR" | "ADMIN"
+        role: member.role as "OWNER" | "EDITOR" | "ADMIN",
+        nickname: member.nickname,
       })));
     }
   }, [memberListData]);
+
 
   // 변경사항이 있는지 체크
   const hasChanges = useMemo(() => {
@@ -85,7 +123,7 @@ const EditProject: React.FC<modalProps> = ({
     const descriptionChanged = description !== (projectData.description || "");
 
     // 3. imageUrl 변경 체크
-    const imageUrlChanged = imageUrl !== (projectData.imageUrl || "");
+    const imageUrlChanged = imageBase64 !== projectData.imageUrl;
 
     // 4. 멤버 목록 변경 체크
     const originalMemberKeys = new Set<number>(memberListData.map((m: getProjectMemberListResponseItem) => m.memberKey));
@@ -96,103 +134,149 @@ const EditProject: React.FC<modalProps> = ({
       Array.from<number>(originalMemberKeys).some(key => !selectedMemberKeys.has(key));
 
     return nameChanged || descriptionChanged || imageUrlChanged || membersChanged;
-  }, [projectData, memberListData, name, description, imageUrl, selectedMembers]);
+  }, [projectData, memberListData, name, description, imageBase64, selectedMembers]);
 
+
+  // 이미지 변경 핸들러 - 3000자 이내로 압축
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     // 이미지 파일인지 확인
     if (!file.type.startsWith('image/')) {
-      alert('이미지 파일만 업로드 가능합니다.');
+      Swal.fire({
+        icon: 'error',
+        text: '이미지 파일만 업로드 가능합니다.',
+        confirmButtonColor: '#1e50af',
+      });
       return;
     }
 
-    // 파일 크기 체크 (예: 10MB)
+    // 파일 크기 체크 (10MB)
     if (file.size > 10 * 1024 * 1024) {
-      alert('파일 크기는 10MB 이하여야 합니다.');
+      Swal.fire({
+        icon: 'error',
+        text: '파일 크기는 10MB 이하여야 합니다.,',
+        confirmButtonColor: '#1e50af',
+      });
       return;
     }
 
     try {
       setIsCompressing(true);
-      const compressedImage = await compressImage(file);
-      setImageUrl(compressedImage);
-      setImagePreview(compressedImage);
+
+      // 3000자 이내의 base64로 압축
+      const compressedBase64 = await compressImageToMaxLength(file, 3000, 10);
+
+      // base64를 state에 저장
+      setImageBase64(compressedBase64);
+
+      // 미리보기에도 동일한 base64 사용
+      setImagePreview(compressedBase64);
+
     } catch (error) {
       console.error('이미지 압축 실패:', error);
-      alert('이미지 처리 중 오류가 발생했습니다.');
+      Swal.fire({
+        icon: 'error',
+        text: error instanceof Error ? error.message : '이미지 처리 중 오류가 발생했습니다.',
+        confirmButtonColor: '#1e50af',
+      });
     } finally {
       setIsCompressing(false);
     }
   };
 
+
+  // 이미지 제거 핸들러
   const handleRemoveImage = () => {
-    setImageUrl("");
+    setImageBase64("");
     setImagePreview("");
+
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
   };
 
+
   const handleImageClick = () => {
     fileInputRef.current?.click();
   };
 
+
   const handleClose = () => {
     // 상태 초기화
-    setName("");
-    setDescription("");
-    setImageUrl("");
-    setImagePreview("");
-    setSelectedMembers([]);
+    // setName("");
+    // setDescription("");
+    // setImageBase64("");
+    // setImagePreview("");
+    // setSelectedMembers([]);
     setSearchQuery("");
     // 모달 닫기
     onClose();
   };
 
+
   // 팀원 검색 필터링
-  const filteredMembers = teamMembers.filter((member) => {
-    // 현재 사용자는 제외
-    if (member.userKey === userKey) return false;
-    // 이미 선택된 멤버는 제외
-    if (selectedMembers.some(selected => selected.memberKey === member.userKey)) return false;
-    // 검색어가 없으면 모두 표시
-    if (!searchQuery.trim()) return true;
-    // 닉네임 또는 이메일로 검색
-    const query = searchQuery.toLowerCase();
-    const nickname = member.nickName?.toLowerCase() || '';
-    // const email = member.email?.toLowerCase() || '';
-    // return nickname.includes(query) || email.includes(query);
-    return nickname.includes(query);
-  });
+  const filteredMembers = useMemo(() => {
+    if (!teamMembers || teamMembers.length === 0) return [];
+
+    return teamMembers.filter((member) => {
+      // 현재 사용자는 제외
+      if (member.userKey === currentUser?.userKey) return false;
+      // 이미 선택된 멤버는 제외
+      if (selectedMembers.some(selected => selected.memberKey === member.userKey)) return false;
+      // 검색어가 없으면 모두 표시
+      if (!searchQuery.trim()) return true;
+      // 닉네임 또는 이메일로 검색
+      const query = searchQuery.toLowerCase();
+      const nickname = member.nickName?.toLowerCase() || '';
+      // const email = member.email?.toLowerCase() || '';
+      // return nickname.includes(query) || email.includes(query);
+      return nickname.includes(query);
+    });
+  }, [teamMembers, currentUser?.userKey, selectedMembers, searchQuery]);
+
 
   // 팀원 선택
   const handleSelectMember = (member: getTeamMemberListResponse) => {
 
-    setSelectedMembers(prev => [...prev, { memberKey: member.userKey, role: member.isOwner ? "ADMIN" : "EDITOR" }]);
+    setSelectedMembers(prev => [...prev, { memberKey: member.userKey, role: member.isOwner ? "ADMIN" : "EDITOR", nickname: member.nickName }]);
     setSearchQuery(''); // 선택 후 검색어 초기화
   };
+
 
   // 팀원 선택 취소
   const handleRemoveMember = (memberKey: number) => {
     setSelectedMembers(prev => prev.filter(member => member.memberKey !== memberKey));
   };
 
+
   const handleSubmit = async () => {
     // 필수 값 검증
     if (!name.trim()) {
-      alert('프로젝트 이름을 입력해주세요.');
+      Swal.fire({
+        icon: 'warning',
+        text: '프로젝트 이름을 입력해주세요.',
+        confirmButtonColor: '#1e50af',
+      });
       return;
     }
 
     if (isCompressing) {
-      alert('이미지 압축 중입니다. 잠시만 기다려주세요.');
+      Swal.fire({
+        icon: 'warning',
+        text: '이미지 압축 중입니다. 잠시만 기다려주세요.',
+        confirmButtonColor: '#1e50af',
+      });
       return;
     }
 
     if (!projectData || !memberListData) {
-      alert('프로젝트 정보를 불러오는 중입니다. 잠시만 기다려주세요.');
+      Swal.fire({
+        icon: 'warning',
+        text: '프로젝트 정보를 불러오는 중입니다. 잠시만 기다려주세요.',
+        confirmButtonColor: '#1e50af',
+      });
       return;
     }
 
@@ -211,7 +295,8 @@ const EditProject: React.FC<modalProps> = ({
         projectKey,
         originalMembers: memberListData.map(member => ({
           memberKey: member.memberKey,
-          role: member.role as "OWNER" | "EDITOR" | "ADMIN"
+          role: member.role as "OWNER" | "EDITOR" | "ADMIN",
+          nickname: member.nickname
         })),
         newMembers: selectedMembers
       };
@@ -223,25 +308,38 @@ const EditProject: React.FC<modalProps> = ({
       if (description !== (projectData.description || "")) {
         updateParams.description = description;
       }
-      if (imageUrl !== (projectData.imageUrl || "")) {
-        updateParams.imageUrl = imageUrl;
+      if (imageBase64 !== (projectData.imageUrl)) {
+        updateParams.imageUrl = imageBase64;
       }
 
       await updateProject(updateParams);
+      Swal.fire({
+        icon: 'success',
+        text: '프로젝트가 성공적으로 수정되었습니다.',
+        confirmButtonColor: '#1e50af',
+      });
 
-      alert('프로젝트가 성공적으로 수정되었습니다.');
+      onSuccess();
       handleClose();
 
     } catch (error) {
       console.error('프로젝트 정보 수정 실패:', error);
-      alert(updateError || '프로젝트 정보 수정에 실패했습니다. 다시 시도해주세요.');
+      Swal.fire({
+        icon: 'warning',
+        text: updateError || '프로젝트 정보 수정에 실패했습니다. 다시 시도해주세요.',
+        confirmButtonColor: '#1e50af',
+      });
     } finally {
       setIsSubmitting(false);
     }
   };
 
+
+  if (!teamKey) return null;
+
+
   return (
-    <ModalSmall title="프로젝트 생성" isOpen={isOpen} onClose={handleClose}>
+    <ModalSmall title="프로젝트 수정" isOpen={isOpen} onClose={handleClose}>
       {/* 자식 컴포넌트 */}
       {isLoadingMember || isLoadingProject ? (
         <div className="w-full pt-60 flex justify-center items-center">
@@ -293,7 +391,8 @@ const EditProject: React.FC<modalProps> = ({
                 onChange={e => setDescription(e.target.value)}
                 maxLength={1000}
                 className={`
-                      px-[20px] py-[10px]
+                      px-2
+                      py-[10px]
                       rounded-[10px]
                       border-2 border-${theme.myBorder}
                       focus:outline-none focus:border-${theme.myBlue}
@@ -354,14 +453,14 @@ const EditProject: React.FC<modalProps> = ({
                       key={member.memberKey}
                       className={`flex items-center gap-2 px-3 py-1.5 bg-${theme.myLightBlue}  text-myBlack rounded-full`}
                     >
-                      <span className='text-sm font-medium'>{member.memberKey}</span>
-                      <button
+                      <span className='text-sm font-medium'>{member.nickname}</span>
+                      {member.memberKey !== user?.userKey && <button
                         type='button'
                         onClick={() => handleRemoveMember(member.memberKey)}
                         className='hover:bg-white hover:bg-opacity-20 rounded-full w-5 h-5 flex items-center justify-center transition-all'
                       >
                         ✕
-                      </button>
+                      </button>}
                     </div>
                   ))}
                 </div>

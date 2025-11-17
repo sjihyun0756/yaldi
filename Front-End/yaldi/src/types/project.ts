@@ -8,6 +8,7 @@ export interface createProjectRequest {
 export interface addProjectMemberRequestItem {
   memberKey: number;
   role: "OWNER" | "EDITOR" | "ADMIN";
+  nickname: string;
 }
 
 export interface addProjectMemberRequest {
