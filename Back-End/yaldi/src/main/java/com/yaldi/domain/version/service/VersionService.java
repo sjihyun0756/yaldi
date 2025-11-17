@@ -1,5 +1,13 @@
 package com.yaldi.domain.version.service;
 
+import com.yaldi.domain.erd.entity.ErdColumn;
+import com.yaldi.domain.erd.entity.ErdRelation;
+import com.yaldi.domain.erd.entity.ErdTable;
+import com.yaldi.domain.erd.entity.ReferentialActionType;
+import com.yaldi.domain.erd.entity.RelationType;
+import com.yaldi.domain.erd.repository.ErdColumnRepository;
+import com.yaldi.domain.erd.repository.ErdRelationRepository;
+import com.yaldi.domain.erd.repository.ErdTableRepository;
 import com.yaldi.domain.project.entity.Project;
 import com.yaldi.domain.project.repository.ProjectMemberRelationRepository;
 import com.yaldi.domain.project.repository.ProjectRepository;
@@ -15,6 +23,10 @@ import com.yaldi.global.asyncjob.entity.AsyncJob;
 import com.yaldi.global.exception.GeneralException;
 import com.yaldi.global.response.status.ErrorStatus;
 import com.yaldi.global.asyncjob.service.AsyncJobService;
+import java.math.BigDecimal;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -38,6 +50,9 @@ public class VersionService {
     private final ProjectMemberRelationRepository projectMemberRelationRepository;
     private final AsyncJobService asyncJobService;
     private final VersionProcessingProducerService verificationProducerService;
+    private final ErdTableRepository erdTableRepository;
+    private final ErdRelationRepository erdRelationRepository;
+    private final ErdColumnRepository erdColumnRepository;
 
     @Transactional
     public VersionResponse createVersion(Integer userKey, Long projectKey, CreateVersionRequest request) {
@@ -205,5 +220,182 @@ public class VersionService {
         }
     }
 
+    @Transactional
+    public Version rollbackToVersion(Integer userKey, Long versionKey) {
 
+        Version version = versionRepository.findById(versionKey)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
+
+        Long projectKey = version.getProjectKey();
+
+        validateProjectMember(userKey, projectKey);
+
+        Map<String, Object> schema = version.getSchemaData();
+
+        List<Map<String, Object>> tables = safeList(schema.get("tables"));
+        List<Map<String, Object>> relations = safeList(schema.get("relations"));
+
+        // 1) 기존 ERD 완전 삭제
+        deleteAllErdObjects(projectKey);
+
+        Map<Long, Long> tableKeyMap = new HashMap<>();
+        Map<Long, Long> columnKeyMap = new HashMap<>();
+
+        // 2) 테이블 & 컬럼 생성
+        for (Map<String, Object> table : tables) {
+
+            Long oldTableKey = toLong(table.get("tableKey"));
+
+            ErdTable newTable = erdTableRepository.save(
+                    ErdTable.builder()
+                            .projectKey(projectKey)
+                            .logicalName(toStringSafe(table.get("logicalName"), ""))
+                            .physicalName(toStringSafe(table.get("physicalName"), ""))
+                            .xPosition(toBigDecimal(table.get("xPosition"), BigDecimal.ZERO))
+                            .yPosition(toBigDecimal(table.get("yPosition"), BigDecimal.ZERO))
+                            .colorHex(toStringSafe(table.get("colorHex"), null))
+                            .build()
+            );
+
+            tableKeyMap.put(oldTableKey, newTable.getTableKey());
+
+            // 컬럼 생성
+            List<Map<String, Object>> columns = safeList(table.get("columns"));
+
+            for (Map<String, Object> column : columns) {
+
+                Long oldColumnKey = toLong(column.get("columnKey"));
+
+                ErdColumn newCol = erdColumnRepository.save(
+                        ErdColumn.builder()
+                                .tableKey(newTable.getTableKey())
+                                .logicalName(toStringSafe(column.get("logicalName"), ""))
+                                .physicalName(toStringSafe(column.get("physicalName"), ""))
+                                .dataType(toStringSafe(column.get("dataType"), "VARCHAR"))
+                                .dataDetail(toArray(column.get("dataDetail")))
+                                .isNullable(toBoolean(column.get("isNullable"), true))
+                                .isPrimaryKey(toBoolean(column.get("isPrimaryKey"), false))
+                                .isForeignKey(toBoolean(column.get("isForeignKey"), false))
+                                .isUnique(toBoolean(column.get("isUnique"), false))
+                                .isIncremental(toBoolean(column.get("isIncremental"), false))
+                                .defaultValue(toStringSafe(column.get("defaultValue"), null))
+                                .comment(toStringSafe(column.get("comment"), null))
+                                .columnOrder(toInteger(column.get("columnOrder"), 0))
+                                .build()
+                );
+
+                columnKeyMap.put(oldColumnKey, newCol.getColumnKey());
+            }
+        }
+
+        // 3) 관계 재생성
+        for (Map<String, Object> relation : relations) {
+
+            Long oldFromTableKey = toLong(relation.get("fromTableKey"));
+            Long oldToTableKey = toLong(relation.get("toTableKey"));
+            Long oldFromColumnKey = toLongOrNull(relation.get("fromColumnKey"));
+            Long oldToColumnKey = toLongOrNull(relation.get("toColumnKey"));
+
+            erdRelationRepository.save(
+                    ErdRelation.builder()
+                            .projectKey(projectKey)
+                            .fromTableKey(tableKeyMap.get(oldFromTableKey))
+                            .toTableKey(tableKeyMap.get(oldToTableKey))
+                            .fromColumnKey(oldFromColumnKey == null ? null : columnKeyMap.get(oldFromColumnKey))
+                            .toColumnKey(oldToColumnKey == null ? null : columnKeyMap.get(oldToColumnKey))
+                            .relationType(toRelationType(relation.get("relationType")))
+                            .constraintName(toStringSafe(relation.get("constraintName"), ""))
+                            .onDeleteAction(toReferential(relation.get("onDeleteAction")))
+                            .onUpdateAction(toReferential(relation.get("onUpdateAction")))
+                            .build()
+            );
+        }
+
+        log.info("ERD 롤백 완료 - projectKey={}, versionKey={}", projectKey, versionKey);
+        return version;
+    }
+
+    // ============================================================
+    // 삭제 로직
+    // ============================================================
+
+    private void deleteAllErdObjects(Long projectKey) {
+        erdRelationRepository.deleteAll(erdRelationRepository.findByProjectKey(projectKey));
+        erdColumnRepository.deleteAll(erdColumnRepository.findByProjectKey(projectKey));
+        erdTableRepository.deleteAll(erdTableRepository.findByProjectKey(projectKey));
+    }
+
+    // ============================================================
+    // 유틸 함수들 — 모든 null / 형변환 에러 방지
+    // ============================================================
+
+    private List<Map<String, Object>> safeList(Object obj) {
+        if (obj instanceof List<?> list) {
+            return (List<Map<String, Object>>) list;
+        }
+        return Collections.emptyList();
+    }
+
+    private Long toLong(Object obj) {
+        if (obj instanceof Integer i) return i.longValue();
+        if (obj instanceof Long l) return l;
+        if (obj == null) return -1L;
+        return Long.parseLong(obj.toString());
+    }
+
+    private Long toLongOrNull(Object obj) {
+        if (obj == null) return null;
+        return toLong(obj);
+    }
+
+    private Integer toInteger(Object obj, int defaultValue) {
+        if (obj == null) return defaultValue;
+        if (obj instanceof Integer i) return i;
+        return Integer.parseInt(obj.toString());
+    }
+
+    private Boolean toBoolean(Object obj, boolean defaultValue) {
+        if (obj == null) return defaultValue;
+        if (obj instanceof Boolean b) return b;
+        return Boolean.parseBoolean(obj.toString());
+    }
+
+    private BigDecimal toBigDecimal(Object obj, BigDecimal defaultValue) {
+        if (obj == null) return defaultValue;
+        try {
+            return new BigDecimal(obj.toString());
+        } catch (Exception e) {
+            return defaultValue;
+        }
+    }
+
+    private String toStringSafe(Object obj, String defaultValue) {
+        return obj == null ? defaultValue : obj.toString();
+    }
+
+    private String[] toArray(Object obj) {
+        if (obj == null) return null;
+        if (obj instanceof List<?> list) {
+            return list.stream().map(String::valueOf).toArray(String[]::new);
+        }
+        return null;
+    }
+
+    private RelationType toRelationType(Object obj) {
+        if (obj == null) return RelationType.OPTIONAL_ONE_TO_MANY; // 기본값
+        try {
+            return RelationType.valueOf(obj.toString());
+        } catch (Exception e) {
+            return RelationType.OPTIONAL_ONE_TO_MANY;
+        }
+    }
+
+    private ReferentialActionType toReferential(Object obj) {
+        if (obj == null) return ReferentialActionType.NO_ACTION;
+        try {
+            return ReferentialActionType.valueOf(obj.toString());
+        } catch (Exception e) {
+            return ReferentialActionType.NO_ACTION;
+        }
+    }
 }
