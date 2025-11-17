@@ -4,32 +4,79 @@ import CopyIcon from '../../../assets/icons/copy_icon.svg?react';
 import BuildSuccessIcon from '../../../assets/icons/build_success_icon.svg?react';
 import ModalSmall from '../../../components/common/ModalSmall';
 import InputBox from '../../../components/common/InputBox';
+import { apiController } from '../../../apis/apiController';
+import { useParams } from 'react-router-dom';
+import Swal from 'sweetalert2';
 
 interface ShareProps {
-  shareLink?: string;
-  expiresAt?: string | Date; // 유효기간 (ISO 문자열 또는 Date 객체)
+  // shareLink?: string;
+  // expiresAt?: string | Date; // 유효기간 (ISO 문자열 또는 Date 객체)
   onModalChange?: (open: boolean) => void;
 }
 
+
+interface ViewerLinkResponse {
+        "linkId": string;
+        "viewerUrl": string;
+        "remainingTtlSeconds": number;
+        "expiresAt": string;
+    }
+
 const Share: React.FC<ShareProps> = ({
-  shareLink = 'https://yaldi.co.kr/project/1234567890',
-  expiresAt: expiresAtProp,
+  // shareLink = 'https://yaldi.co.kr/project/1234567890',
+  // expiresAt: expiresAtProp,
   onModalChange,
 }) => {
-  // expiresAt을 한 번만 계산하도록 useMemo 사용
-  const expiresAt = useMemo(() => {
-    if (expiresAtProp) {
-      return expiresAtProp;
+
+
+  const {projectKey} = useParams();
+
+  const [ViewerLinkResponse, setViewerLinkResponse] = React.useState<ViewerLinkResponse>({
+        "linkId": "",
+        "viewerUrl": "",
+        "remainingTtlSeconds": 0,
+        "expiresAt": ""
+    });
+
+  const createViewerLink = async () => {
+
+
+    try {
+      const response = await apiController({
+        url: `/api/v1/viewer/projects/${projectKey}/link`,
+        method: 'post',
+      });
+
+      console.log("뷰어 링크 생성 성공", response);
+      setViewerLinkResponse(response.data.result);
+
+    } catch (err) {
+      console.log("뷰어 링크 생성 오류 발생.", err);
+      await Swal.fire({
+        icon: 'error',
+        text: "링크 생성 중 에러가 발생하였습니다.",
+        confirmButtonColor: '#1e50af',
+      });
+      onModalChange?.(false);
     }
-    // 테스트용: 3일 후 만료 (한 번만 계산)
-    return new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
-  }, [expiresAtProp]);
+
+  }
+
+
+  // // expiresAt을 한 번만 계산하도록 useMemo 사용
+  // const expiresAt = useMemo(() => {
+  //   if (ViewerLinkResponse.expiresAt) {
+  //     return ViewerLinkResponse.expiresAt;
+  //   }
+  //   // 테스트용: 3일 후 만료 (한 번만 계산)
+  //   return new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+  // }, [ViewerLinkResponse]);
 
   // 만료일 문자열도 한 번만 계산
   const expirationDateString = useMemo(() => {
-    if (!expiresAt) return '';
-    return new Date(expiresAt).toLocaleString('ko-KR');
-  }, [expiresAt]);
+    if (!ViewerLinkResponse.expiresAt) return '';
+    return new Date(ViewerLinkResponse.expiresAt).toLocaleString('ko-KR');
+  }, [ViewerLinkResponse]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showCopyToast, setShowCopyToast] = useState(false);
@@ -63,13 +110,13 @@ const Share: React.FC<ShareProps> = ({
 
   // 유효기간 카운트다운 계산
   useEffect(() => {
-    if (!expiresAt) {
+    if (!ViewerLinkResponse.expiresAt) {
       setTimeRemaining(null);
       return;
     }
 
     const calculateTimeRemaining = () => {
-      const expirationDate = new Date(expiresAt);
+      const expirationDate = new Date(ViewerLinkResponse.expiresAt);
       const now = new Date();
       const diff = expirationDate.getTime() - now.getTime();
 
@@ -105,16 +152,21 @@ const Share: React.FC<ShareProps> = ({
     const interval = setInterval(calculateTimeRemaining, 1000);
 
     return () => clearInterval(interval);
-  }, [expiresAt]);
+  }, [ViewerLinkResponse]);
 
   const handleCopyLink = async () => {
     try {
-      await navigator.clipboard.writeText(shareLink);
+      await navigator.clipboard.writeText(ViewerLinkResponse.viewerUrl);
       setShowCopyToast(true);
     } catch (error) {
       console.error('링크 복사 실패:', error);
     }
   };
+
+
+  React.useEffect(() => {
+    createViewerLink();
+  }, []);
 
   return (
     <>
@@ -143,7 +195,7 @@ const Share: React.FC<ShareProps> = ({
             <div className="flex gap-2">
               <InputBox
                 type="text"
-                value={shareLink}
+                value={ViewerLinkResponse.viewerUrl}
                 readOnly
                 className="flex-1"
                 size="px-[20px] py-[10px]"
@@ -158,7 +210,7 @@ const Share: React.FC<ShareProps> = ({
             </div>
           </div>
 
-          {expiresAt && (
+          {ViewerLinkResponse.expiresAt && (
             <div className="flex flex-col gap-2">
               <label className="text-my-black text-sm font-semibold font-pretendard">
                 유효기간
