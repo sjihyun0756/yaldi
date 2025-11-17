@@ -91,6 +91,11 @@ public class VersionProcessingConsumerListener {
             // verification_result 저장
             versionRepository.save(version);
 
+            log.info("여기임");
+            log.info(String.valueOf(verificationSuccess));
+            log.info(String.valueOf(version.getDesignVerificationStatus() == DesignVerificationStatus.SUCCESS));
+
+
             // Graph RAG 인덱싱 (검증 성공 시에만, 복구 가능한 외부 의존성)
             if (verificationSuccess && version.getDesignVerificationStatus() == DesignVerificationStatus.SUCCESS) {
                 try {
