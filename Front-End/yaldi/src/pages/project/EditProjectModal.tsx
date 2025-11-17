@@ -9,7 +9,7 @@ import { compressImageToMaxLength } from '../../utils/imageCompression';
 import { useGetProjectInfo } from '../../hooks/useGetProjectInfo';
 import { useGetProjectMemberList } from "../../hooks/useGetProjectMemberList";
 import { useUpdateProject } from '../../hooks/useUpdateProject';
-import type { addProjectMemberRequestItem, getProjectMemberListResponseItem } from '../../types/project';
+import type { addProjectMemberItem, getProjectMemberListResponseItem } from '../../types/project';
 import { apiController } from '../../apis/apiController';
 import Swal from 'sweetalert2';
 import { useAuthStore } from '../../stores/authStore';
@@ -55,8 +55,9 @@ const EditProject: React.FC<modalProps> = ({
         url: `/api/v1/teams/${teamKey}/members?page=0&size=1000`,
         method: 'get',
       });
-      setTeamMembers(response.data.result.data);
-      console.log('팀 멤버 조회 성공', response);
+      setTeamMembers(response.data.result);
+      console.log('팀 멤버 조회 성공');
+      console.log('teamMembers: ', teamMembers);
     } catch (err) {
       console.log("멤버 목록 에러", err);
       Swal.fire({
@@ -72,7 +73,7 @@ const EditProject: React.FC<modalProps> = ({
   const { updateProject, isLoading: isUpdatingProject, error: updateError } = useUpdateProject();
 
   const [teamMembers, setTeamMembers] = useState<getTeamMemberListResponse[]>([]);
-  const [selectedMembers, setSelectedMembers] = useState<addProjectMemberRequestItem[]>([]);
+  const [selectedMembers, setSelectedMembers] = useState<addProjectMemberItem[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [name, setName] = useState<string>("");
   const [description, setDescription] = useState<string>("");
@@ -127,7 +128,7 @@ const EditProject: React.FC<modalProps> = ({
 
     // 4. 멤버 목록 변경 체크
     const originalMemberKeys = new Set<number>(memberListData.map((m: getProjectMemberListResponseItem) => m.memberKey));
-    const selectedMemberKeys = new Set<number>(selectedMembers.map((m: addProjectMemberRequestItem) => m.memberKey));
+    const selectedMemberKeys = new Set<number>(selectedMembers.map((m: addProjectMemberItem) => m.memberKey));
 
     const membersChanged =
       originalMemberKeys.size !== selectedMemberKeys.size ||
@@ -289,8 +290,8 @@ const EditProject: React.FC<modalProps> = ({
         name?: string;
         description?: string;
         imageUrl?: string;
-        originalMembers: addProjectMemberRequestItem[];
-        newMembers: addProjectMemberRequestItem[];
+        originalMembers: addProjectMemberItem[];
+        newMembers: addProjectMemberItem[];
       } = {
         projectKey,
         originalMembers: memberListData.map(member => ({
