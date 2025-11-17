@@ -43,7 +43,10 @@ class PromptLoader:
             template = self._get_template(prompt_name)
 
             # 변수 주입
-            prompt = template.format(**kwargs)
+            if kwargs:
+                prompt = template.format(**kwargs)
+            else:
+                prompt = template
 
             logger.debug(f"Loaded prompt: {prompt_name}")
             return prompt
