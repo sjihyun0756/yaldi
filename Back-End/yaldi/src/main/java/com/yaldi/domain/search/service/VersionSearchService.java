@@ -76,6 +76,11 @@ public class VersionSearchService {
             SearchRequest searchRequest = SearchRequest.of(s -> s
                     .index("versions")  // 검색할 인덱스명
                     .size(20)           // 상위 20개만 가져오기
+                    .source(src -> src
+                            .filter(f -> f
+                                    .excludes("vector")  // 검색엔 사용하지만 결과 반환 시엔 불필요 (1536개 float 배열)
+                            )
+                    )
                     .query(q -> q
                             .bool(b -> b
                                     // should: BM25 점수 + 벡터 유사도 점수 합산
