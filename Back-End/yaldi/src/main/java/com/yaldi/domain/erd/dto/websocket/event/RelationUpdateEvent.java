@@ -1,5 +1,6 @@
 package com.yaldi.domain.erd.dto.websocket.event;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.yaldi.domain.erd.dto.response.ErdRelationResponse;
 import com.yaldi.infra.websocket.dto.WebSocketEvent;
@@ -19,14 +20,28 @@ import lombok.NoArgsConstructor;
 @Builder
 @JsonTypeName("RELATION_UPDATE")
 public class RelationUpdateEvent implements WebSocketEvent {
+    @JsonProperty("type")
     private final String type = "RELATION_UPDATE";
 
+    @JsonProperty("relationKey")
     private Long relationKey;
+
+    @JsonProperty("fromColumnKey")
     private Long fromColumnKey;
+
+    @JsonProperty("toColumnKey")
     private Long toColumnKey;
+
+    @JsonProperty("relationType")
     private RelationType relationType;
+
+    @JsonProperty("constraintName")
     private String constraintName;
+
+    @JsonProperty("onDeleteAction")
     private ReferentialActionType onDeleteAction;
+
+    @JsonProperty("onUpdateAction")
     private ReferentialActionType onUpdateAction;
 
     public static RelationUpdateEvent from(ErdRelationResponse response) {

@@ -68,9 +68,6 @@ public class ErdTable extends BaseSoftDeleteEntity {
         if (xPosition == null || yPosition == null) {
             throw new IllegalArgumentException("Position values cannot be null");
         }
-        if (xPosition.compareTo(BigDecimal.ZERO) < 0 || yPosition.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("Position values must be non-negative");
-        }
         this.xPosition = xPosition;
         this.yPosition = yPosition;
     }
