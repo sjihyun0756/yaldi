@@ -14,14 +14,13 @@ import com.yaldi.domain.user.repository.UserRepository;
 import com.yaldi.global.exception.GeneralException;
 import com.yaldi.global.response.status.ErrorStatus;
 import com.yaldi.infra.websocket.dto.ErdBroadcastEvent;
-import com.yaldi.infra.websocket.service.ErdBroadcastBatchService;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -32,7 +31,7 @@ public class ReplyService {
     private final CommentRepository commentRepository;
     private final UserTeamRelationRepository userTeamRelationRepository;
     private final UserRepository userRepository;
-    private final ErdBroadcastBatchService erdBroadcastBatchService;
+    private final SimpMessagingTemplate messagingTemplate;
 
     /**
      * 댓글에 대한 대댓글 생성
@@ -121,7 +120,7 @@ public class ReplyService {
                 .event(event)
                 .build();
 
-        erdBroadcastBatchService.collectEvent(broadcastEvent);
+        messagingTemplate.convertAndSend("/topic/project/" + parentComment.getProjectKey(), broadcastEvent);
     }
 
     private void publishReplyDeletedEvent(Comment parentComment, Reply reply) {
@@ -137,6 +136,6 @@ public class ReplyService {
                 .event(event)
                 .build();
 
-        erdBroadcastBatchService.collectEvent(broadcastEvent);
+        messagingTemplate.convertAndSend("/topic/project/" + parentComment.getProjectKey(), broadcastEvent);
     }
 }
