@@ -10,6 +10,7 @@ from config.settings import settings
 import json
 import logging
 from utils.prompt_loader import prompt_loader
+from utils.json_parser import parse_llm_json
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +78,7 @@ class IntentRouterAgent:
             logger.info(f"[IntentRouter] Analyzing question: {user_question[:50]}...")
 
             # System Prompt 로드
-            system_prompt = prompt_loader.load("consultation/intent_router_system.txt")
+            system_prompt = prompt_loader.load("consultation/intent_router_system")
 
             # User Prompt 구성
             context = ""
@@ -87,7 +88,7 @@ class IntentRouterAgent:
                 for msg in recent:
                     context += f"{msg['role']}: {msg['content']}\\n"
 
-            user_prompt_template = prompt_loader.load("consultation/intent_router_user.txt")
+            user_prompt_template = prompt_loader.load("consultation/intent_router_user")
             user_prompt = user_prompt_template.format(
                 user_question=user_question,
                 context=context
@@ -100,7 +101,8 @@ class IntentRouterAgent:
             ]
 
             response = await self.llm.ainvoke(messages)
-            result = json.loads(response.content)
+            logger.info(f"[IntentRouter] LLM response: {response.content[:500]}")
+            result = parse_llm_json(response.content)
 
             # 카테고리 필터링 (threshold 이상만)
             selected_categories = [

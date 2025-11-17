@@ -49,6 +49,8 @@ spring:
     sql-migration-suffixes: .sql
     validate-on-migrate: true
     clean-disabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
   jackson:
     # JSON 응답에 null 값을 포함하도록 설정
     default-property-inclusion: always  # null 값도 JSON에 포함

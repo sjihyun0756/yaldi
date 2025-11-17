@@ -25,7 +25,7 @@ public class ConsultationAiClient {
 
     public ConsultationAiClient(
             @Value("${ai.server.url}") String aiServerUrl,
-            @Value("${ai.server.consultation.timeout:30000}") long timeout
+            @Value("${ai.server.consultation.timeout:300000}") long timeout
     ) {
         this.webClient = WebClient.builder()
                 .baseUrl(aiServerUrl)

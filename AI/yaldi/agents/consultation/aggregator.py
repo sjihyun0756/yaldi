@@ -10,6 +10,7 @@ from config.settings import settings
 import json
 import logging
 from utils.prompt_loader import prompt_loader
+from utils.json_parser import parse_llm_json
 
 logger = logging.getLogger(__name__)
 
@@ -120,7 +121,7 @@ class ResponseAggregator:
         """복수 Agent 응답 통합"""
         try:
             # System Prompt
-            system_prompt = prompt_loader.load("consultation/aggregator_system.txt")
+            system_prompt = prompt_loader.load("consultation/aggregator_system")
 
             # Agent 답변들을 텍스트로 구성
             responses_text = ""
@@ -132,7 +133,7 @@ class ResponseAggregator:
                     responses_text += f"경고: {', '.join(response['warnings'])}\\n"
 
             # User Prompt
-            user_prompt_template = prompt_loader.load("consultation/aggregator_user.txt")
+            user_prompt_template = prompt_loader.load("consultation/aggregator_user")
             user_prompt = user_prompt_template.format(
                 user_question=user_question,
                 responses=responses_text
@@ -145,7 +146,7 @@ class ResponseAggregator:
             ]
 
             response = await self.llm.ainvoke(messages)
-            result = json.loads(response.content)
+            result = parse_llm_json(response.content)
 
             # schema_modifications 통합
             all_modifications = []
@@ -249,7 +250,7 @@ JSON 형식:
             ]
 
             response = await self.llm.ainvoke(messages)
-            suggestions = json.loads(response.content)
+            suggestions = parse_llm_json(response.content)
 
             # 기존 답변에 재구성 제안 추가
             refinement_text = f"\n\n💡 **질문을 더 구체적으로 바꿔보시겠어요?**\n\n"

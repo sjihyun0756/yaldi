@@ -10,6 +10,7 @@ from config.settings import settings
 import json
 import logging
 from utils.prompt_loader import prompt_loader
+from utils.json_parser import parse_llm_json
 
 logger = logging.getLogger(__name__)
 
@@ -63,10 +64,10 @@ class BaseExpertAgent:
             logger.info(f"[{self.expert_name}] Consulting on question: {user_question[:50]}...")
 
             # System Prompt 로드
-            system_prompt = prompt_loader.load(f"consultation/experts/{self.category.lower()}_system.txt")
+            system_prompt = prompt_loader.load(f"consultation/experts/{self.category.lower()}_system")
 
             # User Prompt 구성
-            user_prompt_template = prompt_loader.load("consultation/experts/common_user.txt")
+            user_prompt_template = prompt_loader.load("consultation/experts/common_user")
 
             # 스키마 요약
             schema_summary = self._summarize_schema(schema_data)
@@ -92,7 +93,8 @@ class BaseExpertAgent:
             ]
 
             response = await self.llm.ainvoke(messages)
-            result = json.loads(response.content)
+            logger.info(f"[{self.expert_name}] LLM response: {response.content[:500]}")
+            result = parse_llm_json(response.content)
 
             logger.info(f"[{self.expert_name}] Confidence: {result.get('confidence', 0)}")
 
