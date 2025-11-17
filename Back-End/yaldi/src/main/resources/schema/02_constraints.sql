@@ -1,4 +1,5 @@
 -- =====================================================
+-- WARN: sql 원본이지만 프로젝트의 스키마는 flyway (db.migration)에서 관리됩니다.
 -- 02_constraints.sql
 -- Foreign Key Constraints
 -- =====================================================
@@ -94,7 +95,7 @@ ALTER TABLE IF EXISTS edit_history
     ADD CONSTRAINT fk_edit_history_user_key FOREIGN KEY (user_key) REFERENCES users(user_key) ON DELETE CASCADE;
 
 ALTER TABLE IF EXISTS edit_history
-    ADD CONSTRAINT fk_edit_history_version_key FOREIGN KEY (version_key) REFERENCES versions(version_key) ON DELETE CASCADE;
+    ADD CONSTRAINT fk_edit_history_project_key FOREIGN KEY (project_key) REFERENCES projects(project_key) ON DELETE CASCADE;
 
 -- Data model-related constraints
 ALTER TABLE IF EXISTS data_models

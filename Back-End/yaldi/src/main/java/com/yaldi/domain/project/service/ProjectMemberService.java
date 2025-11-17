@@ -126,9 +126,9 @@ public class ProjectMemberService {
     }
 
     /**
-     * 단일 멤버 추가 (독립 트랜잭션)
+     * 단일 멤버 추가
      */
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public ProjectMemberResponse addSingleMemberWithTransaction(Integer userKey, Long projectKey, AddProjectMemberRequest.MemberToAdd memberToAdd) {
         // 추가할 사용자 존재 여부 확인
         User targetUser = userRepository.findById(memberToAdd.memberKey())
