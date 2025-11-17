@@ -156,13 +156,13 @@ public class ProjectMemberService {
                 .projectKey(projectKey)
                 .actorKey(userKey)
                 .targetKey(memberToAdd.memberKey())
-                .actionType(ProjectMemberActionType.ADDED_TO_PROJECT)
+                .actionType(ProjectMemberActionType.ADD)
                 .build();
 
         projectMemberHistoryRepository.save(history);
         notificationService.notifyUser(
                 userKey,
-                ProjectMemberActionType.ADDED_TO_PROJECT.getValue(),
+                ProjectMemberActionType.ADD.getValue(),
                 project.getName(),
                 null);
 
@@ -271,7 +271,7 @@ public class ProjectMemberService {
 
         notificationService.notifyUser(
                 targetKey,
-                ProjectMemberActionType.BE_PROJECT_OWNER.getValue(),
+                "BE_PROJECT_OWNER",
                 project.getName(),
                 project.getProjectKey());
 
@@ -305,7 +305,7 @@ public class ProjectMemberService {
                 .projectKey(projectKey)
                 .actorKey(userKey)
                 .targetKey(userKey)
-                .actionType(ProjectMemberActionType.REMOVED_FROM_PROJECT)
+                .actionType(ProjectMemberActionType.EXIT)
                 .build();
 
         projectMemberHistoryRepository.save(history);
@@ -351,7 +351,7 @@ public class ProjectMemberService {
                 .projectKey(projectKey)
                 .actorKey(userKey)
                 .targetKey(memberKey)
-                .actionType(ProjectMemberActionType.REMOVED_FROM_PROJECT)
+                .actionType(ProjectMemberActionType.EXPULSION)
                 .build();
 
         Project project = projectRepository.findById(projectKey)
@@ -359,7 +359,7 @@ public class ProjectMemberService {
 
         notificationService.notifyUser(
                 userKey,
-                ProjectMemberActionType.REMOVED_FROM_PROJECT.getValue(),
+                ProjectMemberActionType.EXPULSION.getValue(),
                 project.getName(),
                 null);
         projectMemberHistoryRepository.save(history);
