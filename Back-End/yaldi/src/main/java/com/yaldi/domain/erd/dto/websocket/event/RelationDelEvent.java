@@ -17,7 +17,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @JsonTypeName("RELATION_DELETED")
 public class RelationDelEvent implements WebSocketEvent {
-    private String type = "RELATION_DEL";
+    @JsonProperty("type")
+    private final String type = "RELATION_DEL";
 
     @JsonProperty("relationKey")
     private Long relationKey;

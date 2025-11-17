@@ -17,7 +17,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @JsonTypeName("COLUMN_DELETED")
 public class ColumnDelEvent implements WebSocketEvent {
-    private String type = "COLUMN_DEL";
+    @JsonProperty("type")
+    private final String type = "COLUMN_DEL";
 
     @JsonProperty("columnKey")
     private Long columnKey;

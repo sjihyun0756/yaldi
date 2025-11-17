@@ -19,7 +19,8 @@ import java.math.BigDecimal;
 @Builder
 @JsonTypeName("CURSOR_POS")
 public class CursorPosEvent implements WebSocketEvent {
-    private String type = "CURSOR_POS";
+    @JsonProperty("type")
+    private final String type = "CURSOR_POS";
 
     @JsonProperty("projectKey")
     private Long projectKey;

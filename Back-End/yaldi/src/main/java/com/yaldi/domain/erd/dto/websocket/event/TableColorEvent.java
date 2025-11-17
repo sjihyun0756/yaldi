@@ -17,7 +17,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @JsonTypeName("TABLE_COLOR")
 public class TableColorEvent implements WebSocketEvent {
-    private String type = "TABLE_COLOR";
+    @JsonProperty("type")
+    private final String type = "TABLE_COLOR";
 
     @JsonProperty("tableKey")
     private Long tableKey;

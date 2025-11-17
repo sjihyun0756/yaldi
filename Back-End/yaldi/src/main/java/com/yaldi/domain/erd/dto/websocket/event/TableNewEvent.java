@@ -20,7 +20,8 @@ import java.time.OffsetDateTime;
 @Builder
 @JsonTypeName("TABLE_CREATED")
 public class TableNewEvent implements WebSocketEvent {
-    private String type = "TABLE_NEW";
+    @JsonProperty("type")
+    private final String type = "TABLE_NEW";
 
     @JsonProperty("tableKey")
     private Long tableKey;

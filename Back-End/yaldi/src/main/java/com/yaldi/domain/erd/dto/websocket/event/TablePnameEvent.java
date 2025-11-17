@@ -17,7 +17,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @JsonTypeName("TABLE_PNAME")
 public class TablePnameEvent implements WebSocketEvent {
-    private String type = "TABLE_PNAME";
+    @JsonProperty("type")
+    private final String type = "TABLE_PNAME";
 
     @JsonProperty("tableKey")
     private Long tableKey;

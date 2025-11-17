@@ -17,7 +17,8 @@ import java.math.BigDecimal;
 @ToString
 @JsonTypeName("TABLE_MOVE")
 public class TableMoveEvent implements WebSocketEvent {
-    private String type = "TABLE_MOVE";
+    @JsonProperty("type")
+    private final String type = "TABLE_MOVE";
 
     @JsonProperty("tableKey")
     private Long tableKey;

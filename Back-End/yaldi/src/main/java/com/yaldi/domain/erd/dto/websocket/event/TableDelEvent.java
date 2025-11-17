@@ -17,7 +17,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @JsonTypeName("TABLE_DELETED")
 public class TableDelEvent implements WebSocketEvent {
-    private String type = "TABLE_DEL";
+    @JsonProperty("type")
+    private final String type = "TABLE_DEL";
 
     @JsonProperty("tableKey")
     private Long tableKey;

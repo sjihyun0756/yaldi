@@ -20,7 +20,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @JsonTypeName("RELATION_UPDATE")
 public class RelationUpdateEvent implements WebSocketEvent {
-    private String type = "RELATION_UPDATE";
+    @JsonProperty("type")
+    private final String type = "RELATION_UPDATE";
 
     @JsonProperty("relationKey")
     private Long relationKey;

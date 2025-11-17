@@ -17,7 +17,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @JsonTypeName("MEMBER_JOIN")
 public class MemberJoinEvent implements WebSocketEvent {
-    private String type = "MEMBER_JOIN";
+    @JsonProperty("type")
+    private final String type = "MEMBER_JOIN";
 
     @JsonProperty("projectKey")
     private Long projectKey;

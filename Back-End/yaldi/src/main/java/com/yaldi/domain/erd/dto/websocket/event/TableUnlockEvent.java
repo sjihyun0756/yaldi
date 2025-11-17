@@ -17,7 +17,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @JsonTypeName("TABLE_UNLOCK")
 public class TableUnlockEvent implements WebSocketEvent {
-    private String type = "TABLE_UNLOCK";
+    @JsonProperty("type")
+    private final String type = "TABLE_UNLOCK";
 
     @JsonProperty("tableKey")
     private Long tableKey;

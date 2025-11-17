@@ -17,7 +17,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @JsonTypeName("TABLE_LOCK")
 public class TableLockEvent implements WebSocketEvent {
-    private String type = "TABLE_LOCK";
+    @JsonProperty("type")
+    private final String type = "TABLE_LOCK";
 
     @JsonProperty("tableKey")
     private Long tableKey;

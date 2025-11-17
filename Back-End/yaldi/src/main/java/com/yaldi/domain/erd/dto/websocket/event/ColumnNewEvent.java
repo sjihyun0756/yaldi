@@ -18,7 +18,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @JsonTypeName("COLUMN_CREATED")
 public class ColumnNewEvent implements WebSocketEvent {
-    private String type = "COLUMN_NEW";
+    @JsonProperty("type")
+    private final String type = "COLUMN_NEW";
 
     @JsonProperty("columnKey")
     private Long columnKey;

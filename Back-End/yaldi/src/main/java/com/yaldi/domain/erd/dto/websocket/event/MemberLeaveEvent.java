@@ -17,7 +17,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @JsonTypeName("MEMBER_LEAVE")
 public class MemberLeaveEvent implements WebSocketEvent {
-    private String type = "MEMBER_LEAVE";
+    @JsonProperty("type")
+    private final String type = "MEMBER_LEAVE";
 
     @JsonProperty("projectKey")
     private Long projectKey;

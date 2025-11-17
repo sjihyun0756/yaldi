@@ -17,7 +17,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @JsonTypeName("COLUMN_ORDER")
 public class ColumnOrderEvent implements WebSocketEvent {
-    private String type = "COLUMN_ORDER";
+    @JsonProperty("type")
+    private final String type = "COLUMN_ORDER";
 
     @JsonProperty("columnKey")
     private Long columnKey;
