@@ -64,7 +64,13 @@ spring:
     clean-disabled: true
 
 springdoc:
-  server-url: https://api.yaldi.kr
+  swagger-ui:
+    path: /swagger-ui
+  api-docs:
+    path: /v3/api-docs
+  servers:
+    - url: https://api.yaldi.kr
+      description: Production Server
 
 jwt:
   secret: ${JWT_SECRET}
