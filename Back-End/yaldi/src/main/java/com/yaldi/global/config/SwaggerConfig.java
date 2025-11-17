@@ -12,14 +12,14 @@ import java.util.List;
 @Configuration
 public class SwaggerConfig {
 
-    @Value("${server.port:8080}")
-    private String serverPort;
+    @Value("${springdoc.server-url:http://localhost:8080}")
+    private String serverUrl;
 
     @Bean
     public OpenAPI openAPI() {
         Server server = new Server();
-        server.setUrl("http://localhost:" + serverPort);
-        server.setDescription("Development Server");
+        server.setUrl(serverUrl);
+        server.setDescription("API Server");
 
         Info info = new Info()
                 .title("YALDI API Documentation")
