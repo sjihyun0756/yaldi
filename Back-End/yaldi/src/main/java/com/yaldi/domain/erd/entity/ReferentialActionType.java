@@ -12,10 +12,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum ReferentialActionType {
     CASCADE("CASCADE"),
-    SET_NULL("SET NULL"),
-    SET_DEFAULT("SET DEFAULT"),
+    SET_NULL("SET_NULL"),
+    SET_DEFAULT("SET_DEFAULT"),
     RESTRICT("RESTRICT"),
-    NO_ACTION("NO ACTION");
+    NO_ACTION("NO_ACTION");
 
     private final String value;
 }
