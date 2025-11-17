@@ -63,6 +63,9 @@ spring:
     validate-on-migrate: true
     clean-disabled: true
 
+springdoc:
+  server-url: https://api.yaldi.kr
+
 jwt:
   secret: ${JWT_SECRET}
 
