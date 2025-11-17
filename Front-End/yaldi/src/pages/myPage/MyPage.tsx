@@ -128,7 +128,7 @@ const MyPage: React.FC = () => {
       Swal.fire({
         icon: 'success',
         text: '팀이 생성되었습니다.',
-        confirmButtonColor: '1e50af',
+        confirmButtonColor: '#1e50af',
       });
     } catch (err) {
 
