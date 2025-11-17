@@ -1,15 +1,19 @@
 package com.yaldi.domain.erd.controller;
 
-import com.yaldi.domain.erd.dto.websocket.event.*;
-import com.yaldi.domain.erd.service.ErdTableService;
+import com.yaldi.domain.erd.dto.websocket.event.ColumnOrderEvent;
+import com.yaldi.domain.erd.dto.websocket.event.CursorPosEvent;
+import com.yaldi.domain.erd.dto.websocket.event.TableLockEvent;
+import com.yaldi.domain.erd.dto.websocket.event.TableMoveEvent;
+import com.yaldi.domain.erd.dto.websocket.event.TableUnlockEvent;
 import com.yaldi.domain.erd.service.ErdColumnService;
 import com.yaldi.domain.erd.service.ErdLockService;
+import com.yaldi.domain.erd.service.ErdTableService;
 import com.yaldi.domain.user.entity.User;
 import com.yaldi.domain.user.repository.UserRepository;
-import com.yaldi.infra.websocket.dto.ErdBroadcastEvent;
-import com.yaldi.infra.websocket.service.ErdBroadcastBatchService;
 import com.yaldi.global.exception.GeneralException;
 import com.yaldi.global.response.status.ErrorStatus;
+import com.yaldi.infra.websocket.dto.ErdBroadcastEvent;
+import java.security.Principal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
@@ -18,8 +22,6 @@ import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
-
-import java.security.Principal;
 
 /**
  * ERD WebSocket 컨트롤러
@@ -34,7 +36,6 @@ public class ErdWebSocketController {
     private final ErdColumnService erdColumnService;
     private final ErdLockService erdLockService;
     private final UserRepository userRepository;
-    private final ErdBroadcastBatchService erdBroadcastBatchService;
     private final SimpMessagingTemplate messagingTemplate;
 
 
@@ -117,14 +118,14 @@ public class ErdWebSocketController {
                 .columnKey(event.getColumnKey())
                 .columnOrder(event.getColumnOrder())
                 .build();
-
+        Long projectKey = erdColumnService.getProjectKeyByColumnKey(event.getColumnKey());
         ErdBroadcastEvent collabEvent = ErdBroadcastEvent.builder()
-                .projectKey(erdColumnService.getProjectKeyByColumnKey(event.getColumnKey()))
+                .projectKey(projectKey)
                 .userKey(userKey)
                 .event(orderEvent)
                 .build();
 
-        erdBroadcastBatchService.collectEvent(collabEvent);
+        messagingTemplate.convertAndSend("/topic/project/" + projectKey, collabEvent);
     }
 
 
@@ -140,7 +141,7 @@ public class ErdWebSocketController {
                 event.getTableKey(), userEmail);
 
         // 사용자 정보 조회
-        User user = userRepository.findByEmail(userEmail)
+        User user = userRepository.findById(Integer.parseInt(userEmail))
                 .orElseThrow(() -> new GeneralException(ErrorStatus.USER_NOT_FOUND));
 
         // Redis에 락 정보 저장 (TTL 30초)
@@ -163,13 +164,14 @@ public class ErdWebSocketController {
                 .userName(user.getNickname())
                 .build();
 
+        Long projectKey = erdTableService.getProjectKeyByTableKey(event.getTableKey());
         ErdBroadcastEvent collabEvent = ErdBroadcastEvent.builder()
-                .projectKey(erdTableService.getProjectKeyByTableKey(event.getTableKey()))
+                .projectKey(projectKey)
                 .userKey(user.getUserKey())
                 .event(lockEvent)
                 .build();
 
-        erdBroadcastBatchService.collectEvent(collabEvent);
+        messagingTemplate.convertAndSend("/topic/project/" + projectKey, collabEvent);
     }
 
     /**
@@ -184,8 +186,8 @@ public class ErdWebSocketController {
                 event.getTableKey(), userEmail);
 
         // 사용자 정보 조회
-        User user = userRepository.findByEmail(userEmail).orElse(null);
-        Integer userKey = user != null ? user.getUserKey() : null;
+        User user = userRepository.findById(Integer.parseInt(userEmail))
+                .orElseThrow(() -> new GeneralException(ErrorStatus.USER_NOT_FOUND));
 
         // Redis 락 삭제
         erdLockService.unlockTable(event.getTableKey(), userEmail);
@@ -195,14 +197,14 @@ public class ErdWebSocketController {
                 .tableKey(event.getTableKey())
                 .userEmail(userEmail)
                 .build();
-
+        Long projectKey = erdTableService.getProjectKeyByTableKey(event.getTableKey());
         ErdBroadcastEvent collabEvent = ErdBroadcastEvent.builder()
-                .projectKey(erdTableService.getProjectKeyByTableKey(event.getTableKey()))
-                .userKey(userKey)
+                .projectKey(projectKey)
+                .userKey(user.getUserKey())
                 .event(unlockEvent)
                 .build();
 
-        erdBroadcastBatchService.collectEvent(collabEvent);
+        messagingTemplate.convertAndSend("/topic/project/" + projectKey, collabEvent);
     }
 
     /**

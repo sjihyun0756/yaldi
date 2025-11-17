@@ -1,12 +1,27 @@
 package com.yaldi.domain.erd.controller;
 
-import com.yaldi.domain.erd.dto.request.*;
+import com.yaldi.domain.erd.dto.request.ErdColumnCreateRequest;
+import com.yaldi.domain.erd.dto.request.ErdColumnUpdateRequest;
+import com.yaldi.domain.erd.dto.request.ErdRelationCreateRequest;
+import com.yaldi.domain.erd.dto.request.ErdRelationUpdateRequest;
+import com.yaldi.domain.erd.dto.request.ErdTableCreateRequest;
+import com.yaldi.domain.erd.dto.request.ErdTableUpdateRequest;
 import com.yaldi.domain.erd.dto.response.ErdColumnResponse;
 import com.yaldi.domain.erd.dto.response.ErdRelationResponse;
 import com.yaldi.domain.erd.dto.response.ErdResponse;
 import com.yaldi.domain.erd.dto.response.ErdTableResponse;
-import com.yaldi.infra.websocket.dto.WebSocketEvent;
-import com.yaldi.domain.erd.dto.websocket.event.*;
+import com.yaldi.domain.erd.dto.websocket.event.ColumnDelEvent;
+import com.yaldi.domain.erd.dto.websocket.event.ColumnNewEvent;
+import com.yaldi.domain.erd.dto.websocket.event.ColumnUpdateEvent;
+import com.yaldi.domain.erd.dto.websocket.event.RelationDelEvent;
+import com.yaldi.domain.erd.dto.websocket.event.RelationNewEvent;
+import com.yaldi.domain.erd.dto.websocket.event.RelationUpdateEvent;
+import com.yaldi.domain.erd.dto.websocket.event.TableColorEvent;
+import com.yaldi.domain.erd.dto.websocket.event.TableDelEvent;
+import com.yaldi.domain.erd.dto.websocket.event.TableLnameEvent;
+import com.yaldi.domain.erd.dto.websocket.event.TableMoveEvent;
+import com.yaldi.domain.erd.dto.websocket.event.TableNewEvent;
+import com.yaldi.domain.erd.dto.websocket.event.TablePnameEvent;
 import com.yaldi.domain.erd.entity.SqlDialect;
 import com.yaldi.domain.erd.service.ErdColumnService;
 import com.yaldi.domain.erd.service.ErdExportService;
@@ -19,13 +34,22 @@ import com.yaldi.global.response.ApiResponse;
 import com.yaldi.global.response.status.ErrorStatus;
 import com.yaldi.infra.security.util.SecurityUtil;
 import com.yaldi.infra.websocket.dto.ErdBroadcastEvent;
-import com.yaldi.infra.websocket.service.ErdBroadcastBatchService;
+import com.yaldi.infra.websocket.dto.WebSocketEvent;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * ERD 관리 API
@@ -42,8 +66,8 @@ public class ErdController {
     private final ErdColumnService erdColumnService;
     private final ErdRelationService erdRelationService;
     private final ErdExportService erdExportService;
-    private final ErdBroadcastBatchService erdBroadcastBatchService;
     private final ProjectAccessValidator projectAccessValidator;
+    private final SimpMessagingTemplate messagingTemplate;
 
     /**
      * 프로젝트의 전체 ERD 조회
@@ -309,7 +333,7 @@ public class ErdController {
                 .event(event)
                 .build();
 
-        erdBroadcastBatchService.collectEvent(broadcastEvent);
+        messagingTemplate.convertAndSend("/topic/project/" + projectKey, broadcastEvent);
     }
 
     /**
