@@ -783,7 +783,7 @@ const VersionDetailPage: React.FC = () => {
           {STATUS_ICON} {version.verificationMessage ?? version.designVerificationStatus}
         </div>
         {(version.designVerificationStatus && ["WARNING", "FAILED"].includes(version.designVerificationStatus)) && <div className="flex w-full max-w-[1153px] rounded-2xl border border-my-border p-4 text-base justify-between items-start">
-          <div className={`w-11/12 ${isAiContentOpen ? "break-all" : "truncate"}`}>
+          <div className={`w-11/12 ${isAiContentOpen ? "break-all" : " max-h-6 truncate"}`}>
             {version.verificationErrors && version.verificationErrors.length > 0 && (
               <div className="flex flex-col gap-2">
                 <div className="font-bold text-red-600">오류:</div>
