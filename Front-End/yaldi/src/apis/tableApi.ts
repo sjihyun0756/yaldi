@@ -1,0 +1,66 @@
+import type {
+  CreateTableRequest,
+  CreateTableResponse,
+  GetTablesResponse,
+} from '../types/table';
+import { apiController } from './apiController';
+
+/**
+ * 테이블 생성 API
+ * @param data 테이블 생성 요청 데이터
+ * @returns 생성된 테이블 정보
+ */
+export const createTable = async (
+  data: CreateTableRequest,
+): Promise<CreateTableResponse> => {
+  console.log('테이블 생성 API 호출 데이터:', data);
+
+  const requestBody = {
+    projectKey: data.projectKey,
+    logicalName: data.logicalName,
+    physicalName: data.physicalName,
+    xPosition: data.xPosition,
+    yPosition: data.yPosition,
+    colorHex: data.colorHex,
+  };
+
+  console.log('실제 전송할 body:', requestBody);
+
+  try {
+    const response = await apiController({
+      url: `/api/v1/erd/projects/${data.projectKey}/tables`,
+      method: 'post',
+      data: requestBody,
+    });
+
+    console.log('테이블 생성 성공:', response.data.result);
+    return response.data.result;
+  } catch (error) {
+    console.error('테이블 생성 API 호출 실패:', error);
+    throw error;
+  }
+};
+
+/**
+ * 테이블 조회 API
+ * @param projectKey 프로젝트 키
+ * @returns 테이블, 컬럼, 관계 정보
+ */
+export const getTables = async (
+  projectKey: number,
+): Promise<GetTablesResponse> => {
+  console.log('테이블 조회 API 호출, projectKey:', projectKey);
+
+  try {
+    const response = await apiController({
+      url: `/api/v1/erd/projects/${projectKey}`,
+      method: 'get',
+    });
+
+    console.log('테이블 조회 성공:', response.data.result);
+    return response.data.result;
+  } catch (error) {
+    console.error('테이블 조회 API 호출 실패:', error);
+    throw error;
+  }
+};

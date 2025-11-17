@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
+import { useParams } from 'react-router-dom';
 import LeftSideBar from './LeftSideBar';
 import RightSideBar from './RightSideBar';
 import WorkspaceCanvas, { type WorkspaceMode } from './WorkspaceCanvas';
@@ -286,6 +287,10 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
   const [isImportResultOpen, setIsImportResultOpen] = useState(false);
   const [isImportRetryOpen, setIsImportRetryOpen] = useState(false);
 
+  // URL에서 projectKey 가져오기
+  const params = useParams<{ projectKey: string }>();
+  const setProjectKey = useAuthStore((state) => state.setProjectKey);
+
   // WebSocket 관련 상태
   const wsClientRef = useRef<ErdWebSocketClient | null>(null);
   const [isWsConnected, setIsWsConnected] = useState(false);
@@ -294,21 +299,37 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
   // 원격 커서 상태 (다른 사용자들의 커서)
   const [remoteCursors, setRemoteCursors] = useState<Record<string, RemoteCursorType>>({});
 
-  // WebSocket 초기화 (임시로 프로젝트 키와 토큰 하드코딩)
+  // projectKey를 authStore에 저장
+  useEffect(() => {
+    if (params.projectKey) {
+      const projectKeyNum = parseInt(params.projectKey, 10);
+      if (!isNaN(projectKeyNum)) {
+        setProjectKey(projectKeyNum);
+      }
+    }
+  }, [params.projectKey, setProjectKey]);
+
+  // WebSocket 초기화
   useEffect(() => {
     if (isViewMode) return; // 뷰어 모드에서는 WebSocket 사용 안 함
 
-    // 임시 테스트용 값 (나중에 실제 값으로 변경 필요)
-    const projectKey = 1;
-    const accessToken = 'test-token';
+    // authStore에서 실제 값 가져오기
+    const projectKey = useAuthStore.getState().projectKey;
+
+    // projectKey가 없으면 연결하지 않음
+    if (!projectKey) {
+      console.warn('⚠️ No projectKey found, skipping WebSocket connection');
+      return;
+    }
 
     console.log('🔌 Initializing WebSocket...');
     console.log('Project Key:', projectKey);
     console.log('User:', currentUser);
 
+    // accessToken은 임시로 빈 문자열 (쿠키로 인증 처리)
     const wsClient = new ErdWebSocketClient({
       projectKey,
-      accessToken,
+      accessToken: '',
     });
 
     // 이벤트 핸들러 등록
@@ -366,9 +387,14 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
 
     wsClientRef.current = wsClient;
 
+    // 자동으로 연결 시작
+    wsClient.connect();
+    setIsWsConnected(true);
+
     return () => {
       console.log('🔌 Cleaning up WebSocket...');
       wsClient.disconnect();
+      setIsWsConnected(false);
     };
   }, [isViewMode, currentUser, updateTablePosition]);
 
@@ -534,7 +560,11 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
           {/* 뷰어 모드에서는 왼쪽 사이드바 숨김 */}
           {!isViewMode && <LeftSideBar />}
           <div className="flex min-h-0 flex-1 overflow-hidden">
-            <WorkspaceCanvas mode={mode} />
+            <WorkspaceCanvas
+              mode={mode}
+              wsClient={wsClientRef.current}
+              currentUserKey={currentUser?.userKey}
+            />
           </div>
           {/* 뷰어 모드에서는 오른쪽 사이드바 숨김 */}
           {!isViewMode && <RightSideBar />}
