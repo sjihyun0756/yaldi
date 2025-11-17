@@ -16,11 +16,11 @@ export const useGetProjectMemberList = (projectKey: number) => {
         setIsLoading(true);
         setError(null);
         const reponse = await apiController({
-          url: `/api/v1/projects/${encodeURIComponent(projectKey)}`,
+          url: `/api/v1/projects/${encodeURIComponent(projectKey)}/members`,
           method: 'get',
         });
         console.log("새 데이터 불러오기 완료");
-        setData(reponse.data.result.data);
+        setData(reponse.data.result);
       } catch (err) {
         console.log("Err:", err);
         setError("프로젝트 멤버 목록을 불러오는 데 실패했습니다.");

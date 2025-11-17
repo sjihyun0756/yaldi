@@ -78,7 +78,7 @@ const VersionListPage: React.FC = () => {
   const handleToggle = async (versionKey: number, newIsPublic: boolean) => {
     try {
       await apiController({
-        url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions/${encodeURIComponent(versionKey)}/visibility`,
+        url: `/api/v1/versions/${encodeURIComponent(versionKey)}/visibility`,
         method: 'patch',
         data: {
           isPublic: newIsPublic,

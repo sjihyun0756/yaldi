@@ -52,6 +52,7 @@ export interface ModalState {
   deleteProject: { isOpen: boolean; projectKey: number | null };
   memberOption: { isOpen: boolean; userKey: number | null };
   invitationOption: { isOpen: boolean; invitationKey: number | null };
+  editProject: { isOpen: boolean, projectKey: number | null, teamKey: number | null };
 }
 
 export interface CreateProjectData {

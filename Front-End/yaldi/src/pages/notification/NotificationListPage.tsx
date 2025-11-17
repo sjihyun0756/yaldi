@@ -281,8 +281,8 @@ const AlertPage: React.FC = () => {
                         {item.content}
                       </div>
                       {(item.type === "INVITE_SENT" && !item.isRead && item.target) && <div className="min-w-[89px]">
-                        <WarningButton label="거절" size="px-2 py-1 mr-1" onClick={() => { item.target ? rejectInvitation(item.target) : console.log("팀 키가 없음") }} />
-                        <FilledButton label="수락" size="px-2 py-1" onClick={() => { item.target ? accetpInvitation(item.target) : console.log("팀 키가 없음") }} />
+                        <WarningButton label="거절" size="px-2 py-1 mr-1" onClick={() => item.target ? rejectInvitation(item.target) : console.log("팀 키가 없음")} />
+                        <FilledButton label="수락" size="px-2 py-1" onClick={() => item.target ? accetpInvitation(item.target) : console.log("팀 키가 없음")} />
                       </div>}
                     </div>
                   </td>

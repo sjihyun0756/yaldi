@@ -16,7 +16,7 @@ export const fetchSearchResults = async (query: string): Promise<projectInfo[]> 
       }
     })
 
-    console.log(query, "검색 성공", response.data.result);
+    console.log(query, "검색 성공", response);
     return response.data.result;
 
   } catch (error) {

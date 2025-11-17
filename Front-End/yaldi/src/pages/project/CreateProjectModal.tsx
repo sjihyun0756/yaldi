@@ -11,6 +11,7 @@ import ToggleButton from '../../components/common/ToggleButton';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { useAiDraftStore } from '../../stores/aiDraftStore';
+import { useAuthStore } from '../../stores/authStore';
 
 interface modalProps {
   isOpen: boolean;
@@ -29,6 +30,7 @@ const CreateProject: React.FC<modalProps> = ({
 }) => {
   const navigate = useNavigate();
 
+  const { setProjectName } = useAuthStore();
   const { createProject } = useCreateProject();
   const { addMembers } = useAddProjectMember();
   const { setAiDraftData } = useAiDraftStore();
@@ -207,7 +209,8 @@ const CreateProject: React.FC<modalProps> = ({
           await addMembers(newProject.projectKey, {
             members: selectedMembers.map(member => ({
               memberKey: member.userKey,
-              role: 'EDITOR'
+              role: 'EDITOR',
+              nickname: member.nickName?? "",
             }))
           });
           console.log('✅ 멤버 초대 완료');
@@ -237,7 +240,7 @@ const CreateProject: React.FC<modalProps> = ({
           userPrompt: aiPrompt
         });
       }
-
+      setProjectName(name);
       handleClose();
       navigate(`/project/${newProject.projectKey}/workspace`);
 
@@ -289,7 +292,7 @@ const CreateProject: React.FC<modalProps> = ({
               onChange={e => setDescription(e.target.value)}
               maxLength={1000}
               className={`
-                px-[20px] py-[10px]
+                px-2 py-[10px]
                 rounded-[10px]
                 border-2 border-${theme.myBorder}
                 focus:outline-none focus:border-${theme.myBlue}
@@ -393,7 +396,7 @@ const CreateProject: React.FC<modalProps> = ({
           {/* 이미지 입력 */}
           <div className='w-full flex flex-col'>
             <label className='w-fit text-xl font-semibold pb-2' htmlFor="projectImage">
-              이미지 (선택)
+              썸네일 (선택)
             </label>
             <div className='flex flex-col gap-2'>
               {/* 이미지 미리보기 */}
