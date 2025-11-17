@@ -560,7 +560,11 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
           {/* 뷰어 모드에서는 왼쪽 사이드바 숨김 */}
           {!isViewMode && <LeftSideBar />}
           <div className="flex min-h-0 flex-1 overflow-hidden">
-            <WorkspaceCanvas mode={mode} />
+            <WorkspaceCanvas
+              mode={mode}
+              wsClient={wsClientRef.current}
+              currentUserKey={currentUser?.userKey}
+            />
           </div>
           {/* 뷰어 모드에서는 오른쪽 사이드바 숨김 */}
           {!isViewMode && <RightSideBar />}

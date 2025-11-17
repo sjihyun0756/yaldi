@@ -10,8 +10,7 @@ import type {
   EventHandlers,
   WebSocketResponse,
   ErdBroadcastEvent,
-  TableMoveEvent,
-  TableMoveEndEvent,
+  ErdEvent,
   ColumnReorderEvent,
   TableLockEvent,
   TableUnlockEvent,
@@ -88,7 +87,7 @@ export class ErdWebSocketClient {
         if (this.reconnectAttempts < this.maxReconnectAttempts) {
           this.reconnectAttempts++;
           console.log(
-            `🔄 Reconnecting... (${this.reconnectAttempts}/${this.maxReconnectAttempts})`
+            `🔄 Reconnecting... (${this.reconnectAttempts}/${this.maxReconnectAttempts})`,
           );
         }
       },
@@ -127,13 +126,14 @@ export class ErdWebSocketClient {
     try {
       const response: WebSocketResponse = JSON.parse(message.body);
 
-      if (!response.isSuccess) {
-        console.error('❌ WebSocket message error:', response.message);
-        return;
-      }
+      // WebSocketResponse를 ErdBroadcastEvent로 변환
+      const broadcastEvent: ErdBroadcastEvent = {
+        projectKey: response.projectKey,
+        userKey: response.userKey ?? 0, // null인 경우 0으로 처리
+        event: response.event as ErdEvent, // 서버에서 오는 이벤트 타입
+      };
 
-      const event = response.data;
-      this.dispatchEvent(event);
+      this.dispatchEvent(broadcastEvent);
     } catch (error) {
       console.error('Failed to parse WebSocket message:', error);
     }
@@ -212,14 +212,18 @@ export class ErdWebSocketClient {
       return;
     }
 
-    const payload: Omit<TableMoveEvent, 'type'> = {
-      tableKey,
-      xPosition,
-      yPosition,
+    const payload = {
+      type: 'TABLE_MOVE',
+      tableKey: Number(tableKey),
+      xPosition: Number(xPosition),
+      yPosition: Number(yPosition),
     };
+
+    console.log('📤 Sending TABLE_MOVE:', JSON.stringify(payload));
 
     this.stompClient.publish({
       destination: '/pub/erd/table/move',
+      headers: {},
       body: JSON.stringify(payload),
     });
   }
@@ -227,20 +231,28 @@ export class ErdWebSocketClient {
   /**
    * 테이블 이동 완료 전송 (드래그 완료)
    */
-  sendTableMoveEnd(tableKey: number, xPosition: number, yPosition: number): void {
+  sendTableMoveEnd(
+    tableKey: number,
+    xPosition: number,
+    yPosition: number,
+  ): void {
     if (!this.isConnected || !this.stompClient) {
       console.warn('Cannot send: WebSocket not connected');
       return;
     }
 
-    const payload: Omit<TableMoveEndEvent, 'type'> = {
-      tableKey,
-      xPosition,
-      yPosition,
+    const payload = {
+      type: 'TABLE_MOVE',
+      tableKey: tableKey,
+      xPosition: xPosition,
+      yPosition: yPosition,
     };
+
+    console.log('📤 Sending TABLE_MOVE_END:', payload);
 
     this.stompClient.publish({
       destination: '/pub/erd/table/move/end',
+      headers: {},
       body: JSON.stringify(payload),
     });
   }

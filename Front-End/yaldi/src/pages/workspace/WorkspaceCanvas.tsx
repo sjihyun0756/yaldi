@@ -25,6 +25,8 @@ import NoteCard from './components/NoteCard';
 import RelationLine from './components/RelationLine';
 import RelationTypeModal from './components/RelationTypeModal';
 import type { RelationType } from './WorkSpace';
+import type { ErdWebSocketClient } from '../../services/websocket';
+import { TableDragHandler } from '../../services/websocket/handlers/TableDragHandler';
 
 const MULTI_SELECT_TOOL: SidebarTool = 'multi-select';
 
@@ -35,9 +37,15 @@ export type WorkspaceMode = 'edit' | 'view';
 
 interface WorkspaceCanvasProps {
   mode?: WorkspaceMode;
+  wsClient?: ErdWebSocketClient | null;
+  currentUserKey?: number;
 }
 
-const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ mode = 'edit' }) => {
+const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
+  mode = 'edit',
+  wsClient = null,
+  currentUserKey = 0,
+}) => {
   const workspace = useWorkspace();
   const isViewMode = mode === 'view';
   const activeTool = workspace.activeTool as string;
@@ -122,6 +130,41 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ mode = 'edit' }) => {
   const [hoveredRelationId, setHoveredRelationId] = useState<string | null>(
     null,
   );
+
+  // TableDragHandler 초기화 (다른 사용자의 테이블 이동 수신용)
+  const dragHandlerRef = useRef<TableDragHandler | null>(null);
+
+  useEffect(() => {
+    if (!wsClient || !currentUserKey || isViewMode) {
+      return;
+    }
+
+    // 다른 사용자의 테이블 이동을 수신하기 위한 핸들러
+    dragHandlerRef.current = new TableDragHandler(wsClient, {
+      currentUserKey,
+      onLocalUpdate: (tableKey, position) => {
+        // 로컬 업데이트는 이미 dragState로 처리
+        console.log('📍 Local update:', tableKey, position);
+      },
+      onRemoteUpdate: (tableKey, position, userKey) => {
+        // 다른 사용자의 테이블 이동 수신
+        console.log(
+          '📥 Remote update:',
+          tableKey,
+          position,
+          'from user:',
+          userKey,
+        );
+        updateTablePosition(`table-${tableKey}`, position);
+      },
+    });
+
+    console.log('✅ TableDragHandler initialized for receiving remote updates');
+
+    return () => {
+      dragHandlerRef.current = null;
+    };
+  }, [wsClient, currentUserKey, isViewMode, updateTablePosition]);
 
   const updateSelectionByRect = useCallback(
     (rect: {
@@ -310,7 +353,15 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ mode = 'edit' }) => {
 
       setSelectedTableIds([]);
     },
-    [activeTool, createNote, isViewMode, pan.x, pan.y, setSelectedTableIds, zoom],
+    [
+      activeTool,
+      createNote,
+      isViewMode,
+      pan.x,
+      pan.y,
+      setSelectedTableIds,
+      zoom,
+    ],
   );
 
   const closeInput = useCallback(() => {
@@ -580,66 +631,63 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ mode = 'edit' }) => {
     [activeCommentTableId],
   );
 
-  const tableActionButtons = useMemo<TableActionButton[]>(
-    () => {
-      // 뷰어 모드에서는 액션 버튼 없음
-      if (isViewMode) {
-        return [];
-      }
+  const tableActionButtons = useMemo<TableActionButton[]>(() => {
+    // 뷰어 모드에서는 액션 버튼 없음
+    if (isViewMode) {
+      return [];
+    }
 
-      return [
-        {
-          key: 'add-key',
-          Icon: AddKeyIcon,
-          bgClass: 'bg-key',
-          label: '키 추가',
-          onClick: addKeyColumn,
-        },
-        {
-          key: 'add-column',
-          Icon: PlusIcon,
-          bgClass: 'bg-light-blue',
-          label: '컬럼 추가',
-          onClick: addColumn,
-        },
-        {
-          key: 'change-color',
-          Icon: PalatteIcon,
-          bgClass: 'bg-custom',
-          label: '색상 변경',
-        },
-        {
-          key: 'delete',
-          Icon: DeleteIcon,
-          bgClass: 'bg-my-border',
-          label: '테이블 삭제',
-          onClick: handleDeleteTable,
-        },
-        {
-          key: 'duplicate',
-          Icon: CopyIcon,
-          bgClass: 'bg-my-border',
-          label: '테이블 복제',
-          onClick: duplicateTable,
-        },
-        {
-          key: 'create-memo',
-          Icon: MemoIcon,
-          bgClass: 'bg-[#f6e58d]',
-          label: '댓글',
-          onClick: handleToggleTableComments,
-        },
-      ];
-    },
-    [
-      isViewMode,
-      addKeyColumn,
-      addColumn,
-      duplicateTable,
-      handleToggleTableComments,
-      handleDeleteTable,
-    ],
-  );
+    return [
+      {
+        key: 'add-key',
+        Icon: AddKeyIcon,
+        bgClass: 'bg-key',
+        label: '키 추가',
+        onClick: addKeyColumn,
+      },
+      {
+        key: 'add-column',
+        Icon: PlusIcon,
+        bgClass: 'bg-light-blue',
+        label: '컬럼 추가',
+        onClick: addColumn,
+      },
+      {
+        key: 'change-color',
+        Icon: PalatteIcon,
+        bgClass: 'bg-custom',
+        label: '색상 변경',
+      },
+      {
+        key: 'delete',
+        Icon: DeleteIcon,
+        bgClass: 'bg-my-border',
+        label: '테이블 삭제',
+        onClick: handleDeleteTable,
+      },
+      {
+        key: 'duplicate',
+        Icon: CopyIcon,
+        bgClass: 'bg-my-border',
+        label: '테이블 복제',
+        onClick: duplicateTable,
+      },
+      {
+        key: 'create-memo',
+        Icon: MemoIcon,
+        bgClass: 'bg-[#f6e58d]',
+        label: '댓글',
+        onClick: handleToggleTableComments,
+      },
+    ];
+  }, [
+    isViewMode,
+    addKeyColumn,
+    addColumn,
+    duplicateTable,
+    handleToggleTableComments,
+    handleDeleteTable,
+  ]);
 
   const clampZoom = useCallback(
     (value: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value)),
@@ -810,10 +858,19 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ mode = 'edit' }) => {
           if (!start) {
             return;
           }
-          nextPositions[tableId] = {
+          const newPosition = {
             x: start.x + deltaX,
             y: start.y + deltaY,
           };
+          nextPositions[tableId] = newPosition;
+
+          // WebSocket으로 드래그 중 위치 브로드캐스트
+          const tableKey = parseInt(tableId.replace('table-', ''), 10);
+          if (!isNaN(tableKey) && wsClient) {
+            const x = Math.round(newPosition.x * 100) / 100; // 소수점 2자리
+            const y = Math.round(newPosition.y * 100) / 100;
+            wsClient.sendTableMove(tableKey, x, y);
+          }
         });
         return {
           ...prev,
@@ -829,6 +886,14 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ mode = 'edit' }) => {
             const position = prev.currentPositions[tableId];
             if (position) {
               updateTablePosition(tableId, position);
+
+              // WebSocket으로 드래그 완료 브로드캐스트
+              const tableKey = parseInt(tableId.replace('table-', ''), 10);
+              if (!isNaN(tableKey) && wsClient) {
+                const x = Math.round(position.x * 100) / 100; // 소수점 2자리
+                const y = Math.round(position.y * 100) / 100;
+                wsClient.sendTableMoveEnd(tableKey, x, y);
+              }
             }
           });
         }
@@ -844,7 +909,7 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ mode = 'edit' }) => {
       document.removeEventListener('mouseup', handleMouseUp);
       document.body.style.userSelect = previousUserSelect;
     };
-  }, [dragState, pan.x, pan.y, updateTablePosition, zoom]);
+  }, [dragState, pan.x, pan.y, updateTablePosition, zoom, wsClient]);
 
   return (
     <div
