@@ -210,7 +210,7 @@ const CreateProject: React.FC<modalProps> = ({
             members: selectedMembers.map(member => ({
               memberKey: member.userKey,
               role: 'EDITOR',
-              nickname: member.nickName?? "",
+              // nickname: member.nickName?? "",
             }))
           });
           console.log('✅ 멤버 초대 완료');

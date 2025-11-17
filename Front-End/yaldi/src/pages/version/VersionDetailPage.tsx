@@ -695,7 +695,7 @@ const VersionDetailPage: React.FC = () => {
       })
 
       console.log(`version ${versionKey} 로 rollback`);
-      navigate(`/project/${version?.projectKey}/work-space`);
+      navigate(`/project/${version?.projectKey}/workspace`);
       // workspace로 이동?
     } catch (err) {
       console.log("롤백 실패:", err);
