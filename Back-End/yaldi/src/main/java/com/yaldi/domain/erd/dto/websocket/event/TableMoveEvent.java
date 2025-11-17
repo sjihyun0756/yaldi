@@ -1,11 +1,9 @@
 package com.yaldi.domain.erd.dto.websocket.event;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.yaldi.infra.websocket.dto.WebSocketEvent;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.math.BigDecimal;
 
@@ -16,11 +14,17 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString
 @JsonTypeName("TABLE_MOVE")
 public class TableMoveEvent implements WebSocketEvent {
-    private final String type = "TABLE_MOVE";
+    private String type = "TABLE_MOVE";
 
+    @JsonProperty("tableKey")
     private Long tableKey;
+
+    @JsonProperty("xPosition")
     private BigDecimal xPosition;
+
+    @JsonProperty("yPosition")
     private BigDecimal yPosition;
 }
