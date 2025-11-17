@@ -32,7 +32,7 @@ public class ViewerSseEmitterManager {
     // 뷰어는 읽기 전용이므로 오래 연결되어 있어도 문제없음
     // 브라우저 탭을 닫으면 onCompletion 핸들러가 자동으로 연결 정리
     // 프론트엔드에서 재연결 로직 불필요
-    private static final Long SSE_TIMEOUT =  60L * 1000 * 10; // TIMEOUT 10분
+    private static final Long SSE_TIMEOUT = 0L;
 
     /**
      * SSE Emitter 생성 및 등록 : 뷰어가 링크를 통해 접속할 때 호출
