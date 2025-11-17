@@ -118,6 +118,7 @@ interface WorkspaceContextValue {
     options?: { resetView?: boolean },
   ) => void;
   createTable: (name: string) => void;
+  addTableFromWebSocket: (table: WorkspaceTable) => void;
   duplicateTable: (tableId: string) => void;
   updateTableName: (tableId: string, name: string) => void;
   updateTableIdentifier: (tableId: string, identifier: string) => void;
@@ -321,6 +322,18 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       // 실패 시 로컬에서 생성한 테이블 제거
       setTables((prev) => prev.filter((table) => table.id !== tempId));
     }
+  }, []);
+
+  const addTableFromWebSocket = useCallback((table: WorkspaceTable) => {
+    setTables((prev) => {
+      // 이미 같은 tableKey를 가진 테이블이 있는지 확인
+      const exists = prev.some((t) => t.key === table.key);
+      if (exists) {
+        console.log('테이블이 이미 존재합니다:', table.key);
+        return prev;
+      }
+      return [...prev, table];
+    });
   }, []);
 
   const duplicateTable = useCallback((tableId: string) => {
@@ -711,6 +724,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       setPan,
       replaceTables,
       createTable,
+      addTableFromWebSocket,
       duplicateTable,
       updateTableName,
       updateTableIdentifier,
@@ -745,6 +759,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       setPan,
       replaceTables,
       createTable,
+      addTableFromWebSocket,
       duplicateTable,
       updateTableName,
       updateTableIdentifier,

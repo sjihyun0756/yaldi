@@ -135,7 +135,9 @@ export class ErdWebSocketClient {
         event: response.event as ErdEvent, // 서버에서 오는 이벤트 타입
       };
 
+      console.log('📨 BEFORE DISPATCH:', response);
       this.dispatchEvent(broadcastEvent);
+      console.log('📨 AFTER DISPATCH:', response);
     } catch (error) {
       console.error('Failed to parse WebSocket message:', error);
     }
@@ -146,7 +148,7 @@ export class ErdWebSocketClient {
    */
   private dispatchEvent(event: ErdBroadcastEvent): void {
     const eventType = event.event.type;
-
+    console.log('Dispatching event type:', eventType);
     switch (eventType) {
       case 'TABLE_MOVE':
         this.eventHandlers.onTableMove?.(event);
@@ -166,7 +168,7 @@ export class ErdWebSocketClient {
       case 'CURSOR_MOVE':
         this.eventHandlers.onCursorMove?.(event);
         break;
-      case 'TABLE_CREATE':
+      case 'TABLE_NEW':
         this.eventHandlers.onTableCreate?.(event);
         break;
       case 'TABLE_UPDATE':
@@ -175,7 +177,7 @@ export class ErdWebSocketClient {
       case 'TABLE_DELETE':
         this.eventHandlers.onTableDelete?.(event);
         break;
-      case 'COLUMN_CREATE':
+      case 'COLUMN_NEW':
         this.eventHandlers.onColumnCreate?.(event);
         break;
       case 'COLUMN_UPDATE':

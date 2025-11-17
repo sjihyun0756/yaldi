@@ -10,10 +10,10 @@ export type EventType =
   | 'TABLE_LOCK' // 테이블 편집 락
   | 'TABLE_UNLOCK' // 테이블 편집 언락
   | 'CURSOR_MOVE' // 커서 위치 공유
-  | 'TABLE_CREATE' // 테이블 생성 (REST API 후 브로드캐스트)
+  | 'TABLE_NEW' // 테이블 생성 (REST API 후 브로드캐스트)
   | 'TABLE_UPDATE' // 테이블 수정 (REST API 후 브로드캐스트)
   | 'TABLE_DELETE' // 테이블 삭제 (REST API 후 브로드캐스트)
-  | 'COLUMN_CREATE' // 컬럼 생성 (REST API 후 브로드캐스트)
+  | 'COLUMN_NEW' // 컬럼 생성 (REST API 후 브로드캐스트)
   | 'COLUMN_UPDATE' // 컬럼 수정 (REST API 후 브로드캐스트)
   | 'COLUMN_DELETE' // 컬럼 삭제 (REST API 후 브로드캐스트)
   | 'RELATION_CREATE' // 관계 생성 (REST API 후 브로드캐스트)
@@ -71,7 +71,7 @@ export interface CursorMoveEvent {
 
 // REST API 브로드캐스트 이벤트 (타입만 정의, 구체적 데이터는 백엔드에서)
 export interface TableCreateEvent {
-  type: 'TABLE_CREATE';
+  type: 'TABLE_NEW';
   [key: string]: unknown;
 }
 
@@ -86,7 +86,7 @@ export interface TableDeleteEvent {
 }
 
 export interface ColumnCreateEvent {
-  type: 'COLUMN_CREATE';
+  type: 'COLUMN_NEW';
   [key: string]: unknown;
 }
 

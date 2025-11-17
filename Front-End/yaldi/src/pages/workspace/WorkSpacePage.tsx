@@ -4,7 +4,7 @@ import LeftSideBar from './LeftSideBar';
 import RightSideBar from './RightSideBar';
 import WorkspaceCanvas, { type WorkspaceMode } from './WorkspaceCanvas';
 import { WorkspaceProvider, useWorkspace } from './WorkSpace';
-import type { WorkspaceTable } from './WorkSpace';
+import type { WorkspaceTable, WorkspaceTableColor } from './WorkSpace';
 import ImportModal from './components/ImportModal';
 import ExportModal from './components/ExportModal';
 import ImportResultModal from './components/ImportResultModal';
@@ -274,7 +274,7 @@ interface WorkspaceLayoutProps {
 }
 
 const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
-  const { activeTool, setActiveTool, replaceTables, updateTablePosition } =
+  const { activeTool, setActiveTool, replaceTables, updateTablePosition, addTableFromWebSocket } =
     useWorkspace();
   const isViewMode = mode === 'view';
   const [sqlPreview, setSqlPreview] = useState('');
@@ -390,6 +390,106 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       onTableUnlock: (event) => {
         console.log('📥 Received TABLE_UNLOCK:', event);
       },
+      onColumnCreate: (event) => {
+        console.log('📥 Received COLUMN_NEW:', event);
+        // 자기 이벤트는 무시 (이미 로컬 업데이트 완료)
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+        // 다른 사용자가 컬럼을 생성한 경우 → 테이블 데이터 새로고침
+        // TODO: 테이블 전체 새로고침 또는 컬럼만 추가하는 로직 구현
+        console.log('🔄 다른 사용자가 컬럼을 생성했습니다. 데이터를 새로고침하세요.');
+      },
+      onColumnUpdate: (event) => {
+        console.log('📥 Received COLUMN_UPDATE:', event);
+        // 자기 이벤트는 무시
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+        // TODO: 컬럼 업데이트 로직 구현
+        console.log('🔄 다른 사용자가 컬럼을 수정했습니다.');
+      },
+      onColumnDelete: (event) => {
+        console.log('📥 Received COLUMN_DELETE:', event);
+        // 자기 이벤트는 무시
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+        // TODO: 컬럼 삭제 로직 구현
+        console.log('🔄 다른 사용자가 컬럼을 삭제했습니다.');
+      },
+      onTableCreate: (event) => {
+        console.log('📥 Received TABLE_NEW:', event);
+        // 자기 이벤트는 무시
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+
+        // 백엔드에서 받은 테이블 데이터
+        const tableData = event.event as unknown as {
+          tableKey: number;
+          projectKey: number;
+          logicalName: string;
+          physicalName: string;
+          colorHex: string;
+          xposition: number;
+          yposition: number;
+          createdAt: string;
+          updatedAt: string;
+        };
+
+        // colorHex를 WorkspaceTableColor로 변환
+        const getColorFromHex = (hex: string): WorkspaceTableColor => {
+          const normalizedHex = hex.toUpperCase();
+          const TABLE_COLOR_HEX_MAP: Record<WorkspaceTableColor, string> = {
+            blue: '#1E50AF',
+            user2: '#5271C4',
+            user3: '#70B2FF',
+            user4: '#44C2B3',
+            user5: '#A3E0A9',
+            user6: '#FFD166',
+            user7: '#FF9F5A',
+            user8: '#C18AFF',
+          };
+          const colorEntry = Object.entries(TABLE_COLOR_HEX_MAP).find(
+            ([, value]) => value.replace('#', '').toUpperCase() === normalizedHex,
+          );
+          return (colorEntry?.[0] as WorkspaceTableColor) || 'blue';
+        };
+
+        // 새 테이블 생성
+        const newTable: WorkspaceTable = {
+          id: `table-${tableData.tableKey}`,
+          key: tableData.tableKey,
+          name: tableData.logicalName,
+          identifier: tableData.physicalName,
+          x: tableData.xposition,
+          y: tableData.yposition,
+          color: getColorFromHex(tableData.colorHex),
+          columns: [],
+        };
+
+        addTableFromWebSocket(newTable);
+        console.log('🔄 다른 사용자가 테이블을 생성했습니다:', newTable);
+      },
+      onTableUpdate: (event) => {
+        console.log('📥 Received TABLE_UPDATE:', event);
+        // 자기 이벤트는 무시
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+        // TODO: 테이블 업데이트 로직 구현
+        console.log('🔄 다른 사용자가 테이블을 수정했습니다.');
+      },
+      onTableDelete: (event) => {
+        console.log('📥 Received TABLE_DELETE:', event);
+        // 자기 이벤트는 무시
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+        // TODO: 테이블 삭제 로직 구현
+        console.log('🔄 다른 사용자가 테이블을 삭제했습니다.');
+      },
     });
 
     wsClientRef.current = wsClient;
@@ -403,7 +503,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       wsClient.disconnect();
       setIsWsConnected(false);
     };
-  }, [isViewMode, currentUser, updateTablePosition]);
+  }, [isViewMode, currentUser, updateTablePosition, addTableFromWebSocket]);
 
   // WebSocket 테스트 함수들
   const handleWsConnect = useCallback(() => {

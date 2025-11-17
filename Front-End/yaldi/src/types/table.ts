@@ -74,3 +74,32 @@ export interface GetTablesResponse {
   columns: Column[];
   relations: Relation[];
 }
+
+// 컬럼 생성 요청 타입
+export interface CreateColumnRequest {
+  logicalName: string;
+  physicalName: string;
+  dataType: string;
+  isPrimaryKey: boolean;
+  isIncremental: boolean;
+}
+
+// 컬럼 생성 응답 타입
+export interface CreateColumnResponse {
+  columnKey: number;
+  tableKey: number;
+  logicalName: string;
+  physicalName: string;
+  dataType: string;
+  dataDetail: string[] | null;
+  isNullable: boolean;
+  isPrimaryKey: boolean;
+  isForeignKey: boolean;
+  isUnique: boolean;
+  isIncremental: boolean;
+  defaultValue: string | null;
+  comment: string;
+  columnOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}

@@ -2,6 +2,8 @@ import type {
   CreateTableRequest,
   CreateTableResponse,
   GetTablesResponse,
+  CreateColumnRequest,
+  CreateColumnResponse,
 } from '../types/table';
 import { apiController } from './apiController';
 
@@ -61,6 +63,43 @@ export const getTables = async (
     return response.data.result;
   } catch (error) {
     console.error('테이블 조회 API 호출 실패:', error);
+    throw error;
+  }
+};
+
+/**
+ * 컬럼 생성 API
+ * @param tableKey 테이블 키
+ * @param data 컬럼 생성 요청 데이터
+ * @returns 생성된 컬럼 정보
+ */
+export const createColumn = async (
+  tableKey: number,
+  data: CreateColumnRequest,
+): Promise<CreateColumnResponse> => {
+  console.log('컬럼 생성 API 호출 데이터:', { tableKey, data });
+
+  const requestBody = {
+    logicalName: data.logicalName,
+    physicalName: data.physicalName,
+    dataType: data.dataType,
+    isPrimaryKey: data.isPrimaryKey,
+    isIncremental: data.isIncremental,
+  };
+
+  console.log('실제 전송할 body:', requestBody);
+
+  try {
+    const response = await apiController({
+      url: `/api/v1/erd/tables/${tableKey}/columns`,
+      method: 'post',
+      data: requestBody,
+    });
+
+    console.log('컬럼 생성 성공:', response.data.result);
+    return response.data.result;
+  } catch (error) {
+    console.error('컬럼 생성 API 호출 실패:', error);
     throw error;
   }
 };
