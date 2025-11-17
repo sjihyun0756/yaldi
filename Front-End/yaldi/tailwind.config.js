@@ -26,6 +26,10 @@ export default {
 
     'hover:bg-blue',
     'hover:bg-light-blue',
+    'group-hover:text-blue-600',
+    'group-hover:text-green-600',
+    'group-hover:bg-blue-600',
+    'group-hover:bg-green-600',
 
     'text-my-black',
     'text-my-white',

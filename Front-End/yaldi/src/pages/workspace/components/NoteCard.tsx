@@ -14,7 +14,7 @@ import {
   TABLE_COLOR_OPTIONS,
 } from '../constants/colorOptions';
 
-type NoteCardProps = {
+export type NoteCardProps = {
   note: WorkspaceNote;
   onChangeContent?: (noteId: string, content: string) => void;
   onChangeColor?: (noteId: string, color: WorkspaceNote['color']) => void;

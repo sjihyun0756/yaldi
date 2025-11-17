@@ -12,7 +12,7 @@ import type {
   TableComment,
 } from '../../../types/tableCard';
 
-type TableCardProps = {
+export type TableCardProps = {
   table: WorkspaceTable;
   isSelected: boolean;
   onSelect: (tableId: string) => void;

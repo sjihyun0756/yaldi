@@ -4,21 +4,21 @@
 
 // 이벤트 타입
 export type EventType =
-  | 'TABLE_MOVE'           // 테이블 드래그 중
-  | 'TABLE_MOVE_END'       // 테이블 드래그 완료
-  | 'COLUMN_REORDER'       // 컬럼 순서 변경
-  | 'TABLE_LOCK'           // 테이블 편집 락
-  | 'TABLE_UNLOCK'         // 테이블 편집 언락
-  | 'CURSOR_MOVE'          // 커서 위치 공유
-  | 'TABLE_CREATE'         // 테이블 생성 (REST API 후 브로드캐스트)
-  | 'TABLE_UPDATE'         // 테이블 수정 (REST API 후 브로드캐스트)
-  | 'TABLE_DELETE'         // 테이블 삭제 (REST API 후 브로드캐스트)
-  | 'COLUMN_CREATE'        // 컬럼 생성 (REST API 후 브로드캐스트)
-  | 'COLUMN_UPDATE'        // 컬럼 수정 (REST API 후 브로드캐스트)
-  | 'COLUMN_DELETE'        // 컬럼 삭제 (REST API 후 브로드캐스트)
-  | 'RELATION_CREATE'      // 관계 생성 (REST API 후 브로드캐스트)
-  | 'RELATION_UPDATE'      // 관계 수정 (REST API 후 브로드캐스트)
-  | 'RELATION_DELETE';     // 관계 삭제 (REST API 후 브로드캐스트)
+  | 'TABLE_MOVE' // 테이블 드래그 중
+  | 'TABLE_MOVE_END' // 테이블 드래그 완료
+  | 'COLUMN_REORDER' // 컬럼 순서 변경
+  | 'TABLE_LOCK' // 테이블 편집 락
+  | 'TABLE_UNLOCK' // 테이블 편집 언락
+  | 'CURSOR_MOVE' // 커서 위치 공유
+  | 'TABLE_CREATE' // 테이블 생성 (REST API 후 브로드캐스트)
+  | 'TABLE_UPDATE' // 테이블 수정 (REST API 후 브로드캐스트)
+  | 'TABLE_DELETE' // 테이블 삭제 (REST API 후 브로드캐스트)
+  | 'COLUMN_CREATE' // 컬럼 생성 (REST API 후 브로드캐스트)
+  | 'COLUMN_UPDATE' // 컬럼 수정 (REST API 후 브로드캐스트)
+  | 'COLUMN_DELETE' // 컬럼 삭제 (REST API 후 브로드캐스트)
+  | 'RELATION_CREATE' // 관계 생성 (REST API 후 브로드캐스트)
+  | 'RELATION_UPDATE' // 관계 수정 (REST API 후 브로드캐스트)
+  | 'RELATION_DELETE'; // 관계 삭제 (REST API 후 브로드캐스트)
 
 // 테이블 이동 이벤트
 export interface TableMoveEvent {
@@ -142,10 +142,12 @@ export interface ErdBroadcastEvent {
 
 // WebSocket 응답 형식
 export interface WebSocketResponse {
-  isSuccess: boolean;
-  code: string;
-  message: string;
-  data: ErdBroadcastEvent;
+  projectKey: number;
+  userKey: number | null;
+  event: {
+    type: string;
+    [key: string]: unknown;
+  };
 }
 
 // 락 정보

@@ -35,6 +35,8 @@ const LeftSideBar: React.FC = () => {
         onClick={() => handleIconClick('hand')}
         isActive={activeTool === 'hand'}
       />
+      {/* 구분선 */}
+      <div className="w-6 h-px bg-my-border my-2" />
       <AddTable
         onClick={() => handleIconClick('add-table')}
         isActive={activeTool === 'add-table'}
@@ -43,10 +45,8 @@ const LeftSideBar: React.FC = () => {
         onClick={() => handleIconClick('memo')}
         isActive={activeTool === 'memo'}
       />
-
       {/* 구분선 */}
       <div className="w-6 h-px bg-my-border my-2" />
-
       <Relation013
         onClick={() => handleIconClick('013-relation')}
         isActive={activeTool === '013-relation'}
