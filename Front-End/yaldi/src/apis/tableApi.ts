@@ -68,6 +68,26 @@ export const getTables = async (
 };
 
 /**
+ * 테이블 삭제 API
+ * @param tableKey 삭제할 테이블 키
+ */
+export const deleteTable = async (tableKey: number): Promise<void> => {
+  console.log('테이블 삭제 API 호출, tableKey:', tableKey);
+
+  try {
+    await apiController({
+      url: `/api/v1/erd/tables/${tableKey}`,
+      method: 'delete',
+    });
+
+    console.log('테이블 삭제 성공');
+  } catch (error) {
+    console.error('테이블 삭제 API 호출 실패:', error);
+    throw error;
+  }
+};
+
+/**
  * 컬럼 생성 API
  * @param tableKey 테이블 키
  * @param data 컬럼 생성 요청 데이터

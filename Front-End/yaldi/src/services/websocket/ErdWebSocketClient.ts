@@ -174,7 +174,7 @@ export class ErdWebSocketClient {
       case 'TABLE_UPDATE':
         this.eventHandlers.onTableUpdate?.(event);
         break;
-      case 'TABLE_DELETE':
+      case 'TABLE_DEL':
         this.eventHandlers.onTableDelete?.(event);
         break;
       case 'COLUMN_NEW':

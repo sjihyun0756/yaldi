@@ -12,7 +12,7 @@ export type EventType =
   | 'CURSOR_MOVE' // 커서 위치 공유
   | 'TABLE_NEW' // 테이블 생성 (REST API 후 브로드캐스트)
   | 'TABLE_UPDATE' // 테이블 수정 (REST API 후 브로드캐스트)
-  | 'TABLE_DELETE' // 테이블 삭제 (REST API 후 브로드캐스트)
+  | 'TABLE_DEL' // 테이블 삭제 (REST API 후 브로드캐스트)
   | 'COLUMN_NEW' // 컬럼 생성 (REST API 후 브로드캐스트)
   | 'COLUMN_UPDATE' // 컬럼 수정 (REST API 후 브로드캐스트)
   | 'COLUMN_DELETE' // 컬럼 삭제 (REST API 후 브로드캐스트)
@@ -81,7 +81,7 @@ export interface TableUpdateEvent {
 }
 
 export interface TableDeleteEvent {
-  type: 'TABLE_DELETE';
+  type: 'TABLE_DEL';
   [key: string]: unknown;
 }
 
