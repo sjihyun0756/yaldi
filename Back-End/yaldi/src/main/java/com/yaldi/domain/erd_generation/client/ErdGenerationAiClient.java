@@ -25,7 +25,7 @@ public class ErdGenerationAiClient {
 
     public ErdGenerationAiClient(
             @Value("${ai.server.url}") String aiServerUrl,
-            @Value("${ai.server.erd-generation.timeout:60000}") long timeout
+            @Value("${ai.server.erd-generation.timeout:300000}") long timeout
     ) {
         this.webClient = WebClient.builder()
                 .baseUrl(aiServerUrl)
