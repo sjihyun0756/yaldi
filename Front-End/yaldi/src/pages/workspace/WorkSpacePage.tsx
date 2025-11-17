@@ -274,7 +274,8 @@ interface WorkspaceLayoutProps {
 }
 
 const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
-  const { activeTool, setActiveTool, replaceTables, updateTablePosition } = useWorkspace();
+  const { activeTool, setActiveTool, replaceTables, updateTablePosition } =
+    useWorkspace();
   const isViewMode = mode === 'view';
   const [sqlPreview, setSqlPreview] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
@@ -297,7 +298,9 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
   const currentUser = useAuthStore((state) => state.currentUser);
 
   // 원격 커서 상태 (다른 사용자들의 커서)
-  const [remoteCursors, setRemoteCursors] = useState<Record<string, RemoteCursorType>>({});
+  const [remoteCursors, setRemoteCursors] = useState<
+    Record<string, RemoteCursorType>
+  >({});
 
   // projectKey를 authStore에 저장
   useEffect(() => {
@@ -336,7 +339,11 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
     wsClient.setEventHandlers({
       onTableMove: (event) => {
         console.log('📥 Received TABLE_MOVE:', event);
-        const tableEvent = event.event as { tableKey: number; xPosition: number; yPosition: number };
+        const tableEvent = event.event as {
+          tableKey: number;
+          xPosition: number;
+          yPosition: number;
+        };
 
         // 자기 이벤트는 무시 (이미 로컬 업데이트 완료)
         if (event.userKey === currentUser?.userKey) {
@@ -422,7 +429,6 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       console.log('📤 Sent test TABLE_MOVE message');
     }
   }, []);
-
 
   const handleCloseImportModal = useCallback(() => {
     setActiveTool('cursor');

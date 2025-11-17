@@ -126,6 +126,8 @@ export class ErdWebSocketClient {
     try {
       const response: WebSocketResponse = JSON.parse(message.body);
 
+      console.log('📨 Received WebSocket message:', response);
+
       // WebSocketResponse를 ErdBroadcastEvent로 변환
       const broadcastEvent: ErdBroadcastEvent = {
         projectKey: response.projectKey,
