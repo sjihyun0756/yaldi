@@ -81,7 +81,7 @@ public class VersionController {
             @PathVariable Long versionKey
     ) {
         Integer userKey = SecurityUtil.getCurrentUserKey();
-        Version version = versionService.rollbackToVersion(userKey, versionKey);
+        VersionResponse version = versionService.rollbackToVersion(userKey, versionKey);
         return ApiResponse.onSuccess(version);
     }
 }

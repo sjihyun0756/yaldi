@@ -221,7 +221,7 @@ public class VersionService {
     }
 
     @Transactional
-    public Version rollbackToVersion(Integer userKey, Long versionKey) {
+    public VersionResponse rollbackToVersion(Integer userKey, Long versionKey) {
 
         Version version = versionRepository.findById(versionKey)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.VERSION_NOT_FOUND));
@@ -310,9 +310,10 @@ public class VersionService {
                             .build()
             );
         }
+        VersionResponse response = VersionResponse.from(version);
 
         log.info("ERD 롤백 완료 - projectKey={}, versionKey={}", projectKey, versionKey);
-        return version;
+        return response;
     }
 
     // ============================================================
