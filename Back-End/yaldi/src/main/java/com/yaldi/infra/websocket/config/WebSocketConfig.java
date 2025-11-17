@@ -1,15 +1,22 @@
 package com.yaldi.infra.websocket.config;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yaldi.infra.websocket.interceptor.WebSocketConnectionInterceptor;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import org.springframework.messaging.converter.MappingJackson2MessageConverter;
+import org.springframework.messaging.converter.MessageConverter;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
+
+import java.util.List;
 
 @Configuration
 @EnableWebSocketMessageBroker
@@ -45,5 +52,21 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
         registration.interceptors(connectionInterceptor);
+    }
+
+    // Jackson 메시지 컨버터 설정 (JSON → BigDecimal 변환 처리)
+    @Override
+    public boolean configureMessageConverters(List<MessageConverter> converters) {
+        ObjectMapper objectMapper = Jackson2ObjectMapperBuilder.json()
+                // 실수도 BigDecimal로 변환 (정수는 기본적으로 변환됨)
+                .featuresToEnable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+                .build();
+
+        MappingJackson2MessageConverter jacksonConverter = new MappingJackson2MessageConverter();
+        jacksonConverter.setObjectMapper(objectMapper);
+
+        converters.add(jacksonConverter);
+        // false: 기본 컨버터 + 추가한 컨버터 모두 사용
+        return false;
     }
 }

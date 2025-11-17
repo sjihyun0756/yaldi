@@ -75,8 +75,13 @@ public class ErdWebSocketController {
      */
     @MessageMapping("/erd/table/move/end")
     public void handleTableMoveEnd(@Payload TableMoveEvent event, Principal principal) {
-        log.info("Table move end event received: tableKey={}, x={}, y={}",
-                event.getTableKey(), event.getXPosition(), event.getYPosition());
+        log.info("Table move end event received - RAW: {}", event);
+        log.info("Table move end event parsed: tableKey={}, x={}, y={}, xType={}, yType={}",
+                event.getTableKey(),
+                event.getXPosition(),
+                event.getYPosition(),
+                event.getXPosition() != null ? event.getXPosition().getClass().getName() : "null",
+                event.getYPosition() != null ? event.getYPosition().getClass().getName() : "null");
 
         // DB에 최종 위치 저장
         erdTableService.updatePosition(event.getTableKey(), event.getXPosition(), event.getYPosition());
