@@ -47,7 +47,7 @@ spring:
     sql-migration-prefix: V
     sql-migration-separator: __
     sql-migration-suffixes: .sql
-    validate-on-migrate: true
+    validate-on-migrate: true # 얘가 말썽쟁이임, 버전 체크하는 애
     clean-disabled: true
   jackson:
     # JSON 응답에 null 값을 포함하도록 설정

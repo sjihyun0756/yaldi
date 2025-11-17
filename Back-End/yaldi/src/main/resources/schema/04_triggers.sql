@@ -1,4 +1,5 @@
 -- =====================================================
+-- WARN: sql 원본이지만 프로젝트의 스키마는 flyway (db.migration)에서 관리됩니다.
 -- 04_triggers.sql
 -- Soft Delete Cascade Triggers
 -- =====================================================
@@ -507,33 +508,8 @@ AFTER INSERT OR UPDATE OR DELETE ON data_models
 FOR EACH ROW
 EXECUTE FUNCTION update_project_last_activity();
 
--- Mock Data 변경 시 (version_key -> project_key)
-CREATE OR REPLACE FUNCTION update_project_last_activity_via_version()
-RETURNS TRIGGER AS $$
-DECLARE
-    v_project_key BIGINT;
-BEGIN
-    SELECT project_key INTO v_project_key
-    FROM versions
-    WHERE version_key = COALESCE(NEW.version_key, OLD.version_key);
-
-    IF v_project_key IS NOT NULL THEN
-        UPDATE projects
-        SET last_activity_at = now()
-        WHERE project_key = v_project_key;
-    END IF;
-
-    RETURN COALESCE(NEW, OLD);
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trigger_update_project_activity_on_mockdata_change
-AFTER INSERT OR UPDATE OR DELETE ON mock_data
-FOR EACH ROW
-EXECUTE FUNCTION update_project_last_activity_via_version();
-
--- Edit History 추가 시 (version_key를 통해 project_key 찾음)
+-- Edit History 추가 시 (project_key를 직접 사용)
 CREATE TRIGGER trigger_update_project_activity_on_edit_history
 AFTER INSERT ON edit_history
 FOR EACH ROW
-EXECUTE FUNCTION update_project_last_activity_via_version();
+EXECUTE FUNCTION update_project_last_activity();

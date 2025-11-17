@@ -1,3 +1,7 @@
+-- =====================================================
+-- WARN: sql 원본이지만 프로젝트의 스키마는 flyway (db.migration)에서 관리됩니다.
+-- =====================================================
+
 TRUNCATE TABLE
     agent_interactions,
     agent_requests,
@@ -283,13 +287,13 @@ INSERT INTO snapshots (project_key, created_by, name, schema_data, created_at, u
 -- 16. EDIT HISTORY
 -- =====================================================
 
-INSERT INTO edit_history (user_key, version_key, target_key, target_type, action_type, delta, created_at, updated_at, before_state, after_state) VALUES
+INSERT INTO edit_history (user_key, project_key, target_key, target_type, action_type, delta, created_at, updated_at, before_state, after_state) VALUES
 (1, 1, 1, 'TABLE', 'ADD', '{"logical_name": "회원", "physical_name": "members"}', now() - interval '19 days', now() - interval '19 days', NULL, '{"logical_name": "회원", "physical_name": "members"}'),
 (1, 1, 2, 'TABLE', 'ADD', '{"logical_name": "주문", "physical_name": "orders"}', now() - interval '19 days', now() - interval '19 days', NULL, '{"logical_name": "주문", "physical_name": "orders"}'),
-(1, 2, 5, 'TABLE', 'ADD', '{"logical_name": "결제", "physical_name": "payments"}', now() - interval '18 days', now() - interval '18 days', NULL, '{"logical_name": "결제", "physical_name": "payments"}'),
-(2, 3, 2, 'TABLE', 'UPDATE', '{"status_field": "enum"}', now() - interval '2 days', now() - interval '2 days', '{"status": "varchar"}', '{"status": "enum"}'),
-(3, 6, 10, 'TABLE', 'ADD', '{"logical_name": "게시글", "physical_name": "posts"}', now() - interval '15 days', now() - interval '15 days', NULL, '{"logical_name": "게시글", "physical_name": "posts"}'),
-(3, 7, 12, 'TABLE', 'ADD', '{"logical_name": "팔로우", "physical_name": "follows"}', now() - interval '14 days', now() - interval '14 days', NULL, '{"logical_name": "팔로우", "physical_name": "follows"}');
+(1, 1, 5, 'TABLE', 'ADD', '{"logical_name": "결제", "physical_name": "payments"}', now() - interval '18 days', now() - interval '18 days', NULL, '{"logical_name": "결제", "physical_name": "payments"}'),
+(2, 1, 2, 'TABLE', 'UPDATE', '{"status_field": "enum"}', now() - interval '2 days', now() - interval '2 days', '{"status": "varchar"}', '{"status": "enum"}'),
+(3, 5, 10, 'TABLE', 'ADD', '{"logical_name": "게시글", "physical_name": "posts"}', now() - interval '15 days', now() - interval '15 days', NULL, '{"logical_name": "게시글", "physical_name": "posts"}'),
+(3, 5, 12, 'TABLE', 'ADD', '{"logical_name": "팔로우", "physical_name": "follows"}', now() - interval '14 days', now() - interval '14 days', NULL, '{"logical_name": "팔로우", "physical_name": "follows"}');
 
 -- =====================================================
 -- 17. DATA MODELS

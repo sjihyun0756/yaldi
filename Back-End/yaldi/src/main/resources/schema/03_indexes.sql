@@ -1,4 +1,5 @@
 -- =====================================================
+-- WARN: sql 원본이지만 프로젝트의 스키마는 flyway (db.migration)에서 관리됩니다.
 -- 03_indexes.sql
 -- Database Indexes for Performance
 -- =====================================================
@@ -41,7 +42,7 @@ CREATE INDEX idx_versions_project_public ON versions(project_key, is_public);
 -- Additional performance indexes
 CREATE INDEX idx_projects_team_key ON projects(team_key);
 CREATE INDEX idx_teams_owned_by ON teams(owned_by);
-CREATE INDEX idx_edit_history_version_key ON edit_history(version_key);
+CREATE INDEX idx_edit_history_project_key ON edit_history(project_key);
 CREATE INDEX idx_edit_history_user_key ON edit_history(user_key);
 CREATE INDEX idx_user_team_history_team_key ON user_team_history(team_key);
 CREATE INDEX idx_project_member_history_project_key ON project_member_history(project_key);
