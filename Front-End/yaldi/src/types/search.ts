@@ -1,14 +1,8 @@
 export interface Project {
-  "projectKey": number;
-  "teamKey": number;
-  "name": string;
-  "description"?: string;
-  "imageUrl"?: string;
-  "createdAt"?: string;
-  "updatedAt": string;
-  "lastActivityAt"?: string;
-  "isMember": boolean;
-  "role"?: string;
+imageUrl: string | null;
+projectDescription: null | string;
+projectKey: number;
+projectName: string;
 };
 
 export interface PageInfo {

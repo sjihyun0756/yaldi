@@ -71,7 +71,7 @@ const PublicVersionListPage: React.FC = () => {
           // }
         })
 
-        console.log("목록 불러오기 성공", response.data);
+        console.log("목록 불러오기 성공", response);
         setVersionList(response.data.result);
       } catch (err) {
         console.log("이 프로젝트의 버전 목록을 불러오는 데 실패.", err);
