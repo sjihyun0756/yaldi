@@ -10,10 +10,67 @@ export interface CreateTableRequest {
 
 // 테이블 생성 응답 타입
 export interface CreateTableResponse {
-  tableKey: number;
+  projectKey: number;
   logicalName: string;
   physicalName: string;
   xPosition: number;
   yPosition: number;
   colorHex: string;
+}
+
+// 컬럼 타입
+export interface Column {
+  columnKey: number;
+  tableKey: number;
+  logicalName: string;
+  physicalName: string;
+  dataType: string;
+  dataDetail: string[] | null;
+  isNullable: boolean;
+  isPrimaryKey: boolean;
+  isForeignKey: boolean;
+  isUnique: boolean;
+  isIncremental: boolean;
+  defaultValue: string | null;
+  comment: string;
+  columnOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// 테이블 타입
+export interface Table {
+  tableKey: number;
+  projectKey: number;
+  logicalName: string;
+  physicalName: string;
+  colorHex: string;
+  createdAt: string;
+  updatedAt: string;
+  xposition: number;
+  yposition: number;
+}
+
+// 관계 타입
+export interface Relation {
+  relationKey: number;
+  projectKey: number;
+  fromTableKey: number;
+  fromColumnKey: number | null;
+  toTableKey: number;
+  toColumnKey: number | null;
+  relationType: string;
+  constraintName: string;
+  onDeleteAction: string;
+  onUpdateAction: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// 테이블 조회 응답 타입
+export interface GetTablesResponse {
+  projectKey: number;
+  tables: Table[];
+  columns: Column[];
+  relations: Relation[];
 }

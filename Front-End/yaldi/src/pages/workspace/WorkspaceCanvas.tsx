@@ -13,11 +13,12 @@ import CopyIcon from '../../assets/icons/copy_icon.svg?react';
 import MemoIcon from '../../assets/icons/memo_icon.svg?react';
 import MiniMap from './rightsidebar/MiniMap';
 import { useWorkspace, type SidebarTool } from './WorkSpace';
-import TableCard, {
-  type TableActionButton,
-  type TableComment,
-  type TableReply,
-} from './components/TableCard';
+import TableCard from './components/TableCard';
+import type {
+  TableActionButton,
+  TableComment,
+  TableReply,
+} from '../../types/tableCard';
 import { useDtoSelectionStore } from '../../stores/dtoSelectionStore';
 import { useEntitySelectionStore } from '../../stores/entitySelectionStore';
 import NoteCard from './components/NoteCard';
@@ -1044,40 +1045,33 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({ mode = 'edit' }) => {
             })}
           </svg>
 
-          {notes.map((note) => (
-            <NoteCard
-              key={note.id}
-              note={note}
-              autoFocus={!isViewMode && editingNoteId === note.id}
-              onChangeContent={
-                isViewMode
-                  ? undefined
-                  : (noteId, content) => {
-                      updateNote(noteId, { content });
-                      if (editingNoteId === noteId) {
-                        setEditingNoteId(null);
-                      }
-                    }
-              }
-              onChangeColor={
-                isViewMode
-                  ? undefined
-                  : (noteId, color) => {
-                      updateNote(noteId, { color });
-                    }
-              }
-              onDelete={
-                isViewMode
-                  ? undefined
-                  : (noteId) => {
-                      deleteNote(noteId);
-                      if (editingNoteId === noteId) {
-                        setEditingNoteId(null);
-                      }
-                    }
-              }
-            />
-          ))}
+          {notes.map((note) => {
+            if (isViewMode) {
+              return <NoteCard key={note.id} note={note} />;
+            }
+            return (
+              <NoteCard
+                key={note.id}
+                note={note}
+                autoFocus={editingNoteId === note.id}
+                onChangeContent={(noteId: string, content: string) => {
+                  updateNote(noteId, { content });
+                  if (editingNoteId === noteId) {
+                    setEditingNoteId(null);
+                  }
+                }}
+                onChangeColor={(noteId: string, color: typeof note.color) => {
+                  updateNote(noteId, { color });
+                }}
+                onDelete={(noteId: string) => {
+                  deleteNote(noteId);
+                  if (editingNoteId === noteId) {
+                    setEditingNoteId(null);
+                  }
+                }}
+              />
+            );
+          })}
           {tables.map((table) => {
             // 드래그 중인 테이블은 임시 위치 사용
             const overriddenPosition = dragState?.currentPositions[table.id];

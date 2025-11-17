@@ -3,6 +3,7 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type Dispatch,
@@ -10,8 +11,15 @@ import React, {
 } from 'react';
 import { toPng } from 'html-to-image';
 import { useAuthStore } from '../../stores/authStore';
-import { DEFAULT_NOTE_COLOR, TABLE_COLOR_HEX_MAP } from './constants/colorOptions';
-import { createTable as createTableApi } from '../../apis/tableApi';
+import {
+  DEFAULT_NOTE_COLOR,
+  TABLE_COLOR_HEX_MAP,
+} from './constants/colorOptions';
+import {
+  createTable as createTableApi,
+  getTables as getTablesApi,
+} from '../../apis/tableApi';
+import { useParams } from 'react-router-dom';
 
 export type SidebarTool =
   | 'cursor'
@@ -172,6 +180,7 @@ const cloneNotes = (notes: WorkspaceNote[]): WorkspaceNote[] =>
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const projectKey = Number(useParams().projectKey);
   const [activeTool, setActiveToolState] = useState<SidebarTool>('cursor');
   const [tables, setTables] = useState<WorkspaceTable[]>([]);
   const [notes, setNotes] = useState<WorkspaceNote[]>([]);
@@ -183,6 +192,66 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     null,
   );
   const currentUser = useAuthStore((state) => state.currentUser);
+
+  // 테이블 조회 API 호출
+  useEffect(() => {
+    const fetchTables = async () => {
+      if (!projectKey) {
+        console.error('프로젝트 키가 없습니다.');
+        return;
+      }
+
+      try {
+        const data = await getTablesApi(projectKey);
+        console.log('테이블 조회 결과:', data);
+
+        // 백엔드 데이터를 프론트엔드 형식으로 변환
+        const convertedTables: WorkspaceTable[] = data.tables.map((table) => {
+          // 해당 테이블의 컬럼들 찾기
+          const tableColumns = data.columns
+            .filter((col) => col.tableKey === table.tableKey)
+            .map((col) => ({
+              id: `column-${col.columnKey}`,
+              key: col.columnKey,
+              isKey: col.isPrimaryKey,
+              logicalName: col.logicalName,
+              physicalName: col.physicalName,
+              domain: '', // 백엔드에 없는 필드
+              dataType: col.dataType,
+              allowNull: col.isNullable ? 'Y' : 'N',
+              defaultValue: col.defaultValue || '',
+              comment: col.comment,
+            }));
+
+          // colorHex를 WorkspaceTableColor로 변환
+          const getColorFromHex = (hex: string): WorkspaceTableColor => {
+            const normalizedHex = hex.toUpperCase();
+            const colorEntry = Object.entries(TABLE_COLOR_HEX_MAP).find(
+              ([, value]) => value.replace('#', '').toUpperCase() === normalizedHex,
+            );
+            return (colorEntry?.[0] as WorkspaceTableColor) || 'blue';
+          };
+
+          return {
+            id: `table-${table.tableKey}`,
+            key: table.tableKey,
+            name: table.logicalName,
+            identifier: table.physicalName,
+            x: table.xposition,
+            y: table.yposition,
+            color: getColorFromHex(table.colorHex),
+            columns: tableColumns,
+          };
+        });
+
+        setTables(convertedTables);
+      } catch (error) {
+        console.error('테이블 조회 실패:', error);
+      }
+    };
+
+    fetchTables();
+  }, [projectKey]);
 
   const setActiveTool = useCallback((tool: SidebarTool) => {
     setActiveToolState(tool);
@@ -234,29 +303,19 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
 
     // API 호출하여 서버에 테이블 생성
     try {
-      const projectKey = useAuthStore.getState().projectKey;
       if (!projectKey) {
         console.error('프로젝트 키가 없습니다.');
         return;
       }
-
-      const response = await createTableApi({
+      console.log('프로젝트키 :', projectKey);
+      await createTableApi({
         projectKey,
         logicalName: trimmed,
-        physicalName: trimmed,
+        physicalName: 'untitled',
         xPosition,
         yPosition,
         colorHex: TABLE_COLOR_HEX_MAP[color].replace('#', '').toLowerCase(),
       });
-
-      // API 응답으로 받은 tableKey로 로컬 테이블 업데이트
-      setTables((prev) =>
-        prev.map((table) =>
-          table.id === tempId
-            ? { ...table, key: response.tableKey }
-            : table,
-        ),
-      );
     } catch (error) {
       console.error('테이블 생성 실패:', error);
       // 실패 시 로컬에서 생성한 테이블 제거
@@ -546,7 +605,9 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const deleteRelation = useCallback((relationId: string) => {
-    setRelations((prev) => prev.filter((relation) => relation.id !== relationId));
+    setRelations((prev) =>
+      prev.filter((relation) => relation.id !== relationId),
+    );
   }, []);
 
   const createSnapshot = useCallback(
