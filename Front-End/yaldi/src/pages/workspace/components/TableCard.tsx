@@ -15,7 +15,7 @@ import type {
 export type TableCardProps = {
   table: WorkspaceTable;
   isSelected: boolean;
-  onSelect: (tableId: string) => void;
+  onSelect: (tableId: string, event?: React.MouseEvent<HTMLDivElement>) => void;
   actions: TableActionButton[];
   isEditingDisabled?: boolean;
   onUpdateName: (tableId: string, name: string) => void;
@@ -122,17 +122,19 @@ const TableCard: React.FC<TableCardProps> = ({
   }, [isCommentOpen, isSelected, onCloseComments]);
 
   // 편집 중일 때 선택 해제 방지
+  // 다만, 다른 테이블을 선택할 때는 편집 모드를 종료하도록 수정
   useEffect(() => {
     if (!isSelected && isEditing) {
-      // 편집 중인데 선택이 해제되면 다시 선택
-      onSelect(table.id);
+      // 편집 중인데 선택이 해제되면 편집 모드 종료
+      setIsEditing(false);
+      setOriginalTable(null);
     }
-  }, [isSelected, isEditing, onSelect, table.id]);
+  }, [isSelected, isEditing]);
 
   const handleSelect = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
       event.stopPropagation();
-      onSelect(table.id);
+      onSelect(table.id, event);
       if (!isEditing) {
         setIsEditing(true);
         setOriginalTable(table);

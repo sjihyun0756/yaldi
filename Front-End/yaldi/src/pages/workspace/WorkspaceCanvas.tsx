@@ -1160,7 +1160,7 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
                   isDtoSelecting ||
                   isEntitySelecting
                 }
-                onSelect={(tableId) => {
+                onSelect={(tableId, event) => {
                   // 뷰어 모드에서는 테이블 선택 비활성화
                   if (isViewMode) {
                     return;
@@ -1244,6 +1244,19 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
                     });
                     return;
                   }
+
+                  // Ctrl/Cmd 키를 누르면 다중 선택
+                  const isMultiSelect = event?.ctrlKey || event?.metaKey;
+                  if (isMultiSelect) {
+                    setSelectedTableIds((prev) => {
+                      if (prev.includes(tableId)) {
+                        return prev.filter((id) => id !== tableId);
+                      }
+                      return [...prev, tableId];
+                    });
+                    return;
+                  }
+
                   setSelectedTableIds([tableId]);
                 }}
                 onUpdateName={updateTableName}
