@@ -1,4 +1,4 @@
-package com.yaldi.domain.project.dto;
+package com.yaldi.domain.project.dto.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
@@ -26,7 +26,7 @@ public record CreateProjectRequest(
     String description,
 
     @Schema(description = "프로젝트 이미지 URL")
-    @Size(max = 3000, message = "이미지 URL은 최대 3000자까지 입력 가능합니다")
+    @Size(max = 10000, message = "이미지 URL은 최대 10000자까지 입력 가능합니다")
     String imageUrl
 ) {
 }

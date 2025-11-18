@@ -1,4 +1,4 @@
-package com.yaldi.domain.project.dto;
+package com.yaldi.domain.project.dto.response;
 
 import com.yaldi.domain.project.entity.ProjectMemberActionType;
 import com.yaldi.domain.project.entity.ProjectMemberHistory;

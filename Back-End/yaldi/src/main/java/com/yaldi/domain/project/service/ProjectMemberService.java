@@ -1,7 +1,11 @@
 package com.yaldi.domain.project.service;
 
 import com.yaldi.domain.notification.service.NotificationService;
-import com.yaldi.domain.project.dto.*;
+import com.yaldi.domain.project.dto.request.AddProjectMemberRequest;
+import com.yaldi.domain.project.dto.request.UpdateProjectMemberRoleRequest;
+import com.yaldi.domain.project.dto.response.AddProjectMembersResponse;
+import com.yaldi.domain.project.dto.response.ProjectMemberHistoryResponse;
+import com.yaldi.domain.project.dto.response.ProjectMemberResponse;
 import com.yaldi.domain.project.entity.*;
 import com.yaldi.domain.project.repository.ProjectMemberHistoryRepository;
 import com.yaldi.domain.project.repository.ProjectMemberRelationRepository;
@@ -15,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
