@@ -23,6 +23,7 @@ import MyNavigation from "../../utils/MyNavigation";
 import { apiController } from "../../apis/apiController";
 import Swal from "sweetalert2";
 import type { ApiError } from "../../types/api";
+// import EditProject from "../project/EditProjectModal";
 
 
 interface MemberItemProps {
@@ -34,6 +35,7 @@ interface MemberItemProps {
   onClick: () => void;
   onRemove: (userKey: number) => void;
   onTransferOwnership: (userKey: number) => void;
+  isCurrentUserOwner: boolean;
 }
 
 const MemberItem: React.FC<MemberItemProps> = ({
@@ -45,17 +47,19 @@ const MemberItem: React.FC<MemberItemProps> = ({
   onClick,
   onRemove,
   onTransferOwnership,
+  isCurrentUserOwner,
 }) => {
 
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const isDisabled = isMe || !isCurrentUserOwner;
 
   return (
     <>
       <button
         onClick={onClick}
         ref={buttonRef} // ✅ ref 연결
-        className="relative flex rounded-lg w-full p-2 hover:bg-light-blue gap-1"
-        disabled={isMe}
+        className={`relative flex rounded-lg w-full p-2 gap-1 ${isDisabled ? '' : 'hover:bg-light-blue cursor-pointer'} truncate`}
+        disabled={isDisabled}
       >
         {member.nickName}
         {isMe && "(나)"}
@@ -109,12 +113,17 @@ const TeamPage: React.FC = () => {
 
   const navigate = useNavigate();
   const currentTeamKey = Number(useParams().teamKey);
+  const IsLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  if (!IsLoggedIn) {
+    MyNavigation.goToLogin();
+  }
+
   const user = useAuthStore((state) => state.currentUser);
 
-  if (!user) {
-    MyNavigation.goToLogin();
-    return;
-  }
+  // if (!user) {
+  //   MyNavigation.goToLogin();
+  //   return;
+  // }
 
 
   const [team, setTeam] = useState<Team | null>(null);
@@ -132,7 +141,9 @@ const TeamPage: React.FC = () => {
     deleteProject: { isOpen: false, projectKey: null },
     memberOption: { isOpen: false, userKey: null },
     invitationOption: { isOpen: false, invitationKey: null },
+    editProject: { isOpen: false, projectKey: null, teamKey: currentTeamKey },
   })
+
 
   // 팀 이름 조회.
   const getTeamInfo = async () => {
@@ -179,7 +190,7 @@ const TeamPage: React.FC = () => {
       });
       console.log("팀 멤버 목록 조회 성공", response);
       setMembers(response.data.result || []);
-    } catch (error: any) {
+    } catch (error) {
       console.error("팀 멤버 조회 실패:", error);
       setMembers([]);
     }
@@ -193,24 +204,21 @@ const TeamPage: React.FC = () => {
       });
       console.log("프로젝트 목록 조회 성공");
       setProjects(response.data.result.data)
-    } catch (error: any) {
+    } catch (error) {
       console.error("프로젝트 조회 실패:", error);
       setProjects([]);
     }
   };
 
   const getPendingInvitations = async () => {
-
-    if (!isThisUserOwner) return;
-
     try {
       const response = await apiController({
         url: `/api/v1/teams/${currentTeamKey}/invitations/pending`,
         method: 'get'
       });
-      console.log("초대 목록 조회 성공");
+      console.log("초대 목록 조회 성공", response);
       setInvitations(response.data.result.invitations || []);
-    } catch (error: any) {
+    } catch (error) {
       console.error("초대 목록 조회 실패:", error);
       setInvitations([]);
     }
@@ -219,7 +227,7 @@ const TeamPage: React.FC = () => {
 
 
 
-  const isThisUserOwner = team ? user.userKey === team.ownedBy : false;
+  const isThisUserOwner = user && team ? user.userKey === team.ownedBy : false;
 
 
   // 모달 열기/닫기 헬퍼 함수
@@ -229,6 +237,7 @@ const TeamPage: React.FC = () => {
       | { isOpen: boolean; userKey: number }
       | { isOpen: boolean; projectKey: number }
       | { isOpen: boolean; invitationKey: number }
+      | { isOpen: boolean; projectKey: number; teamKey: number }
 
   ) => {
     setModals(prev => ({
@@ -251,7 +260,9 @@ const TeamPage: React.FC = () => {
               ? { isOpen: false, userKey: null }
               : modalName === 'invitationOption'
                 ? { isOpen: false, invitationKey: null }
-                : false
+                : modalName === 'editProject'
+                  ? { isOpen: false, projectKey: null, teamKey: currentTeamKey }
+                  : false
     }));
   };
 
@@ -271,6 +282,12 @@ const TeamPage: React.FC = () => {
   const onClickInviteMember = () => {
     if (!isThisUserOwner) return;
     openModal("inviteMember");
+  }
+
+
+  // 프로젝트 수정 성공 후 목록 재조회
+  const onSuccessEditProject = () => {
+    getTeamProjects();
   }
 
 
@@ -311,13 +328,14 @@ const TeamPage: React.FC = () => {
       console.log("팀 나가기 성공");
       navigate("/mypage", { replace: true });
 
-    } catch (err: any) {
+    } catch (err) {
       console.log("팀 나가기 실패", err);
+      const error = err as ApiError;
 
       await Swal.fire({
         icon: 'error',
         title: '팀 나가기 실패',
-        text: err.response?.data?.message || '팀 나가기에 실패했습니다.',
+        text: error.response?.data?.message || '팀 나가기에 실패했습니다.',
         confirmButtonColor: '#1e50af',
       });
     };
@@ -341,8 +359,10 @@ const TeamPage: React.FC = () => {
         text: '팀 멤버를 제거했습니다.',
         confirmButtonColor: '#1e50af',
       });
-    } catch (error: any) {
-      console.error("멤버 제거 실패:", error);
+    } catch (err) {
+      console.error("멤버 제거 실패:", err);
+      const error = err as ApiError;
+
       await Swal.fire({
         icon: 'error',
         title: '멤버 제거 실패',
@@ -379,8 +399,9 @@ const TeamPage: React.FC = () => {
         text: '팀 오너 권한을 이전했습니다.',
         confirmButtonColor: '#1e50af',
       });
-    } catch (error: any) {
-      console.error("권한 이전 실패:", error);
+    } catch (err) {
+      console.error("권한 이전 실패:", err);
+      const error = err as ApiError;
       await Swal.fire({
         icon: 'error',
         title: '권한 이전 실패',
@@ -416,14 +437,17 @@ const TeamPage: React.FC = () => {
         text: '초대를 취소했습니다.',
         confirmButtonColor: '#1e50af',
       });
-    } catch (error: any) {
-      console.error("초대 취소 실패:", error);
+    } catch (err) {
+      const error = err as ApiError;
+      console.error("초대 취소 실패:", err);
       await Swal.fire({
         icon: 'error',
         title: '초대 취소 실패',
         text: error.response?.data?.message || '초대 취소에 실패했습니다.',
         confirmButtonColor: '#1e50af',
       });
+      getPendingInvitations();
+      getTeamMembers();
     }
   }
 
@@ -458,8 +482,9 @@ const TeamPage: React.FC = () => {
       });
 
       navigate("/mypage");
-    } catch (error: any) {
-      console.error("팀 삭제 실패:", error);
+    } catch (err) {
+      console.error("팀 삭제 실패:", err);
+      const error = err as ApiError;
       await Swal.fire({
         icon: 'error',
         title: '팀 삭제 실패',
@@ -474,17 +499,39 @@ const TeamPage: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
-      await Promise.all([
-        getTeamInfo(),
-        getTeamMembers(),
-        getTeamProjects(),
-        getPendingInvitations()
-      ]);
+
+      // 먼저 팀 정보를 불러옴
+      await getTeamInfo();
+
       setIsLoading(false);
     };
 
     fetchData();
-  }, [currentTeamKey])
+  }, [currentTeamKey]);
+
+  // 팀 정보가 로드된 후, 오너 여부에 따라 나머지 데이터 불러오기
+  useEffect(() => {
+    if (!team) return;
+
+    const fetchAdditionalData = async () => {
+      if (isThisUserOwner) {
+        // 오너인 경우: 모든 데이터 불러오기
+        await Promise.all([
+          getTeamMembers(),
+          getTeamProjects(),
+          getPendingInvitations()
+        ]);
+      } else {
+        // 오너가 아닌 경우: 초대 목록 제외하고 불러오기
+        await Promise.all([
+          getTeamMembers(),
+          getTeamProjects()
+        ]);
+      }
+    };
+
+    fetchAdditionalData();
+  }, [team?.teamKey, isThisUserOwner])
 
   // 로딩 중이거나 팀 정보가 없을 때
   if (isLoading || !team) {
@@ -495,6 +542,14 @@ const TeamPage: React.FC = () => {
         </div>
       </div>
     );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex flex-col w-10/12 max-w-[1187.5px] justify-self-center justify-center content-center items-center py-7 gap-6 text-my-black">
+        사용자 정보를 찾을 수 없습니다.
+      </div>
+    )
   }
 
   return (
@@ -582,7 +637,7 @@ const TeamPage: React.FC = () => {
             {members.length > 0 ? (
               members.map((item) => (
                 <MemberItem member={item} isOwner={team.ownedBy === item.userKey} onClick={() => onClickMember(item.userKey)} isOpenOption={modals.memberOption.isOpen && modals.memberOption.userKey === item.userKey
-                } onCloseOption={() => closeModal("memberOption")} key={item.userKey} isMe={item.userKey === user.userKey} onRemove={onClickRemoveMember} onTransferOwnership={onClickTransferOwnership} />
+                } onCloseOption={() => closeModal("memberOption")} key={item.userKey} isMe={item.userKey === user.userKey} onRemove={onClickRemoveMember} onTransferOwnership={onClickTransferOwnership} isCurrentUserOwner={isThisUserOwner} />
               ))) : (
               <div className="flex rounded-lg w-full p-2 text-gray-500">
                 멤버가 없습니다
@@ -620,13 +675,16 @@ const TeamPage: React.FC = () => {
                 <ProjectCard
                   key={item.projectKey}
                   projectKey={item.projectKey}
+                  teamKey={item.teamKey}
                   name={item.name}
                   updatedAt={item.updatedAt}
                   imageUrl={item.imageUrl || undefined}
                   isOwner={item.role === "OWNER"}
+                  isMember={item.isMember}
                   onProjectDeleted={(projectKey) => {
                     setProjects(prev => prev.filter(p => p.projectKey !== projectKey));
                   }}
+                  onSuccessEditProject={onSuccessEditProject}
                 />
               ))
             ) : (

@@ -25,6 +25,7 @@ import DiffViewer from "./DiffViewer";
 import type { Diff } from "../../utils/schemaDiffParser";
 import Swal from "sweetalert2";
 import type { ApiError } from "../../types/api";
+import WaitIcon from '../../assets/icons/wait_icon.svg?react';
 // import { useAuthStore } from "../../stores/authStore";
 
 
@@ -254,7 +255,8 @@ const VersionDetailPage: React.FC = () => {
         method: 'get',
       })
       setVersion(response.data.result);
-      console.log("버전 정보 성공적으로 가져옴.");
+      console.log("버전 정보 성공적으로 가져옴.", response);
+
     } catch (err) {
       const error = err as ApiError;
 
@@ -278,7 +280,7 @@ const VersionDetailPage: React.FC = () => {
     } finally {
       setIsVersionLoading(false);
     }
-  }, []);
+  }, [versionKey, navigate]);
 
   // 목데이터 목록 요청
   const getMockDataList = React.useCallback(async () => {
@@ -289,7 +291,7 @@ const VersionDetailPage: React.FC = () => {
         method: "get",
       })
 
-      console.log("성공적으로 목데이터 불러 옴.");
+      console.log("성공적으로 목데이터 불러 옴.", response);
       setMockDatas(response.data.result);
 
     } catch (err) {
@@ -308,14 +310,14 @@ const VersionDetailPage: React.FC = () => {
       console.log("목 데이터 목록 못 불러옴: ", err);
       Swal.fire({
         icon: 'error',
-        text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+        text: "더미 데이터를 불러오지 못했습니다.",
         confirmButtonColor: '#1e50af',
       })
       setMockDatas([]);
     } finally {
       setIsMockLoading(false);
     }
-  }, []);
+  }, [versionKey, navigate]);
 
 
   // 이전 버전과 비교 요청
@@ -326,13 +328,13 @@ const VersionDetailPage: React.FC = () => {
         url: `/api/v1/versions/${encodeURIComponent(versionKey)}/compare`,
         method: 'get',
       })
-      console.log("성공적으로 diff 불러 옴.");
+      console.log("성공적으로 diff 불러 옴.", response);
       setDiff(response.data.result);
     } catch (err) {
       console.log("diff 로딩 실패:", err);
       Swal.fire({
         icon: 'error',
-        text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+        text: "일시적인 오류로 인하여 정보를 불러오지 못했습니다.",
         confirmButtonColor: '#1e50af',
       })
 
@@ -340,7 +342,7 @@ const VersionDetailPage: React.FC = () => {
     } finally {
       setIsDiffLoading(false);
     }
-  }, []);
+  }, [versionKey]);
 
 
   // 버전 정보 수정 요청
@@ -369,47 +371,67 @@ const VersionDetailPage: React.FC = () => {
     }
   };
 
-  // 삭제 요청
-  // const handleDeleteConfirm = async () => {
-  //   console.log(`[데이터 모델 삭제 요청] 데이터 모델 키: ${versionKey}`);
-  //   try {
-  //     await apiController({
-  //       url: ``,
-  //       method: 'delete',
-  //     })
-  //     console.log(versionKey, '버전 삭제');
-  //     // 목록 페이지로 이동
-  //     navigate(`/project/${version?.projectKey}/version`, { replace: true });
-  //   } catch (err) {
-  //     console.log("삭제 요청 에러 발생:", err);
-  //     Swal.fire({
-  //       text: "삭제 실패했습니다. 잠시 후 다시 시도해 주세요.",
-  //       icon: 'error',
-  //     })
-  //   };
-  // }
 
   // isPublic 토글 요청
   const handleToggle = async () => {
     if (!version) return;
-
     try {
       await apiController({
-        url: `/api/v1/projects/${encodeURIComponent(version?.projectKey)}/versions/${encodeURIComponent(versionKey)}/visibility`,
+        url: `/api/v1/versions/${encodeURIComponent(versionKey)}/visibility`,
         method: 'patch',
         data: {
           isPublic: !version?.isPublic,
         }
       })
+      getVersionInfo();
     } catch (err) {
       console.log("토글실패", err);
-      // Swal.fire({
-      //   text: "일시적인 오류로 인하여 요청에 실패했습니다.",
-      // })
-      // setVersion((prev) => {...prev, isPublic: !prev.isPublic});
+      Swal.fire({
+        icon: 'error',
+        text: '공개 여부 설정 요청에 실패했습니다.',
+        confirmButtonColor: '#1e50af',
+      })
     }
   }
 
+  // 더미데이터 생성 요청 후 목록에 추가
+  const handleSubmitDummydata = async (count: number) => {
+    setIsMockLoading(true);
+
+    // 1. API 요청 시뮬레이션: 비동기 처리
+    try {
+
+      const response = await apiController({
+        url: `/api/v1/versions/${versionKey}/mock-data`,
+        method: "post",
+        data: {
+          rowCount: count,
+        }
+      })
+
+      const newDummydata = response.data.result;
+      console.log(`[API 응답 완료] 더미 데이터 ${count}개 추가됨.`, response);
+      setMockDatas(prev => {
+        // prev가 null (또는 undefined)이면 새로운 아이템으로 배열을 초기화합니다.
+        if (!prev) {
+          return [newDummydata];
+        }
+
+        // 💡 스프레드 연산자(...)를 사용하여 새 배열을 생성하고 newDummydata를 추가
+        return [...prev, newDummydata];
+      });
+
+    } catch (err) {
+      console.log("목데이터 생성 요청 실패", err);
+      Swal.fire({
+        icon: 'error',
+        text: "일시적인 오류로 인하여 요청에 실패했습니다.",
+        confirmButtonColor: '#1e50af',
+      })
+    } finally {
+      setIsMockLoading(false);
+    }
+  };
 
 
   const STATUS_ICON: React.ReactNode = (() => {
@@ -618,47 +640,6 @@ const VersionDetailPage: React.FC = () => {
   };
 
 
-  // 더미데이터 생성 요청 후 목록에 추가
-  const handleSubmitDummydata = async (count: number) => {
-
-    // 1. API 요청 시뮬레이션: 비동기 처리
-    console.log(`[API 요청] 더미 데이터 ${count}개 생성 요청 시작`);
-    try {
-
-      const response = await apiController({
-        url: `/api/v1/projects/${version?.projectKey}/versions/${versionKey}/mock-data`,
-        method: "post",
-        data: {
-          rowCount: count,
-        }
-      })
-
-      const newDummydata = response.data.result;
-      console.log(`[API 응답 완료] 더미 데이터 ${count}개 추가됨.`);
-      setMockDatas(prev => {
-        // prev가 null (또는 undefined)이면 상태를 변경하지 않고 그대로 반환합니다.
-        if (!prev) {
-          return prev;
-        }
-
-        return {
-          ...prev, // 기존 version 객체의 다른 속성 유지
-          // 💡 스프레드 연산자(...)를 사용하여 새 배열을 생성하고 newDummydata를 추가
-          dummyDataList: [...prev, newDummydata]
-        };
-      });
-
-    } catch (err) {
-      console.log("목데이터 생성 요청 실패", err);
-      Swal.fire({
-        icon: 'error',
-        text: "일시적인 오류로 인하여 요청에 실패했습니다.",
-        confirmButtonColor: '#1e50af',
-      })
-    }
-
-  }
-
   // 더미 데이터 다운로드
   const onClickDownloadLink = React.useCallback((name: string, mockdataKey: number) => {
 
@@ -666,7 +647,7 @@ const VersionDetailPage: React.FC = () => {
 
       try {
         const response = await apiController({
-          url: `/api/v1/projects/versions/${encodeURIComponent(versionKey)}/mock-data/${encodeURIComponent(mockdataKey)}`,
+          url: `/api/v1/versions/${encodeURIComponent(versionKey)}/mock-data/${encodeURIComponent(mockdataKey)}`,
           // url: `/api/v1/projects/${encodeURIComponent(projectKey ?? "")}/versions/${encodeURIComponent(versionKey)}/mock-data/${encodeURIComponent(mockdataKey)}`,
           method: 'get',
         })
@@ -709,10 +690,13 @@ const VersionDetailPage: React.FC = () => {
   const handleRollbackConfirm = async () => {
     try {
       await apiController({
-        url: ``,
+        url: `/api/v1/versions/${versionKey}/rollback`,
         method: 'post',
       })
 
+      console.log(`version ${versionKey} 로 rollback`);
+      navigate(`/project/${version?.projectKey}/workspace`);
+      // workspace로 이동?
     } catch (err) {
       console.log("롤백 실패:", err);
       Swal.fire({
@@ -722,25 +706,18 @@ const VersionDetailPage: React.FC = () => {
       })
 
     }
-    console.log(`version ${versionKey} 로 rollback`);
-    // workspace로 이동?
   }
 
 
   React.useEffect(() => {
+
     getVersionInfo()
       .then(() => {
         getMockDataList();
         getVersionDiff();
       })
-  }, [version, versionKey, getVersionInfo, getMockDataList, getVersionDiff]);
-
-
-  React.useEffect(() => {
-    // dataModelKey로 상세 정보 요청
-    // setDataModel(요청_결과);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [versionKey]);
-
 
 
   if (!version || isVersionLoading) {
@@ -768,13 +745,7 @@ const VersionDetailPage: React.FC = () => {
         description={version ? version.description : ""}
         onClose={() => setIsOpenEditModal(false)}
         onSubmit={handelEditSubmit}
-      // onClickDelete={() => setIsOpenDeleteModal(true)}
       />
-      {/* <DeleteVersionModal
-        isOpen={isOpenDeleteModal}
-        onClose={() => setIsOpenDeleteModal(false)}
-        onConfirm={handleDeleteConfirm}
-      /> */}
       <DummyDataModal
         isOpen={isOpenDummyModal}
         onClose={() => setIsOpenDummyModal(false)}
@@ -785,7 +756,6 @@ const VersionDetailPage: React.FC = () => {
         onClose={() => setIsOpenRollbackModal(false)}
         onConfirm={handleRollbackConfirm}
       />
-
 
       {/* 상단 제목 */}
       <div className="flex flex-col w-full gap-1">
@@ -810,11 +780,40 @@ const VersionDetailPage: React.FC = () => {
           AI 검증 결과
         </div>
         <div className="w-full py-4 text-my-black text-md flex gap-1">
-          {STATUS_ICON} {version.verificationMessage}
+          {STATUS_ICON} {version.verificationMessage ?? version.designVerificationStatus}
         </div>
         {(version.designVerificationStatus && ["WARNING", "FAILED"].includes(version.designVerificationStatus)) && <div className="flex w-full max-w-[1153px] rounded-2xl border border-my-border p-4 text-base justify-between items-start">
-          <div className={`w-11/12 break-all ${isAiContentOpen ? "break-all" : "truncate"}`}>
-            {version.verificationErrors ? version.verificationErrors : version.verificationWarnings ? version.verificationWarnings : ""}
+          <div className={`w-11/12 ${isAiContentOpen ? "break-all" : " max-h-6 truncate"}`}>
+            {version.verificationErrors && version.verificationErrors.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <div className="font-bold text-red-600">오류:</div>
+                <ul className="list-disc list-inside">
+                  {version.verificationErrors.map((error, index) => (
+                    <li key={`error-${index}`}>{error}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {version.verificationWarnings && version.verificationWarnings.length > 0 && (
+              <div className="flex flex-col gap-2 mt-3">
+                <div className="font-bold text-yellow-600">경고:</div>
+                <ul className="list-disc list-inside">
+                  {version.verificationWarnings.map((warning, index) => (
+                    <li key={`warning-${index}`}>{warning}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {version.verificationSuggestions && version.verificationSuggestions.length > 0 && (
+              <div className="flex flex-col gap-2 mt-3">
+                <div className="font-bold text-blue-600">제안:</div>
+                <ul className="list-disc list-inside">
+                  {version.verificationSuggestions.map((suggestion, index) => (
+                    <li key={`suggestion-${index}`}>{suggestion}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
           <button onClick={() => setIsAiContentOpen(prev => !prev)}>
             {isAiContentOpen ? <UpIcon /> : <DownIcon />}
@@ -847,17 +846,19 @@ const VersionDetailPage: React.FC = () => {
       }
 
       {/* diff 부분 */}
-      <div className="w-full flex flex-col gap-3">
-        <div id="titleDiff" className="flex w-full border-b border-my-border items-center py-2">
-          <div className="text-xl font-bold">
-            변경사항
+      {diff?.schemaDiff &&
+        <div className="w-full flex flex-col gap-3">
+          <div id="titleDiff" className="flex w-full border-b border-my-border items-center py-2">
+            <div className="text-xl font-bold">
+              변경사항
+            </div>
           </div>
+          {!isDiffLoading && <div>
+            {diff && <DiffViewer diff={diff} />}
+          </div>
+          }
         </div>
-        {!isDiffLoading && <div>
-          {diff && <DiffViewer diff={diff} />}
-        </div>
-        }
-      </div>
+      }
 
       {/* 더미 데이터 부분 */}
       <div className="w-full flex flex-col gap-3">
@@ -870,68 +871,101 @@ const VersionDetailPage: React.FC = () => {
           </button>
         </div>
         {/* 더미데이터 목록 */}
-        {!isMockLoading &&
-          <div className="relative flex w-full flex-col gap-2 justify-center">
-            {mockDatas ? (mockDatas.map((item) => (
-              <a key={item.mockDataKey} href="" onClick={() => onClickDownloadLink(item.fileName, item.mockDataKey)} className="flex gap-2 text-gray-600 text-sm underline">
-                <DownloadIcon className="h-5 w-5" />
-                {item.fileName}
-              </a>
-            ))) : "더미데이터가 없습니다."}
-          </div>
-        }
-      </div>
+        {isMockLoading ? (
+          <>
+            {/* 스피너 */}
+            <div role="status">
+              <svg aria-hidden="true" className="w-8 h-8 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill='#CFCFCF' />
+                <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill='#1E50AF' />
+              </svg>
+              <span className="sr-only">Loading...</span>
+            </div>
 
+          </>
+        ) : (
+          <>
+            <div className="relative flex w-full flex-col gap-2 justify-center">
+              {mockDatas && Array.isArray(mockDatas) && mockDatas.length > 0 ? (
+                mockDatas.map((item) => (
+                  item.status === 'PENDING' ? (
+                    <div key={item.mockDataKey} className="flex gap-2 text-gray-600 text-sm">
+                      <WaitIcon className="h-5 w-5" />
+                      {item.rowCount}개 데이터 생성 중...
+                    </div>
+                  ) : (
+                    <button key={item.mockDataKey} onClick={(e) => {e.stopPropagation(); onClickDownloadLink(item.fileName, item.mockDataKey);}} className="flex gap-2 text-gray-600 text-sm underline w-fit">
+                      <DownloadIcon className="h-5 w-5" />
+                      {item.fileName}
+                    </button>
+                  )
+                ))
+              ) : (
+                "더미데이터가 없습니다."
+              )}
+            </div>
+          </>
+        )
+        }
+      </div >
 
       {/* 코드 부분 */}
-      <div className="w-full flex flex-col gap-3">
+      < div className="w-full flex flex-col gap-3" >
         <div className="w-full border-b border-my-border text-xl font-bold  py-2">
           복사하기
         </div>
-        {/* 타입 고르는 버튼 부분 */}
-        <div className="flex items-center gap-2">
-          {selectedLanguage === 'mySql' ? (
-            <FilledButton
-              label="mySql"
-              onClick={() => setSelectedLanguage('mySql')}
-              size="px-3 py-2 text-xs"
-            />
-          ) : (
-            <LinedButton
-              label="mySql"
-              onClick={() => setSelectedLanguage('mySql')}
-              size="px-3 py-2 text-xs"
-            />
-          )}
-          {selectedLanguage === 'postgres' ? (
-            <FilledButton
-              label="postgres"
-              onClick={() => setSelectedLanguage('postgres')}
-              size="px-3 py-2 text-xs"
-            />
-          ) : (
-            <LinedButton
-              label="postgres"
-              onClick={() => setSelectedLanguage('postgres')}
-              size="px-3 py-2 text-xs"
-            />
-          )}
 
-        </div>
-        {/* 코드 보여주고 복사하는 부분 */}
-        <div className="relative flex w-full">
-          <code className="bg-gray-200 rounded-xl p-4 w-full text-my-black text-md">
-            {!version ? "코드" : renderWithLineBreaks((contentToCopy))}
-          </code>
-          <button className="absolute top-3 right-3"
-            onClick={handleCopy}>
-            {buttonText}
-          </button>
-        </div>
-      </div>
+        {
+          version.schemaData && (
+            <>
+              {/* 타입 고르는 버튼 부분 */}
+              <div className="flex items-center gap-2">
+                {selectedLanguage === 'mySql' ? (
+                  <FilledButton
+                    label="mySql"
+                    onClick={() => setSelectedLanguage('mySql')}
+                    size="px-3 py-2 text-xs"
+                  />
+                ) : (
+                  <LinedButton
+                    label="mySql"
+                    onClick={() => setSelectedLanguage('mySql')}
+                    size="px-3 py-2 text-xs"
+                  />
+                )}
+                {selectedLanguage === 'postgres' ? (
+                  <FilledButton
+                    label="postgres"
+                    onClick={() => setSelectedLanguage('postgres')}
+                    size="px-3 py-2 text-xs"
+                  />
+                ) : (
+                  <LinedButton
+                    label="postgres"
+                    onClick={() => setSelectedLanguage('postgres')}
+                    size="px-3 py-2 text-xs"
+                  />
+                )}
+              </div>
+              {/* 코드 보여주고 복사하는 부분 */}
+              <div className="relative flex w-full">
+                <code className="bg-gray-200 rounded-xl min-h-10 p-4 w-full text-my-black text-md">
+                  {!version ? "코드" : renderWithLineBreaks((contentToCopy))}
+                </code>
+                <button className="absolute top-3 right-3"
+                  onClick={handleCopy}>
+                  {buttonText}
+                </button>
+              </div>
+            </>
+          )
+        }
+
+      </div >
+
 
       {/* 하단 버튼 */}
-      <div className="w-full justify-start flex gap-2">
+      < div className="w-full justify-start flex gap-2" >
         <FilledButton
           label="목록으로"
           onClick={() => navigate(-1)}
@@ -940,7 +974,7 @@ const VersionDetailPage: React.FC = () => {
           label="이 버전으로 되돌리기"
           onClick={() => setIsOpenRollbackModal(true)}
         />
-      </div>
+      </div >
 
     </div >
   );

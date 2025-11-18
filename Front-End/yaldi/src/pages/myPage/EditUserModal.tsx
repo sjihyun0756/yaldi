@@ -4,8 +4,6 @@ import InputBox from '../../components/common/InputBox';
 import FilledButton from '../../components/common/FilledButton';
 import { theme } from '../../styles/theme';
 import WithdrawModal from "./WithdrawModal";
-import { apiController } from '../../apis/apiController';
-import Swal from 'sweetalert2';
 
 interface ModalProps extends React.ComponentPropsWithoutRef<'div'> {
   isOpen: boolean;
@@ -48,30 +46,15 @@ const EditUserModal: React.FC<ModalProps> = ({
       return;
     }
 
-    // 3. 제출 로직 실행
+    // 3. 제출 로직 실행 (API 호출은 onSuccess에서 처리)
     console.log(`[수정 요청] 새 닉네임: ${newName}`);
 
-    try {
-      await apiController({
-        url: '/api/v1/users/me/nickname',
-        method: 'patch',
-        data: {
-          nickname: newName
-        }
-      })
-      onSuccess(newName);
-      onClose();
-    } catch (err) {
-      console.log('이름 수정 실패:', err);
-      Swal.fire({
-        text: '일시적인 에러로 요청에 실패했습니다. 다시 시도해 주세요.',
-        icon: "error",
-        confirmButtonColor: '#1e50af',
-      })
-    }
+    // 부모 컴포넌트의 handleUserUpdate를 호출하여 API 요청 및 상태 업데이트 처리
+    await onSuccess(newName);
 
-    // 4. 요청 성공 가정 후 모달 닫기 및 상태 초기화
-  }, [newNameInput, onClose]);
+    // 4. 모달 닫기
+    onClose();
+  }, [newNameInput, nickname, onSuccess, onClose]);
 
   // ESC 또는 닫기 버튼으로 모달 닫힐 때 상태 초기화
   const handleCloseModal = useCallback(() => {

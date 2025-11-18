@@ -49,12 +49,15 @@ const SearchPage: React.FC = () => {
               <ProjectCard
                 key={item.projectKey}
                 projectKey={item.projectKey}
+                teamKey={item.teamKey}
                 name={item.name}
                 updatedAt={item.updatedAt}
                 imageUrl={item.imageUrl || undefined}
                 isOwner={item.role === "OWNER"}
+                isMember={item.isMember}
                 onProjectDeleted={(projectKey) => { console.log(projectKey) }}
                 onClick={() => {handleClickProject(item.projectKey, item.name)}}
+                onSuccessEditProject={() => {console.log("검색 결과 다시 가져올까?")}}
               />
             ))}
           </div>

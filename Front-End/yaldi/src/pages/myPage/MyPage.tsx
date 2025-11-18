@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { apiController } from "../../apis/apiController";
 import Swal from "sweetalert2";
 import { useAuthStore } from "../../stores/authStore";
+import type { ApiError } from "../../types/api";
 
 interface TeamItemProps {
   team: Team; // 컴포넌트가 받을 속성 정의
@@ -19,7 +20,7 @@ const TeamItem: React.FC<TeamItemProps> = ({ team, onClick }) => {
   return (
     <button
       onClick={onClick}
-      className="flex rounded-lg w-full p-2 hover:bg-light-blue">
+      className="flex rounded-lg w-full p-2 hover:bg-light-blue truncate">
       {team.name}
     </button>
   );
@@ -30,16 +31,35 @@ const MyPage: React.FC = () => {
 
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.currentUser);
-
+  const { setCurrentUser } = useAuthStore();
   const [isEditUserModalOpen, setIsEditUserModalOpen] = useState(false);
   const [isCreateTeamModalOpen, setIsCreateTeamModalOpen] = useState(false);
   const [teams, setTeams] = useState<Team[] | null>(null);
   const [projects, setProjects] = useState<TeamProject[] | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
+  const getMyInfo = React.useCallback(async () => {
+    try {
+      const response = await apiController({
+        url: '/api/v1/users/me',
+        method: 'get',
+      })
+
+      console.log("내 정보 성공", response);
+      // setMe(response.data.result);
+      setCurrentUser(response.data.result)
+    } catch (err) {
+      console.log('내 정보 에러', err);
+      Swal.fire({
+        icon: 'error',
+        text: '내 정보 불러오기에 실패했습니다.',
+        confirmButtonColor: '1e50af',
+      })
+    }
+  }, [setCurrentUser])
 
   // 참여 프로젝트 목록 불러오기
-  const getMyProjectList = async () => {
+  const getMyProjectList = React.useCallback(async () => {
     try {
       const response = await apiController({
         url: '/api/v1/projects/my',
@@ -54,20 +74,19 @@ const MyPage: React.FC = () => {
         icon: "error",
         confirmButtonColor: '#1e50af',
       });
-      // setProjects(dummyProjects);
       setProjects([]);
     }
-  }
+  }, [])
 
   // 참여 팀 목록 불러오기
-  const getMyTeamList = async () => {
+  const getMyTeamList = React.useCallback(async () => {
     try {
       const response = await apiController({
         url: '/api/v1/teams',
         method: 'get',
         params: {
           page: 0,
-          size: 1000,
+          size: 100,
         }
       });
       console.log("내 팀 불러오기 성공", response.data);
@@ -81,7 +100,8 @@ const MyPage: React.FC = () => {
       });
       setTeams([]);
     }
-  };
+  }, []);
+
 
   const navigateTeamPage = (teamKey: number) => {
     console.log(`${teamKey} 팀 페이지로 이동`);
@@ -108,12 +128,21 @@ const MyPage: React.FC = () => {
       Swal.fire({
         icon: 'success',
         text: '팀이 생성되었습니다.',
-        timer: 2000,
-        timerProgressBar: true,
-        showConfirmButton: false,
+        confirmButtonColor: '#1e50af',
       });
     } catch (err) {
+
+      const error = err as ApiError;
       console.error("팀 생성 에러:", err);
+
+      if (error.response?.data?.message) {
+        Swal.fire({
+          icon: 'error',
+          text: error.response.data.message,
+          confirmButtonColor: '#1e50af',
+        });
+        return;
+      }
       Swal.fire({
         icon: 'error',
         text: '팀 생성에 실패했습니다.',
@@ -123,24 +152,41 @@ const MyPage: React.FC = () => {
   };
 
 
-  const handleUserUpdate = (newNickname: string) => {
-    // zustand store 업데이트
-    if (user) {
-      useAuthStore.setState({
-        currentUser: {
-          ...user,
+  const handleUserUpdate = async (newNickname: string) => {
+    try {
+      // 1. API 호출로 닉네임 수정 요청
+      await apiController({
+        url: '/api/v1/users/me/nickname',
+        method: 'patch',
+        data: {
           nickname: newNickname
         }
       });
-    }
 
-    Swal.fire({
-      icon: 'success',
-      text: '닉네임이 변경되었습니다.',
-      timer: 2000,
-      timerProgressBar: true,
-      showConfirmButton: false,
-    });
+      // 3. authStore의 currentUser도 업데이트
+      if (user) {
+        setCurrentUser({
+          ...user,
+          nickname: newNickname
+        });
+      }
+
+      // 4. 성공 알림
+      Swal.fire({
+        icon: 'success',
+        text: '닉네임이 변경되었습니다.',
+        timer: 2000,
+        timerProgressBar: true,
+        showConfirmButton: false,
+      });
+    } catch (err) {
+      console.error('닉네임 수정 에러:', err);
+      Swal.fire({
+        icon: 'error',
+        text: '닉네임 변경에 실패했습니다.',
+        confirmButtonColor: '#1e50af',
+      });
+    }
   };
 
 
@@ -174,11 +220,16 @@ const MyPage: React.FC = () => {
     }
   };
 
+  // 프로젝트 정보 수정 후
+  const handleSuccessProjectEdit = () => {
+    getMyProjectList();
+  }
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         await Promise.all([
+          getMyInfo(),
           getMyProjectList(),
           getMyTeamList()
         ]);
@@ -190,7 +241,7 @@ const MyPage: React.FC = () => {
     };
 
     fetchData();
-  }, []);
+  }, [getMyInfo, getMyProjectList, getMyTeamList]);
 
 
   if (isLoading) {
@@ -231,7 +282,6 @@ const MyPage: React.FC = () => {
         onClose={() => setIsCreateTeamModalOpen(false)}
         onCreate={onCreateNewTeam}
       />
-
       {/* 상단 블럭 */}
       <div className="flex flex-col w-full p-2 border border-my-border rounded-xl">
         {/* 제목 */}
@@ -302,11 +352,14 @@ const MyPage: React.FC = () => {
                 <ProjectCard
                   key={item.projectKey}
                   projectKey={item.projectKey}
+                  teamKey={item.teamKey}
                   name={item.name}
                   updatedAt={item.updatedAt}
                   imageUrl={item.imageUrl || undefined}
                   isOwner={item.role === "OWNER"}
+                  isMember={item.isMember}
                   onProjectDeleted={handleProjectDelete}
+                  onSuccessEditProject={handleSuccessProjectEdit}
                 />
               ))
             ) : (

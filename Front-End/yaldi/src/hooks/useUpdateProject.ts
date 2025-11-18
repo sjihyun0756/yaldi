@@ -9,15 +9,15 @@ import { useState } from 'react';
 import { apiController } from "../apis/apiController";
 // import type { Project } from "../types/search";
 import type { ApiError } from '../types/api';
-import type { addProjectMemberRequestItem } from '../types/project';
+import type { addProjectMemberItem } from '../types/project';
 
 interface UpdateProjectParams {
   projectKey: number;
   name?: string;
   description?: string;
   imageUrl?: string;
-  originalMembers?: addProjectMemberRequestItem[];
-  newMembers?: addProjectMemberRequestItem[];
+  originalMembers?: addProjectMemberItem[];
+  newMembers?: addProjectMemberItem[];
 }
 
 interface UseUpdateProjectReturn {
@@ -80,7 +80,7 @@ export const useUpdateProject = (): UseUpdateProjectReturn => {
           url: `/api/v1/projects/${projectKey}/members`,
           method: 'post',
           data: {
-            members: membersToAdd
+            members: membersToAdd.map((member) => ({memberKey: member.memberKey, role: "EDITOR"}))
           }
         });
 

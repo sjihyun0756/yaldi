@@ -19,6 +19,7 @@ interface AuthStore {
   // 임시: 협업자 목록 (나중에 API로 교체)
   collaborators: User[];
   // Actions
+  setCurrentUser: (user: User) => void;
   setProjectName: (name: string) => void;
   setProjectKey: (key: number | null) => void;
   setCurrentMode: (mode: 'ver' | 'erd' | 'datamodel') => void;
@@ -45,6 +46,7 @@ export const useAuthStore = create<AuthStore>()(
       //   { userKey: 3, nickname: '김서원', avatarColor: 'user4' },
       // ],
       // Actions
+      setCurrentUser: (user) => set({currentUser: user }),
       setProjectName: (name) => set({ projectName: name }),
       setProjectKey: (key) => set({ projectKey: key }),
       setCurrentMode: (mode) => set({ currentMode: mode }),
