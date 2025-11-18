@@ -181,12 +181,13 @@ public class ErdController {
         Long projectKey = erdTableService.getProjectKeyByTableKey(tableKey);
         projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        erdTableService.deleteTable(tableKey, userKey);
-
         // Kafka 브로드캐스트 (최소 정보)
         broadcast(TableDelEvent.builder()
                 .tableKey(tableKey)
                 .build());
+
+        erdTableService.deleteTable(tableKey, userKey);
+
 
         return ApiResponse.onSuccess(null);
     }
