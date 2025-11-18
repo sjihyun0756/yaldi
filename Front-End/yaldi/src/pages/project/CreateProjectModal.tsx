@@ -78,8 +78,8 @@ const CreateProject: React.FC<modalProps> = ({
     try {
       setIsCompressing(true);
 
-      // 3000자 이내의 base64로 압축
-      const compressedBase64 = await compressImageToMaxLength(file, 3000, 10);
+      // 10000자 이내의 base64로 압축
+      const compressedBase64 = await compressImageToMaxLength(file, 10000, 10);
 
       // base64를 state에 저장
       setImageBase64(compressedBase64);
@@ -182,11 +182,11 @@ const CreateProject: React.FC<modalProps> = ({
       return;
     }
 
-    // Base64 길이 확인 (3000자 제한)
-    if (imageBase64 && imageBase64.length > 3000) {
+    // Base64 길이 확인 (10000자 제한)
+    if (imageBase64 && imageBase64.length > 10000) {
       Swal.fire({
         icon: 'error',
-        text: `이미지 크기가 너무 큽니다. (${imageBase64.length}자 / 3000자)`,
+        text: `이미지 크기가 너무 큽니다. (${imageBase64.length}자 / 10000자)`,
         confirmButtonColor: '#1e50af',
       });
       return;
@@ -195,7 +195,7 @@ const CreateProject: React.FC<modalProps> = ({
     try {
       setIsSubmitting(true);
 
-      // 프로젝트 생성 (imageBase64는 이미 3000자 이내로 압축됨)
+      // 프로젝트 생성 (imageBase64는 이미 10000자 이내로 압축됨)
       const newProject = await createProject(
         teamKey,
         name,
