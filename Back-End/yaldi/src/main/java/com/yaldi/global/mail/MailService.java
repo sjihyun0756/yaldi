@@ -5,12 +5,15 @@ import com.yaldi.global.response.status.ErrorStatus;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MailService {
@@ -22,6 +25,7 @@ public class MailService {
     @Value("${frontend.url}")
     private String frontendUrl;
 
+    @Async
     public void sendTeamInvitation(String toEmail, String teamName, String inviterNickname) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
@@ -62,8 +66,13 @@ public class MailService {
             );
 
             mailSender.send(message);
+            log.info("팀 초대 이메일 발송 완료 :: 수신자={}, 팀명={}", toEmail, teamName);
         } catch (MessagingException e) {
-            throw new GeneralException(ErrorStatus.MAIL_SEND_FAIL);
+            log.error("팀 초대 이메일 발송 실패 :: 수신자={}, 팀명={}, 에러={}",
+                    toEmail, teamName, e.getMessage(), e);
+        } catch (Exception e) {
+            log.error("팀 초대 이메일 발송 중 예상치 못한 오류 :: 수신자={}, 팀명={}, 에러={}",
+                    toEmail, teamName, e.getMessage(), e);
         }
     }
 }
