@@ -1,7 +1,7 @@
-import type { projectInfo } from "../types/project";
 import { apiController } from "./apiController";
+import type { Project } from "../types/search";
 
-export const fetchSearchResults = async (query: string): Promise<projectInfo[]> => {
+export const fetchSearchResults = async (query: string): Promise<Project[]> => {
   if (!query) {
     return [];
   };

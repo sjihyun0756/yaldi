@@ -16,13 +16,13 @@ import WhiteLogoImage from "../../assets/images/logo.png";
 // 모든 표준 HTML div 속성을 상속받도록 정의
 interface ProjectCardProps extends React.ComponentPropsWithoutRef<'div'> {
   projectKey: number;
-  teamKey: number;
+  teamKey?: number;
   name: string;
   // ownedBy: number;
   imageUrl?: string;
-  updatedAt: string;
-  isOwner: boolean;
-  isMember: boolean;
+  updatedAt?: string;
+  isOwner?: boolean;
+  isMember?: boolean;
   onProjectDeleted?: (projectKey: number) => void;
   onClickMoreIcon?: (project: projectInfo) => void;
   onSuccessEditProject: () => void;
@@ -120,6 +120,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
     }
   };
 
+
+
   if (!projectKey) {
     return null;
   }
@@ -180,11 +182,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           </div>
 
           {/* 프로젝트 마지막 수정일시 */}
-          <div className="self-stretch flex justify-between items-center text-sm text-gray-500">
+          {updatedAt && <div className="self-stretch flex justify-between items-center text-sm text-gray-500">
             <div className="font-normal">마지막 수정일</div>
             {/* <div className="font-medium">{updatedAt.getFullYear()}/{updatedAt.getMonth()}/{updatedAt.getDay()}</div> */}
             <div className="font-medium">{new Date(updatedAt).toLocaleDateString()}</div>
-          </div>
+          </div>}
         </div>
 
       </div>
@@ -200,7 +202,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
       <EditProject
         isOpen={isEditProjectOpen}
         projectKey={projectKey}
-        teamKey={teamKey}
+        teamKey={teamKey ?? 0}
         onClose={() => setIsEditProjectOpen(false)}
         onSuccess={onSuccessEditProject}
       />
