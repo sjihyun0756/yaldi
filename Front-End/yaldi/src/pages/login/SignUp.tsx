@@ -5,8 +5,8 @@ import { theme } from '../../styles/theme';
 import ModalSmall from '../../components/common/ModalSmall';
 import { apiController } from '../../apis/apiController';
 import { useAuthStore } from '../../stores/authStore';
-import { AxiosError } from 'axios';
 import Swal from 'sweetalert2';
+import type { ApiError } from '../../types/api';
 
 const SignUp: React.FC = () => {
 
@@ -80,15 +80,20 @@ const SignUp: React.FC = () => {
 
       // 회원가입 성공 시 마이페이지로 이동
       navigate('/mypage');
-    } catch (error: any) {
+    } catch (error) {
       console.error('회원가입 실패:', error);
-      // 409면 닉네임 중복.
-      if (error instanceof AxiosError && error.status === 409) {
+      const err = error as ApiError;
+
+      if (err.status === 409) {
         setIsNicknameDuplicate(true);
+
       }
+
+      const errorMessage: string = err.response?.data.message || "닉네임 설정에 실패했습니다.";
+
       Swal.fire({
         icon: 'error',
-        text: error.data.result,
+        text: errorMessage,
         confirmButtonColor: '#1e50af',
       })
     } finally {
