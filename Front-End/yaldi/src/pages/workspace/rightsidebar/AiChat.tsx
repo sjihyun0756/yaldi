@@ -4,6 +4,9 @@ import ChatBox from '../../../components/common/ChatBox';
 import { theme } from '../../../styles/theme';
 import SendIcon from '../../../assets/icons/send-icon.svg?react';
 import UnSendIcon from '../../../assets/icons/unsend-icon.svg?react';
+import { useWorkspace } from '../WorkSpace';
+import { sendAiChatMessage } from '../../../apis/aiChatApi';
+import type { AiChatSchemaData } from '../../../types/aiChat';
 
 interface AiChatProps {
   isOpen: boolean;
@@ -29,18 +32,38 @@ const AiChat: React.FC<AiChatProps> = ({
 }) => {
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
+  const [isLoading, setIsLoading] = useState(false);
+  const { tables, projectKey } = useWorkspace();
 
   const handleClick = () => {
     onToggle?.();
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  // 현재 테이블 데이터를 AI Chat 스키마 형식으로 변환
+  const buildSchemaData = (): AiChatSchemaData => {
+    return {
+      tables: tables.map((table) => ({
+        physicalName: table.identifier,
+        logicalName: table.name,
+        columns: table.columns.map((col) => ({
+          name: col.physicalName,
+          type: col.dataType,
+          isPrimaryKey: col.isKey,
+          isNullable: col.allowNull === 'Y',
+          comment: col.comment,
+        })),
+      })),
+      relationships: [], // TODO: 관계 데이터 추가
+    };
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!message.trim()) {
+    if (!message.trim() || isLoading) {
       return;
     }
 
-    const newMessage: ChatMessage = {
+    const userMessage: ChatMessage = {
       id: Date.now(),
       role: 'user',
       text: message.trim(),
@@ -50,8 +73,48 @@ const AiChat: React.FC<AiChatProps> = ({
       }),
     };
 
-    setMessages((prev) => [...prev, newMessage]);
+    setMessages((prev) => [...prev, userMessage]);
+    const currentMessage = message.trim();
     setMessage('');
+    setIsLoading(true);
+
+    try {
+      if (!projectKey) {
+        throw new Error('프로젝트 키가 없습니다.');
+      }
+
+      const response = await sendAiChatMessage({
+        projectKey,
+        message: currentMessage,
+        schemaData: buildSchemaData(),
+      });
+
+      const aiMessage: ChatMessage = {
+        id: Date.now() + 1,
+        role: 'ai',
+        text: response.message,
+        time: new Date().toLocaleTimeString('ko-KR', {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+      };
+
+      setMessages((prev) => [...prev, aiMessage]);
+    } catch (error) {
+      console.error('AI Chat 요청 실패:', error);
+      const errorMessage: ChatMessage = {
+        id: Date.now() + 1,
+        role: 'ai',
+        text: '죄송합니다. 요청을 처리하는 중 오류가 발생했습니다.',
+        time: new Date().toLocaleTimeString('ko-KR', {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -84,11 +147,13 @@ const AiChat: React.FC<AiChatProps> = ({
             />
             <button
               type="submit"
-              disabled={!message.trim()}
+              disabled={!message.trim() || isLoading}
               className="w-9 h-9 rounded-full flex items-center justify-center transition-colors bg-blue-500 text-white disabled:bg-transparent disabled:text-my-gray-400"
               aria-label="전송"
             >
-              {message.trim() ? (
+              {isLoading ? (
+                <div className="w-5 h-5 border-2 border-my-gray-400 border-t-transparent rounded-full animate-spin" />
+              ) : message.trim() ? (
                 <SendIcon className="w-5 h-5 text-my-white" />
               ) : (
                 <UnSendIcon className="w-5 h-5 text-my-gray-400" />

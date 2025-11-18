@@ -8,13 +8,11 @@ import { theme } from '../../styles/theme';
 const baseURL = import.meta.env.VITE_API_BASE_URL;
 
 const Login: React.FC = () => {
-
   // ✅ 수정 - 공통 함수로 통합
   const handleOAuthLogin = (provider: 'google' | 'github' | 'ssafy') => {
     console.log(`${provider} 로그인`);
     window.location.replace(`${baseURL}/oauth2/authorization/${provider}`);
   };
-
 
   return (
     <div className="flex h-screen w-full bg-loginleft">
