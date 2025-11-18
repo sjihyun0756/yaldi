@@ -77,11 +77,8 @@ export interface GetTablesResponse {
 
 // 컬럼 생성 요청 타입
 export interface CreateColumnRequest {
-  logicalName: string;
-  physicalName: string;
-  dataType: string;
-  isPrimaryKey: boolean;
-  isIncremental: boolean;
+  isPrimaryKey?: boolean;
+  isForeignKey?: boolean;
 }
 
 // 컬럼 생성 응답 타입

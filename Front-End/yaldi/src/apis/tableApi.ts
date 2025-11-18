@@ -100,11 +100,8 @@ export const createColumn = async (
   console.log('컬럼 생성 API 호출 데이터:', { tableKey, data });
 
   const requestBody = {
-    logicalName: data.logicalName,
-    physicalName: data.physicalName,
-    dataType: data.dataType,
     isPrimaryKey: data.isPrimaryKey,
-    isIncremental: data.isIncremental,
+    isForeignKey: data.isForeignKey ?? false,
   };
 
   console.log('실제 전송할 body:', requestBody);

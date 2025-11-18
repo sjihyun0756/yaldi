@@ -15,7 +15,6 @@ import type { SelectedColumn } from '../../../stores/dtoSelectionStore';
 type ColumnField =
   | 'logicalName'
   | 'physicalName'
-  | 'domain'
   | 'dataType'
   | 'allowNull'
   | 'defaultValue'
@@ -410,7 +409,6 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
                   [
                     'logicalName',
                     'physicalName',
-                    'domain',
                     'dataType',
                     'allowNull',
                     'defaultValue',
@@ -430,7 +428,9 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
                       <input
                         ref={cellInputRef}
                         value={cellValue}
-                        onChange={(event) => handleCellChange(event.target.value)}
+                        onChange={(event) =>
+                          handleCellChange(event.target.value)
+                        }
                         onKeyDown={handleCellKeyDown}
                         onFocus={() => setFocusedColumnId(column.id)}
                         className="w-full rounded border border-[#A5B5E0] bg-white px-2 py-1 text-xs text-[#1c2a4a] outline-none focus:border-blue focus:ring-1 focus:ring-blue"
