@@ -659,7 +659,8 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       {!isViewMode && (
         <AiDraftConfirmBanner
           isOpen={isAiDraftConfirmOpen}
-          onConfirm={workspace.handleAiDraftConfirm}
+          // onConfirm={workspace.handleAiDraftConfirm}
+          onConfirm={() =>console.log("적용하기로 함. BE로 post요청?")}
           onCancel={workspace.handleAiDraftCancel}
           tableCount={aiPreviewTables.length}
           explanation={aiDraftResult?.explanation}
