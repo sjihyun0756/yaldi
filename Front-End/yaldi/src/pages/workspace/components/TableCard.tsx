@@ -58,6 +58,8 @@ export type TableCardProps = {
   onDeleteReply?: (tableId: string, commentId: string, replyId: string) => void;
   isCommentResolved?: boolean;
   onToggleCommentResolved?: (tableId: string) => void;
+  onLockTable?: (tableId: string) => boolean;
+  onUnlockTable?: (tableId: string) => void;
 };
 
 const TableCard: React.FC<TableCardProps> = ({
@@ -85,6 +87,8 @@ const TableCard: React.FC<TableCardProps> = ({
   onDeleteReply,
   isCommentResolved = false,
   onToggleCommentResolved,
+  onLockTable,
+  onUnlockTable,
 }) => {
   const isDtoSelecting = useDtoSelectionStore((state) => state.isSelecting);
   const selectedDtoColumns = useDtoSelectionStore(
@@ -134,21 +138,37 @@ const TableCard: React.FC<TableCardProps> = ({
   const handleSelect = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
       event.stopPropagation();
+
+      // 다른 사용자가 락을 보유 중이면 선택 불가 (자신의 락은 허용)
+      if (table.isLocked && table.lockedBy) {
+        // 이미 다른 사용자가 편집 중인 경우만 차단
+        alert(`${table.lockedBy.userName}님이 편집 중입니다.`);
+        return;
+      }
+
       onSelect(table.id, event);
       if (!isEditing) {
+        // 락 요청
+        const canLock = onLockTable?.(table.id) ?? true;
+        if (!canLock) {
+          console.warn('테이블 락 획득 실패');
+          return;
+        }
+
         setIsEditing(true);
         setOriginalTable(table);
       }
     },
-    [onSelect, table, isEditing],
+    [onSelect, table, isEditing, onLockTable],
   );
 
   const handleApply = useCallback(() => {
     setIsEditing(false);
     setOriginalTable(null);
     onSelect(''); // 테이블 선택 해제
-    // TODO: 웹소켓으로 unlock 메시지 전송
-  }, [onSelect]);
+    // 락 해제
+    onUnlockTable?.(table.id);
+  }, [onSelect, onUnlockTable, table.id]);
 
   const handleCancel = useCallback(() => {
     if (originalTable) {
@@ -160,8 +180,9 @@ const TableCard: React.FC<TableCardProps> = ({
     setIsEditing(false);
     setOriginalTable(null);
     onSelect(''); // 테이블 선택 해제
-    // TODO: 웹소켓으로 unlock 메시지 전송
-  }, [originalTable, table.id, onUpdateName, onUpdateIdentifier, onSelect]);
+    // 락 해제
+    onUnlockTable?.(table.id);
+  }, [originalTable, table.id, onUpdateName, onUpdateIdentifier, onSelect, onUnlockTable]);
 
   const handleHeaderMouseDown = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
@@ -198,14 +219,27 @@ const TableCard: React.FC<TableCardProps> = ({
   const headerTextClass = isLightBackground ? 'text-[#1c2a4a]' : 'text-white';
   const subTextClass = isLightBackground ? 'text-[#1c2a4a]' : 'text-white/80';
 
+  // 락 상태에 따른 스타일 적용
+  const lockedStyle = table.isLocked ? { opacity: 0.7, pointerEvents: 'none' as const } : {};
+
   return (
     <div
       ref={cardRef}
       data-table-id={table.id}
+      data-table-key={table.key}
       onClick={handleSelect}
       className={`absolute min-w-fit overflow-visible rounded-lg bg-white transition-all ${outerBorderClass}`}
-      style={{ top: table.y, left: table.x }}
+      style={{ top: table.y, left: table.x, ...lockedStyle }}
     >
+      {/* 락 인디케이터 */}
+      {table.isLocked && table.lockedBy && (
+        <div
+          className="absolute -right-2 -top-2 z-10 rounded-full bg-red-500 px-3 py-1 text-xs font-semibold text-white shadow-lg"
+          style={{ pointerEvents: 'auto' }}
+        >
+          {table.lockedBy.userName} 편집 중
+        </div>
+      )}
       {isEntitySelecting ? (
         <label
           className="absolute -left-6 top-4 z-30 flex h-5 w-5 -translate-x-full items-center justify-center"

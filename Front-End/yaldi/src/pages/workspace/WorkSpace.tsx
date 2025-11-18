@@ -86,6 +86,8 @@ export type WorkspaceTable = {
   y: number;
   color: WorkspaceTableColor;
   columns: WorkspaceTableColumn[];
+  isLocked?: boolean; // 다른 사용자가 편집 중인지 여부
+  lockedBy?: { userEmail: string; userName: string }; // 락을 보유한 사용자 정보
 };
 
 export type WorkspaceSnapshot = {
@@ -119,6 +121,7 @@ interface WorkspaceContextValue {
   ) => void;
   createTable: (name: string) => void;
   addTableFromWebSocket: (table: WorkspaceTable) => void;
+  updateTableFromWebSocket: (table: WorkspaceTable) => void;
   duplicateTable: (tableId: string) => void;
   updateTableName: (tableId: string, name: string) => void;
   updateTableIdentifier: (tableId: string, identifier: string) => void;
@@ -158,6 +161,13 @@ interface WorkspaceContextValue {
   restoreSnapshot: (snapshotId: string) => void;
   deleteSnapshot: (snapshotId: string) => void;
   registerWorkspaceCanvas: (element: HTMLDivElement | null) => void;
+  lockTable: (tableId: string) => boolean;
+  unlockTable: (tableId: string) => void;
+  setTableLockState: (
+    tableId: string,
+    isLocked: boolean,
+    lockedBy?: { userEmail: string; userName: string },
+  ) => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | undefined>(
@@ -193,6 +203,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     null,
   );
   const currentUser = useAuthStore((state) => state.currentUser);
+  const [myLockedTables, setMyLockedTables] = useState<Set<number>>(new Set()); // 내가 락을 건 테이블들 (tableKey)
 
   // 테이블 조회 API 호출
   useEffect(() => {
@@ -228,7 +239,8 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
           const getColorFromHex = (hex: string): WorkspaceTableColor => {
             const normalizedHex = hex.toUpperCase();
             const colorEntry = Object.entries(TABLE_COLOR_HEX_MAP).find(
-              ([, value]) => value.replace('#', '').toUpperCase() === normalizedHex,
+              ([, value]) =>
+                value.replace('#', '').toUpperCase() === normalizedHex,
             );
             return (colorEntry?.[0] as WorkspaceTableColor) || 'blue';
           };
@@ -332,6 +344,26 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
         console.log('테이블이 이미 존재합니다:', table.key);
         return prev;
       }
+      return [...prev, table];
+    });
+  }, []);
+
+  const updateTableFromWebSocket = useCallback((table: WorkspaceTable) => {
+    setTables((prev) => {
+      // key가 없는 임시 테이블을 찾아서 업데이트
+      const tempTableIndex = prev.findIndex((t) => !t.key && t.name === table.name);
+      if (tempTableIndex !== -1) {
+        // 임시 테이블을 백엔드 데이터로 업데이트
+        const updated = [...prev];
+        updated[tempTableIndex] = {
+          ...updated[tempTableIndex],
+          ...table,
+        };
+        console.log('임시 테이블을 백엔드 데이터로 업데이트:', table.key);
+        return updated;
+      }
+      // 임시 테이블을 찾지 못하면 그냥 추가
+      console.log('임시 테이블을 찾지 못해 새로 추가:', table.key);
       return [...prev, table];
     });
   }, []);
@@ -713,6 +745,115 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     [],
   );
 
+  const lockTable = useCallback(
+    (tableId: string): boolean => {
+      const table = tables.find((t) => t.id === tableId);
+      if (!table || !table.key) {
+        return false;
+      }
+
+      // 이미 다른 사람이 락을 보유하고 있으면 실패
+      if (table.isLocked) {
+        console.warn(`테이블이 이미 잠겨있습니다: ${table.name}`);
+        return false;
+      }
+
+      // 내가 락을 건 테이블 목록에 추가
+      setMyLockedTables((prev) => new Set(prev).add(table.key!));
+
+      return true;
+    },
+    [tables],
+  );
+
+  const unlockTable = useCallback(
+    (tableId: string) => {
+      const table = tables.find((t) => t.id === tableId);
+      if (table?.key) {
+        // 내가 락을 건 테이블 목록에서 제거
+        setMyLockedTables((prev) => {
+          const next = new Set(prev);
+          next.delete(table.key!);
+          return next;
+        });
+      }
+
+      setTables((prev) =>
+        prev.map((table) =>
+          table.id === tableId
+            ? {
+                ...table,
+                isLocked: false,
+                lockedBy: undefined,
+              }
+            : table,
+        ),
+      );
+    },
+    [tables],
+  );
+
+  const setTableLockState = useCallback(
+    (
+      tableId: string,
+      isLocked: boolean,
+      lockedBy?: { userEmail: string; userName: string },
+    ) => {
+      setTables((prev) =>
+        prev.map((table) =>
+          table.id === tableId
+            ? {
+                ...table,
+                isLocked,
+                lockedBy,
+              }
+            : table,
+        ),
+      );
+    },
+    [],
+  );
+
+  // 하트비트 타이머: 10초마다 락을 유지하기 위한 신호 전송
+  useEffect(() => {
+    if (myLockedTables.size === 0 || !currentUser?.userKey) {
+      return;
+    }
+
+    const userEmail = currentUser.userKey;
+
+    const sendHeartbeat = async () => {
+      const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+      for (const tableKey of myLockedTables) {
+        try {
+          await fetch(
+            `${API_BASE_URL}/api/v1/heartbeat/${tableKey}?email=${encodeURIComponent(
+              userEmail,
+            )}`,
+            {
+              method: 'POST',
+              credentials: 'include',
+            },
+          );
+          console.log(`💓 Heartbeat sent for table ${tableKey}`);
+        } catch (error) {
+          console.error(`❌ Heartbeat failed for table ${tableKey}:`, error);
+        }
+      }
+    };
+
+    // 즉시 한 번 전송
+    sendHeartbeat();
+
+    // 10초마다 전송
+    const intervalId = setInterval(sendHeartbeat, 10000);
+
+    return () => {
+      clearInterval(intervalId);
+    };
+  }, [myLockedTables, currentUser?.email]);
+
   const value = useMemo(
     () => ({
       activeTool,
@@ -725,6 +866,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       replaceTables,
       createTable,
       addTableFromWebSocket,
+      updateTableFromWebSocket,
       duplicateTable,
       updateTableName,
       updateTableIdentifier,
@@ -748,6 +890,9 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       restoreSnapshot,
       deleteSnapshot,
       registerWorkspaceCanvas,
+      lockTable,
+      unlockTable,
+      setTableLockState,
     }),
     [
       activeTool,
@@ -760,6 +905,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       replaceTables,
       createTable,
       addTableFromWebSocket,
+      updateTableFromWebSocket,
       duplicateTable,
       updateTableName,
       updateTableIdentifier,
@@ -783,6 +929,9 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       restoreSnapshot,
       deleteSnapshot,
       registerWorkspaceCanvas,
+      lockTable,
+      unlockTable,
+      setTableLockState,
     ],
   );
 

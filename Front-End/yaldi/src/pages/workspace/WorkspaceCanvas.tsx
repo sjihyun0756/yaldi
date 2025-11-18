@@ -76,6 +76,8 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
     createRelation,
     deleteRelation,
     registerWorkspaceCanvas,
+    lockTable,
+    unlockTable,
   } = workspace;
   const CANVAS_SIZE = 5000;
   const MIN_ZOOM = 0.1;
@@ -1277,6 +1279,43 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
                 onDeleteReply={handleDeleteTableReply}
                 isCommentResolved={Boolean(resolvedCommentTables[table.id])}
                 onToggleCommentResolved={handleToggleCommentResolved}
+                onLockTable={(tableId) => {
+                  const table = tables.find((t) => t.id === tableId);
+                  if (!table || !table.key) {
+                    console.warn('❌ 테이블을 찾을 수 없거나 tableKey가 없습니다:', tableId);
+                    return false;
+                  }
+
+                  console.log('🔒 락 요청 시작:', { tableId, tableKey: table.key, tableName: table.name });
+
+                  // 락 요청
+                  const canLock = lockTable(tableId);
+                  if (canLock && wsClient) {
+                    console.log('✅ 락 가능, WebSocket 전송:', table.key);
+                    wsClient.sendTableLock(table.key);
+                  } else {
+                    console.warn('❌ 락 실패 또는 WebSocket 없음:', { canLock, wsClient: !!wsClient });
+                  }
+                  return canLock;
+                }}
+                onUnlockTable={(tableId) => {
+                  const table = tables.find((t) => t.id === tableId);
+                  if (!table || !table.key) {
+                    console.warn('❌ 언락: 테이블을 찾을 수 없거나 tableKey가 없습니다:', tableId);
+                    return;
+                  }
+
+                  console.log('🔓 락 해제 시작:', { tableId, tableKey: table.key, tableName: table.name });
+
+                  // 락 해제
+                  unlockTable(tableId);
+                  if (wsClient) {
+                    console.log('✅ WebSocket으로 언락 전송:', table.key);
+                    wsClient.sendTableUnlock(table.key);
+                  } else {
+                    console.warn('❌ WebSocket이 없어서 언락 전송 실패');
+                  }
+                }}
                 onDragStart={(event, currentTable, _bounds) => {
                   void _bounds;
                   // 뷰어 모드에서는 테이블 드래그 비활성화

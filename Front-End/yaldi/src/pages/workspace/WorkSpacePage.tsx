@@ -274,7 +274,7 @@ interface WorkspaceLayoutProps {
 }
 
 const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
-  const { activeTool, setActiveTool, replaceTables, updateTablePosition, addTableFromWebSocket } =
+  const { activeTool, setActiveTool, replaceTables, updateTablePosition, addTableFromWebSocket, updateTableFromWebSocket, setTableLockState } =
     useWorkspace();
   const isViewMode = mode === 'view';
   const [sqlPreview, setSqlPreview] = useState('');
@@ -386,9 +386,50 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       },
       onTableLock: (event) => {
         console.log('📥 Received TABLE_LOCK:', event);
+        const lockEvent = event.event as {
+          tableKey: number;
+          userEmail?: string;
+          userName?: string;
+        };
+
+        // 락 이벤트 처리 (자기 자신 포함)
+        if (lockEvent.userEmail && lockEvent.userName) {
+          // 자기 자신의 락인 경우
+          if (event.userKey === currentUser?.userKey) {
+            console.log(`✅ 내가 락을 획득했습니다: ${lockEvent.tableKey}`);
+            // 자기 자신의 락은 로컬 상태만 업데이트 (다른 사용자에게는 잠김 표시 안 함)
+            return;
+          }
+
+          // 다른 사용자가 락을 획득한 경우
+          setTableLockState(
+            `table-${lockEvent.tableKey}`,
+            true,
+            {
+              userEmail: lockEvent.userEmail,
+              userName: lockEvent.userName,
+            },
+          );
+          console.log(
+            `🔒 테이블이 잠겼습니다: ${lockEvent.tableKey} by ${lockEvent.userName}`,
+          );
+        }
       },
       onTableUnlock: (event) => {
         console.log('📥 Received TABLE_UNLOCK:', event);
+        const unlockEvent = event.event as {
+          tableKey: number;
+          userEmail?: string;
+        };
+
+        // 자기 이벤트는 무시
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+
+        // 다른 사용자가 락을 해제한 경우
+        setTableLockState(`table-${unlockEvent.tableKey}`, false);
+        console.log(`🔓 테이블 잠금이 해제되었습니다: ${unlockEvent.tableKey}`);
       },
       onColumnCreate: (event) => {
         console.log('📥 Received COLUMN_NEW:', event);
@@ -420,10 +461,6 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       },
       onTableCreate: (event) => {
         console.log('📥 Received TABLE_NEW:', event);
-        // 자기 이벤트는 무시
-        if (event.userKey === currentUser?.userKey) {
-          return;
-        }
 
         // 백엔드에서 받은 테이블 데이터
         const tableData = event.event as unknown as {
@@ -469,8 +506,17 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
           columns: [],
         };
 
-        addTableFromWebSocket(newTable);
-        console.log('🔄 다른 사용자가 테이블을 생성했습니다:', newTable);
+        const isSelfEvent = event.userKey === currentUser?.userKey;
+
+        if (isSelfEvent) {
+          // 내가 생성한 테이블: 기존 임시 테이블을 업데이트
+          updateTableFromWebSocket(newTable);
+          console.log('✅ 내가 생성한 테이블이 백엔드에서 확정되었습니다:', newTable);
+        } else {
+          // 다른 사용자가 생성한 테이블: 새로 추가
+          addTableFromWebSocket(newTable);
+          console.log('🔄 다른 사용자가 테이블을 생성했습니다:', newTable);
+        }
       },
       onTableUpdate: (event) => {
         console.log('📥 Received TABLE_UPDATE:', event);
@@ -503,7 +549,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       wsClient.disconnect();
       setIsWsConnected(false);
     };
-  }, [isViewMode, currentUser, updateTablePosition, addTableFromWebSocket]);
+  }, [isViewMode, currentUser, updateTablePosition, addTableFromWebSocket, updateTableFromWebSocket, setTableLockState]);
 
   // WebSocket 테스트 함수들
   const handleWsConnect = useCallback(() => {

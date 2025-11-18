@@ -12,8 +12,6 @@ import type {
   ErdBroadcastEvent,
   ErdEvent,
   ColumnReorderEvent,
-  TableLockEvent,
-  TableUnlockEvent,
   CursorMoveEvent,
 } from './types';
 
@@ -290,9 +288,12 @@ export class ErdWebSocketClient {
       return;
     }
 
-    const payload: Omit<TableLockEvent, 'type' | 'userEmail' | 'userName'> = {
+    const payload = {
+      type: 'TABLE_LOCK',
       tableKey,
     };
+
+    console.log('📤 Sending TABLE_LOCK:', payload);
 
     this.stompClient.publish({
       destination: '/pub/erd/table/lock',
@@ -309,9 +310,12 @@ export class ErdWebSocketClient {
       return;
     }
 
-    const payload: Omit<TableUnlockEvent, 'type' | 'userEmail'> = {
+    const payload = {
+      type: 'TABLE_UNLOCK',
       tableKey,
     };
+
+    console.log('📤 Sending TABLE_UNLOCK:', payload);
 
     this.stompClient.publish({
       destination: '/pub/erd/table/unlock',
