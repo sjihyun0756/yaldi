@@ -153,13 +153,14 @@ public class ErdTableService {
         // 테이블 삭제는 중요한 작업이므로 Lock 검증 필요
         erdLockService.validateTableLock(tableKey);
 
-        table.softDelete();
-        log.info("Deleted ERD table: {}", tableKey);
-
+        erdLockService.unlockTable(tableKey, userKey.toString());
         // 히스토리 기록
         if (userKey != null) {
             editHistoryService.recordTableDeletion(userKey, table.getProjectKey(), tableKey, beforeState);
         }
+        table.softDelete();
+        log.info("Deleted ERD table: {}", tableKey);
+
     }
 
     /**

@@ -37,7 +37,7 @@ public class ImportSqlController {
                 new ImportSqlEvent(
                         job.getJobId(),
                         projectKey,
-                        1,
+                        SecurityUtil.getCurrentUserKey(),
                         request.getSqlContent()
                 )
         );

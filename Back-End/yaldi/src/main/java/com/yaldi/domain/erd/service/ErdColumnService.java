@@ -70,18 +70,8 @@ public class ErdColumnService {
 
         ErdColumn column = ErdColumn.builder()
                 .tableKey(tableKey)
-                .logicalName(request.getLogicalName())
-                .physicalName(request.getPhysicalName())
-                .dataType(request.getDataType())
-                .dataDetail(request.getDataDetail())
-                .isNullable(request.getIsNullable())
                 .isPrimaryKey(request.getIsPrimaryKey())
                 .isForeignKey(request.getIsForeignKey())
-                .isUnique(request.getIsUnique())
-                .isIncremental(request.getIsIncremental())
-                .defaultValue(request.getDefaultValue())
-                .comment(request.getComment())
-                .columnOrder(request.getColumnOrder())
                 .build();
 
         ErdColumn savedColumn = erdColumnRepository.save(column);

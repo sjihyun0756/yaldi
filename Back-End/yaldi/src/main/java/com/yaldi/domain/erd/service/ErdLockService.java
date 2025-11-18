@@ -184,13 +184,13 @@ public class ErdLockService {
     }
 
     public void validateTableLock(Long tableKey) {
-        String userEmail = SecurityUtil.getCurrentUserEmail();
+        Integer userEmail = SecurityUtil.getCurrentUserKey();
 
         if (!isLocked(tableKey)) {
             throw new GeneralException(ErrorStatus.LOCK_ABSENT);
         }
 
-        if (!isLockedByUser(tableKey, userEmail)) {
+        if (!isLockedByUser(tableKey, userEmail.toString())) {
             throw new GeneralException(ErrorStatus.UNMATCH_WITH_LOCK_OWNER);
         }
     }
