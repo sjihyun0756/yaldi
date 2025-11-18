@@ -68,6 +68,42 @@ const AlertPage: React.FC = () => {
     }
   })
 
+  const NotiToText = (type: string, content: string) => {
+    if (type === "ADDED_TO_PROJECT") {
+      return `${content} 프로젝트에 추가되었습니다.`;
+  } else if (type === "REMOVED_FROM_PROJECT") {
+    return `${content} 프로젝트에서 제외되었습니다.`
+    } else if (type === "ADDED_TO_TEAM") {
+      // 팀에 들어감
+    return `${content} 팀에 추가되었습니다.`
+    } else if (type === "INVITE_ACCEPTED") {
+      // 초대 수락
+    return `${content} 팀의 초대를 수락하였습니다.`
+
+    } else if (type === "INVITE_REJECTED") {
+      // 초대 거절
+    return `${content} 팀의 초대를 거절하였습니다.`
+
+
+    } else if (type === "INVITE_SENT") {
+      // 초대 옴
+    return `${content} 팀에 초대를 받았습니다.`
+
+    } else if (type === "REMOVED_FROM_TEAM") {
+    return `${content} 팀에서 제외되었습니다.`
+    } else if (type === "BE_TEAM_OWNER") {
+    return `${content} 팀의 owner가 되었습니다.`
+    } else if (type === "NEW_VERSION") {
+    return `${content} 프로젝트에 새로운 버전이 저장되었습니다.`
+    } else if (type === "BE_PROJECT_OWNER") {
+    return `${content} 프로젝트의 owner가 되었습니다.`
+    } else if (type === "ADD") {
+    return `${content} 프로젝트에 새로운 멤버가 추가되었습니다.`
+    } else {
+      return null;
+    }
+}
+
   const NotiTypeToIcon = (type: string) => {
     if (type === "ADDED_TO_PROJECT") {
       return <svg width="71" height="26" viewBox="0 0 71 26" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -278,7 +314,7 @@ const AlertPage: React.FC = () => {
                     <div className="flex gap-0.5 items-center justify-between">
                       {/* 2. 알림 내용 + 초대인 경우 수락/거절 버튼 */}
                       <div className="truncate">
-                        {item.content}
+                        {NotiToText(item.type, item.content)}
                       </div>
                       {(item.type === "INVITE_SENT" && !item.isRead && item.target) && <div className="min-w-[89px]">
                         <WarningButton label="거절" size="px-2 py-1 mr-1" onClick={() => item.target ? rejectInvitation(item.target) : console.log("팀 키가 없음")} />
