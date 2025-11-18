@@ -98,7 +98,7 @@ CREATE TABLE IF NOT EXISTS projects (
     team_key          INTEGER NOT NULL,
     name              VARCHAR(25) NOT NULL,
     description       VARCHAR(1000) NOT NULL DEFAULT '',
-    image_url         VARCHAR(3000),
+    image_url         VARCHAR(10000),
     last_activity_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),

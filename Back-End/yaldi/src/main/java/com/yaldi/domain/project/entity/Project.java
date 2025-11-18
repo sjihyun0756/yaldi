@@ -37,7 +37,7 @@ public class Project extends BaseSoftDeleteEntity {
     @Builder.Default
     private String description = "";
 
-    @Column(name = "image_url", length = 3000)
+    @Column(name = "image_url", length = 10000)
     private String imageUrl;
 
     @Column(name = "last_activity_at")
