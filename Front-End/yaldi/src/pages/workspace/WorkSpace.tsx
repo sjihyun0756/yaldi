@@ -17,6 +17,7 @@ import {
 } from './constants/colorOptions';
 import {
   createTable as createTableApi,
+  // createColumn as createColumnApi,
   getTables as getTablesApi,
 } from '../../apis/tableApi';
 import type { WorkspaceMode } from './WorkspaceCanvas';
@@ -241,7 +242,7 @@ interface WorkspaceContextValue {
   restoreSnapshot: (snapshotId: string) => void;
   deleteSnapshot: (snapshotId: string) => void;
   registerWorkspaceCanvas: (element: HTMLDivElement | null) => void;
-  handleAiDraftConfirm: () => Promise<void>;
+  // handleAiDraftConfirm: () => Promise<void>;
   handleAiDraftCancel: () => void;
 }
 
@@ -341,77 +342,77 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   const { isAiAssistNeed, aiDraftData, clearAiDraftData, setAiDraftResult, setPreviewTables } = useAiDraftStore();
   const [isAiAssistLoading, setIsAiAssistLoading] = useState<boolean>(false);
 
-//   /**
-// * 주어진 서버 응답으로부터 사용자에게 보여줄 데이터를 추출하고 프론트엔드 형식으로 변환합니다.
-// * 요청된 WorkspaceTable 및 WorkspaceTableColumn 타입을 준수합니다.
-// * @param response 서버 응답 JSON 객체
-// * @returns ParsedData 객체
-// */
-//   const parseErdResponse = (response: ServerAPIResponse): ParsedData => {
-//     const result = response.result;
-//     const generatedSchema = result.generated_schema;
+  //   /**
+  // * 주어진 서버 응답으로부터 사용자에게 보여줄 데이터를 추출하고 프론트엔드 형식으로 변환합니다.
+  // * 요청된 WorkspaceTable 및 WorkspaceTableColumn 타입을 준수합니다.
+  // * @param response 서버 응답 JSON 객체
+  // * @returns ParsedData 객체
+  // */
+  //   const parseErdResponse = (response: ServerAPIResponse): ParsedData => {
+  //     const result = response.result;
+  //     const generatedSchema = result.generated_schema;
 
-//     // 1. Table 데이터 변환
-//     const frontendTables: WorkspaceTable[] = generatedSchema.tables.map((table) => {
-//       // 1-1. 컬럼 데이터 변환
-//       // parseErdResponse 함수 내부, 컬럼 변환 부분 수정
+  //     // 1. Table 데이터 변환
+  //     const frontendTables: WorkspaceTable[] = generatedSchema.tables.map((table) => {
+  //       // 1-1. 컬럼 데이터 변환
+  //       // parseErdResponse 함수 내부, 컬럼 변환 부분 수정
 
-//       const frontendColumns: WorkspaceTableColumn[] = table.columns.map((col) => {
-//         // ... (isPrimaryKey, isNullable 로직 유지) ...
-//         const isPrimaryKey = col.constraints.includes('PRIMARY KEY');
-//         const isNullable = !col.constraints.includes('NOT NULL');
+  //       const frontendColumns: WorkspaceTableColumn[] = table.columns.map((col) => {
+  //         // ... (isPrimaryKey, isNullable 로직 유지) ...
+  //         const isPrimaryKey = col.constraints.includes('PRIMARY KEY');
+  //         const isNullable = !col.constraints.includes('NOT NULL');
 
-//         // ⭐ DEFAULT 값 추출 로직 강화
-//         const defaultValueConstraint = col.constraints.find((c) => c.toUpperCase().startsWith('DEFAULT'));
+  //         // ⭐ DEFAULT 값 추출 로직 강화
+  //         const defaultValueConstraint = col.constraints.find((c) => c.toUpperCase().startsWith('DEFAULT'));
 
-//         let defaultValue = '';
-//         if (defaultValueConstraint) {
-//           // "DEFAULT [값]" 형태에서 [값] 부분만 추출하고 공백, 따옴표 등을 정리
-//           defaultValue = defaultValueConstraint
-//             .replace(/DEFAULT/i, '') // 'DEFAULT' 키워드 제거
-//             .trim()
-//             .replace(/^['"]|['"]$/g, '') // 앞뒤의 따옴표나 홑따옴표 제거
-//             .toUpperCase(); // SQL 함수는 대문자로 통일 (예: CURRENT_DATE)
-//         }
+  //         let defaultValue = '';
+  //         if (defaultValueConstraint) {
+  //           // "DEFAULT [값]" 형태에서 [값] 부분만 추출하고 공백, 따옴표 등을 정리
+  //           defaultValue = defaultValueConstraint
+  //             .replace(/DEFAULT/i, '') // 'DEFAULT' 키워드 제거
+  //             .trim()
+  //             .replace(/^['"]|['"]$/g, '') // 앞뒤의 따옴표나 홑따옴표 제거
+  //             .toUpperCase(); // SQL 함수는 대문자로 통일 (예: CURRENT_DATE)
+  //         }
 
-//         return {
-//           // ... (id, key, isKey, logicalName, physicalName, domain, dataType, allowNull 유지)
-//           id: `column-${table.name}-${col.name}`,
-//           key: undefined,
-//           isKey: isPrimaryKey,
-//           logicalName: col.name.replace(/_/g, ' '),
-//           physicalName: col.name,
-//           domain: '',
-//           dataType: col.type,
-//           allowNull: isNullable ? 'Y' : 'N',
+  //         return {
+  //           // ... (id, key, isKey, logicalName, physicalName, domain, dataType, allowNull 유지)
+  //           id: `column-${table.name}-${col.name}`,
+  //           key: undefined,
+  //           isKey: isPrimaryKey,
+  //           logicalName: col.name.replace(/_/g, ' '),
+  //           physicalName: col.name,
+  //           domain: '',
+  //           dataType: col.type,
+  //           allowNull: isNullable ? 'Y' : 'N',
 
-//           // ⭐ 개선된 defaultValue 적용
-//           defaultValue: defaultValue,
-//           comment: '',
-//         } as WorkspaceTableColumn;
-//       });
+  //           // ⭐ 개선된 defaultValue 적용
+  //           defaultValue: defaultValue,
+  //           comment: '',
+  //         } as WorkspaceTableColumn;
+  //       });
 
-//       // ... (WorkspaceTable 반환 로직 유지)
+  //       // ... (WorkspaceTable 반환 로직 유지)
 
-//       return {
-//         id: `table-${table.name}`,
-//         key: undefined, // 백엔드 key 없음
-//         name: table.name,
-//         identifier: table.name, // 현재 응답에 identifier가 없어 name 사용
-//         x: 0, // 초기 위치 설정
-//         y: 0, // 초기 위치 설정
-//         color: 'blue', // 임의의 기본 색상 설정
-//         columns: frontendColumns,
-//       } as WorkspaceTable;
-//     });
+  //       return {
+  //         id: `table-${table.name}`,
+  //         key: undefined, // 백엔드 key 없음
+  //         name: table.name,
+  //         identifier: table.name, // 현재 응답에 identifier가 없어 name 사용
+  //         x: 0, // 초기 위치 설정
+  //         y: 0, // 초기 위치 설정
+  //         color: 'blue', // 임의의 기본 색상 설정
+  //         columns: frontendColumns,
+  //       } as WorkspaceTable;
+  //     });
 
-//     return {
-//       explanation: result.explanation,
-//       sqlScript: result.sql_script,
-//       agentThoughts: result.agent_thoughts,
-//       tables: frontendTables,
-//     };
-//   };
+  //     return {
+  //       explanation: result.explanation,
+  //       sqlScript: result.sql_script,
+  //       agentThoughts: result.agent_thoughts,
+  //       tables: frontendTables,
+  //     };
+  //   };
 
 
 
@@ -457,7 +458,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         // 5. aiDraftStore의 aiDraftResult 상태로 자동으로 컨펌 모달이 표시됨
 
         // 요청 데이터 초기화
-        // clearAiDraftData();
+        clearAiDraftData();
 
       } catch (err) {
         console.log("ai 초안 생성 실패:", err);
@@ -467,7 +468,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     }
 
     createERDDraftWithAi();
-  }, [aiDraftData, isAiAssistLoading, clearAiDraftData, isAiAssistNeed, isViewMode]);
+  }, []);
 
   // 테이블 조회 API 호출
   useEffect(() => {
@@ -555,39 +556,78 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   );
 
   // AI 초안 적용 핸들러
-  const handleAiDraftConfirm = useCallback(async () => {
-    const previewTables = useAiDraftStore.getState().previewTables;
+  // const handleAiDraftConfirm = useCallback(async () => {
+  //   const previewTables = useAiDraftStore.getState().previewTables;
 
-    if (!projectKey) {
-      console.error('프로젝트 키가 없습니다.');
-      return;
-    }
+  //   if (!projectKey) {
+  //     console.error('프로젝트 키가 없습니다.');
+  //     return;
+  //   }
 
-    try {
-      // 각 테이블을 백엔드에 생성 요청
-      for (const table of previewTables) {
-        await createTableApi({
-          projectKey,
-          logicalName: table.name,
-          physicalName: table.identifier,
-          xPosition: table.x,
-          yPosition: table.y,
-          colorHex: TABLE_COLOR_HEX_MAP[table.color].replace('#', '').toLowerCase(),
-        });
-      }
+  // try {
+  //   // 각 테이블을 순회하며 테이블 생성 및 컬럼 생성 처리
+  //   for (const table of previewTables) {
+  //     // 1. 테이블 생성
+  //     const createdTable = await createTableApi({
+  //       projectKey,
+  //       logicalName: table.name,
+  //       physicalName: table.identifier,
+  //       xPosition: table.x,
+  //       yPosition: table.y,
+  //       colorHex: TABLE_COLOR_HEX_MAP[table.color].replace('#', '').toLowerCase(),
+  //     });
 
-      console.log('AI 초안 테이블 생성 완료');
+  //     console.log(`테이블 생성 완료: ${table.name}, tableKey: ${createdTable.tableKey}`);
 
-      // 성공 시 정식 확정
-      replaceTables(cloneTables(previewTables));
+  //     // 2. 테이블 락 생성 (WebSocket)
+  //     // TODO: wsClient가 필요한 경우 컨텍스트에 추가하여 사용
+  //     // if (wsClient) {
+  //     //   wsClient.sendTableLock(createdTable.tableKey);
+  //     // }
 
-      // Store 초기화
-      // useAiDraftStore.getState().clearAiDraft();
-    } catch (error) {
-      console.error('AI 초안 테이블 생성 실패:', error);
-      alert('테이블 생성에 실패했습니다. 다시 시도해주세요.');
-    }
-  }, [projectKey, replaceTables]);
+  //     // 3. 각 테이블의 모든 컬럼에 대해 순회하며 컬럼 생성 요청
+  //     const columnPromises = table.columns.map(async (column) => {
+  //       // TODO: 컬럼 생성 API가 구현되면 여기에 추가
+  //       // 현재는 컬럼 생성 API가 없으므로 로그만 출력
+  //       console.log(`컬럼 생성 예정: ${column.logicalName} (${column.physicalName})`);
+
+
+  //       // 예시: 향후 컬럼 생성 API 호출
+  //       await createColumnApi(
+  //         createdTable.tableKey,
+  //         {
+  //           logicalName: column.logicalName,
+  //           physicalName: column.physicalName,
+  //           dataType: column.dataType,
+  //           isPrimaryKey: column.isKey,
+  //           isIncremental: column.isKey,  // 애매함.
+  //         });
+  //     });
+
+  //     // 모든 컬럼 생성 Promise 완료 대기
+  //     await Promise.all(columnPromises);
+
+  //     console.log(`테이블 ${table.name}의 모든 컬럼 생성 완료`);
+
+  //     // 4. 테이블 락 해제 (WebSocket)
+  //     // TODO: wsClient가 필요한 경우 컨텍스트에 추가하여 사용
+  //     // if (wsClient) {
+  //     //   wsClient.sendTableUnlock(createdTable.tableKey);
+  //     // }
+  //   }
+
+  //   console.log('AI 초안 테이블 및 컬럼 생성 완료');
+
+  //   // 성공 시 정식 확정
+  //   replaceTables(cloneTables(previewTables));
+
+  //   // Store 초기화
+  //   useAiDraftStore.getState().clearAiDraft();
+  // } catch (error) {
+  //   console.error('AI 초안 테이블 생성 실패:', error);
+  //   alert('테이블 생성에 실패했습니다. 다시 시도해주세요.');
+  // }
+  // }, [projectKey, replaceTables]);
 
   // AI 초안 취소 핸들러
   const handleAiDraftCancel = useCallback(() => {
@@ -595,7 +635,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     replaceTables([]);
 
     // Store 초기화
-    // useAiDraftStore.getState().clearAiDraft();
+    useAiDraftStore.getState().clearAiDraft();
   }, [replaceTables]);
 
   const createTable = useCallback(async (name: string) => {
@@ -1058,7 +1098,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       restoreSnapshot,
       deleteSnapshot,
       registerWorkspaceCanvas,
-      handleAiDraftConfirm,
+      // handleAiDraftConfirm,
       handleAiDraftCancel,
     }),
     [
@@ -1073,7 +1113,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       replaceTables,
       createTable,
       duplicateTable,
-      handleAiDraftConfirm,
+      // handleAiDraftConfirm,
       handleAiDraftCancel,
       updateTableName,
       updateTableIdentifier,
@@ -1113,7 +1153,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
           <div className="font-pretendard text-xl font-semibold text-my-black">
             AI의 초안이 도착할 때까지 기다리는 중...
           </div>
-        </div>  
+        </div>
         :
         <WorkspaceContext.Provider value={value}>
           {children}

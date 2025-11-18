@@ -45,7 +45,14 @@ const useViewerStream = (isViewMode: boolean, viewerLinkKeyFromParams?: string) 
       //   withCredentials: true,
       // });
 
-      eventSource.addEventListener("viewerEvent", (event: MessageEvent) => {
+      eventSource.addEventListener("WebSocketEvent", (event) => {
+        const erdData = JSON.parse(event.data);  // 왜 아무것도 안 잡히냐
+        console.log(erdData);
+      })
+
+      eventSource.addEventListener("erd-update", (event: MessageEvent) => {
+        const erdData = JSON.parse(event.data);
+        console.log(erdData);
         try {
           const data = JSON.parse(event.data);
 
@@ -70,7 +77,7 @@ const useViewerStream = (isViewMode: boolean, viewerLinkKeyFromParams?: string) 
       });
 
 
-      eventSource.addEventListener("viewerEvent", (event: MessageEvent) => {
+      eventSource.addEventListener("erd-update", (event: MessageEvent) => {
         try {
           const data = JSON.parse(event.data);
           console.log(data)
@@ -79,7 +86,7 @@ const useViewerStream = (isViewMode: boolean, viewerLinkKeyFromParams?: string) 
         }
       });
 
-      eventSource.addEventListener("open", () => {
+      eventSource.addEventListener("connected", () => {
         console.log("뷰어 SSE 연결 성공");
       });
 
