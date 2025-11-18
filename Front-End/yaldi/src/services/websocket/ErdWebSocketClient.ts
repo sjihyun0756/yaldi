@@ -178,10 +178,10 @@ export class ErdWebSocketClient {
       case 'COLUMN_NEW':
         this.eventHandlers.onColumnCreate?.(event);
         break;
-      case 'COLUMN_UPDATE':
+      case 'COLUMN_UPDATED':
         this.eventHandlers.onColumnUpdate?.(event);
         break;
-      case 'COLUMN_DELETE':
+      case 'COLUMN_DEL':
         this.eventHandlers.onColumnDelete?.(event);
         break;
       case 'RELATION_CREATE':

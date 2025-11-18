@@ -14,8 +14,8 @@ export type EventType =
   | 'TABLE_UPDATE' // 테이블 수정 (REST API 후 브로드캐스트)
   | 'TABLE_DEL' // 테이블 삭제 (REST API 후 브로드캐스트)
   | 'COLUMN_NEW' // 컬럼 생성 (REST API 후 브로드캐스트)
-  | 'COLUMN_UPDATE' // 컬럼 수정 (REST API 후 브로드캐스트)
-  | 'COLUMN_DELETE' // 컬럼 삭제 (REST API 후 브로드캐스트)
+  | 'COLUMN_UPDATED' // 컬럼 수정 (REST API 후 브로드캐스트)
+  | 'COLUMN_DEL' // 컬럼 삭제 (REST API 후 브로드캐스트)
   | 'RELATION_CREATE' // 관계 생성 (REST API 후 브로드캐스트)
   | 'RELATION_UPDATE' // 관계 수정 (REST API 후 브로드캐스트)
   | 'RELATION_DELETE'; // 관계 삭제 (REST API 후 브로드캐스트)
@@ -91,12 +91,12 @@ export interface ColumnCreateEvent {
 }
 
 export interface ColumnUpdateEvent {
-  type: 'COLUMN_UPDATE';
+  type: 'COLUMN_UPDATED';
   [key: string]: unknown;
 }
 
 export interface ColumnDeleteEvent {
-  type: 'COLUMN_DELETE';
+  type: 'COLUMN_DEL';
   [key: string]: unknown;
 }
 

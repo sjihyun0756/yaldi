@@ -27,6 +27,7 @@ import RelationTypeModal from './components/RelationTypeModal';
 import type { RelationType } from './WorkSpace';
 import type { ErdWebSocketClient } from '../../services/websocket';
 import { TableDragHandler } from '../../services/websocket/handlers/TableDragHandler';
+import { updateColumn as updateColumnApi } from '../../apis/tableApi';
 
 const MULTI_SELECT_TOOL: SidebarTool = 'multi-select';
 
@@ -1416,6 +1417,16 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
                     wsClient.sendTableUnlock(table.key);
                   } else {
                     console.warn('❌ WebSocket이 없어서 언락 전송 실패');
+                  }
+                }}
+                onAddColumn={addColumn}
+                onColumnUpdateApi={async (columnKey, updates) => {
+                  try {
+                    await updateColumnApi(columnKey, updates);
+                    console.log('✅ 컬럼 업데이트 API 호출 성공:', columnKey);
+                  } catch (error) {
+                    console.error('❌ 컬럼 업데이트 API 호출 실패:', error);
+                    throw error;
                   }
                 }}
                 onDragStart={(event, currentTable, _bounds) => {

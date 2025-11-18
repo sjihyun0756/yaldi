@@ -4,6 +4,8 @@ import type {
   GetTablesResponse,
   CreateColumnRequest,
   CreateColumnResponse,
+  UpdateColumnRequest,
+  UpdateColumnResponse,
 } from '../types/table';
 import { apiController } from './apiController';
 
@@ -117,6 +119,53 @@ export const createColumn = async (
     return response.data.result;
   } catch (error) {
     console.error('컬럼 생성 API 호출 실패:', error);
+    throw error;
+  }
+};
+
+/**
+ * 컬럼 삭제 API
+ * @param columnKey 삭제할 컬럼 키
+ */
+export const deleteColumn = async (columnKey: number): Promise<void> => {
+  console.log('컬럼 삭제 API 호출, columnKey:', columnKey);
+
+  try {
+    await apiController({
+      url: `/api/v1/erd/columns/${columnKey}`,
+      method: 'delete',
+    });
+
+    console.log('컬럼 삭제 성공');
+  } catch (error) {
+    console.error('컬럼 삭제 API 호출 실패:', error);
+    throw error;
+  }
+};
+
+/**
+ * 컬럼 수정 API
+ * @param columnKey 수정할 컬럼 키
+ * @param data 컬럼 수정 요청 데이터
+ * @returns 수정된 컬럼 정보
+ */
+export const updateColumn = async (
+  columnKey: number,
+  data: UpdateColumnRequest,
+): Promise<UpdateColumnResponse> => {
+  console.log('컬럼 수정 API 호출 데이터:', { columnKey, data });
+
+  try {
+    const response = await apiController({
+      url: `/api/v1/erd/columns/${columnKey}`,
+      method: 'patch',
+      data,
+    });
+
+    console.log('컬럼 수정 성공:', response.data.result);
+    return response.data.result;
+  } catch (error) {
+    console.error('컬럼 수정 API 호출 실패:', error);
     throw error;
   }
 };

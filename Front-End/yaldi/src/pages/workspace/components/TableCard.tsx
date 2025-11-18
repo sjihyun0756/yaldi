@@ -66,6 +66,8 @@ export type TableCardProps = {
   onToggleCommentResolved?: (tableId: string) => void;
   onLockTable?: (tableId: string) => boolean;
   onUnlockTable?: (tableId: string) => void;
+  onAddColumn?: (tableId: string) => void;
+  onColumnUpdateApi?: (columnKey: number, updates: Record<string, unknown>) => Promise<void>;
 };
 
 const TableCard: React.FC<TableCardProps> = ({
@@ -95,6 +97,8 @@ const TableCard: React.FC<TableCardProps> = ({
   onToggleCommentResolved,
   onLockTable,
   onUnlockTable,
+  onAddColumn,
+  onColumnUpdateApi,
 }) => {
   const isDtoSelecting = useDtoSelectionStore((state) => state.isSelecting);
   const selectedDtoColumns = useDtoSelectionStore(
@@ -326,6 +330,8 @@ const TableCard: React.FC<TableCardProps> = ({
         onUpdateColumn={onUpdateColumn}
         onReorderColumn={onReorderColumn}
         onDeleteColumn={onDeleteColumn}
+        onAddColumn={onAddColumn}
+        onColumnUpdateApi={onColumnUpdateApi}
       />
       {/* <TableCardFooter
         isVisible={isSelected && isEditing}
