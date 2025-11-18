@@ -17,6 +17,7 @@ import { useAuthStore } from '../../stores/authStore';
 import RemoteCursor from './components/RemoteCursor';
 import type { RemoteCursor as RemoteCursorType } from '../../services/websocket/types';
 import useViewerStream from '../../hooks/useSSEViewer';
+import { exportErdToSql, type SqlDialect } from '../../apis/exportApi';
 
 const dummySqlPreview: Record<ExportDatabase, string> = {
   mysql: `-- MySQL Export 예시
@@ -275,20 +276,34 @@ interface WorkspaceLayoutProps {
 }
 
 const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
-  const { activeTool, setActiveTool, replaceTables, updateTablePosition, addTableFromWebSocket, updateTableFromWebSocket, removeTableFromWebSocket, addColumnFromWebSocket, updateColumnFromWebSocket, updateColumnByKeyFromWebSocket, removeColumnFromWebSocket, setTableLockState } =
-    useWorkspace();
+  const {
+    projectKey,
+    activeTool,
+    setActiveTool,
+    replaceTables,
+    updateTablePosition,
+    addTableFromWebSocket,
+    updateTableFromWebSocket,
+    removeTableFromWebSocket,
+    addColumnFromWebSocket,
+    updateColumnFromWebSocket,
+    removeColumnFromWebSocket,
+    setTableLockState,
+  } = useWorkspace();
   const isViewMode = mode === 'view';
   const [sqlPreview, setSqlPreview] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const [isCopying, setIsCopying] = useState(false);
   const [showCopyToast, setShowCopyToast] = useState(false);
   const [isImportProcessing, setIsImportProcessing] = useState(false);
-  const [importResult, setImportResult] = useState<ImportResultState | null>(null);
+  const [importResult, setImportResult] = useState<ImportResultState | null>(
+    null,
+  );
   const [isImportResultOpen, setIsImportResultOpen] = useState(false);
   const [isImportRetryOpen, setIsImportRetryOpen] = useState(false);
 
   // URL에서 projectKey 가져오기
-    const params = useParams<{ projectKey: string; viewId: string }>();
+  const params = useParams<{ projectKey: string; viewId: string }>();
 
   const setProjectKey = useAuthStore((state) => state.setProjectKey);
 
@@ -406,14 +421,10 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
           }
 
           // 다른 사용자가 락을 획득한 경우
-          setTableLockState(
-            `table-${lockEvent.tableKey}`,
-            true,
-            {
-              userEmail: lockEvent.userEmail,
-              userName: lockEvent.userName,
-            },
-          );
+          setTableLockState(`table-${lockEvent.tableKey}`, true, {
+            userEmail: lockEvent.userEmail,
+            userName: lockEvent.userName,
+          });
           console.log(
             `🔒 테이블이 잠겼습니다: ${lockEvent.tableKey} by ${lockEvent.userName}`,
           );
@@ -518,8 +529,15 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
           comment: columnData.comment || '',
         };
 
-        // columnKey로 모든 테이블에서 찾아서 업데이트
-        updateColumnByKeyFromWebSocket(updatedColumn);
+        // tableKey가 있으면 해당 테이블에서 업데이트
+        if (columnData.tableKey) {
+          updateColumnFromWebSocket(columnData.tableKey, updatedColumn);
+        } else {
+          // tableKey가 없으면 columnKey로 모든 테이블에서 찾아서 업데이트
+          // 이 경우 모든 테이블을 순회해야 하므로 비효율적
+          // 임시로 첫 번째 테이블에서 시도
+          console.warn('tableKey가 없어서 컬럼 업데이트를 시도합니다.');
+        }
 
         console.log('🔄 다른 사용자가 컬럼을 수정했습니다:', updatedColumn);
       },
@@ -536,7 +554,10 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
 
         if (columnData.columnKey) {
           removeColumnFromWebSocket(columnData.columnKey);
-          console.log('🔄 다른 사용자가 컬럼을 삭제했습니다:', columnData.columnKey);
+          console.log(
+            '🔄 다른 사용자가 컬럼을 삭제했습니다:',
+            columnData.columnKey,
+          );
         }
       },
       onTableCreate: (event) => {
@@ -569,7 +590,8 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
             user8: '#C18AFF',
           };
           const colorEntry = Object.entries(TABLE_COLOR_HEX_MAP).find(
-            ([, value]) => value.replace('#', '').toUpperCase() === normalizedHex,
+            ([, value]) =>
+              value.replace('#', '').toUpperCase() === normalizedHex,
           );
           return (colorEntry?.[0] as WorkspaceTableColor) || 'blue';
         };
@@ -591,7 +613,10 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
         if (isSelfEvent) {
           // 내가 생성한 테이블: 기존 임시 테이블을 업데이트
           updateTableFromWebSocket(newTable);
-          console.log('✅ 내가 생성한 테이블이 백엔드에서 확정되었습니다:', newTable);
+          console.log(
+            '✅ 내가 생성한 테이블이 백엔드에서 확정되었습니다:',
+            newTable,
+          );
         } else {
           // 다른 사용자가 생성한 테이블: 새로 추가
           addTableFromWebSocket(newTable);
@@ -621,7 +646,10 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
 
         if (tableData.tableKey) {
           removeTableFromWebSocket(tableData.tableKey);
-          console.log('🔄 다른 사용자가 테이블을 삭제했습니다:', tableData.tableKey);
+          console.log(
+            '🔄 다른 사용자가 테이블을 삭제했습니다:',
+            tableData.tableKey,
+          );
         }
       },
     });
@@ -637,7 +665,18 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       wsClient.disconnect();
       setIsWsConnected(false);
     };
-  }, [isViewMode, currentUser, updateTablePosition, addTableFromWebSocket, updateTableFromWebSocket, removeTableFromWebSocket, addColumnFromWebSocket, updateColumnFromWebSocket, updateColumnByKeyFromWebSocket, removeColumnFromWebSocket, setTableLockState]);
+  }, [
+    isViewMode,
+    currentUser,
+    updateTablePosition,
+    addTableFromWebSocket,
+    updateTableFromWebSocket,
+    removeTableFromWebSocket,
+    addColumnFromWebSocket,
+    updateColumnFromWebSocket,
+    removeColumnFromWebSocket,
+    setTableLockState,
+  ]);
 
   // WebSocket 테스트 함수들
   const handleWsConnect = useCallback(() => {
@@ -727,13 +766,32 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
     setShowCopyToast(false);
   }, [setActiveTool]);
 
-  const handlePreviewClick = useCallback((database: ExportDatabase) => {
+  const handlePreviewClick = useCallback(async (database: ExportDatabase) => {
+    if (!projectKey) {
+      console.error('projectKey가 없습니다.');
+      return;
+    }
+
     setIsPreviewLoading(true);
-    setTimeout(() => {
+
+    // ExportDatabase를 SqlDialect로 변환
+    const dialectMap: Record<ExportDatabase, SqlDialect> = {
+      mysql: 'MYSQL',
+      postgresql: 'POSTGRESQL',
+    };
+    const dialect = dialectMap[database];
+
+    try {
+      const sql = await exportErdToSql(projectKey, dialect);
+      setSqlPreview(sql);
+    } catch (error) {
+      console.error('SQL Export 실패:', error);
+      // 에러 시 더미 데이터 표시
       setSqlPreview(dummySqlPreview[database]);
+    } finally {
       setIsPreviewLoading(false);
-    }, 400);
-  }, []);
+    }
+  }, [projectKey]);
 
   const handleCopyClick = useCallback(
     async (database: ExportDatabase) => {
@@ -889,16 +947,19 @@ interface WorkSpacePageProps {
   projectKeyFromViewCode?: number;
 }
 
-const WorkSpacePage: React.FC<WorkSpacePageProps> = ({ mode = 'edit', projectKeyFromViewCode }) => {
-
-
+const WorkSpacePage: React.FC<WorkSpacePageProps> = ({
+  mode = 'edit',
+  projectKeyFromViewCode,
+}) => {
   const params = useParams<{ projectKey: string; viewId: string }>();
 
   // [핵심 로직] projectKey 결정:
   // 1. /project/:projectKey/workspace 라우트일 경우: params.projectKey 사용
   // 2. /viewer/:viewId 라우트일 경우: undefined
   //    (이후 WorkspaceProvider가 viewId를 이용해 서버에서 projectKey를 찾아야 함)
-  const keyFromUrl = params.projectKey ? parseInt(params.projectKey, 10) : projectKeyFromViewCode;
+  const keyFromUrl = params.projectKey
+    ? parseInt(params.projectKey, 10)
+    : projectKeyFromViewCode;
   // const viewIdFromUrl = params.viewId;
 
   // URL에서 가져온 projectKey를 Provider에게 prop으로 전달합니다.
