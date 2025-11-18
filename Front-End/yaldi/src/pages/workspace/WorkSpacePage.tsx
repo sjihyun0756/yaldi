@@ -464,13 +464,13 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
           id: `column-${columnData.columnKey}`,
           key: columnData.columnKey,
           isKey: columnData.isPrimaryKey,
-          logicalName: columnData.logicalName,
-          physicalName: columnData.physicalName,
+          logicalName: columnData.logicalName || 'Logical Name',
+          physicalName: columnData.physicalName || 'Physical Name',
           domain: '',
-          dataType: columnData.dataType,
+          dataType: columnData.dataType || 'VARCHAR',
           allowNull: columnData.isNullable ? 'Y' : 'N',
-          defaultValue: columnData.defaultValue || '',
-          comment: columnData.comment || '',
+          defaultValue: columnData.defaultValue || 'Default Value',
+          comment: columnData.comment || 'Comment',
         };
 
         // 다른 사용자가 생성한 컬럼만 추가

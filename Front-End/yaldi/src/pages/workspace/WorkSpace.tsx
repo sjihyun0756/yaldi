@@ -449,13 +449,13 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
               id: `column-${col.columnKey}`,
               key: col.columnKey,
               isKey: col.isPrimaryKey,
-              logicalName: col.logicalName,
-              physicalName: col.physicalName,
+              logicalName: col.logicalName || 'Logical Name',
+              physicalName: col.physicalName || 'Physical Name',
               domain: '', // 백엔드에 없는 필드
-              dataType: col.dataType,
+              dataType: col.dataType || 'VARCHAR',
               allowNull: col.isNullable ? 'Y' : 'N',
-              defaultValue: col.defaultValue || '',
-              comment: col.comment,
+              defaultValue: col.defaultValue || 'Default Value',
+              comment: col.comment || 'Comment',
             }));
 
           // colorHex를 WorkspaceTableColor로 변환
