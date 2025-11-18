@@ -27,6 +27,7 @@ import RelationTypeModal from './components/RelationTypeModal';
 import type { RelationType } from './WorkSpace';
 import type { ErdWebSocketClient } from '../../services/websocket';
 import { TableDragHandler } from '../../services/websocket/handlers/TableDragHandler';
+import { updateColumn as updateColumnApi } from '../../apis/tableApi';
 
 const MULTI_SELECT_TOOL: SidebarTool = 'multi-select';
 
@@ -76,6 +77,8 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
     createRelation,
     deleteRelation,
     registerWorkspaceCanvas,
+    lockTable,
+    unlockTable,
   } = workspace;
   const CANVAS_SIZE = 5000;
   const MIN_ZOOM = 0.1;
@@ -84,6 +87,7 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
   const [isInputVisible, setIsInputVisible] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [selectedTableIds, setSelectedTableIds] = useState<string[]>([]);
+  const previousSelectedTableIdsRef = useRef<string[]>([]);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const isDtoSelecting = useDtoSelectionStore((state) => state.isSelecting);
   const isEntitySelecting = useEntitySelectionStore(
@@ -236,6 +240,40 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
     });
   }, [activeTool, selectedTableIds.length]);
 
+  // 테이블 선택이 변경될 때 이전에 선택된 테이블의 락 해제
+  useEffect(() => {
+    // 뷰어 모드에서는 락 처리 불필요
+    if (isViewMode) {
+      return;
+    }
+
+    const previousIds = previousSelectedTableIdsRef.current;
+    const currentIds = selectedTableIds;
+
+    // 이전에 선택되었지만 현재는 선택되지 않은 테이블들의 락 해제
+    const deselectedTableIds = previousIds.filter(
+      (id) => !currentIds.includes(id),
+    );
+
+    deselectedTableIds.forEach((tableId) => {
+      const table = tables.find((t) => t.id === tableId);
+      if (table && table.key) {
+        console.log('🔓 테이블 선택 해제로 락 해제:', {
+          tableId,
+          tableKey: table.key,
+          tableName: table.name,
+        });
+        unlockTable(tableId);
+        if (wsClient) {
+          wsClient.sendTableUnlock(table.key);
+        }
+      }
+    });
+
+    // 현재 선택된 테이블 ID를 저장
+    previousSelectedTableIdsRef.current = currentIds;
+  }, [selectedTableIds, tables, unlockTable, wsClient, isViewMode]);
+
   useEffect(() => {
     registerWorkspaceCanvas(canvasRef.current);
     return () => {
@@ -356,6 +394,18 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
         return;
       }
 
+      // 워크스페이스 클릭 시 선택된 테이블의 락 해제
+      selectedTableIds.forEach((tableId) => {
+        const table = tables.find((t) => t.id === tableId);
+        if (table && table.key) {
+          unlockTable(tableId);
+          if (wsClient) {
+            wsClient.sendTableUnlock(table.key);
+            console.log('🔓 워크스페이스 클릭으로 락 해제:', table.key);
+          }
+        }
+      });
+
       setSelectedTableIds([]);
     },
     [
@@ -366,6 +416,10 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       pan.y,
       setSelectedTableIds,
       zoom,
+      selectedTableIds,
+      tables,
+      unlockTable,
+      wsClient,
     ],
   );
 
@@ -1211,7 +1265,7 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
                   isDtoSelecting ||
                   isEntitySelecting
                 }
-                onSelect={(tableId) => {
+                onSelect={(tableId, event) => {
                   // 뷰어 모드에서는 테이블 선택 비활성화
                   if (isViewMode) {
                     return;
@@ -1295,6 +1349,19 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
                     });
                     return;
                   }
+
+                  // Ctrl/Cmd 키를 누르면 다중 선택
+                  const isMultiSelect = event?.ctrlKey || event?.metaKey;
+                  if (isMultiSelect) {
+                    setSelectedTableIds((prev) => {
+                      if (prev.includes(tableId)) {
+                        return prev.filter((id) => id !== tableId);
+                      }
+                      return [...prev, tableId];
+                    });
+                    return;
+                  }
+
                   setSelectedTableIds([tableId]);
                 }}
                 onUpdateName={updateTableName}
@@ -1315,6 +1382,53 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
                 onDeleteReply={handleDeleteTableReply}
                 isCommentResolved={Boolean(resolvedCommentTables[table.id])}
                 onToggleCommentResolved={handleToggleCommentResolved}
+                onLockTable={(tableId) => {
+                  const table = tables.find((t) => t.id === tableId);
+                  if (!table || !table.key) {
+                    console.warn('❌ 테이블을 찾을 수 없거나 tableKey가 없습니다:', tableId);
+                    return false;
+                  }
+
+                  console.log('🔒 락 요청 시작:', { tableId, tableKey: table.key, tableName: table.name });
+
+                  // 락 요청
+                  const canLock = lockTable(tableId);
+                  if (canLock && wsClient) {
+                    console.log('✅ 락 가능, WebSocket 전송:', table.key);
+                    wsClient.sendTableLock(table.key);
+                  } else {
+                    console.warn('❌ 락 실패 또는 WebSocket 없음:', { canLock, wsClient: !!wsClient });
+                  }
+                  return canLock;
+                }}
+                onUnlockTable={(tableId) => {
+                  const table = tables.find((t) => t.id === tableId);
+                  if (!table || !table.key) {
+                    console.warn('❌ 언락: 테이블을 찾을 수 없거나 tableKey가 없습니다:', tableId);
+                    return;
+                  }
+
+                  console.log('🔓 락 해제 시작:', { tableId, tableKey: table.key, tableName: table.name });
+
+                  // 락 해제
+                  unlockTable(tableId);
+                  if (wsClient) {
+                    console.log('✅ WebSocket으로 언락 전송:', table.key);
+                    wsClient.sendTableUnlock(table.key);
+                  } else {
+                    console.warn('❌ WebSocket이 없어서 언락 전송 실패');
+                  }
+                }}
+                onAddColumn={addColumn}
+                onColumnUpdateApi={async (columnKey, updates) => {
+                  try {
+                    await updateColumnApi(columnKey, updates);
+                    console.log('✅ 컬럼 업데이트 API 호출 성공:', columnKey);
+                  } catch (error) {
+                    console.error('❌ 컬럼 업데이트 API 호출 실패:', error);
+                    throw error;
+                  }
+                }}
                 onDragStart={(event, currentTable, _bounds) => {
                   void _bounds;
                   // 뷰어 모드에서는 테이블 드래그 비활성화
