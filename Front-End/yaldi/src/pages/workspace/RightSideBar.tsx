@@ -24,6 +24,7 @@ import { useDtoSelectionStore } from '../../stores/dtoSelectionStore';
 import { useEntitySelectionStore } from '../../stores/entitySelectionStore';
 import type { DtoColumnInfo } from '../../types/dataModel';
 import { createDto } from './rightsidebar/Dto';
+import { createEntity } from './rightsidebar/entityApi';
 
 type DtoKind = 'requestDto' | 'responseDto';
 
@@ -377,17 +378,32 @@ const RightSideBar: React.FC = () => {
     cancelEntitySelection();
   }, [cancelEntitySelection]);
 
-  const handleEntityConfirm = useCallback(() => {
-    if (!selectedEntityTable) {
+  const handleEntityConfirm = useCallback(async () => {
+    if (!selectedEntityTable || !selectedEntityTable.key || !projectKey) {
       return;
     }
-    setSelectedEntityInfo({
-      name: selectedEntityTable.name,
-    });
-    cancelEntitySelection();
-    setIsEntityConfirmModalOpen(true);
-    handleModalChange(true);
-  }, [cancelEntitySelection, handleModalChange, selectedEntityTable]);
+
+    try {
+      console.log('Entity 생성 시도:', {
+        projectKey,
+        tableKey: selectedEntityTable.key,
+        tableName: selectedEntityTable.name,
+      });
+
+      await createEntity(Number(projectKey), selectedEntityTable.key);
+      console.log('Entity 백엔드 저장 성공');
+
+      setSelectedEntityInfo({
+        name: selectedEntityTable.name,
+      });
+      cancelEntitySelection();
+      setIsEntityConfirmModalOpen(true);
+      handleModalChange(true);
+    } catch (error) {
+      console.error('Entity 백엔드 저장 실패:', error);
+      cancelEntitySelection();
+    }
+  }, [cancelEntitySelection, handleModalChange, selectedEntityTable, projectKey]);
 
   const closeEntityConfirmModal = useCallback(() => {
     setIsEntityConfirmModalOpen(false);
