@@ -28,13 +28,13 @@ public class ErdColumn extends BaseSoftDeleteEntity {
     @Column(name = "table_key", nullable = false)
     private Long tableKey;
 
-    @Column(name = "logical_name", length = 255, nullable = false)
+    @Column(name = "logical_name", length = 255)
     private String logicalName;
 
-    @Column(name = "physical_name", length = 255, nullable = false)
+    @Column(name = "physical_name", length = 255)
     private String physicalName;
 
-    @Column(name = "data_type", length = 255, nullable = false)
+    @Column(name = "data_type", length = 255)
     private String dataType;
 
     @Column(name = "data_detail", columnDefinition = "TEXT[]")
