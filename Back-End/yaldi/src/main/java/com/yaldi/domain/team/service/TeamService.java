@@ -304,18 +304,9 @@ public class TeamService {
                 savedInvitation.getUserTeamHistoryKey()
         );
 
-        try {
-            mailService.sendTeamInvitation(invitedUser.getEmail(), team.getName(),
-                    inviter.getNickname());
-            log.info("팀 초대 이메일 발송 완료 :: 팀키={}, 초대자={}, 피초대자={}",
-                    teamKey, userKey, invitedUser.getUserKey());
-        } catch (Exception e) {
-            log.warn("팀 초대 이메일 발송 실패 (초대는 저장됨) :: 팀키={}, 초대자={}, 피초대자={}, 에러={}",
-                    teamKey, userKey, invitedUser.getUserKey(), e.getMessage());
-        }
+        mailService.sendTeamInvitation(invitedUser.getEmail(), team.getName(),
+                inviter.getNickname());
 
-        log.info("팀 초대 완료 :: 팀키={}, 초대자={}, 피초대자={}",
-                teamKey, userKey, invitedUser.getUserKey());
 
         return TeamInvitationResponse.from(savedInvitation, team.getName(), inviter.getNickname());
     }
