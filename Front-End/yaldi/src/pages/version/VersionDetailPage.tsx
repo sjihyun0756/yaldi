@@ -26,7 +26,6 @@ import type { Diff } from "../../utils/schemaDiffParser";
 import Swal from "sweetalert2";
 import type { ApiError } from "../../types/api";
 import WaitIcon from '../../assets/icons/wait_icon.svg?react';
-// import { useAuthStore } from "../../stores/authStore";
 
 
 export interface MockData {
@@ -203,8 +202,6 @@ export interface MockDetail {
 const VersionDetailPage: React.FC = () => {
 
   const navigate = useNavigate();
-  // const projectKey = useParams().projectKey || 0;
-  // const projectKey = useAuthStore((state) => state.projectKey);
   const versionKey = Number(useParams().versionKey) || 0;
 
 
@@ -236,7 +233,6 @@ const VersionDetailPage: React.FC = () => {
   const [isOpenEditModal, setIsOpenEditModal] = React.useState<boolean>(false);
   const [isOpenDummyModal, setIsOpenDummyModal] = React.useState<boolean>(false);
   const [isOpenRollbackModal, setIsOpenRollbackModal] = React.useState<boolean>(false);
-  // const [isOpenDeleteModal, setIsOpenDeleteModal] = React.useState<boolean>(false);
   const [selectedLanguage, setSelectedLanguage] = React.useState<'mySql' | 'postgres'>('mySql');
   const [buttonText, setButtonText] = React.useState(<CopyIcon />);
   const [isAiContentOpen, setIsAiContentOpen] = React.useState<boolean>(false);
@@ -648,7 +644,6 @@ const VersionDetailPage: React.FC = () => {
       try {
         const response = await apiController({
           url: `/api/v1/versions/${encodeURIComponent(versionKey)}/mock-data/${encodeURIComponent(mockdataKey)}`,
-          // url: `/api/v1/projects/${encodeURIComponent(projectKey ?? "")}/versions/${encodeURIComponent(versionKey)}/mock-data/${encodeURIComponent(mockdataKey)}`,
           method: 'get',
         })
         const srcUrl: string = response.data.result.downloadUrl;
@@ -665,23 +660,41 @@ const VersionDetailPage: React.FC = () => {
     }
 
     getSrcUrl().then((srcUrl) => {
-      if (!srcUrl) return;
-      fetch(srcUrl, { method: 'GET' }).then((res) => res.blob()).then((blob) => {
+    if (!srcUrl) return;
+
+    fetch(srcUrl, {
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'include', // 인증 필요 시 추가
+    })
+    .then((res) => {
+        if (!res.ok) {
+            throw new Error(`파일 로드 실패: ${res.status}`);
+        }
+        return res.blob();
+    })
+    .then((blob) => {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
+        
         a.href = url;
-        a.download = name;
+        a.download = name; // 다운로드 파일 이름 지정
+        
         document.body.appendChild(a);
-        a.click();
+        a.click(); // 다운로드 트리거
+        
+        a.remove(); // DOM에서 즉시 제거
+        
+        // 1초 후 Blob URL 해제 (메모리 정리)
         setTimeout(() => {
-          window.URL.revokeObjectURL(url);
-        }, 1000);
-        a.remove();
-      }).catch((err) => {
-        console.error('err', err);
-      });
-
+            window.URL.revokeObjectURL(url); 
+        }, 1000); 
     })
+    .catch((err) => {
+        console.error('다운로드 중 오류 발생:', err);
+        // 사용자에게 오류 메시지를 표시하는 로직 추가
+    });
+});
 
   }, []);
 
