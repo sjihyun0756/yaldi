@@ -274,7 +274,7 @@ interface WorkspaceLayoutProps {
 }
 
 const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
-  const { activeTool, setActiveTool, replaceTables, updateTablePosition, addTableFromWebSocket, updateTableFromWebSocket, setTableLockState } =
+  const { activeTool, setActiveTool, replaceTables, updateTablePosition, addTableFromWebSocket, updateTableFromWebSocket, removeTableFromWebSocket, setTableLockState } =
     useWorkspace();
   const isViewMode = mode === 'view';
   const [sqlPreview, setSqlPreview] = useState('');
@@ -533,8 +533,16 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
         if (event.userKey === currentUser?.userKey) {
           return;
         }
-        // TODO: 테이블 삭제 로직 구현
-        console.log('🔄 다른 사용자가 테이블을 삭제했습니다.');
+
+        // 삭제된 테이블 키 추출
+        const tableData = event.event as unknown as {
+          tableKey: number;
+        };
+
+        if (tableData.tableKey) {
+          removeTableFromWebSocket(tableData.tableKey);
+          console.log('🔄 다른 사용자가 테이블을 삭제했습니다:', tableData.tableKey);
+        }
       },
     });
 
@@ -549,7 +557,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       wsClient.disconnect();
       setIsWsConnected(false);
     };
-  }, [isViewMode, currentUser, updateTablePosition, addTableFromWebSocket, updateTableFromWebSocket, setTableLockState]);
+  }, [isViewMode, currentUser, updateTablePosition, addTableFromWebSocket, updateTableFromWebSocket, removeTableFromWebSocket, setTableLockState]);
 
   // WebSocket 테스트 함수들
   const handleWsConnect = useCallback(() => {

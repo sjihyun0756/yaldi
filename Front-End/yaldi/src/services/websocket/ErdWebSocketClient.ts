@@ -323,7 +323,7 @@ export class ErdWebSocketClient {
     });
   }
 
-  /**
+  // /**
   //  * 테이블 삭제 전송
   //  */
   // sendTableDelete(tableKey: number): void {

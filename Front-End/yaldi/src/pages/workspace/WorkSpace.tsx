@@ -123,6 +123,7 @@ interface WorkspaceContextValue {
   createTable: (name: string) => void;
   addTableFromWebSocket: (table: WorkspaceTable) => void;
   updateTableFromWebSocket: (table: WorkspaceTable) => void;
+  removeTableFromWebSocket: (tableKey: number) => void;
   duplicateTable: (tableId: string) => void;
   updateTableName: (tableId: string, name: string) => void;
   updateTableIdentifier: (tableId: string, identifier: string) => void;
@@ -368,6 +369,18 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       // 임시 테이블을 찾지 못하면 그냥 추가
       console.log('임시 테이블을 찾지 못해 새로 추가:', table.key);
       return [...prev, table];
+    });
+  }, []);
+
+  const removeTableFromWebSocket = useCallback((tableKey: number) => {
+    setTables((prev) => {
+      const filtered = prev.filter((t) => t.key !== tableKey);
+      if (filtered.length === prev.length) {
+        console.log('삭제할 테이블을 찾지 못함:', tableKey);
+        return prev;
+      }
+      console.log('WebSocket으로 테이블 삭제:', tableKey);
+      return filtered;
     });
   }, []);
 
@@ -887,6 +900,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       createTable,
       addTableFromWebSocket,
       updateTableFromWebSocket,
+      removeTableFromWebSocket,
       duplicateTable,
       updateTableName,
       updateTableIdentifier,
@@ -926,6 +940,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       createTable,
       addTableFromWebSocket,
       updateTableFromWebSocket,
+      removeTableFromWebSocket,
       duplicateTable,
       updateTableName,
       updateTableIdentifier,
