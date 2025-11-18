@@ -275,7 +275,7 @@ interface WorkspaceLayoutProps {
 }
 
 const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
-  const { activeTool, setActiveTool, replaceTables, updateTablePosition, addTableFromWebSocket, updateTableFromWebSocket, removeTableFromWebSocket, setTableLockState } =
+  const { activeTool, setActiveTool, replaceTables, updateTablePosition, addTableFromWebSocket, updateTableFromWebSocket, removeTableFromWebSocket, addColumnFromWebSocket, setTableLockState } =
     useWorkspace();
   const isViewMode = mode === 'view';
   const [sqlPreview, setSqlPreview] = useState('');
@@ -437,13 +437,45 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       },
       onColumnCreate: (event) => {
         console.log('📥 Received COLUMN_NEW:', event);
+
         // 자기 이벤트는 무시 (이미 로컬 업데이트 완료)
         if (event.userKey === currentUser?.userKey) {
           return;
         }
-        // 다른 사용자가 컬럼을 생성한 경우 → 테이블 데이터 새로고침
-        // TODO: 테이블 전체 새로고침 또는 컬럼만 추가하는 로직 구현
-        console.log('🔄 다른 사용자가 컬럼을 생성했습니다. 데이터를 새로고침하세요.');
+
+        const columnData = event.event as unknown as {
+          columnKey: number;
+          tableKey: number;
+          logicalName: string;
+          physicalName: string;
+          dataType: string;
+          dataDetail: string[] | null;
+          isNullable: boolean;
+          isPrimaryKey: boolean;
+          isForeignKey: boolean;
+          isUnique: boolean;
+          isIncremental: boolean;
+          defaultValue: string | null;
+          comment: string;
+          columnOrder: number;
+        };
+
+        const newColumn = {
+          id: `column-${columnData.columnKey}`,
+          key: columnData.columnKey,
+          isKey: columnData.isPrimaryKey,
+          logicalName: columnData.logicalName,
+          physicalName: columnData.physicalName,
+          domain: '',
+          dataType: columnData.dataType,
+          allowNull: columnData.isNullable ? 'Y' : 'N',
+          defaultValue: columnData.defaultValue || '',
+          comment: columnData.comment || '',
+        };
+
+        // 다른 사용자가 생성한 컬럼만 추가
+        addColumnFromWebSocket(columnData.tableKey, newColumn);
+        console.log('🔄 다른 사용자가 컬럼을 생성했습니다:', newColumn);
       },
       onColumnUpdate: (event) => {
         console.log('📥 Received COLUMN_UPDATE:', event);
@@ -561,7 +593,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       wsClient.disconnect();
       setIsWsConnected(false);
     };
-  }, [isViewMode, currentUser, updateTablePosition, addTableFromWebSocket, updateTableFromWebSocket, removeTableFromWebSocket, setTableLockState]);
+  }, [isViewMode, currentUser, updateTablePosition, addTableFromWebSocket, updateTableFromWebSocket, removeTableFromWebSocket, addColumnFromWebSocket, setTableLockState]);
 
   // WebSocket 테스트 함수들
   const handleWsConnect = useCallback(() => {

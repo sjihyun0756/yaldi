@@ -207,6 +207,8 @@ interface WorkspaceContextValue {
   addTableFromWebSocket: (table: WorkspaceTable) => void;
   updateTableFromWebSocket: (table: WorkspaceTable) => void;
   removeTableFromWebSocket: (tableKey: number) => void;
+  addColumnFromWebSocket: (tableKey: number, column: WorkspaceTableColumn) => void;
+  updateColumnFromWebSocket: (tableKey: number, column: WorkspaceTableColumn) => void;
   duplicateTable: (tableId: string) => void;
   updateTableName: (tableId: string, name: string) => void;
   updateTableIdentifier: (tableId: string, identifier: string) => void;
@@ -605,6 +607,59 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       return filtered;
     });
   }, []);
+
+  const addColumnFromWebSocket = useCallback(
+    (tableKey: number, column: WorkspaceTableColumn) => {
+      setTables((prev) =>
+        prev.map((table) => {
+          if (table.key !== tableKey) {
+            return table;
+          }
+          const exists = table.columns.some((col) => col.key === column.key);
+          if (exists) {
+            console.log('컬럼이 이미 존재합니다:', column.key);
+            return table;
+          }
+          console.log('WebSocket으로 컬럼 추가:', column.key);
+          return {
+            ...table,
+            columns: [...table.columns, column],
+          };
+        }),
+      );
+    },
+    [],
+  );
+
+  const updateColumnFromWebSocket = useCallback(
+    (tableKey: number, column: WorkspaceTableColumn) => {
+      setTables((prev) =>
+        prev.map((table) => {
+          if (table.key !== tableKey) {
+            return table;
+          }
+          const tempColumnIndex = table.columns.findIndex(
+            (col) => !col.key && col.logicalName === column.logicalName,
+          );
+          if (tempColumnIndex !== -1) {
+            const updatedColumns = [...table.columns];
+            updatedColumns[tempColumnIndex] = column;
+            console.log('임시 컬럼을 백엔드 데이터로 업데이트:', column.key);
+            return {
+              ...table,
+              columns: updatedColumns,
+            };
+          }
+          console.log('임시 컬럼을 찾지 못해 새로 추가:', column.key);
+          return {
+            ...table,
+            columns: [...table.columns, column],
+          };
+        }),
+      );
+    },
+    [],
+  );
 
   const duplicateTable = useCallback((tableId: string) => {
     setTables((prev) => {
@@ -1171,6 +1226,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       addTableFromWebSocket,
       updateTableFromWebSocket,
       removeTableFromWebSocket,
+      addColumnFromWebSocket,
+      updateColumnFromWebSocket,
       duplicateTable,
       updateTableName,
       updateTableIdentifier,
@@ -1212,6 +1269,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       addTableFromWebSocket,
       updateTableFromWebSocket,
       removeTableFromWebSocket,
+      addColumnFromWebSocket,
+      updateColumnFromWebSocket,
       duplicateTable,
       updateTableName,
       updateTableIdentifier,
