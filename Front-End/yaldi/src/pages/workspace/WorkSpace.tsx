@@ -19,7 +19,7 @@ import {
   createTable as createTableApi,
   getTables as getTablesApi,
 } from '../../apis/tableApi';
-import { useParams } from 'react-router-dom';
+import type { WorkspaceMode } from './WorkspaceCanvas';
 
 export type SidebarTool =
   | 'cursor'
@@ -106,6 +106,7 @@ export type WorkspaceSnapshot = {
 };
 
 interface WorkspaceContextValue {
+  projectKey?: number;
   activeTool: SidebarTool;
   setActiveTool: (tool: SidebarTool) => void;
   tables: WorkspaceTable[];
@@ -177,10 +178,24 @@ const cloneNotes = (notes: WorkspaceNote[]): WorkspaceNote[] =>
     color: note.color ?? DEFAULT_NOTE_COLOR,
   }));
 
-export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
+
+interface WorkspaceProviderProps {
+  children: React.ReactNode;
+  mode: WorkspaceMode;
+  initialProjectKey?: number; // URL에서 넘어온 projectKey (있을 수도, 없을 수도 있음)
+  // viewId?: string;           // 뷰어 모드일 때 넘어온 viewId
+}
+
+
+export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   children,
+  mode,
+  initialProjectKey,
+  // viewId
 }) => {
-  const projectKey = Number(useParams().projectKey);
+  // Context 내에서 사용할 projectKey 상태. 초기값은 prop으로 받은 값.
+  const projectKey = initialProjectKey;
+  const isViewMode = mode === 'view';
   const [activeTool, setActiveToolState] = useState<SidebarTool>('cursor');
   const [tables, setTables] = useState<WorkspaceTable[]>([]);
   const [notes, setNotes] = useState<WorkspaceNote[]>([]);
@@ -192,9 +207,11 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     null,
   );
   const currentUser = useAuthStore((state) => state.currentUser);
-
+  
   // 테이블 조회 API 호출
   useEffect(() => {
+    
+
     const fetchTables = async () => {
       if (!projectKey) {
         console.error('프로젝트 키가 없습니다.');
@@ -251,7 +268,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     };
 
     fetchTables();
-  }, [projectKey]);
+  }, [isViewMode, projectKey]);
 
   const setActiveTool = useCallback((tool: SidebarTool) => {
     setActiveToolState(tool);
@@ -321,7 +338,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       // 실패 시 로컬에서 생성한 테이블 제거
       setTables((prev) => prev.filter((table) => table.id !== tempId));
     }
-  }, []);
+  }, [projectKey]);
 
   const duplicateTable = useCallback((tableId: string) => {
     setTables((prev) => {
@@ -702,6 +719,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const value = useMemo(
     () => ({
+      projectKey,
       activeTool,
       setActiveTool,
       tables,
@@ -736,6 +754,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
       registerWorkspaceCanvas,
     }),
     [
+      projectKey,
       activeTool,
       setActiveTool,
       tables,

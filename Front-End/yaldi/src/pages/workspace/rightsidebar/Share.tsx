@@ -6,11 +6,8 @@ import ModalSmall from '../../../components/common/ModalSmall';
 import InputBox from '../../../components/common/InputBox';
 import { apiController } from '../../../apis/apiController';
 import { useParams } from 'react-router-dom';
-import Swal from 'sweetalert2';
 
 interface ShareProps {
-  // shareLink?: string;
-  // expiresAt?: string | Date; // 유효기간 (ISO 문자열 또는 Date 객체)
   onModalChange?: (open: boolean) => void;
 }
 
@@ -23,8 +20,6 @@ interface ViewerLinkResponse {
     }
 
 const Share: React.FC<ShareProps> = ({
-  // shareLink = 'https://yaldi.co.kr/project/1234567890',
-  // expiresAt: expiresAtProp,
   onModalChange,
 }) => {
 
@@ -40,7 +35,6 @@ const Share: React.FC<ShareProps> = ({
 
   const createViewerLink = async () => {
 
-
     try {
       const response = await apiController({
         url: `/api/v1/viewer/projects/${projectKey}/link`,
@@ -52,25 +46,10 @@ const Share: React.FC<ShareProps> = ({
 
     } catch (err) {
       console.log("뷰어 링크 생성 오류 발생.", err);
-      await Swal.fire({
-        icon: 'error',
-        text: "링크 생성 중 에러가 발생하였습니다.",
-        confirmButtonColor: '#1e50af',
-      });
       onModalChange?.(false);
     }
 
   }
-
-
-  // // expiresAt을 한 번만 계산하도록 useMemo 사용
-  // const expiresAt = useMemo(() => {
-  //   if (ViewerLinkResponse.expiresAt) {
-  //     return ViewerLinkResponse.expiresAt;
-  //   }
-  //   // 테스트용: 3일 후 만료 (한 번만 계산)
-  //   return new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
-  // }, [ViewerLinkResponse]);
 
   // 만료일 문자열도 한 번만 계산
   const expirationDateString = useMemo(() => {
