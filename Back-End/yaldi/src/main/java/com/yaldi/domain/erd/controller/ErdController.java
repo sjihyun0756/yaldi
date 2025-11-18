@@ -247,12 +247,12 @@ public class ErdController {
         Long projectKey = erdColumnService.getProjectKeyByColumnKey(columnKey);
         projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        erdColumnService.deleteColumn(columnKey, userKey);
-
         // Kafka 브로드캐스트
         broadcast(ColumnDelEvent.builder()
                 .columnKey(columnKey)
                 .build());
+
+        erdColumnService.deleteColumn(columnKey, userKey);
 
         return ApiResponse.onSuccess(null);
     }
