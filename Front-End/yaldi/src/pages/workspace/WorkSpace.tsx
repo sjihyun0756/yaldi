@@ -368,7 +368,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
 
 
   useEffect(() => {
-    if (!isAiAssistNeed) return;
+    if (!isAiAssistNeed || isViewMode) return;
 
     const createERDDraftWithAi = async () => {
 
@@ -391,7 +391,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         clearAiDraftData();
 
         // console.log("ai초안 파싱 결과", parseErdResponse(response));
-        console.log(response.data.result.explanation);
+        // console.log(response.data.result.explanation);
         // const explanation = response.data.result.explanation;
         // const generatedSchema = response.data.result.generated_schema;
         // const sqlScript = response.data.result.sql_schema;
@@ -409,15 +409,12 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     }
 
     createERDDraftWithAi();
-  }, []);
+  }, [aiDraftData, isAiAssistLoading, clearAiDraftData, isAiAssistNeed, isViewMode]);
 
   // 테이블 조회 API 호출
   useEffect(() => {
 
-    if (isAiAssistNeed) return;
-
-    
-    if (isViewMode) return;
+    if (isAiAssistNeed || isViewMode) return;
 
     const fetchTables = async () => {
       if (!projectKey) {
@@ -475,7 +472,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     };
 
     fetchTables();
-  }, [isViewMode, projectKey]);
+  }, [isViewMode, projectKey, isAiAssistNeed]);
 
   const setActiveTool = useCallback((tool: SidebarTool) => {
     setActiveToolState(tool);
@@ -893,7 +890,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       }
       return snapshot;
     },
-    [currentUser, notes, pan, snapshots.length, tables, workspaceCanvas, zoom],
+    [currentUser, notes, pan, snapshots.length, tables, workspaceCanvas, zoom, relations],
   );
 
   const restoreSnapshot = useCallback(
