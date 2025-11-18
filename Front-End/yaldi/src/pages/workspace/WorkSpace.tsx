@@ -195,7 +195,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
 }) => {
   // Context 내에서 사용할 projectKey 상태. 초기값은 prop으로 받은 값.
   const projectKey = initialProjectKey;
-  const isViewMode = mode === 'view';
+  const isViewMode = (mode === 'view');
   const [activeTool, setActiveToolState] = useState<SidebarTool>('cursor');
   const [tables, setTables] = useState<WorkspaceTable[]>([]);
   const [notes, setNotes] = useState<WorkspaceNote[]>([]);
@@ -208,9 +208,10 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   );
   const currentUser = useAuthStore((state) => state.currentUser);
   
-  // 테이블 조회 API 호출
+  // edit 모드일 때, 테이블 조회 API 호출
   useEffect(() => {
     
+    if (isViewMode) return;
 
     const fetchTables = async () => {
       if (!projectKey) {
