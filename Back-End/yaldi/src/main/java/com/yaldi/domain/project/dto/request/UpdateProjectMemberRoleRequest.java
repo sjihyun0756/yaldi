@@ -1,4 +1,4 @@
-package com.yaldi.domain.project.dto;
+package com.yaldi.domain.project.dto.request;
 
 import com.yaldi.domain.project.entity.ProjectMemberRole;
 import io.swagger.v3.oas.annotations.media.Schema;
