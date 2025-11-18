@@ -241,6 +241,8 @@ interface WorkspaceContextValue {
   restoreSnapshot: (snapshotId: string) => void;
   deleteSnapshot: (snapshotId: string) => void;
   registerWorkspaceCanvas: (element: HTMLDivElement | null) => void;
+  handleAiDraftConfirm: () => Promise<void>;
+  handleAiDraftCancel: () => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | undefined>(
@@ -261,6 +263,52 @@ const cloneNotes = (notes: WorkspaceNote[]): WorkspaceNote[] =>
     color: note.color ?? DEFAULT_NOTE_COLOR,
   }));
 
+// AI 초안 응답을 WorkspaceTable[]로 변환하는 함수
+const parseAiDraftToTables = (generated_schema: {
+  tables: Array<{
+    name: string;
+    columns: Array<{
+      name: string;
+      type: string;
+      constraints: string[];
+    }>;
+  }>;
+}): WorkspaceTable[] => {
+  if (!generated_schema?.tables) {
+    return [];
+  }
+
+  return generated_schema.tables.map((table, index) => {
+    const tableId = `table-${table.name}-${Date.now()}-${index}`;
+
+    return {
+      id: tableId,
+      name: table.name,
+      identifier: table.name,
+      x: 200 + index * 280,
+      y: 150 + (index % 2) * 220,
+      color: (['blue', 'user2', 'user3', 'user4', 'user5', 'user6', 'user7', 'user8'][
+        index % 8
+      ]) as WorkspaceTableColor,
+      columns: table.columns.map((col, colIndex) => {
+        const isPrimaryKey = col.constraints?.includes('PRIMARY KEY') || false;
+        const isNotNull = col.constraints?.includes('NOT NULL') || false;
+
+        return {
+          id: `column-${tableId}-${col.name}-${colIndex}`,
+          isKey: isPrimaryKey,
+          logicalName: col.name,
+          physicalName: col.name,
+          domain: col.type,
+          dataType: col.type,
+          allowNull: isNotNull ? 'NOT NULL' : 'NULL',
+          defaultValue: '',
+          comment: '',
+        };
+      }),
+    };
+  });
+};
 
 interface WorkspaceProviderProps {
   children: React.ReactNode;
@@ -290,7 +338,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     null,
   );
   const currentUser = useAuthStore((state) => state.currentUser);
-  const { isAiAssistNeed, aiDraftData, clearAiDraftData } = useAiDraftStore();
+  const { isAiAssistNeed, aiDraftData, clearAiDraftData, setAiDraftResult, setPreviewTables } = useAiDraftStore();
   const [isAiAssistLoading, setIsAiAssistLoading] = useState<boolean>(false);
 
 //   /**
@@ -387,19 +435,27 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         });
 
         console.log("ai 초안 생성 성공.", response);
-        // 테스트 중이라 초기화 안 함.
-        clearAiDraftData();
 
-        // console.log("ai초안 파싱 결과", parseErdResponse(response));
-        // console.log(response.data.result.explanation);
-        // const explanation = response.data.result.explanation;
-        // const generatedSchema = response.data.result.generated_schema;
-        // const sqlScript = response.data.result.sql_schema;
-        // // 무쓸모
-        // // const agentThoughts = response.data.result.agent_thoughts;
-        // const validationReport = response.data.result.validation_report;
-        // // indexes:item[], caching: item[], partitioning: item[], 
-        // const optimizationSuggestions = response.data.result.optimization_suggestions;
+        const result = response.data.result;
+
+        // 1. Store에 원본 데이터 저장
+        setAiDraftResult(result);
+
+        // 2. generated_schema를 WorkspaceTable[]로 변환
+        const parsedTables = parseAiDraftToTables(result.generated_schema);
+
+        console.log("파싱된 테이블:", parsedTables);
+
+        // 3. 미리보기로 캔버스에 표시
+        replaceTables(parsedTables);
+
+        // 4. Store에 미리보기 테이블 저장
+        setPreviewTables(parsedTables);
+
+        // 5. aiDraftStore의 aiDraftResult 상태로 자동으로 컨펌 모달이 표시됨
+
+        // 요청 데이터 초기화
+        clearAiDraftData();
 
       } catch (err) {
         console.log("ai 초안 생성 실패:", err);
@@ -495,6 +551,50 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     },
     [],
   );
+
+  // AI 초안 적용 핸들러
+  const handleAiDraftConfirm = useCallback(async () => {
+    const previewTables = useAiDraftStore.getState().previewTables;
+
+    if (!projectKey) {
+      console.error('프로젝트 키가 없습니다.');
+      return;
+    }
+
+    try {
+      // 각 테이블을 백엔드에 생성 요청
+      for (const table of previewTables) {
+        await createTableApi({
+          projectKey,
+          logicalName: table.name,
+          physicalName: table.identifier,
+          xPosition: table.x,
+          yPosition: table.y,
+          colorHex: TABLE_COLOR_HEX_MAP[table.color].replace('#', '').toLowerCase(),
+        });
+      }
+
+      console.log('AI 초안 테이블 생성 완료');
+
+      // 성공 시 정식 확정
+      replaceTables(cloneTables(previewTables));
+
+      // Store 초기화
+      useAiDraftStore.getState().clearAiDraft();
+    } catch (error) {
+      console.error('AI 초안 테이블 생성 실패:', error);
+      alert('테이블 생성에 실패했습니다. 다시 시도해주세요.');
+    }
+  }, [projectKey, replaceTables]);
+
+  // AI 초안 취소 핸들러
+  const handleAiDraftCancel = useCallback(() => {
+    // 캔버스 초기화 (빈 화면)
+    replaceTables([]);
+
+    // Store 초기화
+    useAiDraftStore.getState().clearAiDraft();
+  }, [replaceTables]);
 
   const createTable = useCallback(async (name: string) => {
     const trimmed = name.trim();
@@ -956,6 +1056,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       restoreSnapshot,
       deleteSnapshot,
       registerWorkspaceCanvas,
+      handleAiDraftConfirm,
+      handleAiDraftCancel,
     }),
     [
       projectKey,
@@ -969,6 +1071,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       replaceTables,
       createTable,
       duplicateTable,
+      handleAiDraftConfirm,
+      handleAiDraftCancel,
       updateTableName,
       updateTableIdentifier,
       updateTableColor,

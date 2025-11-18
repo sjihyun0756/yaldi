@@ -14,9 +14,11 @@ import BuildSuccessIcon from '../../assets/icons/build_success_icon.svg?react';
 import { ErdWebSocketClient } from '../../services/websocket';
 import { WebSocketTestPanel } from '../../components/common/WebSocketTestPanel';
 import { useAuthStore } from '../../stores/authStore';
+import { useAiDraftStore } from '../../stores/aiDraftStore';
 import RemoteCursor from './components/RemoteCursor';
 import type { RemoteCursor as RemoteCursorType } from '../../services/websocket/types';
 import useViewerStream from '../../hooks/useSSEViewer';
+import AiDraftConfirmBanner from './components/AiDraftConfirmModal';
 
 const dummySqlPreview: Record<ExportDatabase, string> = {
   mysql: `-- MySQL Export 예시
@@ -275,7 +277,8 @@ interface WorkspaceLayoutProps {
 }
 
 const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
-  const { activeTool, setActiveTool, replaceTables, updateTablePosition } = useWorkspace();
+  const workspace = useWorkspace();
+  const { activeTool, setActiveTool, replaceTables, updateTablePosition } = workspace;
   const isViewMode = mode === 'view';
   const [sqlPreview, setSqlPreview] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
@@ -287,9 +290,16 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
   const [isImportRetryOpen, setIsImportRetryOpen] = useState(false);
 
   // URL에서 projectKey 가져오기
-    const params = useParams<{ projectKey: string; viewId: string }>();
+  const params = useParams<{ projectKey: string; viewId: string }>();
 
   const setProjectKey = useAuthStore((state) => state.setProjectKey);
+
+  // AI Draft Store
+  const aiDraftResult = useAiDraftStore((state) => state.aiDraftResult);
+  const aiPreviewTables = useAiDraftStore((state) => state.previewTables);
+
+  // AI Draft 모달 상태 (aiDraftResult가 있으면 모달 표시)
+  const isAiDraftConfirmOpen = !!aiDraftResult;
 
   // WebSocket 관련 상태
   const wsClientRef = useRef<ErdWebSocketClient | null>(null);
@@ -644,6 +654,17 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
             yPosition={cursor.yPosition}
           />
         ))}
+
+      {/* AI 초안 컨펌 배너 */}
+      {!isViewMode && (
+        <AiDraftConfirmBanner
+          isOpen={isAiDraftConfirmOpen}
+          onConfirm={workspace.handleAiDraftConfirm}
+          onCancel={workspace.handleAiDraftCancel}
+          tableCount={aiPreviewTables.length}
+          explanation={aiDraftResult?.explanation}
+        />
+      )}
     </>
   );
 };
