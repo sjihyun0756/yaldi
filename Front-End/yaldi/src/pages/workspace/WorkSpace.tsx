@@ -18,6 +18,7 @@ import {
 import {
   createTable as createTableApi,
   getTables as getTablesApi,
+  deleteTable as deleteTableApi,
 } from '../../apis/tableApi';
 import { useParams } from 'react-router-dom';
 
@@ -351,7 +352,9 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
   const updateTableFromWebSocket = useCallback((table: WorkspaceTable) => {
     setTables((prev) => {
       // key가 없는 임시 테이블을 찾아서 업데이트
-      const tempTableIndex = prev.findIndex((t) => !t.key && t.name === table.name);
+      const tempTableIndex = prev.findIndex(
+        (t) => !t.key && t.name === table.name,
+      );
       if (tempTableIndex !== -1) {
         // 임시 테이블을 백엔드 데이터로 업데이트
         const updated = [...prev];
@@ -594,8 +597,25 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({
     [],
   );
 
-  const deleteTable = useCallback((tableId: string) => {
-    setTables((prev) => prev.filter((table) => table.id !== tableId));
+  const deleteTable = useCallback(async (tableId: string) => {
+    // setTables의 함수형 업데이트를 사용하여 table 찾기
+    let tableKey: number | undefined;
+
+    setTables((prev) => {
+      const table = prev.find((t) => t.id === tableId);
+      tableKey = table?.key;
+      return prev.filter((table) => table.id !== tableId);
+    });
+
+    // API 호출
+    if (tableKey) {
+      try {
+        await deleteTableApi(tableKey);
+        console.log('테이블 삭제 성공:', tableKey);
+      } catch (error) {
+        console.error('테이블 삭제 실패:', error);
+      }
+    }
   }, []);
 
   const createNote = useCallback((position: { x: number; y: number }) => {

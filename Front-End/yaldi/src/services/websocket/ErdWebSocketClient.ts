@@ -324,6 +324,28 @@ export class ErdWebSocketClient {
   }
 
   /**
+  //  * 테이블 삭제 전송
+  //  */
+  // sendTableDelete(tableKey: number): void {
+  //   if (!this.isConnected || !this.stompClient) {
+  //     console.warn('Cannot send: WebSocket not connected');
+  //     return;
+  //   }
+
+  //   const payload = {
+  //     type: 'TABLE_DEL',
+  //     tableKey,
+  //   };
+
+  //   console.log('📤 Sending TABLE_DELETE:', payload);
+
+  //   this.stompClient.publish({
+  //     destination: '/pub/erd/table/delete',
+  //     body: JSON.stringify(payload),
+  //   });
+  // }
+
+  /**
    * 커서 위치 전송
    */
   sendCursorMove(xPosition: number, yPosition: number): void {
