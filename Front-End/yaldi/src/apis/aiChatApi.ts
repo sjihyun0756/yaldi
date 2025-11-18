@@ -1,4 +1,4 @@
-import type { AiChatRequest, AiChatResponse } from '../types/aiChat';
+import type { AiChatRequest, AiChatResponse, AiChatHistoryResponse } from '../types/aiChat';
 import { apiController } from './apiController';
 
 /**
@@ -22,6 +22,30 @@ export const sendAiChatMessage = async (
     return response.data.result;
   } catch (error) {
     console.error('AI Chat API 호출 실패:', error);
+    throw error;
+  }
+};
+
+/**
+ * AI Chat 히스토리 조회 API
+ * @param projectKey 프로젝트 키
+ * @returns 채팅 히스토리
+ */
+export const getAiChatHistory = async (
+  projectKey: number,
+): Promise<AiChatHistoryResponse> => {
+  console.log('AI Chat 히스토리 API 호출:', projectKey);
+
+  try {
+    const response = await apiController({
+      url: `/api/v1/consultation/projects/${projectKey}/history`,
+      method: 'get',
+    });
+
+    console.log('AI Chat 히스토리 응답 성공:', response.data.result);
+    return response.data.result;
+  } catch (error) {
+    console.error('AI Chat 히스토리 API 호출 실패:', error);
     throw error;
   }
 };
