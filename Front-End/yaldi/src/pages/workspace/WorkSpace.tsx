@@ -472,7 +472,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     };
 
     fetchTables();
-  }, [isViewMode, projectKey, isAiAssistNeed]);
+  }, []);
 
   const setActiveTool = useCallback((tool: SidebarTool) => {
     setActiveToolState(tool);
