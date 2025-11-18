@@ -86,6 +86,7 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
   const [isInputVisible, setIsInputVisible] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [selectedTableIds, setSelectedTableIds] = useState<string[]>([]);
+  const previousSelectedTableIdsRef = useRef<string[]>([]);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const isDtoSelecting = useDtoSelectionStore((state) => state.isSelecting);
   const isEntitySelecting = useEntitySelectionStore(
@@ -237,6 +238,40 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
     });
   }, [activeTool, selectedTableIds.length]);
 
+  // 테이블 선택이 변경될 때 이전에 선택된 테이블의 락 해제
+  useEffect(() => {
+    // 뷰어 모드에서는 락 처리 불필요
+    if (isViewMode) {
+      return;
+    }
+
+    const previousIds = previousSelectedTableIdsRef.current;
+    const currentIds = selectedTableIds;
+
+    // 이전에 선택되었지만 현재는 선택되지 않은 테이블들의 락 해제
+    const deselectedTableIds = previousIds.filter(
+      (id) => !currentIds.includes(id),
+    );
+
+    deselectedTableIds.forEach((tableId) => {
+      const table = tables.find((t) => t.id === tableId);
+      if (table && table.key) {
+        console.log('🔓 테이블 선택 해제로 락 해제:', {
+          tableId,
+          tableKey: table.key,
+          tableName: table.name,
+        });
+        unlockTable(tableId);
+        if (wsClient) {
+          wsClient.sendTableUnlock(table.key);
+        }
+      }
+    });
+
+    // 현재 선택된 테이블 ID를 저장
+    previousSelectedTableIdsRef.current = currentIds;
+  }, [selectedTableIds, tables, unlockTable, wsClient, isViewMode]);
+
   useEffect(() => {
     registerWorkspaceCanvas(canvasRef.current);
     return () => {
@@ -353,6 +388,18 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
         return;
       }
 
+      // 워크스페이스 클릭 시 선택된 테이블의 락 해제
+      selectedTableIds.forEach((tableId) => {
+        const table = tables.find((t) => t.id === tableId);
+        if (table && table.key) {
+          unlockTable(tableId);
+          if (wsClient) {
+            wsClient.sendTableUnlock(table.key);
+            console.log('🔓 워크스페이스 클릭으로 락 해제:', table.key);
+          }
+        }
+      });
+
       setSelectedTableIds([]);
     },
     [
@@ -363,6 +410,10 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       pan.y,
       setSelectedTableIds,
       zoom,
+      selectedTableIds,
+      tables,
+      unlockTable,
+      wsClient,
     ],
   );
 

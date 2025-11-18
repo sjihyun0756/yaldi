@@ -1,11 +1,17 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useDtoSelectionStore } from '../../../stores/dtoSelectionStore';
 import { useEntitySelectionStore } from '../../../stores/entitySelectionStore';
 import TableCardHeader from './TableCardHeader';
 import TableCardBody from './TableCardBody';
 import TableCardActionButtons from './TableCardActionButtons';
 import TableCardCommentPanel from './TableCardCommentPanel';
-import TableCardFooter from './TableCardFooter';
+// import TableCardFooter from './TableCardFooter';
 import type {
   WorkspaceTable,
   TableActionButton,
@@ -112,7 +118,9 @@ const TableCard: React.FC<TableCardProps> = ({
   const memoButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const [isEditing, setIsEditing] = useState(false);
-  const [originalTable, setOriginalTable] = useState<WorkspaceTable | null>(null);
+  // const [originalTable, setOriginalTable] = useState<WorkspaceTable | null>(
+  //   null,
+  // );
 
   const memoAction = useMemo(
     () => actions.find((action) => action.key === 'create-memo'),
@@ -129,11 +137,14 @@ const TableCard: React.FC<TableCardProps> = ({
   // 다만, 다른 테이블을 선택할 때는 편집 모드를 종료하도록 수정
   useEffect(() => {
     if (!isSelected && isEditing) {
-      // 편집 중인데 선택이 해제되면 편집 모드 종료
+      // 편집 중인데 선택이 해제되면 편집 모드 종료 및 락 해제
       setIsEditing(false);
-      setOriginalTable(null);
+      // setOriginalTable(null);
+
+      // 락 해제 요청
+      onUnlockTable?.(table.id);
     }
-  }, [isSelected, isEditing]);
+  }, [isSelected, isEditing, onUnlockTable, table.id]);
 
   const handleSelect = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
@@ -156,33 +167,40 @@ const TableCard: React.FC<TableCardProps> = ({
         }
 
         setIsEditing(true);
-        setOriginalTable(table);
+        // setOriginalTable(table);
       }
     },
     [onSelect, table, isEditing, onLockTable],
   );
 
-  const handleApply = useCallback(() => {
-    setIsEditing(false);
-    setOriginalTable(null);
-    onSelect(''); // 테이블 선택 해제
-    // 락 해제
-    onUnlockTable?.(table.id);
-  }, [onSelect, onUnlockTable, table.id]);
+  // const handleApply = useCallback(() => {
+  //   setIsEditing(false);
+  //   setOriginalTable(null);
+  //   onSelect(''); // 테이블 선택 해제
+  //   // 락 해제
+  //   onUnlockTable?.(table.id);
+  // }, [onSelect, onUnlockTable, table.id]);
 
-  const handleCancel = useCallback(() => {
-    if (originalTable) {
-      // 원래 상태로 복구
-      onUpdateName(table.id, originalTable.name);
-      onUpdateIdentifier(table.id, originalTable.identifier);
-      // 컬럼도 원래대로 복구 필요시 추가
-    }
-    setIsEditing(false);
-    setOriginalTable(null);
-    onSelect(''); // 테이블 선택 해제
-    // 락 해제
-    onUnlockTable?.(table.id);
-  }, [originalTable, table.id, onUpdateName, onUpdateIdentifier, onSelect, onUnlockTable]);
+  // const handleCancel = useCallback(() => {
+  //   if (originalTable) {
+  //     // 원래 상태로 복구
+  //     onUpdateName(table.id, originalTable.name);
+  //     onUpdateIdentifier(table.id, originalTable.identifier);
+  //     // 컬럼도 원래대로 복구 필요시 추가
+  //   }
+  //   setIsEditing(false);
+  //   setOriginalTable(null);
+  //   onSelect(''); // 테이블 선택 해제
+  //   // 락 해제
+  //   onUnlockTable?.(table.id);
+  // }, [
+  //   originalTable,
+  //   table.id,
+  //   onUpdateName,
+  //   onUpdateIdentifier,
+  //   onSelect,
+  //   onUnlockTable,
+  // ]);
 
   const handleHeaderMouseDown = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
@@ -220,7 +238,9 @@ const TableCard: React.FC<TableCardProps> = ({
   const subTextClass = isLightBackground ? 'text-[#1c2a4a]' : 'text-white/80';
 
   // 락 상태에 따른 스타일 적용
-  const lockedStyle = table.isLocked ? { opacity: 0.7, pointerEvents: 'none' as const } : {};
+  const lockedStyle = table.isLocked
+    ? { opacity: 0.7, pointerEvents: 'none' as const }
+    : {};
 
   return (
     <div
@@ -306,11 +326,11 @@ const TableCard: React.FC<TableCardProps> = ({
         onReorderColumn={onReorderColumn}
         onDeleteColumn={onDeleteColumn}
       />
-      <TableCardFooter
+      {/* <TableCardFooter
         isVisible={isSelected && isEditing}
         onApply={handleApply}
         onCancel={handleCancel}
-      />
+      /> */}
     </div>
   );
 };
