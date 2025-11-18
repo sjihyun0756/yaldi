@@ -31,3 +31,16 @@ export interface AiChatRequest {
 export interface AiChatResponse {
   message: string;
 }
+
+// AI Chat 히스토리 응답 타입
+export interface AiChatHistoryResponse {
+  projectKey: number;
+  totalCount: number;
+  messages: AiChatHistoryMessage[];
+}
+
+// AI Chat 히스토리 메시지 타입
+export interface AiChatHistoryMessage {
+  message: string;
+  // 필요한 경우 추가 필드를 여기에 정의
+}
