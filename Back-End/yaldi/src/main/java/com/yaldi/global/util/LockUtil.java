@@ -34,7 +34,7 @@ public class LockUtil {
             if (acquired) {
                 String ownerKey = lockKey + LOCK_OWNER_SUFFIX;
                 redisTemplate.opsForValue().set(ownerKey, email);
-                heartbeatService.pubHeartbeat(tableId, email);
+                heartbeatService.pubHeartbeat(tableId, ownerKey, email);
             }
 
             return acquired;
