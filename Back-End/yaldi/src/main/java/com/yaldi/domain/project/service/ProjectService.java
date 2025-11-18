@@ -1,8 +1,8 @@
 package com.yaldi.domain.project.service;
 
-import com.yaldi.domain.project.dto.CreateProjectRequest;
-import com.yaldi.domain.project.dto.ProjectResponse;
-import com.yaldi.domain.project.dto.UpdateProjectRequest;
+import com.yaldi.domain.project.dto.request.CreateProjectRequest;
+import com.yaldi.domain.project.dto.response.ProjectResponse;
+import com.yaldi.domain.project.dto.request.UpdateProjectRequest;
 import com.yaldi.domain.project.entity.Project;
 import com.yaldi.domain.project.entity.ProjectMemberRelation;
 import com.yaldi.domain.project.entity.ProjectMemberRole;
