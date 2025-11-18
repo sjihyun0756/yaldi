@@ -174,9 +174,10 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       start: { x: number; y: number };
       current: { x: number; y: number };
     }) => {
-      if (!canvasRef.current) {
+      if (isViewMode || !canvasRef.current) {
         return;
       }
+
       const canvasRect = canvasRef.current.getBoundingClientRect();
       const left = Math.min(rect.start.x, rect.current.x);
       const top = Math.min(rect.start.y, rect.current.y);
@@ -222,7 +223,7 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
         return nextSelected;
       });
     },
-    [tables],
+    [tables, isViewMode],
   );
 
   useEffect(() => {
@@ -338,6 +339,10 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       });
     };
 
+    if (isViewMode) {
+      return;
+    }
+
     document.addEventListener('mousemove', handleMouseMove);
     document.addEventListener('mouseup', handleMouseUp);
 
@@ -346,7 +351,7 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       document.removeEventListener('mouseup', handleMouseUp);
       document.body.style.userSelect = previousUserSelect;
     };
-  }, [selectionRect, updateSelectionByRect]);
+  }, [selectionRect, updateSelectionByRect, isViewMode]);
 
   useEffect(() => {
     if (activeTool !== MULTI_SELECT_TOOL && selectionRect) {
@@ -433,6 +438,10 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
+      if (isViewMode) {
+        return;
+      }
+
       if (event.key === 'Enter') {
         event.preventDefault();
         handleConfirm();
@@ -441,7 +450,7 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
         closeInput();
       }
     },
-    [closeInput, handleConfirm],
+    [closeInput, handleConfirm, isViewMode],
   );
 
   const baseCursorClass = useMemo(() => {
@@ -467,21 +476,30 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
 
   const handleDeleteTable = useCallback(
     (tableId: string) => {
+      if (isViewMode) {
+        return;
+      }
+
       deleteTable(tableId);
       setSelectedTableIds((prev) => prev.filter((id) => id !== tableId));
       setDragState((prev) =>
         prev && prev.tables.includes(tableId) ? null : prev,
       );
     },
-    [deleteTable],
+    [deleteTable, isViewMode],
   );
 
   const handleToggleTableComments = useCallback((tableId: string) => {
+    if (isViewMode) {
+      return;
+    }
+
     setActiveCommentTableId((prev) => (prev === tableId ? null : tableId));
     setTableComments((prev) => {
       if (prev[tableId]) {
         return prev;
       }
+
       return {
         ...prev,
         [tableId]: [
@@ -505,7 +523,7 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
         [tableId]: false,
       };
     });
-  }, []);
+  }, [isViewMode]);
 
   const handleCloseTableComments = useCallback(() => {
     setActiveCommentTableId(null);
@@ -513,6 +531,10 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
 
   const handleSubmitTableComment = useCallback(
     (tableId: string, content: string) => {
+      if (isViewMode) {
+        return;
+      }
+
       const nextComment: TableComment = {
         id: `comment-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         author: '나',
@@ -535,6 +557,10 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
 
   const handleUpdateTableComment = useCallback(
     (tableId: string, commentId: string, content: string) => {
+      if (isViewMode) {
+        return;
+      }
+
       setTableComments((prev) => {
         const current = prev[tableId];
         if (!current) {
@@ -555,11 +581,15 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
         };
       });
     },
-    [],
+    [isViewMode],
   );
 
   const handleDeleteTableComment = useCallback(
     (tableId: string, commentId: string) => {
+      if (isViewMode) {
+        return;
+      }
+
       setTableComments((prev) => {
         const current = prev[tableId];
         if (!current) {
@@ -574,11 +604,15 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
         };
       });
     },
-    [],
+    [isViewMode],
   );
 
   const handleSubmitTableReply = useCallback(
     (tableId: string, commentId: string, content: string) => {
+      if (isViewMode) {
+        return;
+      }
+
       const nextReply: TableReply = {
         id: `reply-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         author: '나',
@@ -595,21 +629,26 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
           [tableId]: current.map((comment) =>
             comment.id === commentId
               ? {
-                  ...comment,
-                  replies: [...(comment.replies ?? []), nextReply],
-                }
+                ...comment,
+                replies: [...(comment.replies ?? []), nextReply],
+              }
               : comment,
           ),
         };
       });
       setActiveCommentTableId(tableId);
     },
-    [],
+    [isViewMode],
   );
 
   const handleUpdateTableReply = useCallback(
     (tableId: string, commentId: string, replyId: string, content: string) => {
+      if (isViewMode) {
+        return;
+      }
+
       setTableComments((prev) => {
+
         const current = prev[tableId];
         if (!current) {
           return prev;
@@ -632,11 +671,15 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
         };
       });
     },
-    [],
+    [isViewMode],
   );
 
   const handleDeleteTableReply = useCallback(
     (tableId: string, commentId: string, replyId: string) => {
+      if (isViewMode) {
+        return;
+      }
+
       setTableComments((prev) => {
         const current = prev[tableId];
         if (!current) {
@@ -658,11 +701,15 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
         };
       });
     },
-    [],
+    [isViewMode],
   );
 
   const handleToggleCommentResolved = useCallback(
     (tableId: string) => {
+      if (isViewMode) {
+        return;
+      }
+
       setTableComments((prev) => {
         const current = prev[tableId];
         if (!current || current.length === 0) {
@@ -681,7 +728,7 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
         setActiveCommentTableId(null);
       }
     },
-    [activeCommentTableId],
+    [activeCommentTableId, isViewMode],
   );
 
   const tableActionButtons = useMemo<TableActionButton[]>(() => {
@@ -794,6 +841,10 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
 
   const handleCanvasMouseDown = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
+      if (isViewMode) {
+        return;
+      }
+
       if (event.button !== 0) {
         return;
       }
@@ -831,11 +882,11 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       panMovedRef.current = false;
       setIsCanvasPanning(true);
     },
-    [activeTool, pan.x, pan.y],
+    [activeTool, pan.x, pan.y, isViewMode],
   );
 
   useEffect(() => {
-    if (!isCanvasPanning) {
+    if (!isCanvasPanning || isViewMode) {
       return;
     }
 
@@ -876,10 +927,10 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       document.body.style.userSelect = previousUserSelect;
       panDragRef.current = null;
     };
-  }, [isCanvasPanning, setIsCanvasPanning, setPan]);
+  }, [isCanvasPanning, setIsCanvasPanning, setPan, isViewMode]);
 
   useEffect(() => {
-    if (!dragState) {
+    if (!dragState || isViewMode) {
       return;
     }
 
@@ -962,7 +1013,7 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       document.removeEventListener('mouseup', handleMouseUp);
       document.body.style.userSelect = previousUserSelect;
     };
-  }, [dragState, pan.x, pan.y, updateTablePosition, zoom, wsClient]);
+  }, [dragState, pan.x, pan.y, updateTablePosition, zoom, wsClient, isViewMode]);
 
   return (
     <div
@@ -1195,10 +1246,10 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
             const overriddenPosition = dragState?.currentPositions[table.id];
             const displayTable = overriddenPosition
               ? {
-                  ...table,
-                  x: overriddenPosition.x,
-                  y: overriddenPosition.y,
-                }
+                ...table,
+                x: overriddenPosition.x,
+                y: overriddenPosition.y,
+              }
               : table;
 
             return (

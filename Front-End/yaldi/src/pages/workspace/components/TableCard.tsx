@@ -268,6 +268,7 @@ const TableCard: React.FC<TableCardProps> = ({
         >
           <input
             type="checkbox"
+            disabled={table.columns.length === 0}
             className="h-4 w-4 accent-blue"
             checked={selectedEntityTableId === table.id}
             onChange={(event) =>

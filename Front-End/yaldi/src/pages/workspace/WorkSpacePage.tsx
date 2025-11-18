@@ -16,6 +16,7 @@ import { WebSocketTestPanel } from '../../components/common/WebSocketTestPanel';
 import { useAuthStore } from '../../stores/authStore';
 import RemoteCursor from './components/RemoteCursor';
 import type { RemoteCursor as RemoteCursorType } from '../../services/websocket/types';
+import useViewerStream from '../../hooks/useSSEViewer';
 
 const dummySqlPreview: Record<ExportDatabase, string> = {
   mysql: `-- MySQL Export 예시
@@ -282,14 +283,13 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
   const [isCopying, setIsCopying] = useState(false);
   const [showCopyToast, setShowCopyToast] = useState(false);
   const [isImportProcessing, setIsImportProcessing] = useState(false);
-  const [importResult, setImportResult] = useState<ImportResultState | null>(
-    null,
-  );
+  const [importResult, setImportResult] = useState<ImportResultState | null>(null);
   const [isImportResultOpen, setIsImportResultOpen] = useState(false);
   const [isImportRetryOpen, setIsImportRetryOpen] = useState(false);
 
   // URL에서 projectKey 가져오기
-  const params = useParams<{ projectKey: string }>();
+    const params = useParams<{ projectKey: string; viewId: string }>();
+
   const setProjectKey = useAuthStore((state) => state.setProjectKey);
 
   // WebSocket 관련 상태
@@ -301,6 +301,10 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
   const [remoteCursors, setRemoteCursors] = useState<
     Record<string, RemoteCursorType>
   >({});
+
+  const viewerLinkKey = params.viewId;
+
+  useViewerStream(isViewMode, viewerLinkKey);
 
   // projectKey를 authStore에 저장
   useEffect(() => {
@@ -806,11 +810,29 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
 
 interface WorkSpacePageProps {
   mode?: WorkspaceMode;
+  projectKeyFromViewCode?: number;
 }
 
-const WorkSpacePage: React.FC<WorkSpacePageProps> = ({ mode = 'edit' }) => {
+const WorkSpacePage: React.FC<WorkSpacePageProps> = ({ mode = 'edit', projectKeyFromViewCode }) => {
+
+
+  const params = useParams<{ projectKey: string; viewId: string }>();
+
+  // [핵심 로직] projectKey 결정:
+  // 1. /project/:projectKey/workspace 라우트일 경우: params.projectKey 사용
+  // 2. /viewer/:viewId 라우트일 경우: undefined
+  //    (이후 WorkspaceProvider가 viewId를 이용해 서버에서 projectKey를 찾아야 함)
+  const keyFromUrl = params.projectKey ? parseInt(params.projectKey, 10) : projectKeyFromViewCode;
+  // const viewIdFromUrl = params.viewId;
+
+  // URL에서 가져온 projectKey를 Provider에게 prop으로 전달합니다.
+  // 이 Prop이 WorkspaceProvider의 초기 데이터 로드에 사용됩니다.
   return (
-    <WorkspaceProvider>
+    <WorkspaceProvider
+      mode={mode}
+      initialProjectKey={keyFromUrl} // [수정] Prop으로 key 전달
+      // viewId={viewIdFromUrl}       // [추가] 뷰어 모드일 때 viewId 전달
+    >
       <WorkspaceLayout mode={mode} />
     </WorkspaceProvider>
   );

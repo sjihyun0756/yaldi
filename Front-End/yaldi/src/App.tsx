@@ -103,7 +103,7 @@ const RootAppContent: React.FC = () => {
         />
         <Route
           path="/project/:projectKey/workspace"
-          element={<WorkSpacePage />}
+          element={<WorkSpacePage mode='edit' />}
         />
         <Route
           path="/project/:projectKey/version"
@@ -130,7 +130,7 @@ const RootAppContent: React.FC = () => {
 
 // 3. 최상위 App 컴포넌트는 BrowserRouter만 제공합니다.
 const App: React.FC = () => (
-  
+
   <BrowserRouter>
     <Suspense fallback={<div>Loading...</div>}>
       <RootAppContent />

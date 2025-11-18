@@ -105,15 +105,15 @@ export const compressImage = <T extends 'base64' | 'blob' = 'base64'>(
 };
 
 /**
- * 이미지를 3000자 이내의 Base64로 압축합니다.
+ * 이미지를 10000자 이내의 Base64로 압축합니다.
  * @param file 압축할 이미지 파일
- * @param maxLength 최대 Base64 길이 (기본값: 3000)
+ * @param maxLength 최대 Base64 길이 (기본값: 10000)
  * @param maxFileSizeMB 최대 원본 파일 크기 (기본값: 10MB)
- * @returns 3000자 이내의 Base64 문자열
+ * @returns 10000자 이내의 Base64 문자열
  */
 export const compressImageToMaxLength = async (
   file: File,
-  maxLength: number = 3000,
+  maxLength: number = 10000,
   maxFileSizeMB: number = 10
 ): Promise<string> => {
   // 파일 크기 체크
@@ -137,13 +137,13 @@ export const compressImageToMaxLength = async (
     try {
       const base64 = await compressImage(file, width, width, quality, maxFileSizeMB, 'base64');
 
-      // 3000자 이내면 성공
+      // 10000 자 이내면 성공
       if (base64.length <= maxLength) {
         console.log(`✅ 압축 성공 - 크기: ${width}px, 품질: ${quality}, 길이: ${base64.length}자`);
         return base64;
       }
 
-      // 3000자 초과 시 파라미터 조정
+      // 10000자 초과 시 파라미터 조정
       attempts++;
 
       if (attempts < 5) {
