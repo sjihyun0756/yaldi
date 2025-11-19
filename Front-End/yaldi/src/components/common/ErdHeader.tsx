@@ -146,12 +146,12 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
                 {projectName}
               </span>
             </div>
-            <button
-              onClick={() => console.log("여기 editProjectModal 띄우기")} // 여기 editProjectModal 띄우기
-              className={`p-1 focus:outline-none transition-opacity hover:opacity-70`}
-            >
-              <EditIcon className="w-6 h-6" />
-            </button>
+            // <button
+            //   onClick={() => console.log("여기 editProjectModal 띄우기")} // 여기 editProjectModal 띄우기
+            //   className={`p-1 focus:outline-none transition-opacity hover:opacity-70`}
+            // >
+            //   <EditIcon className="w-6 h-6" />
+            // </button>
             {/* 네비게이션 버튼 */}
             <div className="flex items-center gap-2 ml-2">
               {currentMode === 'ver' ? (
