@@ -1,7 +1,7 @@
 import { useEffect, useCallback } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import YaldiLogo from '../../assets/images/yaldi-logo.svg?react';
-import EditIcon from '../../assets/icons/edit_icon.svg?react';
+// import EditIcon from '../../assets/icons/edit_icon.svg?react';
 import NotificationIcon from '../../assets/icons/notification_icon.svg?react';
 import MyPageIcon from '../../assets/icons/my_page_icon.svg?react';
 import LogoutIcon from '../../assets/icons/logout_icon.svg?react';
