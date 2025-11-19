@@ -287,6 +287,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
     removeTableFromWebSocket,
     addColumnFromWebSocket,
     updateColumnFromWebSocket,
+    updateColumnByKeyFromWebSocket,
     removeColumnFromWebSocket,
     setTableLockState,
   } = useWorkspace();
@@ -528,16 +529,17 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
           defaultValue: columnData.defaultValue || '',
           comment: columnData.comment || '',
         };
-
-        // tableKey가 있으면 해당 테이블에서 업데이트
-        if (columnData.tableKey) {
-          updateColumnFromWebSocket(columnData.tableKey, updatedColumn);
-        } else {
-          // tableKey가 없으면 columnKey로 모든 테이블에서 찾아서 업데이트
-          // 이 경우 모든 테이블을 순회해야 하므로 비효율적
-          // 임시로 첫 번째 테이블에서 시도
-          console.warn('tableKey가 없어서 컬럼 업데이트를 시도합니다.');
-        }
+        // columnKey로 모든 테이블에서 찾아서 업데이트
+        updateColumnByKeyFromWebSocket(updatedColumn);
+        // // tableKey가 있으면 해당 테이블에서 업데이트
+        // if (columnData.tableKey) {
+        //   updateColumnFromWebSocket(columnData.tableKey, updatedColumn);
+        // } else {
+        //   // tableKey가 없으면 columnKey로 모든 테이블에서 찾아서 업데이트
+        //   // 이 경우 모든 테이블을 순회해야 하므로 비효율적
+        //   // 임시로 첫 번째 테이블에서 시도
+        //   console.warn('tableKey가 없어서 컬럼 업데이트를 시도합니다.');
+        // }
 
         console.log('🔄 다른 사용자가 컬럼을 수정했습니다:', updatedColumn);
       },
@@ -674,6 +676,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
     removeTableFromWebSocket,
     addColumnFromWebSocket,
     updateColumnFromWebSocket,
+    updateColumnByKeyFromWebSocket,
     removeColumnFromWebSocket,
     setTableLockState,
   ]);
@@ -766,32 +769,35 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
     setShowCopyToast(false);
   }, [setActiveTool]);
 
-  const handlePreviewClick = useCallback(async (database: ExportDatabase) => {
-    if (!projectKey) {
-      console.error('projectKey가 없습니다.');
-      return;
-    }
+  const handlePreviewClick = useCallback(
+    async (database: ExportDatabase) => {
+      if (!projectKey) {
+        console.error('projectKey가 없습니다.');
+        return;
+      }
 
-    setIsPreviewLoading(true);
+      setIsPreviewLoading(true);
 
-    // ExportDatabase를 SqlDialect로 변환
-    const dialectMap: Record<ExportDatabase, SqlDialect> = {
-      mysql: 'MYSQL',
-      postgresql: 'POSTGRESQL',
-    };
-    const dialect = dialectMap[database];
+      // ExportDatabase를 SqlDialect로 변환
+      const dialectMap: Record<ExportDatabase, SqlDialect> = {
+        mysql: 'MYSQL',
+        postgresql: 'POSTGRESQL',
+      };
+      const dialect = dialectMap[database];
 
-    try {
-      const sql = await exportErdToSql(projectKey, dialect);
-      setSqlPreview(sql);
-    } catch (error) {
-      console.error('SQL Export 실패:', error);
-      // 에러 시 더미 데이터 표시
-      setSqlPreview(dummySqlPreview[database]);
-    } finally {
-      setIsPreviewLoading(false);
-    }
-  }, [projectKey]);
+      try {
+        const sql = await exportErdToSql(projectKey, dialect);
+        setSqlPreview(sql);
+      } catch (error) {
+        console.error('SQL Export 실패:', error);
+        // 에러 시 더미 데이터 표시
+        setSqlPreview(dummySqlPreview[database]);
+      } finally {
+        setIsPreviewLoading(false);
+      }
+    },
+    [projectKey],
+  );
 
   const handleCopyClick = useCallback(
     async (database: ExportDatabase) => {
