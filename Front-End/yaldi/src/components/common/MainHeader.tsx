@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSearchQuery } from '../../hooks/useSearchQuery';
 import { useAuthStore } from '../../stores/authStore';
 import { useNotificationStore } from '../../stores/notificationStore';
+import { logout } from '../../apis/authApi';
 
 
 interface CenterSearchInputProps {
@@ -60,12 +61,12 @@ const MainHeader: React.FC = () => {
   const markAllAsRead = useNotificationStore((state) => state.markAllAsRead);
 
   const isAuthenticated = useAuthStore((state) => state.isLoggedIn);
-  const logout = useAuthStore((state) => state.logout);
 
   const navigate = useNavigate();
   const { query, setQuery } = useSearchQuery();
 
   const [searchTerm, setSearchTerm] = React.useState<string>(query);
+  const authStoreLogout = useAuthStore((state) => state.logout);
 
 
   // URL 쿼리와 로컬 state 동기화
@@ -87,10 +88,12 @@ const MainHeader: React.FC = () => {
   const handleLogout = React.useCallback(() => {
     console.log('로그아웃 로직 실행');
     logout();
+    authStoreLogout();
+    handleNavigate('/');
     setSearchTerm('');
     setQuery('');
     handleNavigate('/');
-  }, [handleNavigate, setQuery, logout]);
+  }, [handleNavigate, setQuery, authStoreLogout]);
 
   const handleClickNoti = () => {
     markAllAsRead();
@@ -138,7 +141,7 @@ const MainHeader: React.FC = () => {
             <>
               {/* 알림 버튼: 상위 컴포넌트의 토글 함수 호출 */}
               <button
-                onClick={handleClickNoti }
+                onClick={handleClickNoti}
                 className="relative p-1 text-my-black focus:outline-none transition-opacity hover:opacity-70"
                 aria-label="알림 확인"
               >
