@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import yaldiLogo from '../../../assets/images/yaldi-logo.svg';
@@ -55,19 +54,29 @@ export default function Hero({ scrollY }: HeroProps) {
       </div>
 
       <div className="relative z-10 w-full max-w-screen-2xl mx-auto px-8 md:px-16 lg:px-24 py-8 lg:py-12">
-        <div className={`transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+        <div
+          className={`transition-all duration-1000 ${
+            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+          }`}
+        >
           <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
             {/* Left Content */}
             <div className="flex-1 text-center lg:text-left">
               {/* Logo */}
               <div className="mb-4">
-                <img src={yaldiLogo} alt="YALDI" className="h-20 md:h-24 mx-auto lg:mx-0" />
+                <img
+                  src={yaldiLogo}
+                  alt="YALDI"
+                  className="h-20 md:h-24 mx-auto lg:mx-0"
+                />
               </div>
 
               {/* Main Heading */}
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-4 leading-tight">
-                설계의 시작부터<br />
-                협업의 끝까지,<br />
+                설계의 시작부터
+                <br />
+                협업의 끝까지,
+                <br />
                 <span className="bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
                   AI가 함께합니다
                 </span>
@@ -75,8 +84,8 @@ export default function Hero({ scrollY }: HeroProps) {
 
               {/* Subheading */}
               <p className="text-lg md:text-xl text-gray-600 mb-6 max-w-xl mx-auto lg:mx-0">
-                아이디어, 구조화, 협업, 문서화까지<br />
-                — 설계의 모든 과정을 자동화합니다
+                아이디어, 구조화, 협업, 문서화까지
+                <br />— 설계의 모든 과정을 자동화합니다
               </p>
 
               {/* CTA Button */}
@@ -84,9 +93,9 @@ export default function Hero({ scrollY }: HeroProps) {
                 <button
                   onClick={handleStartClick}
                   type="button"
-                  className="group px-10 py-4 bg-blue-600 text-white rounded-full font-bold text-lg hover:bg-blue-700 hover:scale-105 active:scale-95 transition-all duration-300 shadow-lg hover:shadow-2xl flex items-center justify-center cursor-pointer"
+                  className="group px-10 py-4 bg-blue rounded-full font-bold text-xl hover:scale-105 active:scale-95 transition-all duration-300 shadow-lg hover:shadow-2xl flex items-center justify-center cursor-pointer"
                 >
-                  <span className="text-white">시작하기</span>
+                  <span className="text-my-white">시작하러 가기</span>
                   <i className="ri-arrow-right-line ml-2 text-xl text-white group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
@@ -107,7 +116,9 @@ export default function Hero({ scrollY }: HeroProps) {
                     <i className="ri-team-line text-cyan-600 text-lg" />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-gray-900">실시간</div>
+                    <div className="text-sm font-bold text-gray-900">
+                      실시간
+                    </div>
                     <div className="text-xs text-gray-500">팀 협업</div>
                   </div>
                 </div>
@@ -116,7 +127,9 @@ export default function Hero({ scrollY }: HeroProps) {
                     <i className="ri-git-branch-line text-sky-600 text-lg" />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-gray-900">무제한</div>
+                    <div className="text-sm font-bold text-gray-900">
+                      무제한
+                    </div>
                     <div className="text-xs text-gray-500">버전 관리</div>
                   </div>
                 </div>
@@ -147,13 +160,6 @@ export default function Hero({ scrollY }: HeroProps) {
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Scroll Indicator */}
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-        <div className="w-8 h-12 border-2 border-gray-300 rounded-full flex justify-center pt-2">
-          <div className="w-1.5 h-3 bg-gray-400 rounded-full animate-pulse" />
         </div>
       </div>
     </section>
