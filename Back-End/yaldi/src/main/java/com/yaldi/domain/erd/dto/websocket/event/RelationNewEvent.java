@@ -56,7 +56,7 @@ public class RelationNewEvent implements WebSocketEvent {
                 .fromTableKey(response.getFromTableKey())
                 .fromColumnKey(response.getFromColumnKey())
                 .toTableKey(response.getToTableKey())
-                .toColumnKey(response.getToColumnKey())
+                .toColumnKey(response.getFromColumnKey())
                 .relationType(response.getRelationType())
                 .constraintName(response.getConstraintName())
                 .onDeleteAction(response.getOnDeleteAction())

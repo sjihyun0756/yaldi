@@ -64,7 +64,6 @@ public class ErdRelationService {
                 .fromTableKey(request.getFromTableKey())
                 .fromColumnKey(request.getFromColumnKey())
                 .toTableKey(request.getToTableKey())
-                .toColumnKey(request.getToColumnKey())
                 .relationType(request.getRelationType())
                 .constraintName(request.getConstraintName())
                 .onDeleteAction(request.getOnDeleteAction())
@@ -80,10 +79,10 @@ public class ErdRelationService {
         log.info("pk size: {}", pks.size());
 
         List<ErdColumnResponse> columns = new ArrayList<>();
+        Long toColumnKey = null;
         for(ErdColumn pk : pks) {
             ErdColumn newColumn = ErdColumn.builder()
                     .tableKey(request.getToTableKey())
-                    .columnKey(pk.getColumnKey())
                     .isForeignKey(true)
                     .isIncremental(false)
                     .isNullable(pk.getIsNullable())
@@ -95,10 +94,14 @@ public class ErdRelationService {
                     .dataType(pk.getDataType())
                     .isUnique(pk.getIsUnique())
                     .build();
-            erdColumnRepository.save(newColumn);
-            log.info(newColumn.getLogicalName());
-            columns.add(ErdColumnResponse.from(newColumn));
+            ErdColumn savedColumn = erdColumnRepository.save(newColumn);
+            toColumnKey = savedColumn.getColumnKey();
+            columns.add(ErdColumnResponse.from(savedColumn));
         }
+
+        // relation에 toColumnKey 설정
+        savedRelation.updateColumns(savedRelation.getFromColumnKey(),
+                toColumnKey);
 
         // 히스토리 기록
         if (userKey != null) {
