@@ -71,5 +71,5 @@ export const useAiDraftStore = create<AiDraftStore>((set) => ({
     clearAiDraftData: () => set({ isAiAssistNeed: false, aiDraftData: null }),
     setAiDraftResult: (result) => set({ aiDraftResult: result }),
     setPreviewTables: (tables) => set({ previewTables: tables }),
-    clearAiDraft: () => set({ aiDraftResult: null, previewTables: [] }),
+    clearAiDraft: () => set({ isAiAssistNeed: false, aiDraftResult: null, previewTables: [] }),
 }));
