@@ -17,6 +17,7 @@ import AiChat from './rightsidebar/AiChat';
 import MiniMap, { MiniMapOverlay } from './rightsidebar/MiniMap';
 import ZoomIn from './rightsidebar/ZoomIn';
 import ZoomOut from './rightsidebar/ZoomOut';
+import Setting from './rightsidebar/Setting';
 import { useWorkspace } from './WorkSpace';
 import ModalSmall from '../../components/common/ModalSmall';
 import { useDataModelStore } from '../../stores/dataModelStore';
@@ -25,6 +26,8 @@ import { useEntitySelectionStore } from '../../stores/entitySelectionStore';
 import type { DtoColumnInfo } from '../../types/dataModel';
 import { createDto } from './rightsidebar/Dto';
 import { createEntity } from './rightsidebar/entityApi';
+import EditProjectModal from '../project/EditProjectModal';
+import { useGetProjectInfo } from '../../hooks/useGetProjectInfo';
 
 type DtoKind = 'requestDto' | 'responseDto';
 
@@ -93,6 +96,7 @@ const RightSideBar: React.FC = () => {
   const [selectedEntityInfo, setSelectedEntityInfo] = useState<{
     name: string;
   } | null>(null);
+  const [isSettingModalOpen, setIsSettingModalOpen] = useState(false);
 
   const isDtoSelecting = useDtoSelectionStore((state) => state.isSelecting);
   const startDtoSelection = useDtoSelectionStore(
@@ -120,6 +124,10 @@ const RightSideBar: React.FC = () => {
   const dataModels = useDataModelStore((state) => state.dataModels);
   const navigate = useNavigate();
   const { projectKey } = useParams();
+
+  const { data: projectInfo } = useGetProjectInfo(
+    projectKey ? Number(projectKey) : undefined
+  );
 
   const handleModalChange = useCallback((isOpen: boolean) => {
     setActiveModalCount((prev) => {
@@ -403,7 +411,12 @@ const RightSideBar: React.FC = () => {
       console.error('Entity 백엔드 저장 실패:', error);
       cancelEntitySelection();
     }
-  }, [cancelEntitySelection, handleModalChange, selectedEntityTable, projectKey]);
+  }, [
+    cancelEntitySelection,
+    handleModalChange,
+    selectedEntityTable,
+    projectKey,
+  ]);
 
   const closeEntityConfirmModal = useCallback(() => {
     setIsEntityConfirmModalOpen(false);
@@ -573,8 +586,19 @@ const RightSideBar: React.FC = () => {
         <MiniMap onClick={() => setIsMiniMapOpen((prev) => !prev)} />
         <ZoomIn onClick={handleZoomIn} disabled={isZoomInDisabled} />
         <ZoomOut onClick={handleZoomOut} disabled={isZoomOutDisabled} />
+        <Setting onClick={() => setIsSettingModalOpen(true)} />
 
         <MiniMapOverlay isOpen={isMiniMapOpen} />
+
+        {projectInfo && (projectInfo as unknown as { teamKey?: number }).teamKey && (
+          <EditProjectModal
+            isOpen={isSettingModalOpen}
+            teamKey={(projectInfo as unknown as { teamKey: number }).teamKey}
+            projectKey={Number(projectKey)}
+            onClose={() => setIsSettingModalOpen(false)}
+            onSuccess={() => setIsSettingModalOpen(false)}
+          />
+        )}
 
         <ModalSmall
           isOpen={isEntityConfirmModalOpen}
