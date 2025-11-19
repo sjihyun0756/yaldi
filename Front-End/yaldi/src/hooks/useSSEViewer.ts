@@ -33,22 +33,11 @@ const useViewerStream = (isViewMode: boolean, viewerLinkKeyFromParams?: string) 
         reconnectTimeout = null;
       }
 
-      // eventSource = new EventSource(`${BASE_URL}/api/v1/viewer/${viewerLinkKey}/stream`, {
-      //   withCredentials: true,
-      // });
-
 
       eventSource = new EventSource(`${BASE_URL}/api/v1/viewer/${viewerLinkKey}/stream`, {
         withCredentials: true,
       });
-      // const eventSource = new EventSource(`${BASE_URL}/api/v1/viewer/${viewerLinkKey}/stream`, {
-      //   withCredentials: true,
-      // });
 
-      eventSource.addEventListener("WebSocketEvent", (event) => {
-        const erdData = JSON.parse(event.data);  // 왜 아무것도 안 잡히냐
-        console.log(erdData);
-      })
 
       eventSource.addEventListener("erd-update", (event: MessageEvent) => {
         const erdData = JSON.parse(event.data);
