@@ -1,0 +1,19 @@
+{
+    "isSuccess": true,
+    "code": "COMMON200",
+    "message": "성공입니다.",
+    "result": {
+        "messageKey": 1,
+        "role": "ASSISTANT",
+        "message": "Intent Router 결과, 이 질문은 정규화(Normalization), 관계 설정(Relationship), 베스트 프랙티스(BestPractice) 전문가가 동시에 필요하다고 판단했어요.\n\n세 전문가 의견을 종합하면:\n\n정규화 측면: 주소는 반복 가능성이 높은 다중값(multivalued attribute)이기 때문에 user 테이블에 직접 넣으면 1NF·3NF를 위반할 가능성이 큽니다.\n\n관계 관점: 한 사용자가 여러 배송지/기본 주소를 가질 수 있으므로 1:N 구조(User → Addresses)가 자연스럽습니다.\n\n베스트 프랙티스: 보통 전자상거래에서는 주소 이력을 남기기 위해 별도 addresses 테이블을 둡니다.\n\n따라서 addresses 테이블을 별도로 생성하고 user_id로 연결하는 방식을 추천드려요.",
+        "schemaModifications": [],
+        "confidence": 0.9,
+        "agentsUsed": [
+            "NormalizationExpert", "RelationshipExpert", "BestPracticeExpert"
+        ],
+        "warnings": [
+            "기존 쿼리 수정 필요"
+        ],
+        "createdAt": "2025-11-19T04:41:28.390795234Z"
+    }
+}
