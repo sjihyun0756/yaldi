@@ -24,8 +24,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 /**
- * ERD WebSocket 컨트롤러
- * 클라이언트 → 서버 → Kafka → 다른 클라이언트들
+ * ERD WebSocket 컨트롤러 클라이언트 → 서버 → Kafka → 다른 클라이언트들
  */
 @Controller
 @RequiredArgsConstructor
@@ -40,15 +39,17 @@ public class ErdWebSocketController {
 
 
     /**
-     * ERD 테이블 이동 이벤트 처리 (실시간 브로드캐스트용)
-     * 클라이언트 → /pub/erd/table/move
-     * DB 저장 없이 즉시 브로드캐스트만 수행 (드래그 중)
-     * Kafka 없이 WebSocket 직접 브로드캐스트 (휘발성 데이터)
+     * ERD 테이블 이동 이벤트 처리 (실시간 브로드캐스트용) 클라이언트 → /pub/erd/table/move DB 저장 없이 즉시 브로드캐스트만 수행 (드래그 중) Kafka 없이 WebSocket 직접
+     * 브로드캐스트 (휘발성 데이터)
      */
     @MessageMapping("/erd/table/move")
     public void handleTableMove(@Payload TableMoveEvent event, Principal principal) {
         // 사용자 정보 조회
-        String userEmail = principal != null ? principal.getName() : "anonymous";
+        if (principal == null) {
+            throw new GeneralException(ErrorStatus.USER_NOT_FOUND);
+        }
+
+        String userEmail = principal.getName();
         User user = userRepository.findByEmail(userEmail).orElse(null);
         Integer userKey = user != null ? user.getUserKey() : null;
 
@@ -70,9 +71,7 @@ public class ErdWebSocketController {
     }
 
     /**
-     * ERD 테이블 이동 완료 이벤트 처리 (DB 저장용)
-     * 클라이언트 → /pub/erd/table/move/end
-     * 드래그 완료 시 최종 위치를 DB에 저장
+     * ERD 테이블 이동 완료 이벤트 처리 (DB 저장용) 클라이언트 → /pub/erd/table/move/end 드래그 완료 시 최종 위치를 DB에 저장
      */
     @MessageMapping("/erd/table/move/end")
     public void handleTableMoveEnd(@Payload TableMoveEvent event, Principal principal) {
@@ -97,8 +96,7 @@ public class ErdWebSocketController {
 
 
     /**
-     * 컬럼 순서 변경 이벤트 처리 (B 타입: WebSocket + DB 저장)
-     * 클라이언트 → /pub/erd/column/reorder
+     * 컬럼 순서 변경 이벤트 처리 (B 타입: WebSocket + DB 저장) 클라이언트 → /pub/erd/column/reorder
      */
     @MessageMapping("/erd/column/reorder")
     public void handleColumnReorder(@Payload ColumnOrderEvent event, Principal principal) {
@@ -109,7 +107,11 @@ public class ErdWebSocketController {
         erdColumnService.updateColumnOrder(event.getColumnKey(), event.getColumnOrder());
 
         // 2. 사용자 정보 조회
-        String userEmail = principal != null ? principal.getName() : "anonymous";
+        if (principal == null) {
+            throw new GeneralException(ErrorStatus.USER_NOT_FOUND);
+        }
+
+        String userEmail = principal.getName();
         User user = userRepository.findByEmail(userEmail).orElse(null);
         Integer userKey = user != null ? user.getUserKey() : null;
 
@@ -130,12 +132,15 @@ public class ErdWebSocketController {
 
 
     /**
-     * 테이블 편집 시작 (잠금) 이벤트 처리 (C 타입: WebSocket + Redis 저장)
-     * 클라이언트 → /pub/erd/table/lock
+     * 테이블 편집 시작 (잠금) 이벤트 처리 (C 타입: WebSocket + Redis 저장) 클라이언트 → /pub/erd/table/lock
      */
     @MessageMapping("/erd/table/lock")
     public void handleTableLock(@Payload TableLockEvent event, Principal principal) {
-        String userEmail = principal != null ? principal.getName() : "anonymous";
+        if (principal == null) {
+            throw new GeneralException(ErrorStatus.USER_NOT_FOUND);
+        }
+
+        String userEmail = principal.getName();
 
         log.info("Table lock event received: tableKey={}, userEmail={}",
                 event.getTableKey(), userEmail);
@@ -175,12 +180,15 @@ public class ErdWebSocketController {
     }
 
     /**
-     * 테이블 편집 종료 (잠금 해제) 이벤트 처리 (C 타입: WebSocket + Redis 저장)
-     * 클라이언트 → /pub/erd/table/unlock
+     * 테이블 편집 종료 (잠금 해제) 이벤트 처리 (C 타입: WebSocket + Redis 저장) 클라이언트 → /pub/erd/table/unlock
      */
     @MessageMapping("/erd/table/unlock")
     public void handleTableUnlock(@Payload TableUnlockEvent event, Principal principal) {
-        String userEmail = principal != null ? principal.getName() : "anonymous";
+        if (principal == null) {
+            throw new GeneralException(ErrorStatus.USER_NOT_FOUND);
+        }
+
+        String userEmail = principal.getName();
 
         log.info("Table unlock event received: tableKey={}, userEmail={}",
                 event.getTableKey(), userEmail);
@@ -208,13 +216,15 @@ public class ErdWebSocketController {
     }
 
     /**
-     * 커서 위치 공유 이벤트 처리 (D 타입: WebSocket Only)
-     * 클라이언트 → /pub/erd/cursor
-     * DB/Redis 저장 없이 WebSocket으로 즉시 브로드캐스트 (완전 휘발성)
+     * 커서 위치 공유 이벤트 처리 (D 타입: WebSocket Only) 클라이언트 → /pub/erd/cursor DB/Redis 저장 없이 WebSocket으로 즉시 브로드캐스트 (완전 휘발성)
      */
     @MessageMapping("/erd/cursor")
     public void handleCursorMove(@Payload CursorPosEvent event, Principal principal) {
-        String userEmail = principal != null ? principal.getName() : "anonymous";
+        if (principal == null) {
+            throw new GeneralException(ErrorStatus.USER_NOT_FOUND);
+        }
+
+        String userEmail = principal.getName();
 
         // 사용자 정보 조회
         User user = userRepository.findByEmail(userEmail)
@@ -247,15 +257,14 @@ public class ErdWebSocketController {
         // 이메일 해시값을 기반으로 색상 생성
         int hash = userEmail.hashCode();
         String[] colors = {
-            "#ff6b6b", "#4ecdc4", "#45b7d1", "#f7b731", "#5f27cd",
-            "#00d2d3", "#1dd1a1", "#feca57", "#ee5a6f", "#c44569"
+                "#ff6b6b", "#4ecdc4", "#45b7d1", "#f7b731", "#5f27cd",
+                "#00d2d3", "#1dd1a1", "#feca57", "#ee5a6f", "#c44569"
         };
         return colors[Math.abs(hash) % colors.length];
     }
 
     /**
-     * WebSocket 연결 해제 이벤트 리스너
-     * Lock 자동 해제 (퇴장 이벤트는 Interceptor에서 처리)
+     * WebSocket 연결 해제 이벤트 리스너 Lock 자동 해제 (퇴장 이벤트는 Interceptor에서 처리)
      */
     @EventListener
     public void handleSessionDisconnect(SessionDisconnectEvent event) {
