@@ -1,56 +1,47 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useEffect, useCallback } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import YaldiLogo from '../../assets/images/yaldi-logo.svg?react';
-import EditIcon from '../../assets/icons/edit_icon.svg?react';
-import CheckIcon from '../../assets/icons/check_icon.svg?react';
+// import EditIcon from '../../assets/icons/edit_icon.svg?react';
 import NotificationIcon from '../../assets/icons/notification_icon.svg?react';
 import MyPageIcon from '../../assets/icons/my_page_icon.svg?react';
 import LogoutIcon from '../../assets/icons/logout_icon.svg?react';
-import { useAuthStore } from '../../stores/authStore';
 import { theme } from '../../styles/theme';
 import FilledButton from './FilledButton';
 import LinedButton from './LinedButton';
-import InputBox from './InputBox';
+import { useAuthStore } from '../../stores/authStore';
 import { useNotificationStore } from '../../stores/notificationStore';
+import { useGetProjectInfo } from '../../hooks/useGetProjectInfo';
 
 
 // 모든 표준 HTML div 속성을 상속받도록 정의
 interface ErdHeaderProps extends React.ComponentPropsWithoutRef<'div'> {
   onModeChange?: (mode: 'ver' | 'erd' | 'datamodel') => void;
-  projectKey?: string;
 }
 
 const ErdHeader: React.FC<ErdHeaderProps> = ({
   onModeChange,
-  projectKey: projectKeyProp,
   className = '',
   ...rest
 }) => {
   const {
     currentMode,
-    projectName,
     collaborators,
     setCurrentMode,
-    setProjectName,
   } = useAuthStore();
-  const [isEditingProjectName, setIsEditingProjectName] = useState(false);
-  const [editedProjectName, setEditedProjectName] = useState(projectName);
+
+  
   const navigate = useNavigate();
   const params = useParams<{ projectKey?: string }>();
   const location = useLocation();
-  const projectKey = useMemo(
-    () => projectKeyProp ?? params.projectKey ?? '1',
-    [projectKeyProp, params.projectKey],
-  );
+  const projectKey = params.projectKey ? Number(params.projectKey) : undefined;
+
+  const projectData = useGetProjectInfo(projectKey);
+  const projectName = projectData.data?.name;
 
   // ⭐ 알림 상태 구독
   const hasUnread = useNotificationStore((state) => state.hasUnread);
-  const unreadCount = useNotificationStore((state) => state.unreadCount);
+  // const unreadCount = useNotificationStore((state) => state.unreadCount);
 
-  // projectName이 변경될 때 editedProjectName 동기화
-  useEffect(() => {
-    setEditedProjectName(projectName);
-  }, [projectName]);
 
   useEffect(() => {
     const path = location.pathname;
@@ -78,7 +69,7 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
   );
 
   const handleLogout = useCallback(() => {
-    handleNavigate('/login');
+    handleNavigate('/');
     console.log('로그아웃 로직 실행');
   }, [handleNavigate]);
 
@@ -100,27 +91,15 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
     navigate(`/project/${projectKey}/workspace`);
   };
 
-  const handleProjectNameEdit = () => {
-    if (isEditingProjectName) {
-      setProjectName(editedProjectName);
-    }
-    setIsEditingProjectName(!isEditingProjectName);
-  };
+  // const handleProjectNameEdit = () => {
+  //   if (isEditingProjectName) {
+  //     setProjectName(editedProjectName);
+  //   }
+  //   setIsEditingProjectName(!isEditingProjectName);
+  // };
 
-  const handleProjectNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setEditedProjectName(e.target.value);
-  };
+  // const handleOpen
 
-  const handleProjectNameKeyDown = (
-    e: React.KeyboardEvent<HTMLInputElement>,
-  ) => {
-    if (e.key === 'Enter') {
-      handleProjectNameEdit();
-    } else if (e.key === 'Escape') {
-      setEditedProjectName(projectName);
-      setIsEditingProjectName(false);
-    }
-  };
 
   // 사용자 이름의 첫 글자 추출
   const getInitial = (name: string) => {
@@ -163,33 +142,16 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
               <YaldiLogo className="w-24 h-12" />
             </button>
             <div className="flex items-center gap-2">
-              {isEditingProjectName ? (
-                <InputBox
-                  value={editedProjectName}
-                  onChange={handleProjectNameChange}
-                  onKeyDown={handleProjectNameKeyDown}
-                  onBlur={handleProjectNameEdit}
-                  size="px-2 py-1 text-base"
-                  className="font-medium"
-                  autoFocus
-                />
-              ) : (
-                <span className="text-my-black text-base font-medium font-pretendard">
-                  {projectName}
-                </span>
-              )}
+              <span className="text-my-black text-base font-medium font-pretendard">
+                {projectName}
+              </span>
             </div>
-            <button
-              onClick={handleProjectNameEdit}
-              className={`p-1 focus:outline-none transition-opacity hover:opacity-70 ${isEditingProjectName ? `text-${theme.myBlue}` : 'text-gray-400'
-                }`}
+            {/* <button
+              onClick={() => console.log("여기 editProjectModal 띄우기")} // 여기 editProjectModal 띄우기
+              className={`p-1 focus:outline-none transition-opacity hover:opacity-70`}
             >
-              {isEditingProjectName ? (
-                <CheckIcon className="w-6 h-6" />
-              ) : (
-                <EditIcon className="w-6 h-6" />
-              )}
-            </button>
+              <EditIcon className="w-6 h-6" />
+            </button> */}
             {/* 네비게이션 버튼 */}
             <div className="flex items-center gap-2 ml-2">
               {currentMode === 'ver' ? (
@@ -268,14 +230,14 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
                 {hasUnread && (
                   <>
                     {/* 옵션 1: 단순 빨간 점 */}
-                    {/* <span className="absolute top-0 right-0 block h-2 w-2 rounded-full ring-2 ring-white bg-red-500" /> */}
+                    <span className="absolute top-0 right-0 block h-2 w-2 rounded-full ring-2 ring-white bg-red-500" />
 
                     {/* 옵션 2: 숫자 표시 (선택) */}
-                    {unreadCount > 0 && (
+                    {/* {unreadCount > 0 && (
                       <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-bold text-white bg-red-500 rounded-full ring-2 ring-white">
                         {unreadCount > 99 ? '99+' : unreadCount}
                       </span>
-                    )}
+                    )} */}
                   </>
                 )}
               </button>

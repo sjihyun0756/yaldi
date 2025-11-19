@@ -221,7 +221,7 @@ const VersionDetailPage: React.FC = () => {
         {line}
 
         {/* 마지막 줄이 아닐 경우에만 <br /> 삽입 */}
-        {index < lines.length - 1 && <br />}
+        {index < lines?.length - 1 && <br />}
       </Fragment>
     ));
   };
@@ -239,6 +239,7 @@ const VersionDetailPage: React.FC = () => {
   const [isVersionLoading, setIsVersionLoading] = React.useState<boolean>(false);
   const [isMockLoading, setIsMockLoading] = React.useState<boolean>(false);
   const [isDiffLoading, setIsDiffLoading] = React.useState<boolean>(false);
+  const [isPublic, setIsPublic] = React.useState<boolean>(false);
 
 
   // 버전 상세 정보 요청
@@ -252,6 +253,8 @@ const VersionDetailPage: React.FC = () => {
       })
       setVersion(response.data.result);
       console.log("버전 정보 성공적으로 가져옴.", response);
+
+      setIsPublic(response.data.result.isPublic);
 
     } catch (err) {
       const error = err as ApiError;
@@ -376,10 +379,12 @@ const VersionDetailPage: React.FC = () => {
         url: `/api/v1/versions/${encodeURIComponent(versionKey)}/visibility`,
         method: 'patch',
         data: {
-          isPublic: !version?.isPublic,
+          isPublic: !isPublic,
         }
       })
-      getVersionInfo();
+
+      setIsPublic(prev => !prev);
+      // getVersionInfo();
     } catch (err) {
       console.log("토글실패", err);
       Swal.fire({
@@ -459,9 +464,9 @@ const VersionDetailPage: React.FC = () => {
         let def = `    ${col.physicalName} `;
 
         // 데이터 타입
-        if (col.dataType === 'VARCHAR' && col.dataDetail.length > 0) {
+        if (col.dataType === 'VARCHAR' && col.dataDetail?.length > 0) {
           def += `VARCHAR(${col.dataDetail[0]})`;
-        } else if (col.dataType === 'ENUM' && col.dataDetail.length > 0) {
+        } else if (col.dataType === 'ENUM' && col.dataDetail?.length > 0) {
           def += `ENUM(${col.dataDetail.map(v => `'${v}'`).join(', ')})`;
         } else {
           def += col.dataType;
@@ -492,7 +497,7 @@ const VersionDetailPage: React.FC = () => {
 
       // Primary Key
       const pkColumns = table.columns.filter(c => c.isPrimaryKey);
-      if (pkColumns.length > 0) {
+      if (pkColumns?.length > 0) {
         sql += `,\n    PRIMARY KEY (${pkColumns.map(c => c.physicalName).join(', ')})`;
       }
 
@@ -534,7 +539,7 @@ const VersionDetailPage: React.FC = () => {
 
     uniqueEnums.forEach(enumName => {
       const enumCol = enumColumns.find(c => `user_${c.physicalName}` === enumName);
-      if (enumCol) {
+      if (enumCol && enumCol.dataDetail?.length > 0) {
         sql += `CREATE TYPE ${enumName} AS ENUM (${enumCol.dataDetail.map(v => `'${v}'`).join(', ')});\n`;
       }
     });
@@ -551,7 +556,7 @@ const VersionDetailPage: React.FC = () => {
         // 데이터 타입
         if (col.isIncremental) {
           def += 'SERIAL';
-        } else if (col.dataType === 'VARCHAR' && col.dataDetail.length > 0) {
+        } else if (col.dataType === 'VARCHAR' && col.dataDetail?.length > 0) {
           def += `VARCHAR(${col.dataDetail[0]})`;
         } else if (col.dataType === 'ENUM') {
           def += `user_${col.physicalName}`;
@@ -581,7 +586,7 @@ const VersionDetailPage: React.FC = () => {
 
       // Primary Key
       const pkColumns = table.columns.filter(c => c.isPrimaryKey);
-      if (pkColumns.length > 0) {
+      if (pkColumns?.length > 0) {
         sql += `,\n    PRIMARY KEY (${pkColumns.map(c => c.physicalName).join(', ')})`;
       }
 
@@ -852,7 +857,7 @@ const VersionDetailPage: React.FC = () => {
         </div>
         <div className="w-full py-4 text-my-black text-md">
           <div className="flex w-full h-full items-center justify-start">
-            <ToggleButton isOn={version.isPublic} onToggle={handleToggle} className="h-[30px]" />
+            <ToggleButton isOn={isPublic} onToggle={handleToggle} className="h-[30px]" />
           </div>
         </div>
       </div>
