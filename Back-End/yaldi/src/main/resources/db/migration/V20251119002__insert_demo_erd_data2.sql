@@ -202,7 +202,7 @@ BEGIN
 
     -- payments 테이블 컬럼
     INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
-    VALUES (t_payments, '결제ID', 'payment_id', 'BIGSERIAL', false, true, false, false, true, NULL, 'PRIMARY KEY', 0, NOW(), NOW());
+    VALUES (t_payments, '결제ID', 'payment_id', 'BIGSERIAL', false, false, false, false, true, NULL, 'NOT NULL', 0, NOW(), NOW());
     INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
     VALUES (t_payments, '주문ID', 'order_id', 'BIGINT', false, false, true, false, false, NULL, 'NOT NULL, FK to orders', 1, NOW(), NOW()) RETURNING column_key INTO c_payments_order_id;
     INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
@@ -234,8 +234,5 @@ BEGIN
 
     INSERT INTO erd_relations (project_key, from_table_key, from_column_key, to_table_key, to_column_key, relation_type, constraint_name, on_delete_action, on_update_action, created_at, updated_at)
     VALUES (1101, t_addresses, c_addresses_user_id, t_users, c_users_id, 'OPTIONAL_ONE_TO_MANY', 'fk_addresses_user', 'CASCADE', 'NO_ACTION', NOW(), NOW());
-
-    INSERT INTO erd_relations (project_key, from_table_key, from_column_key, to_table_key, to_column_key, relation_type, constraint_name, on_delete_action, on_update_action, created_at, updated_at)
-    VALUES (1101, t_payments, c_payments_order_id, t_orders, c_orders_id, 'OPTIONAL_ONE_TO_MANY', 'fk_payments_order', 'CASCADE', 'NO_ACTION', NOW(), NOW());
 
 END $$;
