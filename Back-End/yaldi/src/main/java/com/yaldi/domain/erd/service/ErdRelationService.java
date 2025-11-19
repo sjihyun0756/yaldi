@@ -1,13 +1,18 @@
 package com.yaldi.domain.erd.service;
 
 import com.yaldi.domain.erd.dto.request.ErdRelationCreateRequest;
+import com.yaldi.domain.erd.dto.response.ErdColumnResponse;
 import com.yaldi.domain.erd.dto.response.ErdRelationResponse;
 import com.yaldi.domain.erd.dto.request.ErdRelationUpdateRequest;
+import com.yaldi.domain.erd.dto.response.ErdRelationWithFkResponse;
+import com.yaldi.domain.erd.entity.ErdColumn;
 import com.yaldi.domain.erd.entity.ErdRelation;
+import com.yaldi.domain.erd.repository.ErdColumnRepository;
 import com.yaldi.domain.erd.repository.ErdRelationRepository;
 import com.yaldi.domain.edithistory.service.EditHistoryService;
 import com.yaldi.global.exception.GeneralException;
 import com.yaldi.global.response.status.ErrorStatus;
+import java.util.ArrayList;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -29,6 +34,7 @@ public class ErdRelationService {
 
     private final ErdRelationRepository erdRelationRepository;
     private final EditHistoryService editHistoryService;
+    private final ErdColumnRepository erdColumnRepository;
 
     /**
      * 프로젝트의 ERD 관계 목록 조회
@@ -52,13 +58,12 @@ public class ErdRelationService {
      * ERD 관계 생성
      */
     @Transactional
-    public ErdRelationResponse createRelation(Long projectKey, ErdRelationCreateRequest request, Integer userKey) {
+    public ErdRelationWithFkResponse createRelation(Long projectKey, ErdRelationCreateRequest request, Integer userKey) {
         ErdRelation relation = ErdRelation.builder()
                 .projectKey(projectKey)
                 .fromTableKey(request.getFromTableKey())
                 .fromColumnKey(request.getFromColumnKey())
                 .toTableKey(request.getToTableKey())
-                .toColumnKey(request.getToColumnKey())
                 .relationType(request.getRelationType())
                 .constraintName(request.getConstraintName())
                 .onDeleteAction(request.getOnDeleteAction())
@@ -68,13 +73,46 @@ public class ErdRelationService {
         ErdRelation savedRelation = erdRelationRepository.save(relation);
         log.info("Created ERD relation: {}", savedRelation.getRelationKey());
 
+        List<ErdColumn> pks = erdColumnRepository.findByTableKeyAndIsPrimaryKeyTrue(
+                request.getFromTableKey());
+
+        log.info("pk size: {}", pks.size());
+
+        List<ErdColumnResponse> columns = new ArrayList<>();
+        Long toColumnKey = null;
+        for(ErdColumn pk : pks) {
+            ErdColumn newColumn = ErdColumn.builder()
+                    .tableKey(request.getToTableKey())
+                    .isForeignKey(true)
+                    .isIncremental(false)
+                    .isNullable(pk.getIsNullable())
+                    .isPrimaryKey(false)
+                    .logicalName(pk.getLogicalName())
+                    .dataDetail(pk.getDataDetail())
+                    .physicalName(pk.getPhysicalName())
+                    .comment(pk.getComment())
+                    .dataType(pk.getDataType())
+                    .isUnique(pk.getIsUnique())
+                    .build();
+            ErdColumn savedColumn = erdColumnRepository.save(newColumn);
+            toColumnKey = savedColumn.getColumnKey();
+            columns.add(ErdColumnResponse.from(savedColumn));
+        }
+
+        // relation에 toColumnKey 설정
+        savedRelation.updateColumns(savedRelation.getFromColumnKey(),
+                toColumnKey);
+
         // 히스토리 기록
         if (userKey != null) {
             editHistoryService.recordRelationCreation(userKey, projectKey, savedRelation.getRelationKey(),
                     convertRelationToMap(savedRelation));
         }
 
-        return ErdRelationResponse.from(savedRelation);
+        return ErdRelationWithFkResponse.builder()
+                .erdRelationResponse(ErdRelationResponse.from(savedRelation))
+                .columns(columns)
+                .build();
     }
 
     /**

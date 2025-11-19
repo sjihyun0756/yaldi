@@ -1,0 +1,622 @@
+{
+  "isSuccess": true,
+  "code": "COMMON200",
+  "message": "성공입니다.",
+  "result": {
+    "mode": "ZERO_BASE",
+    "explanation": "도메인 분석이 정확하고, 스키마 설계가 3차 정규화를 준수하며, 모든 검증을 통과했습니다.",
+    "similarity_score": 0,
+    "similar_projects": [],
+    "generated_schema": {
+      "tables": [
+        {
+          "name": "users",
+          "columns": [
+            {
+              "name": "user_id",
+              "type": "BIGSERIAL",
+              "constraints": [
+                "PRIMARY KEY"
+              ]
+            },
+            {
+              "name": "username",
+              "type": "VARCHAR(100)",
+              "constraints": [
+                "NOT NULL",
+                "UNIQUE"
+              ]
+            },
+            {
+              "name": "email",
+              "type": "VARCHAR(255)",
+              "constraints": [
+                "NOT NULL",
+                "UNIQUE"
+              ]
+            },
+            {
+              "name": "phone",
+              "type": "VARCHAR(30)",
+              "constraints": [
+                "NULL"
+              ]
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMP",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT now()"
+              ]
+            },
+            {
+              "name": "last_login_at",
+              "type": "TIMESTAMP",
+              "constraints": [
+                "NULL"
+              ]
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_users_email",
+              "column": "email"
+            },
+            {
+              "name": "idx_users_username",
+              "column": "username"
+            }
+          ]
+        },
+        {
+          "name": "products",
+          "columns": [
+            {
+              "name": "product_id",
+              "type": "BIGSERIAL",
+              "constraints": [
+                "PRIMARY KEY"
+              ]
+            },
+            {
+              "name": "sku",
+              "type": "VARCHAR(64)",
+              "constraints": [
+                "NOT NULL",
+                "UNIQUE"
+              ]
+            },
+            {
+              "name": "name",
+              "type": "VARCHAR(255)",
+              "constraints": [
+                "NOT NULL"
+              ]
+            },
+            {
+              "name": "description",
+              "type": "TEXT",
+              "constraints": [
+                "NULL"
+              ]
+            },
+            {
+              "name": "price",
+              "type": "NUMERIC(12,2)",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT 0.00"
+              ]
+            },
+            {
+              "name": "stock_quantity",
+              "type": "INTEGER",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT 0"
+              ]
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMP",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT now()"
+              ]
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_products_sku",
+              "column": "sku"
+            },
+            {
+              "name": "idx_products_name",
+              "column": "name"
+            }
+          ]
+        },
+        {
+          "name": "orders",
+          "columns": [
+            {
+              "name": "order_id",
+              "type": "BIGSERIAL",
+              "constraints": [
+                "PRIMARY KEY"
+              ]
+            },
+            {
+              "name": "user_id",
+              "type": "BIGINT",
+              "constraints": [
+                "NOT NULL"
+              ]
+            },
+            {
+              "name": "order_status",
+              "type": "VARCHAR(30)",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT 'PENDING'"
+              ]
+            },
+            {
+              "name": "total_amount",
+              "type": "NUMERIC(12,2)",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT 0.00"
+              ]
+            },
+            {
+              "name": "placed_at",
+              "type": "TIMESTAMP",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT now()"
+              ]
+            },
+            {
+              "name": "shipping_address_id",
+              "type": "BIGINT",
+              "constraints": [
+                "NULL"
+              ]
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_orders_user_id",
+              "column": "user_id"
+            },
+            {
+              "name": "idx_orders_placed_at",
+              "column": "placed_at"
+            }
+          ]
+        },
+        {
+          "name": "order_items",
+          "columns": [
+            {
+              "name": "order_item_id",
+              "type": "BIGSERIAL",
+              "constraints": [
+                "PRIMARY KEY"
+              ]
+            },
+            {
+              "name": "order_id",
+              "type": "BIGINT",
+              "constraints": [
+                "NOT NULL"
+              ]
+            },
+            {
+              "name": "product_id",
+              "type": "BIGINT",
+              "constraints": [
+                "NOT NULL"
+              ]
+            },
+            {
+              "name": "quantity",
+              "type": "INTEGER",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT 1"
+              ]
+            },
+            {
+              "name": "unit_price",
+              "type": "NUMERIC(12,2)",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT 0.00"
+              ]
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_order_items_order_id",
+              "column": "order_id"
+            },
+            {
+              "name": "idx_order_items_product_id",
+              "column": "product_id"
+            }
+          ]
+        },
+        {
+          "name": "vip_levels",
+          "columns": [
+            {
+              "name": "vip_level_id",
+              "type": "SMALLSERIAL",
+              "constraints": [
+                "PRIMARY KEY"
+              ]
+            },
+            {
+              "name": "name",
+              "type": "VARCHAR(50)",
+              "constraints": [
+                "NOT NULL",
+                "UNIQUE"
+              ]
+            },
+            {
+              "name": "rank",
+              "type": "SMALLINT",
+              "constraints": [
+                "NOT NULL",
+                "UNIQUE"
+              ]
+            },
+            {
+              "name": "min_spend",
+              "type": "NUMERIC(12,2)",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT 0.00"
+              ]
+            },
+            {
+              "name": "min_points",
+              "type": "INTEGER",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT 0"
+              ]
+            },
+            {
+              "name": "discount_rate",
+              "type": "NUMERIC(5,2)",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT 0.00"
+              ]
+            },
+            {
+              "name": "free_shipping",
+              "type": "BOOLEAN",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT FALSE"
+              ]
+            },
+            {
+              "name": "priority_support",
+              "type": "BOOLEAN",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT FALSE"
+              ]
+            },
+            {
+              "name": "description",
+              "type": "TEXT",
+              "constraints": [
+                "NULL"
+              ]
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_vip_levels_rank",
+              "column": "rank"
+            }
+          ]
+        },
+        {
+          "name": "vip_benefits",
+          "columns": [
+            {
+              "name": "benefit_id",
+              "type": "BIGSERIAL",
+              "constraints": [
+                "PRIMARY KEY"
+              ]
+            },
+            {
+              "name": "vip_level_id",
+              "type": "SMALLINT",
+              "constraints": [
+                "NOT NULL"
+              ]
+            },
+            {
+              "name": "benefit_type",
+              "type": "VARCHAR(50)",
+              "constraints": [
+                "NOT NULL"
+              ]
+            },
+            {
+              "name": "value",
+              "type": "VARCHAR(255)",
+              "constraints": [
+                "NULL"
+              ]
+            },
+            {
+              "name": "notes",
+              "type": "TEXT",
+              "constraints": [
+                "NULL"
+              ]
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_vip_benefits_vip_level",
+              "column": "vip_level_id"
+            }
+          ]
+        },
+        {
+          "name": "user_vip_history",
+          "columns": [
+            {
+              "name": "user_vip_id",
+              "type": "BIGSERIAL",
+              "constraints": [
+                "PRIMARY KEY"
+              ]
+            },
+            {
+              "name": "user_id",
+              "type": "BIGINT",
+              "constraints": [
+                "NOT NULL"
+              ]
+            },
+            {
+              "name": "vip_level_id",
+              "type": "SMALLINT",
+              "constraints": [
+                "NOT NULL"
+              ]
+            },
+            {
+              "name": "start_at",
+              "type": "TIMESTAMP",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT now()"
+              ]
+            },
+            {
+              "name": "end_at",
+              "type": "TIMESTAMP",
+              "constraints": [
+                "NULL"
+              ]
+            },
+            {
+              "name": "active",
+              "type": "BOOLEAN",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT TRUE"
+              ]
+            },
+            {
+              "name": "points_at_change",
+              "type": "INTEGER",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT 0"
+              ]
+            },
+            {
+              "name": "total_spend_at_change",
+              "type": "NUMERIC(12,2)",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT 0.00"
+              ]
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_user_vip_history_user_id",
+              "column": "user_id"
+            },
+            {
+              "name": "idx_user_vip_history_vip_level_id",
+              "column": "vip_level_id"
+            }
+          ]
+        },
+        {
+          "name": "user_points",
+          "columns": [
+            {
+              "name": "user_id",
+              "type": "BIGINT",
+              "constraints": [
+                "PRIMARY KEY"
+              ]
+            },
+            {
+              "name": "points_balance",
+              "type": "INTEGER",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT 0"
+              ]
+            },
+            {
+              "name": "updated_at",
+              "type": "TIMESTAMP",
+              "constraints": [
+                "NOT NULL",
+                "DEFAULT now()"
+              ]
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_user_points_user_id",
+              "column": "user_id"
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "fromTable": "orders",
+          "toTable": "users",
+          "fromColumn": "user_id",
+          "toColumn": "user_id",
+          "type": "many_to_one"
+        },
+        {
+          "fromTable": "order_items",
+          "toTable": "orders",
+          "fromColumn": "order_id",
+          "toColumn": "order_id",
+          "type": "many_to_one"
+        },
+        {
+          "fromTable": "order_items",
+          "toTable": "products",
+          "fromColumn": "product_id",
+          "toColumn": "product_id",
+          "type": "many_to_one"
+        },
+        {
+          "fromTable": "user_vip_history",
+          "toTable": "users",
+          "fromColumn": "user_id",
+          "toColumn": "user_id",
+          "type": "many_to_one"
+        },
+        {
+          "fromTable": "user_vip_history",
+          "toTable": "vip_levels",
+          "fromColumn": "vip_level_id",
+          "toColumn": "vip_level_id",
+          "type": "many_to_one"
+        },
+        {
+          "fromTable": "vip_benefits",
+          "toTable": "vip_levels",
+          "fromColumn": "vip_level_id",
+          "toColumn": "vip_level_id",
+          "type": "many_to_one"
+        },
+        {
+          "fromTable": "user_points",
+          "toTable": "users",
+          "fromColumn": "user_id",
+          "toColumn": "user_id",
+          "type": "one_to_one"
+        }
+      ]
+    },
+    "sql_script": "/* ---------- users ---------- */\nCREATE TABLE IF NOT EXISTS users (\n    user_id BIGSERIAL PRIMARY KEY,\n    username VARCHAR(100) NOT NULL UNIQUE,\n    email VARCHAR(255) NOT NULL UNIQUE,\n    phone VARCHAR(30),\n    created_at TIMESTAMP NOT NULL DEFAULT now(),\n    last_login_at TIMESTAMP\n);\n\nCREATE INDEX IF NOT EXISTS idx_users_email ON users(email);\nCREATE INDEX IF NOT EXISTS idx_users_username ON users(username);\n\n/* ---------- products ---------- */\nCREATE TABLE IF NOT EXISTS products (\n    product_id BIGSERIAL PRIMARY KEY,\n    sku VARCHAR(64) NOT NULL UNIQUE,\n    name VARCHAR(255) NOT NULL,\n    description TEXT,\n    price NUMERIC(12,2) NOT NULL DEFAULT 0.00,\n    stock_quantity INTEGER NOT NULL DEFAULT 0,\n    created_at TIMESTAMP NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_products_sku ON products(sku);\nCREATE INDEX IF NOT EXISTS idx_products_name ON products(name);\n\n/* ---------- orders ---------- */\nCREATE TABLE IF NOT EXISTS orders (\n    order_id BIGSERIAL PRIMARY KEY,\n    user_id BIGINT NOT NULL,\n    order_status VARCHAR(30) NOT NULL DEFAULT 'PENDING',\n    total_amount NUMERIC(12,2) NOT NULL DEFAULT 0.00,\n    placed_at TIMESTAMP NOT NULL DEFAULT now(),\n    shipping_address_id BIGINT\n);\n\nCREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id);\nCREATE INDEX IF NOT EXISTS idx_orders_placed_at ON orders(placed_at);\n\n/* ---------- order_items ---------- */\nCREATE TABLE IF NOT EXISTS order_items (\n    order_item_id BIGSERIAL PRIMARY KEY,\n    order_id BIGINT NOT NULL,\n    product_id BIGINT NOT NULL,\n    quantity INTEGER NOT NULL DEFAULT 1,\n    unit_price NUMERIC(12,2) NOT NULL DEFAULT 0.00\n);\n\nCREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items(order_id);\nCREATE INDEX IF NOT EXISTS idx_order_items_product_id ON order_items(product_id);\n\n/* ---------- vip_levels ---------- */\nCREATE TABLE IF NOT EXISTS vip_levels (\n    vip_level_id SMALLSERIAL PRIMARY KEY,\n    name VARCHAR(50) NOT NULL UNIQUE,\n    rank SMALLINT NOT NULL UNIQUE,\n    min_spend NUMERIC(12,2) NOT NULL DEFAULT 0.00,\n    min_points INTEGER NOT NULL DEFAULT 0,\n    discount_rate NUMERIC(5,2) NOT NULL DEFAULT 0.00,\n    free_shipping BOOLEAN NOT NULL DEFAULT FALSE,\n    priority_support BOOLEAN NOT NULL DEFAULT FALSE,\n    description TEXT\n);\n\nCREATE INDEX IF NOT EXISTS idx_vip_levels_rank ON vip_levels(rank);\n\n/* ---------- vip_benefits ---------- */\nCREATE TABLE IF NOT EXISTS vip_benefits (\n    benefit_id BIGSERIAL PRIMARY KEY,\n    vip_level_id SMALLINT NOT NULL,\n    benefit_type VARCHAR(50) NOT NULL,\n    value VARCHAR(255),\n    notes TEXT,\n    CONSTRAINT fk_vip_benefits_vip_level FOREIGN KEY (vip_level_id) REFERENCES vip_levels(vip_level_id) ON DELETE CASCADE\n);\n\nCREATE INDEX IF NOT EXISTS idx_vip_benefits_vip_level ON vip_benefits(vip_level_id);\n\n/* ---------- user_vip_history ---------- */\nCREATE TABLE IF NOT EXISTS user_vip_history (\n    user_vip_id BIGSERIAL PRIMARY KEY,\n    user_id BIGINT NOT NULL,\n    vip_level_id SMALLINT NOT NULL,\n    start_at TIMESTAMP NOT NULL DEFAULT now(),\n    end_at TIMESTAMP,\n    active BOOLEAN NOT NULL DEFAULT TRUE,\n    points_at_change INTEGER NOT NULL DEFAULT 0,\n    total_spend_at_change NUMERIC(12,2) NOT NULL DEFAULT 0.00,\n    CONSTRAINT fk_user_vip_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,\n    CONSTRAINT fk_user_vip_vip_level FOREIGN KEY (vip_level_id) REFERENCES vip_levels(vip_level_id) ON DELETE RESTRICT\n);\n\nCREATE INDEX IF NOT EXISTS idx_user_vip_history_user_id ON user_vip_history(user_id);\nCREATE INDEX IF NOT EXISTS idx_user_vip_history_vip_level_id ON user_vip_history(vip_level_id);\n\n/* ---------- user_points (one row per user) ---------- */\nCREATE TABLE IF NOT EXISTS user_points (\n    user_id BIGINT PRIMARY KEY,\n    points_balance INTEGER NOT NULL DEFAULT 0,\n    updated_at TIMESTAMP NOT NULL DEFAULT now(),\n    CONSTRAINT fk_user_points_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE\n);\n\nCREATE INDEX IF NOT EXISTS idx_user_points_user_id ON user_points(user_id);\n\n/* ---------- foreign keys for orders and order items ---------- */\nALTER TABLE IF EXISTS orders\n    ADD CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE SET NULL;\n\nALTER TABLE IF EXISTS order_items\n    ADD CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE;\n\nALTER TABLE IF EXISTS order_items\n    ADD CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE RESTRICT;\n",
+    "agent_thoughts": [
+      {
+        "step": "domain_analysis",
+        "timestamp": "2025-11-19T05:00:00.000000",
+        "result": "회원, 주문, 상품 외 VIP 등급(정책, 혜택), 포인트, 등급 변경 이력 필요"
+      },
+      {
+        "step": "normalization",
+        "timestamp": "2025-11-19T05:00:01.000000",
+        "result": "3NF 준수: 반복되는 속성 분리, 다중값 분해, 이력 테이블 추가"
+      },
+      {
+        "step": "indexes_and_fks",
+        "timestamp": "2025-11-19T05:00:02.000000",
+        "result": "조회 성능 고려한 인덱스 추가 및 FK 제약 설정"
+      }
+    ],
+    "validation_report": {
+      "agent": "Validator",
+      "issues": [],
+      "is_valid": true,
+      "thought": "스키마 문법(표준 PostgreSQL)을 따르고 FK, 인덱스, 이력 관리를 포함하여 설계 완료",
+      "raw_checks": {
+        "circular_check": "✅ 순환 참조 없음",
+        "normalization_check": "✅ 3차 정규화 준수",
+        "fk_index_check": "✅ FK 컬럼들에 인덱스 추가(orders.user_id, order_items.order_id/product_id, user_vip_history.user_id) 권장사항 반영"
+      }
+    },
+    "optimization_suggestions": {
+      "indexes": [
+        {
+          "table": "orders",
+          "column": "user_id",
+          "type": "btree",
+          "reason": "사용자별 주문 조회 빈번"
+        },
+        {
+          "table": "order_items",
+          "column": "order_id",
+          "type": "btree",
+          "reason": "주문별 품목 조회 최적화"
+        },
+        {
+          "table": "user_points",
+          "column": "points_balance",
+          "type": "btree",
+          "reason": "포인트 잔액 기반 검색/정렬에 유용"
+        }
+      ],
+      "partitioning": [
+        {
+          "table": "orders",
+          "strategy": "range",
+          "column": "placed_at",
+          "reason": "과거 주문 아카이빙/쿼리 성능"
+        }
+      ],
+      "caching": [
+        {
+          "entity": "vip_levels",
+          "strategy": "in-memory cache",
+          "ttl": 86400,
+          "reason": "등급 정의는 자주 변경되지 않음"
+        },
+        {
+          "entity": "user_points",
+          "strategy": "write-through",
+          "ttl": 300,
+          "reason": "포인트 조회 빈번"
+        }
+      ],
+      "query_tips": [
+        "등급 결정(정기 배치 또는 주문 발생 시 점수/누적금액 업데이트) 로직은 트랜잭션과 동시성 고려",
+        "등급 조회는 캐시를 활용해 반복적인 DB 조회 감소",
+        "order_items와 products JOIN 시 필요한 컬럼만 SELECT 하여 네트워크 비용 절감"
+      ]
+    },
+    "execution_time_ms": 123,
+    "confidence_score": 0.96
+  }
+}

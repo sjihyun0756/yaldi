@@ -31,9 +31,6 @@ public class ErdRelationCreateRequest {
     @Positive(message = "대상 테이블 키는 양수여야 합니다")
     private Long toTableKey;
 
-    @Positive(message = "대상 컬럼 키는 양수여야 합니다")
-    private Long toColumnKey;
-
     @NotNull(message = "관계 타입은 필수입니다")
     private RelationType relationType;
 
