@@ -253,6 +253,8 @@ interface WorkspaceContextValue {
     cardinality: WorkspaceRelation['cardinality'],
   ) => void;
   deleteRelation: (relationId: string) => void;
+  addRelationFromWebSocket: (relation: WorkspaceRelation) => void;
+  removeRelationFromWebSocket: (relationKey: number) => void;
   snapshots: WorkspaceSnapshot[];
   createSnapshot: (name?: string) => WorkspaceSnapshot | null;
   restoreSnapshot: (snapshotId: string) => void;
@@ -1377,6 +1379,28 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     );
   }, []);
 
+  // WebSocket으로 관계선 추가
+  const addRelationFromWebSocket = useCallback(
+    (relation: WorkspaceRelation) => {
+      setRelations((prev) => {
+        // 이미 존재하는 관계선인지 확인
+        const exists = prev.some((r) => r.id === relation.id);
+        if (exists) {
+          return prev;
+        }
+        return [...prev, relation];
+      });
+    },
+    [],
+  );
+
+  // WebSocket으로 관계선 삭제
+  const removeRelationFromWebSocket = useCallback((relationKey: number) => {
+    setRelations((prev) =>
+      prev.filter((relation) => relation.id !== `relation-${relationKey}`),
+    );
+  }, []);
+
   const createSnapshot = useCallback(
     (name?: string) => {
       const trimmedName = name?.trim();
@@ -1622,6 +1646,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       relations,
       createRelation,
       deleteRelation,
+      addRelationFromWebSocket,
+      removeRelationFromWebSocket,
       snapshots,
       createSnapshot,
       restoreSnapshot,
@@ -1671,6 +1697,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       relations,
       createRelation,
       deleteRelation,
+      addRelationFromWebSocket,
+      removeRelationFromWebSocket,
       snapshots,
       createSnapshot,
       restoreSnapshot,

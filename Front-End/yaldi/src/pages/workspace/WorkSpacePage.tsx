@@ -4,7 +4,7 @@ import LeftSideBar from './LeftSideBar';
 import RightSideBar from './RightSideBar';
 import WorkspaceCanvas, { type WorkspaceMode } from './WorkspaceCanvas';
 import { WorkspaceProvider, useWorkspace } from './WorkSpace';
-import type { WorkspaceTable, WorkspaceTableColor } from './WorkSpace';
+import type { WorkspaceTable, WorkspaceTableColor, WorkspaceRelation, RelationType } from './WorkSpace';
 import ImportModal from './components/ImportModal';
 import ExportModal from './components/ExportModal';
 import ImportResultModal from './components/ImportResultModal';
@@ -291,6 +291,8 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
     updateColumnFromWebSocket,
     updateColumnByKeyFromWebSocket,
     removeColumnFromWebSocket,
+    addRelationFromWebSocket,
+    removeRelationFromWebSocket,
     setTableLockState,
     // handleAiDraftConfirm,
     handleAiDraftCancel,
@@ -667,6 +669,76 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
           );
         }
       },
+      onRelationCreate: (event) => {
+        console.log('📥 Received RELATION_NEW:', event);
+
+        const relationData = event.event as unknown as {
+          relationKey: number;
+          projectKey: number;
+          fromTableKey: number;
+          fromColumnKey: number;
+          toTableKey: number;
+          toColumnKey: number;
+          relationType: string;
+          constraintName: string;
+          onDeleteAction: string;
+          onUpdateAction: string;
+        };
+
+        // relationType을 cardinality로 변환
+        const cardinalityMap: Record<
+          string,
+          '1' | '11' | '13' | '01' | '01-1' | '013'
+        > = {
+          ONE_TO_ONE: '11',
+          ONE_TO_MANY: '13',
+          OPTIONAL_ONE_TO_ONE: '01',
+          OPTIONAL_ONE_TO_MANY: '013',
+        };
+
+        // constraintName으로 type 결정
+        const type: RelationType =
+          relationData.constraintName === '식별'
+            ? 'identifying'
+            : 'non-identifying';
+
+        const newRelation: WorkspaceRelation = {
+          id: `relation-${relationData.relationKey}`,
+          sourceTableId: `table-${relationData.fromTableKey}`,
+          targetTableId: `table-${relationData.toTableKey}`,
+          type,
+          cardinality: cardinalityMap[relationData.relationType] || '13',
+        };
+
+        // 내가 생성한 관계선이면 무시 (이미 로컬에서 추가됨)
+        if (event.userKey === currentUser?.userKey) {
+          console.log('🔄 내가 생성한 관계선입니다:', newRelation);
+          return;
+        }
+
+        // 다른 사용자가 생성한 관계선은 새로 추가
+        addRelationFromWebSocket(newRelation);
+        console.log('🔄 다른 사용자가 관계선을 생성했습니다:', newRelation);
+      },
+      onRelationDelete: (event) => {
+        console.log('📥 Received RELATION_DELETE:', event);
+        // 자기 이벤트는 무시
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+
+        const relationData = event.event as unknown as {
+          relationKey: number;
+        };
+
+        if (relationData.relationKey) {
+          removeRelationFromWebSocket(relationData.relationKey);
+          console.log(
+            '🔄 다른 사용자가 관계선을 삭제했습니다:',
+            relationData.relationKey,
+          );
+        }
+      },
     });
 
     wsClientRef.current = wsClient;
@@ -691,6 +763,8 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
     updateColumnFromWebSocket,
     updateColumnByKeyFromWebSocket,
     removeColumnFromWebSocket,
+    addRelationFromWebSocket,
+    removeRelationFromWebSocket,
     setTableLockState,
   ]);
 
