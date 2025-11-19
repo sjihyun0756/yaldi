@@ -16,7 +16,7 @@ export type EventType =
   | 'COLUMN_NEW' // 컬럼 생성 (REST API 후 브로드캐스트)
   | 'COLUMN_UPDATED' // 컬럼 수정 (REST API 후 브로드캐스트)
   | 'COLUMN_DEL' // 컬럼 삭제 (REST API 후 브로드캐스트)
-  | 'RELATION_CREATE' // 관계 생성 (REST API 후 브로드캐스트)
+  | 'RELATION_NEW' // 관계 생성 (REST API 후 브로드캐스트)
   | 'RELATION_UPDATE' // 관계 수정 (REST API 후 브로드캐스트)
   | 'RELATION_DELETE'; // 관계 삭제 (REST API 후 브로드캐스트)
 
@@ -101,7 +101,7 @@ export interface ColumnDeleteEvent {
 }
 
 export interface RelationCreateEvent {
-  type: 'RELATION_CREATE';
+  type: 'RELATION_NEW';
   [key: string]: unknown;
 }
 

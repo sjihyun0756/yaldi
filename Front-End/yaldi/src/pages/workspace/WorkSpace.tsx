@@ -21,6 +21,7 @@ import {
   deleteTable as deleteTableApi,
   createColumn as createColumnApi,
   deleteColumn as deleteColumnApi,
+  createRelation as createRelationApi,
 } from '../../apis/tableApi';
 import type { WorkspaceMode } from './WorkspaceCanvas';
 import { useAiDraftStore } from '../../stores/aiDraftStore';
@@ -44,10 +45,10 @@ export type SidebarTool =
 export type WorkspaceTableColumn = {
   id: string;
   key?: number; // 백엔드 columnKey
-  isKey: boolean;
+  isPK: boolean;
+  isFK: boolean;
   logicalName: string;
   physicalName: string;
-  domain: string;
   dataType: string;
   allowNull: string;
   defaultValue: string;
@@ -208,8 +209,14 @@ interface WorkspaceContextValue {
   addTableFromWebSocket: (table: WorkspaceTable) => void;
   updateTableFromWebSocket: (table: WorkspaceTable) => void;
   removeTableFromWebSocket: (tableKey: number) => void;
-  addColumnFromWebSocket: (tableKey: number, column: WorkspaceTableColumn) => void;
-  updateColumnFromWebSocket: (tableKey: number, column: WorkspaceTableColumn) => void;
+  addColumnFromWebSocket: (
+    tableKey: number,
+    column: WorkspaceTableColumn,
+  ) => void;
+  updateColumnFromWebSocket: (
+    tableKey: number,
+    column: WorkspaceTableColumn,
+  ) => void;
   updateColumnByKeyFromWebSocket: (column: WorkspaceTableColumn) => void;
   removeColumnFromWebSocket: (columnKey: number) => void;
   duplicateTable: (tableId: string) => void;
@@ -246,6 +253,8 @@ interface WorkspaceContextValue {
     cardinality: WorkspaceRelation['cardinality'],
   ) => void;
   deleteRelation: (relationId: string) => void;
+  addRelationFromWebSocket: (relation: WorkspaceRelation) => void;
+  removeRelationFromWebSocket: (relationKey: number) => void;
   snapshots: WorkspaceSnapshot[];
   createSnapshot: (name?: string) => WorkspaceSnapshot | null;
   restoreSnapshot: (snapshotId: string) => void;
@@ -305,19 +314,27 @@ const parseAiDraftToTables = (generated_schema: {
       identifier: table.name,
       x: 200 + index * 280,
       y: 150 + (index % 2) * 220,
-      color: (['blue', 'user2', 'user3', 'user4', 'user5', 'user6', 'user7', 'user8'][
-        index % 8
-      ]) as WorkspaceTableColor,
+      color: [
+        'blue',
+        'user2',
+        'user3',
+        'user4',
+        'user5',
+        'user6',
+        'user7',
+        'user8',
+      ][index % 8] as WorkspaceTableColor,
       columns: table.columns.map((col, colIndex) => {
         const isPrimaryKey = col.constraints?.includes('PRIMARY KEY') || false;
+        const isForeignKey = col.constraints?.includes('FOREIGN KEY') || false;
         const isNotNull = col.constraints?.includes('NOT NULL') || false;
 
         return {
           id: `column-${tableId}-${col.name}-${colIndex}`,
-          isKey: isPrimaryKey,
+          isPK: isPrimaryKey,
+          isFK: isForeignKey,
           logicalName: col.name,
           physicalName: col.name,
-          domain: col.type,
           dataType: col.type,
           allowNull: isNotNull ? 'NOT NULL' : 'NULL',
           defaultValue: '',
@@ -355,7 +372,13 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     null,
   );
   const currentUser = useAuthStore((state) => state.currentUser);
-  const { isAiAssistNeed, aiDraftData, clearAiDraftData, setAiDraftResult, setPreviewTables } = useAiDraftStore();
+  const {
+    isAiAssistNeed,
+    aiDraftData,
+    clearAiDraftData,
+    setAiDraftResult,
+    setPreviewTables,
+  } = useAiDraftStore();
   const [myLockedTables, setMyLockedTables] = useState<Set<number>>(new Set()); // 내가 락을 건 테이블들 (tableKey)
   // const { isAiAssistNeed, aiDraftData, clearAiDraftData } = useAiDraftStore();
   const [isAiAssistLoading, setIsAiAssistLoading] = useState<boolean>(false);
@@ -451,31 +474,30 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
           timeout: 5 * 60 * 1000, // 5분까지 기다려보자.
         });
 
-        console.log("ai 초안 생성 성공.", response);
+        console.log('ai 초안 생성 성공.', response);
 
         const result = response.data.result;
 
         // 1. Store에 원본 데이터 저장
         setAiDraftResult(result);
-        console.log("store에 저장한 데이터:", result);
+        console.log('store에 저장한 데이터:', result);
 
         // 2. generated_schema를 WorkspaceTable[]로 변환
         const parsedTables = parseAiDraftToTables(result.generated_schema);
 
-        console.log("파싱된 테이블:", parsedTables);
+        console.log('파싱된 테이블:', parsedTables);
 
         // 3. 미리보기로 캔버스에 표시
         replaceTables(parsedTables);
 
         // 4. Store에 미리보기 테이블 저장
         setPreviewTables(parsedTables);
-        console.log("store에 저장된 테이블 임시 데이터:", parsedTables);
+        console.log('store에 저장된 테이블 임시 데이터:', parsedTables);
 
         // 5. aiDraftStore의 aiDraftResult 상태로 자동으로 컨펌 모달이 표시됨
 
         // 요청 데이터 초기화
         clearAiDraftData();
-
       } catch (err) {
         console.log('ai 초안 생성 실패:', err);
       } finally {
@@ -514,10 +536,10 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
             .map((col) => ({
               id: `column-${col.columnKey}`,
               key: col.columnKey,
-              isKey: col.isPrimaryKey,
+              isPK: col.isPrimaryKey,
+              isFK: col.isForeignKey,
               logicalName: col.logicalName || 'Logical Name',
               physicalName: col.physicalName || 'Physical Name',
-              domain: '', // 백엔드에 없는 필드
               dataType: col.dataType || 'VARCHAR',
               allowNull: col.isNullable ? 'Y' : 'N',
               defaultValue: col.defaultValue || 'Default Value',
@@ -547,6 +569,38 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         });
 
         setTables(convertedTables);
+
+        // 백엔드 관계선 데이터를 프론트엔드 형식으로 변환
+        const convertedRelations: WorkspaceRelation[] = data.relations.map(
+          (relation) => {
+            // relationType을 cardinality로 변환
+            const cardinalityMap: Record<
+              string,
+              '1' | '11' | '13' | '01' | '01-1' | '013'
+            > = {
+              STRICT_ONE_TO_ONE: '11',
+              STRICT_ONE_TO_MANY: '13',
+              OPTIONAL_ONE_TO_ONE: '01',
+              OPTIONAL_ONE_TO_MANY: '013',
+            };
+
+            // constraintName으로 type 결정
+            const type: RelationType =
+              relation.constraintName === '식별'
+                ? 'identifying'
+                : 'non-identifying';
+
+            return {
+              id: `relation-${relation.relationKey}`,
+              sourceTableId: `table-${relation.fromTableKey}`,
+              targetTableId: `table-${relation.toTableKey}`,
+              type,
+              cardinality: cardinalityMap[relation.relationType] || '13',
+            };
+          },
+        );
+
+        setRelations(convertedRelations);
       } catch (error) {
         console.error('테이블 조회 실패:', error);
       }
@@ -613,7 +667,6 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   //       // 현재는 컬럼 생성 API가 없으므로 로그만 출력
   //       console.log(`컬럼 생성 예정: ${column.logicalName} (${column.physicalName})`);
 
-
   //       // 예시: 향후 컬럼 생성 API 호출
   //       await createColumnApi(
   //         createdTable.tableKey,
@@ -666,7 +719,6 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     // Store 초기화 (배너 닫힘)
     useAiDraftStore.getState().clearAiDraft();
   }, [replaceTables]);
-
 
   const createTable = useCallback(
     async (name: string) => {
@@ -964,22 +1016,22 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         prev.map((t) =>
           t.id === tableId
             ? {
-              ...t,
-              columns: [
-                ...t.columns,
-                {
-                  id: tempColumnId,
-                  isKey: true,
-                  logicalName: 'Logical Name',
-                  physicalName: 'Physical Name',
-                  domain: '',
-                  dataType: 'INTEGER',
-                  allowNull: 'Y',
-                  defaultValue: '',
-                  comment: '',
-                },
-              ],
-            }
+                ...t,
+                columns: [
+                  ...t.columns,
+                  {
+                    id: tempColumnId,
+                    isPK: true,
+                    isFK: false,
+                    logicalName: 'Logical Name',
+                    physicalName: 'Physical Name',
+                    dataType: 'VARCHAR',
+                    allowNull: 'Y',
+                    defaultValue: '',
+                    comment: '',
+                  },
+                ],
+              }
             : t,
         ),
       );
@@ -1055,22 +1107,22 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         prev.map((t) =>
           t.id === tableId
             ? {
-              ...t,
-              columns: [
-                ...t.columns,
-                {
-                  id: tempColumnId,
-                  isKey: false,
-                  logicalName: 'Logical Name',
-                  physicalName: 'Physical Name',
-                  domain: '',
-                  dataType: 'INTEGER',
-                  allowNull: 'Y',
-                  defaultValue: '',
-                  comment: '',
-                },
-              ],
-            }
+                ...t,
+                columns: [
+                  ...t.columns,
+                  {
+                    id: tempColumnId,
+                    isPK: false,
+                    isFK: false,
+                    logicalName: 'Logical Name',
+                    physicalName: 'Physical Name',
+                    dataType: 'VARCHAR',
+                    allowNull: 'Y',
+                    defaultValue: '',
+                    comment: '',
+                  },
+                ],
+              }
             : t,
         ),
       );
@@ -1155,36 +1207,41 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [],
   );
 
-  const deleteTableColumn = useCallback(async (tableId: string, columnId: string) => {
-    // columnKey를 먼저 찾기
-    let columnKey: number | undefined;
+  const deleteTableColumn = useCallback(
+    async (tableId: string, columnId: string) => {
+      // columnKey를 먼저 찾기
+      let columnKey: number | undefined;
 
-    setTables((prev) => {
-      const table = prev.find((t) => t.id === tableId);
-      if (table) {
-        const column = table.columns.find((c) => c.id === columnId);
-        columnKey = column?.key;
+      setTables((prev) => {
+        const table = prev.find((t) => t.id === tableId);
+        if (table) {
+          const column = table.columns.find((c) => c.id === columnId);
+          columnKey = column?.key;
+        }
+
+        return prev.map((table) =>
+          table.id === tableId
+            ? {
+                ...table,
+                columns: table.columns.filter(
+                  (column) => column.id !== columnId,
+                ),
+              }
+            : table,
+        );
+      });
+
+      // API 호출
+      if (columnKey) {
+        try {
+          await deleteColumnApi(columnKey);
+        } catch (error) {
+          console.error('컬럼 삭제 API 호출 실패:', error);
+        }
       }
-
-      return prev.map((table) =>
-        table.id === tableId
-          ? {
-            ...table,
-            columns: table.columns.filter((column) => column.id !== columnId),
-          }
-          : table,
-      );
-    });
-
-    // API 호출
-    if (columnKey) {
-      try {
-        await deleteColumnApi(columnKey);
-      } catch (error) {
-        console.error('컬럼 삭제 API 호출 실패:', error);
-      }
-    }
-  }, []);
+    },
+    [],
+  );
 
   const updateTablePosition = useCallback(
     (tableId: string, position: { x: number; y: number }) => {
@@ -1257,12 +1314,13 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   }, []);
 
   const createRelation = useCallback(
-    (
+    async (
       sourceTableId: string,
       targetTableId: string,
       type: RelationType,
       cardinality: WorkspaceRelation['cardinality'],
     ) => {
+      // 프론트엔드 로컬 상태 업데이트
       const newRelation: WorkspaceRelation = {
         id: `relation-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
         sourceTableId,
@@ -1271,13 +1329,84 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         cardinality,
       };
       setRelations((prev) => [...prev, newRelation]);
+
+      // API 호출
+      if (!projectKey) {
+        console.error('projectKey가 없습니다.');
+        return;
+      }
+
+      // sourceTable에서 PK 컬럼 찾기
+      const sourceTable = tables.find((t) => t.id === sourceTableId);
+      const targetTable = tables.find((t) => t.id === targetTableId);
+
+      if (!sourceTable?.key || !targetTable?.key) {
+        console.error('테이블 key가 없습니다.');
+        return;
+      }
+
+      // PK 컬럼 찾기 (isPK가 true인 컬럼)
+      const pkColumn = sourceTable.columns.find((col) => col.isPK);
+      if (!pkColumn?.key) {
+        console.error('PK 컬럼을 찾을 수 없습니다.');
+        return;
+      }
+
+      // cardinality를 relationType으로 변환
+      const relationTypeMap: Record<string, string> = {
+        '1': 'STRICT_ONE_TO_ONE',
+        '11': 'STRICT_ONE_TO_ONE',
+        '13': 'STRICT_ONE_TO_MANY',
+        '01': 'OPTIONAL_ONE_TO_ONE',
+        '01-1': 'OPTIONAL_ONE_TO_ONE',
+        '013': 'OPTIONAL_ONE_TO_MANY',
+      };
+
+      const relationType = relationTypeMap[cardinality] || 'STRICT_ONE_TO_MANY';
+      const constraintName = type === 'identifying' ? '식별' : '비식별';
+
+      try {
+        await createRelationApi(projectKey, {
+          fromTableKey: sourceTable.key,
+          fromColumnKey: pkColumn.key,
+          toTableKey: targetTable.key,
+          relationType,
+          constraintName,
+          onDeleteAction: 'NO_ACTION',
+          onUpdateAction: 'NO_ACTION',
+        });
+      } catch (error) {
+        console.error('관계선 생성 API 호출 실패:', error);
+      }
     },
-    [],
+    [projectKey, tables],
   );
 
   const deleteRelation = useCallback((relationId: string) => {
     setRelations((prev) =>
       prev.filter((relation) => relation.id !== relationId),
+    );
+  }, []);
+
+  // WebSocket으로 관계선 추가
+  const addRelationFromWebSocket = useCallback(
+    (relation: WorkspaceRelation) => {
+      setRelations((prev) => {
+        // 이미 존재하는 관계선인지 확인
+        const exists = prev.some((r) => r.id === relation.id);
+        if (exists) {
+          return prev;
+        }
+        return [...prev, relation];
+      });
+    },
+    [],
+  );
+
+  // WebSocket으로 관계선 삭제
+  const removeRelationFromWebSocket = useCallback((relationKey: number) => {
+    setRelations((prev) =>
+      prev.filter((relation) => relation.id !== `relation-${relationKey}`),
     );
   }, []);
 
@@ -1526,6 +1655,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       relations,
       createRelation,
       deleteRelation,
+      addRelationFromWebSocket,
+      removeRelationFromWebSocket,
       snapshots,
       createSnapshot,
       restoreSnapshot,
@@ -1575,6 +1706,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       relations,
       createRelation,
       deleteRelation,
+      addRelationFromWebSocket,
+      removeRelationFromWebSocket,
       snapshots,
       createSnapshot,
       restoreSnapshot,
