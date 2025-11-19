@@ -7,6 +7,11 @@ INSERT INTO projects (project_key, team_key, name, description, created_at, upda
 VALUES (1101, 1, '시연용 프로젝트2', 'ERD 시연을 위한 프로젝트입니다.', NOW(), NOW(), NOW())
 ON CONFLICT (project_key) DO NOTHING;
 
+-- 프로젝트 멤버 관계 추가 (1번 사용자를 owner로 지정)
+INSERT INTO project_member_relations (project_key, member_key, role, created_at, updated_at)
+VALUES (1101, 1, 'OWNER', NOW(), NOW())
+ON CONFLICT (project_key, member_key) DO NOTHING;
+
 DO $$
 DECLARE
     t_users BIGINT;
