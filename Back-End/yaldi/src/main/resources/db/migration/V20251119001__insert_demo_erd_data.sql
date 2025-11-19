@@ -22,8 +22,6 @@ DECLARE
     t_vip_benefits BIGINT;
     t_user_vip_history BIGINT;
     t_user_points BIGINT;
-    t_addresses BIGINT;
-    t_payments BIGINT;
 
     -- column keys for relations
     c_users_id BIGINT;
@@ -37,8 +35,6 @@ DECLARE
     c_user_vip_user_id BIGINT;
     c_user_vip_level_id BIGINT;
     c_user_points_user_id BIGINT;
-    c_addresses_user_id BIGINT;
-    c_payments_order_id BIGINT;
 BEGIN
     -- erd_tables INSERT
     INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
@@ -64,12 +60,6 @@ BEGIN
 
     INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
     VALUES (1011, '사용자포인트', 'user_points', 600.00, 200.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_user_points;
-
-    INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
-    VALUES (1011, '주소', 'addresses', 800.00, 0.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_addresses;
-
-    INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
-    VALUES (1011, '결제', 'payments', 800.00, 200.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_payments;
 
     -- users 테이블 컬럼
     INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
@@ -185,26 +175,6 @@ BEGIN
     INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
     VALUES (t_user_points, '수정일시', 'updated_at', 'TIMESTAMP', false, false, false, false, false, 'now()', 'NOT NULL, DEFAULT now()', 2, NOW(), NOW());
 
-    -- addresses 테이블 컬럼
-    INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
-    VALUES (t_addresses, '주소ID', 'address_id', 'BIGSERIAL', false, true, false, false, true, NULL, 'PRIMARY KEY', 0, NOW(), NOW());
-    INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
-    VALUES (t_addresses, '사용자ID', 'user_id', 'BIGINT', false, false, true, false, false, NULL, 'NOT NULL, FK to users', 1, NOW(), NOW()) RETURNING column_key INTO c_addresses_user_id;
-    INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
-    VALUES (t_addresses, '수령인명', 'recipient_name', 'VARCHAR(100)', false, false, false, false, false, NULL, 'NOT NULL', 2, NOW(), NOW());
-    INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
-    VALUES (t_addresses, '수령인연락처', 'recipient_phone', 'VARCHAR(30)', false, false, false, false, false, NULL, 'NOT NULL', 3, NOW(), NOW());
-
-    -- payments 테이블 컬럼
-    INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
-    VALUES (t_payments, '결제ID', 'payment_id', 'BIGSERIAL', false, true, false, false, true, NULL, 'PRIMARY KEY', 0, NOW(), NOW());
-    INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
-    VALUES (t_payments, '주문ID', 'order_id', 'BIGINT', false, false, true, false, false, NULL, 'NOT NULL, FK to orders', 1, NOW(), NOW()) RETURNING column_key INTO c_payments_order_id;
-    INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
-    VALUES (t_payments, '결제수단', 'method', 'VARCHAR(50)', false, false, false, false, false, NULL, 'NOT NULL', 2, NOW(), NOW());
-    INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
-    VALUES (t_payments, '결제금액', 'amount', 'NUMERIC(12,2)', false, false, false, false, false, NULL, 'NOT NULL', 3, NOW(), NOW());
-
     -- erd_relations INSERT
     INSERT INTO erd_relations (project_key, from_table_key, from_column_key, to_table_key, to_column_key, relation_type, constraint_name, on_delete_action, on_update_action, created_at, updated_at)
     VALUES (1011, t_orders, c_orders_user_id, t_users, c_users_id, 'OPTIONAL_ONE_TO_MANY', 'fk_orders_user', 'NO_ACTION', 'NO_ACTION', NOW(), NOW());
@@ -226,11 +196,5 @@ BEGIN
 
     INSERT INTO erd_relations (project_key, from_table_key, from_column_key, to_table_key, to_column_key, relation_type, constraint_name, on_delete_action, on_update_action, created_at, updated_at)
     VALUES (1011, t_user_points, c_user_points_user_id, t_users, c_users_id, 'OPTIONAL_ONE_TO_ONE', 'fk_user_points_user', 'CASCADE', 'NO_ACTION', NOW(), NOW());
-
-    INSERT INTO erd_relations (project_key, from_table_key, from_column_key, to_table_key, to_column_key, relation_type, constraint_name, on_delete_action, on_update_action, created_at, updated_at)
-    VALUES (1011, t_addresses, c_addresses_user_id, t_users, c_users_id, 'OPTIONAL_ONE_TO_MANY', 'fk_addresses_user', 'CASCADE', 'NO_ACTION', NOW(), NOW());
-
-    INSERT INTO erd_relations (project_key, from_table_key, from_column_key, to_table_key, to_column_key, relation_type, constraint_name, on_delete_action, on_update_action, created_at, updated_at)
-    VALUES (1011, t_payments, c_payments_order_id, t_orders, c_orders_id, 'OPTIONAL_ONE_TO_MANY', 'fk_payments_order', 'CASCADE', 'NO_ACTION', NOW(), NOW());
 
 END $$;
