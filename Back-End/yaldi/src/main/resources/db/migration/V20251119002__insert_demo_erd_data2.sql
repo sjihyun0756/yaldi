@@ -204,7 +204,7 @@ BEGIN
     INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
     VALUES (t_payments, '결제ID', 'payment_id', 'BIGSERIAL', false, false, false, false, true, NULL, 'NOT NULL', 0, NOW(), NOW());
     INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
-    VALUES (t_payments, '주문ID', 'order_id', 'BIGINT', false, false, true, false, false, NULL, 'NOT NULL, FK to orders', 1, NOW(), NOW()) RETURNING column_key INTO c_payments_order_id;
+    VALUES (t_payments, '주문ID', 'order_id', 'BIGINT', false, false, false, false, false, NULL, 'NOT NULL, FK to orders', 1, NOW(), NOW()) RETURNING column_key INTO c_payments_order_id;
     INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
     VALUES (t_payments, '결제수단', 'method', 'VARCHAR(50)', false, false, false, false, false, NULL, 'NOT NULL', 2, NOW(), NOW());
     INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
