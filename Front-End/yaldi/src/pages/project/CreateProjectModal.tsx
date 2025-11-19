@@ -241,7 +241,8 @@ const CreateProject: React.FC<modalProps> = ({
       }
       setProjectName(name);
       handleClose();
-      navigate(`/project/${newProject.projectKey}/workspace`);
+      // navigate(`/project/${newProject.projectKey}/workspace`);
+      navigate('/project/1011/workspace')
 
     } catch (error) {
       console.error('프로젝트 생성 실패:', error);

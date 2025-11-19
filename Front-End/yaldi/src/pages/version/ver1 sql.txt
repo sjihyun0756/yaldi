@@ -1,0 +1,145 @@
+-- ============================================
+-- USERS
+-- ============================================
+CREATE TABLE users (
+    user_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    phone VARCHAR(30),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    last_login_at TIMESTAMP NULL
+);
+
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_username ON users(username);
+
+
+-- ============================================
+-- PRODUCTS
+-- ============================================
+CREATE TABLE products (
+    product_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    sku VARCHAR(64) NOT NULL UNIQUE,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    price DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    stock_quantity INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_products_sku ON products(sku);
+CREATE INDEX idx_products_name ON products(name);
+
+
+-- ============================================
+-- ORDERS
+-- ============================================
+CREATE TABLE orders (
+    order_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    order_status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
+    total_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    placed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    shipping_address_id BIGINT NULL,
+
+    CONSTRAINT fk_orders_user
+        FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+    
+CREATE INDEX idx_orders_user_id ON orders(user_id);
+CREATE INDEX idx_orders_placed_at ON orders(placed_at);
+
+
+-- ============================================
+-- ORDER ITEMS
+-- ============================================
+CREATE TABLE order_items (
+    order_item_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    order_id BIGINT NOT NULL,
+    product_id BIGINT NOT NULL,
+    quantity INT NOT NULL DEFAULT 1,
+    unit_price DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+
+    CONSTRAINT fk_order_items_order
+        FOREIGN KEY (order_id) REFERENCES orders(order_id),
+
+    CONSTRAINT fk_order_items_product
+        FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+
+CREATE INDEX idx_order_items_order_id ON order_items(order_id);
+CREATE INDEX idx_order_items_product_id ON order_items(product_id);
+
+
+-- ============================================
+-- VIP LEVELS
+-- ============================================
+CREATE TABLE vip_levels (
+    vip_level_id SMALLINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE,
+    rank SMALLINT NOT NULL UNIQUE,             -- 숫자 낮을수록 상위 등급
+    min_spend DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    min_points INT NOT NULL DEFAULT 0,
+    discount_rate DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+    free_shipping BOOLEAN NOT NULL DEFAULT FALSE,
+    priority_support BOOLEAN NOT NULL DEFAULT FALSE,
+    description TEXT
+);
+
+CREATE INDEX idx_vip_levels_rank ON vip_levels(rank);
+
+
+-- ============================================
+-- VIP BENEFITS
+-- ============================================
+CREATE TABLE vip_benefits (
+    benefit_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    vip_level_id SMALLINT NOT NULL,
+    benefit_type VARCHAR(50) NOT NULL,
+    value VARCHAR(255),
+    notes TEXT,
+
+    CONSTRAINT fk_vip_benefits_vip_level
+        FOREIGN KEY (vip_level_id) REFERENCES vip_levels(vip_level_id)
+);
+
+CREATE INDEX idx_vip_benefits_vip_level ON vip_benefits(vip_level_id);
+
+
+-- ============================================
+-- USER VIP HISTORY
+-- ============================================
+CREATE TABLE user_vip_history (
+    user_vip_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    vip_level_id SMALLINT NOT NULL,
+    start_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    end_at TIMESTAMP NULL,
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    points_at_change INT NOT NULL DEFAULT 0,
+    total_spend_at_change DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+
+    CONSTRAINT fk_user_vip_history_user
+        FOREIGN KEY (user_id) REFERENCES users(user_id),
+
+    CONSTRAINT fk_user_vip_history_vip_level
+        FOREIGN KEY (vip_level_id) REFERENCES vip_levels(vip_level_id)
+);
+
+CREATE INDEX idx_user_vip_history_user_id ON user_vip_history(user_id);
+CREATE INDEX idx_user_vip_history_vip_level_id ON user_vip_history(vip_level_id);
+
+
+-- ============================================
+-- USER POINTS
+-- ============================================
+CREATE TABLE user_points (
+    user_id BIGINT PRIMARY KEY,
+    points_balance INT NOT NULL DEFAULT 0,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_user_points_user
+        FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE INDEX idx_user_points_user_id ON user_points(user_id);
