@@ -48,7 +48,6 @@ public class RelationUpdateEvent implements WebSocketEvent {
         return RelationUpdateEvent.builder()
                 .relationKey(response.getRelationKey())
                 .fromColumnKey(response.getFromColumnKey())
-                .toColumnKey(response.getToColumnKey())
                 .relationType(response.getRelationType())
                 .constraintName(response.getConstraintName())
                 .onDeleteAction(response.getOnDeleteAction())
