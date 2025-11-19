@@ -12,7 +12,7 @@ import Entity from './rightsidebar/Entity';
 import VersionSave from './rightsidebar/VersionSave';
 import History from './rightsidebar/History';
 import Chat from './rightsidebar/Chat';
-import Share from './rightsidebar/Share';
+// import Share from './rightsidebar/Share';
 import AiChat from './rightsidebar/AiChat';
 import MiniMap, { MiniMapOverlay } from './rightsidebar/MiniMap';
 import ZoomIn from './rightsidebar/ZoomIn';
@@ -560,7 +560,7 @@ const RightSideBar: React.FC = () => {
           onClose={() => setActivePanel(null)}
           dimmed={isDimmed}
         />
-        <Share onModalChange={handleModalChange} />
+        {/* <Share onModalChange={handleModalChange} /> */}
         <AiChat
           isOpen={activePanel === 'ai'}
           onToggle={() => togglePanel('ai')}

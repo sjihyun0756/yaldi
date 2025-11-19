@@ -8,6 +8,11 @@ import ToggleButton from '../../../components/common/ToggleButton';
 import { apiController } from '../../../apis/apiController';
 import Swal from 'sweetalert2';
 import { useWorkspace } from '../WorkSpace';
+import {
+  convertTableToVersionFormat,
+  convertRelationToVersionFormat,
+} from '../../../utils/versionConverter';
+import type { CreateVersionRequest } from '../../../types/version';
 
 interface VersionSaveProps {
   onModalChange?: (open: boolean) => void;
@@ -48,18 +53,47 @@ const VersionSave: React.FC<VersionSaveProps> = ({
     try {
       setIsLoading(true);
 
+      // WorkspaceTable을 VersionTableData로 변환
+      const convertedTables = tables
+        .map((table) => convertTableToVersionFormat(table))
+        .filter((table): table is NonNullable<typeof table> => table !== null);
+
+      // WorkspaceRelation을 VersionRelationData로 변환
+      const convertedRelations = relations
+        .map((relation) => convertRelationToVersionFormat(relation, tables))
+        .filter(
+          (relation): relation is NonNullable<typeof relation> =>
+            relation !== null,
+        );
+
+      // 변환된 테이블이 없으면 경고
+      if (convertedTables.length === 0) {
+        await Swal.fire({
+          icon: 'warning',
+          title: '저장할 테이블이 없습니다',
+          text: '백엔드에 저장된 테이블이 없습니다. 테이블을 먼저 생성해주세요.',
+          confirmButtonText: '확인',
+        });
+        return;
+      }
+
+      const requestData: CreateVersionRequest = {
+        name: trimmedName,
+        description:
+          trimmedDescription.length > 0 ? trimmedDescription : undefined,
+        schemaData: {
+          tables: convertedTables,
+          relations: convertedRelations,
+        },
+        isPublic,
+      };
+
+      console.log('버전 저장 요청 데이터:', requestData);
+
       const response = await apiController({
         url: `/api/v1/projects/${encodeURIComponent(projectKey)}/versions`,
         method: 'post',
-        data: {
-          name: trimmedName,
-          description: trimmedDescription.length > 0 ? trimmedDescription : undefined,
-          isPublic,
-          schemaData: {
-            tables,
-            relations,
-          },
-        },
+        data: requestData,
       });
 
       console.log('버전 저장 성공:', response);

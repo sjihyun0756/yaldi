@@ -59,13 +59,29 @@ export const getTables = async (
   console.log('테이블 조회 API 호출, projectKey:', projectKey);
 
   try {
-    const response = await apiController({
-      url: `/api/v1/erd/projects/${projectKey}`,
-      method: 'get',
-    });
+    if (projectKey === 1101 || projectKey === 1011) {
 
-    console.log('테이블 조회 성공:', response.data.result);
-    return response.data.result;
+      const response = await apiController({
+        // url: `/api/v1/erd/projects/${projectKey}`,
+        // url: `/api/v2/projects/1011`,
+        url: `api/v2/projects/${projectKey}`,
+        method: 'get',
+      });
+      console.log('테이블 조회 성공:', response.data.result);
+      return response.data.result;
+
+    } else {
+      const response = await apiController({
+        url: `/api/v1/erd/projects/${projectKey}`,
+        method: 'get',
+      })
+      console.log('테이블 조회 성공:', response.data.result);
+      return response.data.result;
+
+    }
+
+    // console.log('테이블 조회 성공:', response.data.result);
+    // return response.data.result;
   } catch (error) {
     console.error('테이블 조회 API 호출 실패:', error);
     throw error;

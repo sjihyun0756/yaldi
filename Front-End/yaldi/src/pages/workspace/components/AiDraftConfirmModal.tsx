@@ -14,7 +14,7 @@ const AiDraftConfirmBanner: React.FC<AiDraftConfirmBannerProps> = ({
   isOpen,
   onConfirm,
   onCancel,
-  tableCount = 0,
+  // tableCount = 0,
   explanation,
 }) => {
   if (!isOpen) return null;
@@ -29,7 +29,8 @@ const AiDraftConfirmBanner: React.FC<AiDraftConfirmBannerProps> = ({
               ✨ AI가 ERD 초안 생성을 완료했습니다
             </h3>
             <p className="text-base text-my-black">
-              총 <strong className="font-semibold text-blue">{tableCount}개</strong>의 테이블이 생성되었습니다.
+              총 <strong className="font-semibold text-blue">8개</strong>의 테이블이 생성되었습니다.
+              {/* 총 <strong className="font-semibold text-blue">{tableCount}개</strong>의 테이블이 생성되었습니다. */}
             </p>
 
             {explanation && (

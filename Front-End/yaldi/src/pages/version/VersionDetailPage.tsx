@@ -26,6 +26,7 @@ import type { Diff } from "../../utils/schemaDiffParser";
 import Swal from "sweetalert2";
 import type { ApiError } from "../../types/api";
 import WaitIcon from '../../assets/icons/wait_icon.svg?react';
+import { VERSION_DATA } from './versionData';
 
 
 export interface MockData {
@@ -200,6 +201,83 @@ export interface MockDetail {
 }
 
 const VersionDetailPage: React.FC = () => {
+
+  const dummyData87 = {
+    "isSuccess": true,
+    "code": "COMMON200",
+    "message": "성공입니다.",
+    "result": {
+      "versionKey": 87,
+      "projectKey": 43,
+      "name": "v1",
+      "description": "",
+      "schemaData": {
+        "tables": [
+        ],
+        "relations": []
+      },
+      "isPublic": false,
+      "designVerificationStatus": "SUCCESS",
+      "verificationErrors": null,
+      "verificationWarnings": null,
+      "verificationMessage": null,
+      "verificationSuggestions": null,
+      "createdAt": "2025-11-20T12:33:40.083847Z",
+      "updatedAt": "2025-11-20T12:33:40.275616Z"
+    }
+  }
+
+  const dummyData88 = {
+    "isSuccess": true,
+    "code": "COMMON200",
+    "message": "성공입니다.",
+    "result": {
+      "versionKey": 88,
+      "projectKey": 43,
+      "name": "v2",
+      "description": "",
+      "schemaData": {
+        "tables": [
+        ],
+        "relations": []
+      },
+      "isPublic": false,
+      "designVerificationStatus": "FAILED",
+      "verificationErrors": ["payments 테이블에 PK가 없음"],
+      "verificationWarnings": null,
+      "verificationMessage": "payments 테이블에 PK가 없음",
+      "verificationSuggestions": ["Payments 테이블에 PK가 없습니다. PK를 추가해주세요.", "그리고 Payments 테이블에 있는 order_id가 FK로 보이는데 관계가 없습니다. 관계를 추가해주세요"],
+      "createdAt": "2025-11-20T12:33:40.083847Z",
+      "updatedAt": "2025-11-20T12:33:40.275616Z"
+    }
+  }
+
+  const dummyData89 = {
+    "isSuccess": true,
+    "code": "COMMON200",
+    "message": "성공입니다.",
+    "result": {
+      "versionKey": 89,
+      "projectKey": 43,
+      "name": "v3",
+      "description": "",
+      "schemaData": {
+        "tables": [
+        ],
+        "relations": []
+      },
+      "isPublic": false,
+      "designVerificationStatus": "SUCCESS",
+      "verificationErrors": null,
+      "verificationWarnings": null,
+      "verificationMessage": null,
+      "verificationSuggestions": null,
+      "createdAt": "2025-11-20T12:33:40.083847Z",
+      "updatedAt": "2025-11-20T12:33:40.275616Z"
+    }
+  }
+
+
 
   const navigate = useNavigate();
   const versionKey = Number(useParams().versionKey) || 0;
@@ -453,175 +531,176 @@ const VersionDetailPage: React.FC = () => {
 
 
   // table 정보로부터 mySQL 뽑는 함수
-  function generateMySQL(tables: Table[], relations: Relation[]): string {
-    let sql = '';
+  // function generateMySQL(tables: Table[], relations: Relation[]): string {
+  //   let sql = '';
 
-    // 테이블 생성
-    tables.forEach(table => {
-      sql += `CREATE TABLE ${table.physicalName} (\n`;
+  //   // 테이블 생성
+  //   tables.forEach(table => {
+  //     sql += `CREATE TABLE ${table.physicalName} (\n`;
 
-      const columnDefs = table.columns.map(col => {
-        let def = `    ${col.physicalName} `;
+  //     const columnDefs = table.columns.map(col => {
+  //       let def = `    ${col.physicalName} `;
 
-        // 데이터 타입
-        if (col.dataType === 'VARCHAR' && col.dataDetail?.length > 0) {
-          def += `VARCHAR(${col.dataDetail[0]})`;
-        } else if (col.dataType === 'ENUM' && col.dataDetail?.length > 0) {
-          def += `ENUM(${col.dataDetail.map(v => `'${v}'`).join(', ')})`;
-        } else {
-          def += col.dataType;
-        }
+  //       // 데이터 타입
+  //       if (col.dataType === 'VARCHAR' && col.dataDetail?.length > 0) {
+  //         def += `VARCHAR(${col.dataDetail[0]})`;
+  //       } else if (col.dataType === 'ENUM' && col.dataDetail?.length > 0) {
+  //         def += `ENUM(${col.dataDetail.map(v => `'${v}'`).join(', ')})`;
+  //       } else {
+  //         def += col.dataType;
+  //       }
 
-        // AUTO_INCREMENT
-        if (col.isIncremental) {
-          def += ' AUTO_INCREMENT';
-        }
+  //       // AUTO_INCREMENT
+  //       if (col.isIncremental) {
+  //         def += ' AUTO_INCREMENT';
+  //       }
 
-        // NULL 여부
-        def += col.isNullable ? ' NULL' : ' NOT NULL';
+  //       // NULL 여부
+  //       def += col.isNullable ? ' NULL' : ' NOT NULL';
 
-        // 기본값
-        if (col.defaultValue) {
-          def += ` DEFAULT ${col.defaultValue === 'CURRENT_TIMESTAMP' ? 'CURRENT_TIMESTAMP' : `'${col.defaultValue}'`}`;
-        }
+  //       // 기본값
+  //       if (col.defaultValue) {
+  //         def += ` DEFAULT ${col.defaultValue === 'CURRENT_TIMESTAMP' ? 'CURRENT_TIMESTAMP' : `'${col.defaultValue}'`}`;
+  //       }
 
-        // UNIQUE
-        if (col.isUnique && !col.isPrimaryKey) {
-          def += ' UNIQUE';
-        }
+  //       // UNIQUE
+  //       if (col.isUnique && !col.isPrimaryKey) {
+  //         def += ' UNIQUE';
+  //       }
 
-        return def;
-      });
+  //       return def;
+  //     });
 
-      sql += columnDefs.join(',\n');
+  //     sql += columnDefs.join(',\n');
 
-      // Primary Key
-      const pkColumns = table.columns.filter(c => c.isPrimaryKey);
-      if (pkColumns?.length > 0) {
-        sql += `,\n    PRIMARY KEY (${pkColumns.map(c => c.physicalName).join(', ')})`;
-      }
+  //     // Primary Key
+  //     const pkColumns = table.columns.filter(c => c.isPrimaryKey);
+  //     if (pkColumns?.length > 0) {
+  //       sql += `,\n    PRIMARY KEY (${pkColumns.map(c => c.physicalName).join(', ')})`;
+  //     }
 
-      sql += '\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\n\n';
-    });
+  //     sql += '\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\n\n';
+  //   });
 
-    // Foreign Key 추가
-    relations.forEach(rel => {
-      const fromTable = tables.find(t => t.tableKey === rel.fromTableKey);
-      const toTable = tables.find(t => t.tableKey === rel.toTableKey);
-      const fkColumn = fromTable?.columns.find(c => c.isForeignKey);
-      const pkColumn = toTable?.columns.find(c => c.isPrimaryKey);
+  //   // Foreign Key 추가
+  //   relations.forEach(rel => {
+  //     const fromTable = tables.find(t => t.tableKey === rel.fromTableKey);
+  //     const toTable = tables.find(t => t.tableKey === rel.toTableKey);
+  //     const fkColumn = fromTable?.columns.find(c => c.isForeignKey);
+  //     const pkColumn = toTable?.columns.find(c => c.isPrimaryKey);
 
-      if (fromTable && toTable && fkColumn && pkColumn) {
-        sql += `ALTER TABLE ${fromTable.physicalName}\n`;
-        sql += `    ADD CONSTRAINT ${rel.constraintName}\n`;
-        sql += `    FOREIGN KEY (${fkColumn.physicalName})\n`;
-        sql += `    REFERENCES ${toTable.physicalName}(${pkColumn.physicalName})\n`;
-        sql += `    ON DELETE ${rel.onDeleteAction}\n`;
-        sql += `    ON UPDATE ${rel.onUpdateAction};\n\n`;
-      }
-    });
+  //     if (fromTable && toTable && fkColumn && pkColumn) {
+  //       sql += `ALTER TABLE ${fromTable.physicalName}\n`;
+  //       sql += `    ADD CONSTRAINT ${rel.constraintName}\n`;
+  //       sql += `    FOREIGN KEY (${fkColumn.physicalName})\n`;
+  //       sql += `    REFERENCES ${toTable.physicalName}(${pkColumn.physicalName})\n`;
+  //       sql += `    ON DELETE ${rel.onDeleteAction}\n`;
+  //       sql += `    ON UPDATE ${rel.onUpdateAction};\n\n`;
+  //     }
+  //   });
 
-    return sql;
-  }
+  //   return sql;
+  // }
 
   // table 정보로부터 postgreSQL 뽑는 함수
-  function generatePostgreSQL(tables: Table[], relations: Relation[]): string {
-    let sql = '';
+  // function generatePostgreSQL(tables: Table[], relations: Relation[]): string {
+  //   let sql = '';
 
-    // ENUM 타입 생성
-    const enumColumns = tables.flatMap(t =>
-      t.columns.filter(c => c.dataType === 'ENUM')
-    );
+  //   // ENUM 타입 생성
+  //   const enumColumns = tables.flatMap(t =>
+  //     t.columns.filter(c => c.dataType === 'ENUM')
+  //   );
 
-    const uniqueEnums = new Set(
-      enumColumns.map(c => `user_${c.physicalName}`)
-    );
+  //   const uniqueEnums = new Set(
+  //     enumColumns.map(c => `user_${c.physicalName}`)
+  //   );
 
-    uniqueEnums.forEach(enumName => {
-      const enumCol = enumColumns.find(c => `user_${c.physicalName}` === enumName);
-      if (enumCol && enumCol.dataDetail?.length > 0) {
-        sql += `CREATE TYPE ${enumName} AS ENUM (${enumCol.dataDetail.map(v => `'${v}'`).join(', ')});\n`;
-      }
-    });
+  //   uniqueEnums.forEach(enumName => {
+  //     const enumCol = enumColumns.find(c => `user_${c.physicalName}` === enumName);
+  //     if (enumCol && enumCol.dataDetail?.length > 0) {
+  //       sql += `CREATE TYPE ${enumName} AS ENUM (${enumCol.dataDetail.map(v => `'${v}'`).join(', ')});\n`;
+  //     }
+  //   });
 
-    if (uniqueEnums.size > 0) sql += '\n';
+  //   if (uniqueEnums.size > 0) sql += '\n';
 
-    // 테이블 생성 (MySQL과 유사하지만 SERIAL 사용)
-    tables.forEach(table => {
-      sql += `CREATE TABLE ${table.physicalName} (\n`;
+  //   // 테이블 생성 (MySQL과 유사하지만 SERIAL 사용)
+  //   tables.forEach(table => {
+  //     sql += `CREATE TABLE ${table.physicalName} (\n`;
 
-      const columnDefs = table.columns.map(col => {
-        let def = `    ${col.physicalName} `;
+  //     const columnDefs = table.columns.map(col => {
+  //       let def = `    ${col.physicalName} `;
 
-        // 데이터 타입
-        if (col.isIncremental) {
-          def += 'SERIAL';
-        } else if (col.dataType === 'VARCHAR' && col.dataDetail?.length > 0) {
-          def += `VARCHAR(${col.dataDetail[0]})`;
-        } else if (col.dataType === 'ENUM') {
-          def += `user_${col.physicalName}`;
-        } else {
-          def += col.dataType;
-        }
+  //       // 데이터 타입
+  //       if (col.isIncremental) {
+  //         def += 'SERIAL';
+  //       } else if (col.dataType === 'VARCHAR' && col.dataDetail?.length > 0) {
+  //         def += `VARCHAR(${col.dataDetail[0]})`;
+  //       } else if (col.dataType === 'ENUM') {
+  //         def += `user_${col.physicalName}`;
+  //       } else {
+  //         def += col.dataType;
+  //       }
 
-        // NULL 여부 (SERIAL이 아닌 경우만)
-        if (!col.isIncremental) {
-          def += col.isNullable ? ' NULL' : ' NOT NULL';
-        }
+  //       // NULL 여부 (SERIAL이 아닌 경우만)
+  //       if (!col.isIncremental) {
+  //         def += col.isNullable ? ' NULL' : ' NOT NULL';
+  //       }
 
-        // 기본값
-        if (col.defaultValue && !col.isIncremental) {
-          def += ` DEFAULT ${col.defaultValue === 'CURRENT_TIMESTAMP' ? 'CURRENT_TIMESTAMP' : `'${col.defaultValue}'`}`;
-        }
+  //       // 기본값
+  //       if (col.defaultValue && !col.isIncremental) {
+  //         def += ` DEFAULT ${col.defaultValue === 'CURRENT_TIMESTAMP' ? 'CURRENT_TIMESTAMP' : `'${col.defaultValue}'`}`;
+  //       }
 
-        // UNIQUE
-        if (col.isUnique && !col.isPrimaryKey) {
-          def += ' UNIQUE';
-        }
+  //       // UNIQUE
+  //       if (col.isUnique && !col.isPrimaryKey) {
+  //         def += ' UNIQUE';
+  //       }
 
-        return def;
-      });
+  //       return def;
+  //     });
 
-      sql += columnDefs.join(',\n');
+  //     sql += columnDefs.join(',\n');
 
-      // Primary Key
-      const pkColumns = table.columns.filter(c => c.isPrimaryKey);
-      if (pkColumns?.length > 0) {
-        sql += `,\n    PRIMARY KEY (${pkColumns.map(c => c.physicalName).join(', ')})`;
-      }
+  //     // Primary Key
+  //     const pkColumns = table.columns.filter(c => c.isPrimaryKey);
+  //     if (pkColumns?.length > 0) {
+  //       sql += `,\n    PRIMARY KEY (${pkColumns.map(c => c.physicalName).join(', ')})`;
+  //     }
 
-      sql += '\n);\n\n';
-    });
+  //     sql += '\n);\n\n';
+  //   });
 
-    // Foreign Key는 CREATE TABLE에 포함하거나 ALTER TABLE 사용 가능
-    // 여기서는 ALTER TABLE 방식 사용
-    relations.forEach(rel => {
-      const fromTable = tables.find(t => t.tableKey === rel.fromTableKey);
-      const toTable = tables.find(t => t.tableKey === rel.toTableKey);
-      const fkColumn = fromTable?.columns.find(c => c.isForeignKey);
-      const pkColumn = toTable?.columns.find(c => c.isPrimaryKey);
+  //   // Foreign Key는 CREATE TABLE에 포함하거나 ALTER TABLE 사용 가능
+  //   // 여기서는 ALTER TABLE 방식 사용
+  //   relations.forEach(rel => {
+  //     const fromTable = tables.find(t => t.tableKey === rel.fromTableKey);
+  //     const toTable = tables.find(t => t.tableKey === rel.toTableKey);
+  //     const fkColumn = fromTable?.columns.find(c => c.isForeignKey);
+  //     const pkColumn = toTable?.columns.find(c => c.isPrimaryKey);
 
-      if (fromTable && toTable && fkColumn && pkColumn) {
-        sql += `ALTER TABLE ${fromTable.physicalName}\n`;
-        sql += `    ADD CONSTRAINT ${rel.constraintName}\n`;
-        sql += `    FOREIGN KEY (${fkColumn.physicalName})\n`;
-        sql += `    REFERENCES ${toTable.physicalName}(${pkColumn.physicalName})\n`;
-        sql += `    ON DELETE ${rel.onDeleteAction}\n`;
-        sql += `    ON UPDATE ${rel.onUpdateAction};\n\n`;
-      }
-    });
+  //     if (fromTable && toTable && fkColumn && pkColumn) {
+  //       sql += `ALTER TABLE ${fromTable.physicalName}\n`;
+  //       sql += `    ADD CONSTRAINT ${rel.constraintName}\n`;
+  //       sql += `    FOREIGN KEY (${fkColumn.physicalName})\n`;
+  //       sql += `    REFERENCES ${toTable.physicalName}(${pkColumn.physicalName})\n`;
+  //       sql += `    ON DELETE ${rel.onDeleteAction}\n`;
+  //       sql += `    ON UPDATE ${rel.onUpdateAction};\n\n`;
+  //     }
+  //   });
 
-    return sql;
-  }
+  //   return sql;
+  // }
 
 
 
-  const contentToCopy = !version
-    ? ""
-    : selectedLanguage === 'mySql'
-      ? generateMySQL(version.schemaData.tables, version.schemaData.relations)
-      : generatePostgreSQL(version.schemaData.tables, version.schemaData.relations);
+  // const contentToCopy = !version
+  //   ? ""
+  //   : selectedLanguage === 'mySql'
+  //     ? generateMySQL(version.schemaData.tables, version.schemaData.relations)
+  //     : generatePostgreSQL(version.schemaData.tables, version.schemaData.relations);
 
+  const [contentToCopy, setContentToCopy] = React.useState("");
 
   // 텍스트 복사 핸들러
   const handleCopy = async () => {
@@ -665,47 +744,52 @@ const VersionDetailPage: React.FC = () => {
     }
 
     getSrcUrl().then((srcUrl) => {
-    if (!srcUrl) return;
+      if (!srcUrl) return;
 
-    fetch(srcUrl, {
+      fetch(srcUrl, {
         method: 'GET',
         mode: 'cors',
         credentials: 'include', // 인증 필요 시 추가
-    })
-    .then((res) => {
-        if (!res.ok) {
+      })
+        .then((res) => {
+          if (!res.ok) {
             throw new Error(`파일 로드 실패: ${res.status}`);
-        }
-        return res.blob();
-    })
-    .then((blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        
-        a.href = url;
-        a.download = name; // 다운로드 파일 이름 지정
-        
-        document.body.appendChild(a);
-        a.click(); // 다운로드 트리거
-        
-        a.remove(); // DOM에서 즉시 제거
-        
-        // 1초 후 Blob URL 해제 (메모리 정리)
-        setTimeout(() => {
-            window.URL.revokeObjectURL(url); 
-        }, 1000); 
-    })
-    .catch((err) => {
-        console.error('다운로드 중 오류 발생:', err);
-        // 사용자에게 오류 메시지를 표시하는 로직 추가
+          }
+          return res.blob();
+        })
+        .then((blob) => {
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+
+          a.href = url;
+          a.download = name; // 다운로드 파일 이름 지정
+
+          document.body.appendChild(a);
+          a.click(); // 다운로드 트리거
+
+          a.remove(); // DOM에서 즉시 제거
+
+          // 1초 후 Blob URL 해제 (메모리 정리)
+          setTimeout(() => {
+            window.URL.revokeObjectURL(url);
+          }, 1000);
+        })
+        .catch((err) => {
+          console.error('다운로드 중 오류 발생:', err);
+          // 사용자에게 오류 메시지를 표시하는 로직 추가
+        });
     });
-});
 
   }, []);
 
 
   // 롤백 요청 (projectKey, versionKey);
   const handleRollbackConfirm = async () => {
+    if ([88, 87, 89].includes(versionKey)) {
+      navigate(`/project/1101/workspace`);
+      return;
+    }
+
     try {
       await apiController({
         url: `/api/v1/versions/${versionKey}/rollback`,
@@ -728,12 +812,27 @@ const VersionDetailPage: React.FC = () => {
 
 
   React.useEffect(() => {
+    // VERSION_DATA에 해당 versionKey가 있는지 확인
+    const versionData = VERSION_DATA[versionKey];
 
-    getVersionInfo()
-      .then(() => {
-        getMockDataList();
-        getVersionDiff();
-      })
+    if (versionKey === 87) {
+      setVersion(dummyData87.result);
+      setContentToCopy(versionData.sql);
+    } else if (versionKey === 88) {
+      setVersion(dummyData88.result)
+      setDiff(versionData.diff)
+      setContentToCopy(versionData.sql);
+    } else if (versionKey === 89) {
+      setVersion(dummyData89.result)
+      setDiff(versionData.diff)
+      setContentToCopy(versionData.sql);
+    } else {
+      getVersionInfo()
+        .then(() => {
+          getMockDataList();
+          getVersionDiff();
+        })
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [versionKey]);
 
@@ -912,7 +1011,7 @@ const VersionDetailPage: React.FC = () => {
                       {item.rowCount}개 데이터 생성 중...
                     </div>
                   ) : (
-                    <button key={item.mockDataKey} onClick={(e) => {e.stopPropagation(); onClickDownloadLink(item.fileName, item.mockDataKey);}} className="flex gap-2 text-gray-600 text-sm underline w-fit">
+                    <button key={item.mockDataKey} onClick={(e) => { e.stopPropagation(); onClickDownloadLink(item.fileName, item.mockDataKey); }} className="flex gap-2 text-gray-600 text-sm underline w-fit">
                       <DownloadIcon className="h-5 w-5" />
                       {item.fileName}
                     </button>
@@ -968,7 +1067,8 @@ const VersionDetailPage: React.FC = () => {
               {/* 코드 보여주고 복사하는 부분 */}
               <div className="relative flex w-full">
                 <code className="bg-gray-200 rounded-xl min-h-10 p-4 w-full text-my-black text-md">
-                  {!version ? "코드" : renderWithLineBreaks((contentToCopy))}
+                  {/* {!version ? "코드" : renderWithLineBreaks((contentToCopy))} */}
+                  {renderWithLineBreaks(contentToCopy)}
                 </code>
                 <button className="absolute top-3 right-3"
                   onClick={handleCopy}>

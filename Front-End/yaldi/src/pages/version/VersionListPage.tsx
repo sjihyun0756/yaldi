@@ -31,10 +31,54 @@ interface VersionItem {
 
 const VersionListPage: React.FC = () => {
 
+  const dummyData = {
+    "isSuccess": true,
+    "code": "COMMON200",
+    "message": "성공입니다.",
+    "result": {
+      "data": [
+        {
+          "versionKey": 88,
+          "projectKey": 17,
+          "name": "v2",
+          "description": "",
+          "isPublic": false,
+          "designVerificationStatus": "FAILED",
+          "createdAt": "2025-11-20T04:54:18.584592Z",
+          "updatedAt": "2025-11-20T04:54:18.609621Z"
+        },
+        {
+          "versionKey": 87,
+          "projectKey": 17,
+          "name": "v1",
+          "description": "",
+          "isPublic": false,
+          "designVerificationStatus": "SUCCESS",
+          "createdAt": "2025-11-20T04:53:32.239989Z",
+          "updatedAt": "2025-11-20T04:53:32.283337Z"
+        }
+      ],
+      "meta": {
+        "page": 0,
+        "size": 10,
+        "numberOfElements": 2,
+        "totalElements": 2,
+        "totalPages": 1,
+        "first": true,
+        "last": true,
+        "empty": false,
+        "sort": {
+          "sorted": false,
+          "unsorted": true,
+          "empty": true
+        }
+      }
+    }
+  }
+
   const navigate = useNavigate();
   const projectKey = Number(useParams().projectKey) || 0;
   const setProjectKey = useAuthStore((state) => state.setProjectKey);
-
 
   const STATUS_ICON = (designVerificationStatus: string) => {
     switch (designVerificationStatus) {
@@ -144,8 +188,20 @@ const VersionListPage: React.FC = () => {
       }
     };
 
-    getVersionList();
+    if (projectKey === 1011) {
+      setVersionList(dummyData.result.data);
+      setPagiInfo(dummyData.result.meta);
+    } else {
+
+      getVersionList();
+    }
+
   }, [projectKey, currentPage]);
+
+  React.useEffect(() => {
+  }, [])
+
+
 
   return (
     <div className="relative flex flex-col w-10/12  max-w-[1187.5px] justify-self-center justify-center content-center items-center py-4 gap-4 text-my-black">
