@@ -89,7 +89,7 @@ const MainHeader: React.FC = () => {
     logout();
     setSearchTerm('');
     setQuery('');
-    handleNavigate('/login');
+    handleNavigate('/');
   }, [handleNavigate, setQuery, logout]);
 
   const handleClickNoti = () => {
