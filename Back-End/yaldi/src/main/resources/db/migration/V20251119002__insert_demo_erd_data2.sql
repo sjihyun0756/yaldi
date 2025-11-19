@@ -41,35 +41,40 @@ DECLARE
     c_payments_order_id BIGINT;
 BEGIN
     -- erd_tables INSERT
-    INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
-    VALUES (1101, '사용자', 'users', 0.00, 0.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_users;
+    -- 레이아웃: 관계 흐름에 맞게 배치 (테이블 간격 300~350px)
+    -- 1행: users(중심) -> orders -> order_items -> products
+    -- 2행: addresses, user_points, user_vip_history, payments
+    -- 3행: vip_levels -> vip_benefits
 
     INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
-    VALUES (1101, '상품', 'products', 200.00, 0.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_products;
+    VALUES (1101, '사용자', 'users', 100.00, 100.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_users;
 
     INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
-    VALUES (1101, '주문', 'orders', 400.00, 0.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_orders;
+    VALUES (1101, '상품', 'products', 1050.00, 100.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_products;
 
     INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
-    VALUES (1101, '주문상품', 'order_items', 600.00, 0.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_order_items;
+    VALUES (1101, '주문', 'orders', 450.00, 100.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_orders;
 
     INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
-    VALUES (1101, 'VIP등급', 'vip_levels', 0.00, 200.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_vip_levels;
+    VALUES (1101, '주문상품', 'order_items', 750.00, 100.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_order_items;
 
     INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
-    VALUES (1101, 'VIP혜택', 'vip_benefits', 200.00, 200.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_vip_benefits;
+    VALUES (1101, 'VIP등급', 'vip_levels', 100.00, 600.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_vip_levels;
 
     INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
-    VALUES (1101, '사용자VIP이력', 'user_vip_history', 400.00, 200.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_user_vip_history;
+    VALUES (1101, 'VIP혜택', 'vip_benefits', 450.00, 600.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_vip_benefits;
 
     INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
-    VALUES (1101, '사용자포인트', 'user_points', 600.00, 200.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_user_points;
+    VALUES (1101, '사용자VIP이력', 'user_vip_history', 275.00, 350.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_user_vip_history;
 
     INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
-    VALUES (1101, '주소', 'addresses', 800.00, 0.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_addresses;
+    VALUES (1101, '사용자포인트', 'user_points', 100.00, 350.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_user_points;
 
     INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
-    VALUES (1101, '결제', 'payments', 800.00, 200.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_payments;
+    VALUES (1101, '주소', 'addresses', 450.00, 350.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_addresses;
+
+    INSERT INTO erd_tables (project_key, logical_name, physical_name, x_position, y_position, color_hex, created_at, updated_at)
+    VALUES (1101, '결제', 'payments', 750.00, 350.00, NULL, NOW(), NOW()) RETURNING table_key INTO t_payments;
 
     -- users 테이블 컬럼
     INSERT INTO erd_columns (table_key, logical_name, physical_name, data_type, is_nullable, is_primary_key, is_foreign_key, is_unique, is_incremental, default_value, comment, column_order, created_at, updated_at)
