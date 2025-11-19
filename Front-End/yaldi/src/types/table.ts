@@ -82,3 +82,65 @@ export interface GetTablesResponse {
   columns: Column[];
   relations: Relation[];
 }
+
+// 컬럼 생성 요청 타입
+export interface CreateColumnRequest {
+  isPrimaryKey?: boolean;
+  isForeignKey?: boolean;
+}
+
+// 컬럼 생성 응답 타입
+export interface CreateColumnResponse {
+  columnKey: number;
+  tableKey: number;
+  logicalName: string;
+  physicalName: string;
+  dataType: string;
+  dataDetail: string[] | null;
+  isNullable: boolean;
+  isPrimaryKey: boolean;
+  isForeignKey: boolean;
+  isUnique: boolean;
+  isIncremental: boolean;
+  defaultValue: string | null;
+  comment: string;
+  columnOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// 컬럼 수정 요청 타입
+export interface UpdateColumnRequest {
+  logicalName?: string;
+  physicalName?: string;
+  dataType?: string;
+  dataDetail?: string[];
+  isNullable?: boolean;
+  isPrimaryKey?: boolean;
+  isForeignKey?: boolean;
+  isUnique?: boolean;
+  isIncremental?: boolean;
+  defaultValue?: string;
+  comment?: string;
+  columnOrder?: number;
+}
+
+// 컬럼 수정 응답 타입
+export interface UpdateColumnResponse {
+  columnKey: number;
+  tableKey: number;
+  logicalName: string;
+  physicalName: string;
+  dataType: string;
+  dataDetail: string[] | null;
+  isNullable: boolean;
+  isPrimaryKey: boolean;
+  isForeignKey: boolean;
+  isUnique: boolean;
+  isIncremental: boolean;
+  defaultValue: string | null;
+  comment: string;
+  columnOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}

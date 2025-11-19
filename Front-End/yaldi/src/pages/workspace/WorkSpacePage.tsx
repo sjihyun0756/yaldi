@@ -4,7 +4,7 @@ import LeftSideBar from './LeftSideBar';
 import RightSideBar from './RightSideBar';
 import WorkspaceCanvas, { type WorkspaceMode } from './WorkspaceCanvas';
 import { WorkspaceProvider, useWorkspace } from './WorkSpace';
-import type { WorkspaceTable } from './WorkSpace';
+import type { WorkspaceTable, WorkspaceTableColor } from './WorkSpace';
 import ImportModal from './components/ImportModal';
 import ExportModal from './components/ExportModal';
 import ImportResultModal from './components/ImportResultModal';
@@ -19,6 +19,7 @@ import RemoteCursor from './components/RemoteCursor';
 import type { RemoteCursor as RemoteCursorType } from '../../services/websocket/types';
 import useViewerStream from '../../hooks/useSSEViewer';
 import AiDraftConfirmBanner from './components/AiDraftConfirmModal';
+import { exportErdToSql, type SqlDialect } from '../../apis/exportApi';
 
 const dummySqlPreview: Record<ExportDatabase, string> = {
   mysql: `-- MySQL Export 예시
@@ -277,15 +278,32 @@ interface WorkspaceLayoutProps {
 }
 
 const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
-  const workspace = useWorkspace();
-  const { activeTool, setActiveTool, replaceTables, updateTablePosition } = workspace;
+  const {
+    projectKey,
+    activeTool,
+    setActiveTool,
+    replaceTables,
+    updateTablePosition,
+    addTableFromWebSocket,
+    updateTableFromWebSocket,
+    removeTableFromWebSocket,
+    addColumnFromWebSocket,
+    updateColumnFromWebSocket,
+    updateColumnByKeyFromWebSocket,
+    removeColumnFromWebSocket,
+    setTableLockState,
+    // handleAiDraftConfirm,
+    handleAiDraftCancel,
+  } = useWorkspace();
   const isViewMode = mode === 'view';
   const [sqlPreview, setSqlPreview] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const [isCopying, setIsCopying] = useState(false);
   const [showCopyToast, setShowCopyToast] = useState(false);
   const [isImportProcessing, setIsImportProcessing] = useState(false);
-  const [importResult, setImportResult] = useState<ImportResultState | null>(null);
+  const [importResult, setImportResult] = useState<ImportResultState | null>(
+    null,
+  );
   const [isImportResultOpen, setIsImportResultOpen] = useState(false);
   const [isImportRetryOpen, setIsImportRetryOpen] = useState(false);
 
@@ -307,7 +325,9 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
   const currentUser = useAuthStore((state) => state.currentUser);
 
   // 원격 커서 상태 (다른 사용자들의 커서)
-  const [remoteCursors, setRemoteCursors] = useState<Record<string, RemoteCursorType>>({});
+  const [remoteCursors, setRemoteCursors] = useState<
+    Record<string, RemoteCursorType>
+  >({});
 
   const viewerLinkKey = params.viewId;
 
@@ -350,7 +370,11 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
     wsClient.setEventHandlers({
       onTableMove: (event) => {
         console.log('📥 Received TABLE_MOVE:', event);
-        const tableEvent = event.event as { tableKey: number; xPosition: number; yPosition: number };
+        const tableEvent = event.event as {
+          tableKey: number;
+          xPosition: number;
+          yPosition: number;
+        };
 
         // 자기 이벤트는 무시 (이미 로컬 업데이트 완료)
         if (event.userKey === currentUser?.userKey) {
@@ -393,9 +417,253 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       },
       onTableLock: (event) => {
         console.log('📥 Received TABLE_LOCK:', event);
+        const lockEvent = event.event as {
+          tableKey: number;
+          userEmail?: string;
+          userName?: string;
+        };
+
+        // 락 이벤트 처리 (자기 자신 포함)
+        if (lockEvent.userEmail && lockEvent.userName) {
+          // 자기 자신의 락인 경우
+          if (event.userKey === currentUser?.userKey) {
+            console.log(`✅ 내가 락을 획득했습니다: ${lockEvent.tableKey}`);
+            // 자기 자신의 락은 로컬 상태만 업데이트 (다른 사용자에게는 잠김 표시 안 함)
+            return;
+          }
+
+          // 다른 사용자가 락을 획득한 경우
+          setTableLockState(`table-${lockEvent.tableKey}`, true, {
+            userEmail: lockEvent.userEmail,
+            userName: lockEvent.userName,
+          });
+          console.log(
+            `🔒 테이블이 잠겼습니다: ${lockEvent.tableKey} by ${lockEvent.userName}`,
+          );
+        }
       },
       onTableUnlock: (event) => {
         console.log('📥 Received TABLE_UNLOCK:', event);
+        const unlockEvent = event.event as {
+          tableKey: number;
+          userEmail?: string;
+        };
+
+        // 자기 이벤트는 무시
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+
+        // 다른 사용자가 락을 해제한 경우
+        setTableLockState(`table-${unlockEvent.tableKey}`, false);
+        console.log(`🔓 테이블 잠금이 해제되었습니다: ${unlockEvent.tableKey}`);
+      },
+      onColumnCreate: (event) => {
+        console.log('📥 Received COLUMN_NEW:', event);
+
+        const columnData = event.event as unknown as {
+          columnKey: number;
+          tableKey: number;
+          logicalName: string;
+          physicalName: string;
+          dataType: string;
+          dataDetail: string[] | null;
+          isNullable: boolean;
+          isPrimaryKey: boolean;
+          isForeignKey: boolean;
+          isUnique: boolean;
+          isIncremental: boolean;
+          defaultValue: string | null;
+          comment: string;
+          columnOrder: number;
+        };
+
+        const newColumn = {
+          id: `column-${columnData.columnKey}`,
+          key: columnData.columnKey,
+          isKey: columnData.isPrimaryKey,
+          logicalName: columnData.logicalName || 'Logical Name',
+          physicalName: columnData.physicalName || 'Physical Name',
+          domain: '',
+          dataType: columnData.dataType || 'VARCHAR',
+          allowNull: columnData.isNullable ? 'Y' : 'N',
+          defaultValue: columnData.defaultValue || 'Default Value',
+          comment: columnData.comment || 'Comment',
+        };
+
+        // 내가 생성한 컬럼이면 key만 업데이트 (updateColumnFromWebSocket이 임시 컬럼을 찾아서 업데이트)
+        if (event.userKey === currentUser?.userKey) {
+          updateColumnFromWebSocket(columnData.tableKey, newColumn);
+          console.log('🔄 내가 생성한 컬럼에 key 업데이트:', newColumn.key);
+          return;
+        }
+
+        // 다른 사용자가 생성한 컬럼은 새로 추가
+        addColumnFromWebSocket(columnData.tableKey, newColumn);
+        console.log('🔄 다른 사용자가 컬럼을 생성했습니다:', newColumn);
+      },
+      onColumnUpdate: (event) => {
+        console.log('📥 Received COLUMN_UPDATED:', event);
+        // 자기 이벤트는 무시
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+
+        const columnData = event.event as unknown as {
+          columnKey: number;
+          tableKey?: number;
+          logicalName: string;
+          physicalName: string;
+          dataType: string;
+          dataDetail: string[] | null;
+          isNullable: boolean;
+          isPrimaryKey: boolean;
+          isForeignKey: boolean;
+          isUnique: boolean;
+          isIncremental: boolean;
+          defaultValue: string | null;
+          comment: string;
+          columnOrder: number;
+        };
+
+        // tableKey를 찾아야 함 (columnKey로 테이블 찾기)
+        // 백엔드에서 tableKey를 보내주지 않으면 모든 테이블에서 찾아야 함
+        const updatedColumn = {
+          id: `column-${columnData.columnKey}`,
+          key: columnData.columnKey,
+          isKey: columnData.isPrimaryKey,
+          logicalName: columnData.logicalName || '',
+          physicalName: columnData.physicalName || '',
+          domain: '',
+          dataType: columnData.dataType || 'VARCHAR',
+          allowNull: columnData.isNullable ? 'Y' : 'N',
+          defaultValue: columnData.defaultValue || '',
+          comment: columnData.comment || '',
+        };
+        // columnKey로 모든 테이블에서 찾아서 업데이트
+        updateColumnByKeyFromWebSocket(updatedColumn);
+        // // tableKey가 있으면 해당 테이블에서 업데이트
+        // if (columnData.tableKey) {
+        //   updateColumnFromWebSocket(columnData.tableKey, updatedColumn);
+        // } else {
+        //   // tableKey가 없으면 columnKey로 모든 테이블에서 찾아서 업데이트
+        //   // 이 경우 모든 테이블을 순회해야 하므로 비효율적
+        //   // 임시로 첫 번째 테이블에서 시도
+        //   console.warn('tableKey가 없어서 컬럼 업데이트를 시도합니다.');
+        // }
+
+        console.log('🔄 다른 사용자가 컬럼을 수정했습니다:', updatedColumn);
+      },
+      onColumnDelete: (event) => {
+        console.log('📥 Received COLUMN_DELETE:', event);
+        // 자기 이벤트는 무시
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+
+        const columnData = event.event as unknown as {
+          columnKey: number;
+        };
+
+        if (columnData.columnKey) {
+          removeColumnFromWebSocket(columnData.columnKey);
+          console.log(
+            '🔄 다른 사용자가 컬럼을 삭제했습니다:',
+            columnData.columnKey,
+          );
+        }
+      },
+      onTableCreate: (event) => {
+        console.log('📥 Received TABLE_NEW:', event);
+
+        // 백엔드에서 받은 테이블 데이터
+        const tableData = event.event as unknown as {
+          tableKey: number;
+          projectKey: number;
+          logicalName: string;
+          physicalName: string;
+          colorHex: string;
+          xposition: number;
+          yposition: number;
+          createdAt: string;
+          updatedAt: string;
+        };
+
+        // colorHex를 WorkspaceTableColor로 변환
+        const getColorFromHex = (hex: string): WorkspaceTableColor => {
+          const normalizedHex = hex.toUpperCase();
+          const TABLE_COLOR_HEX_MAP: Record<WorkspaceTableColor, string> = {
+            blue: '#1E50AF',
+            user2: '#5271C4',
+            user3: '#70B2FF',
+            user4: '#44C2B3',
+            user5: '#A3E0A9',
+            user6: '#FFD166',
+            user7: '#FF9F5A',
+            user8: '#C18AFF',
+          };
+          const colorEntry = Object.entries(TABLE_COLOR_HEX_MAP).find(
+            ([, value]) =>
+              value.replace('#', '').toUpperCase() === normalizedHex,
+          );
+          return (colorEntry?.[0] as WorkspaceTableColor) || 'blue';
+        };
+
+        // 새 테이블 생성
+        const newTable: WorkspaceTable = {
+          id: `table-${tableData.tableKey}`,
+          key: tableData.tableKey,
+          name: tableData.logicalName,
+          identifier: tableData.physicalName,
+          x: tableData.xposition,
+          y: tableData.yposition,
+          color: getColorFromHex(tableData.colorHex),
+          columns: [],
+        };
+
+        const isSelfEvent = event.userKey === currentUser?.userKey;
+
+        if (isSelfEvent) {
+          // 내가 생성한 테이블: 기존 임시 테이블을 업데이트
+          updateTableFromWebSocket(newTable);
+          console.log(
+            '✅ 내가 생성한 테이블이 백엔드에서 확정되었습니다:',
+            newTable,
+          );
+        } else {
+          // 다른 사용자가 생성한 테이블: 새로 추가
+          addTableFromWebSocket(newTable);
+          console.log('🔄 다른 사용자가 테이블을 생성했습니다:', newTable);
+        }
+      },
+      onTableUpdate: (event) => {
+        console.log('📥 Received TABLE_UPDATE:', event);
+        // 자기 이벤트는 무시
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+        // TODO: 테이블 업데이트 로직 구현
+        console.log('🔄 다른 사용자가 테이블을 수정했습니다.');
+      },
+      onTableDelete: (event) => {
+        console.log('📥 Received TABLE_DELETE:', event);
+        // 자기 이벤트는 무시
+        if (event.userKey === currentUser?.userKey) {
+          return;
+        }
+
+        // 삭제된 테이블 키 추출
+        const tableData = event.event as unknown as {
+          tableKey: number;
+        };
+
+        if (tableData.tableKey) {
+          removeTableFromWebSocket(tableData.tableKey);
+          console.log(
+            '🔄 다른 사용자가 테이블을 삭제했습니다:',
+            tableData.tableKey,
+          );
+        }
       },
     });
 
@@ -410,7 +678,19 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       wsClient.disconnect();
       setIsWsConnected(false);
     };
-  }, [isViewMode, currentUser, updateTablePosition]);
+  }, [
+    isViewMode,
+    currentUser,
+    updateTablePosition,
+    addTableFromWebSocket,
+    updateTableFromWebSocket,
+    removeTableFromWebSocket,
+    addColumnFromWebSocket,
+    updateColumnFromWebSocket,
+    updateColumnByKeyFromWebSocket,
+    removeColumnFromWebSocket,
+    setTableLockState,
+  ]);
 
   // WebSocket 테스트 함수들
   const handleWsConnect = useCallback(() => {
@@ -436,7 +716,6 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       console.log('📤 Sent test TABLE_MOVE message');
     }
   }, []);
-
 
   const handleCloseImportModal = useCallback(() => {
     setActiveTool('cursor');
@@ -501,13 +780,35 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
     setShowCopyToast(false);
   }, [setActiveTool]);
 
-  const handlePreviewClick = useCallback((database: ExportDatabase) => {
-    setIsPreviewLoading(true);
-    setTimeout(() => {
-      setSqlPreview(dummySqlPreview[database]);
-      setIsPreviewLoading(false);
-    }, 400);
-  }, []);
+  const handlePreviewClick = useCallback(
+    async (database: ExportDatabase) => {
+      if (!projectKey) {
+        console.error('projectKey가 없습니다.');
+        return;
+      }
+
+      setIsPreviewLoading(true);
+
+      // ExportDatabase를 SqlDialect로 변환
+      const dialectMap: Record<ExportDatabase, SqlDialect> = {
+        mysql: 'MYSQL',
+        postgresql: 'POSTGRESQL',
+      };
+      const dialect = dialectMap[database];
+
+      try {
+        const sql = await exportErdToSql(projectKey, dialect);
+        setSqlPreview(sql);
+      } catch (error) {
+        console.error('SQL Export 실패:', error);
+        // 에러 시 더미 데이터 표시
+        setSqlPreview(dummySqlPreview[database]);
+      } finally {
+        setIsPreviewLoading(false);
+      }
+    },
+    [projectKey],
+  );
 
   const handleCopyClick = useCallback(
     async (database: ExportDatabase) => {
@@ -659,9 +960,9 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       {!isViewMode && (
         <AiDraftConfirmBanner
           isOpen={isAiDraftConfirmOpen}
-          // onConfirm={workspace.handleAiDraftConfirm}
+          // onConfirm={handleAiDraftConfirm}
           onConfirm={() =>console.log("적용하기로 함. BE로 post요청?")}
-          onCancel={workspace.handleAiDraftCancel}
+          onCancel={handleAiDraftCancel}
           tableCount={aiPreviewTables.length}
           explanation={aiDraftResult?.explanation}
         />
@@ -675,16 +976,19 @@ interface WorkSpacePageProps {
   projectKeyFromViewCode?: number;
 }
 
-const WorkSpacePage: React.FC<WorkSpacePageProps> = ({ mode = 'edit', projectKeyFromViewCode }) => {
-
-
+const WorkSpacePage: React.FC<WorkSpacePageProps> = ({
+  mode = 'edit',
+  projectKeyFromViewCode,
+}) => {
   const params = useParams<{ projectKey: string; viewId: string }>();
 
   // [핵심 로직] projectKey 결정:
   // 1. /project/:projectKey/workspace 라우트일 경우: params.projectKey 사용
   // 2. /viewer/:viewId 라우트일 경우: undefined
   //    (이후 WorkspaceProvider가 viewId를 이용해 서버에서 projectKey를 찾아야 함)
-  const keyFromUrl = params.projectKey ? parseInt(params.projectKey, 10) : projectKeyFromViewCode;
+  const keyFromUrl = params.projectKey
+    ? parseInt(params.projectKey, 10)
+    : projectKeyFromViewCode;
   // const viewIdFromUrl = params.viewId;
 
   // URL에서 가져온 projectKey를 Provider에게 prop으로 전달합니다.

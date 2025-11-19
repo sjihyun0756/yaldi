@@ -12,8 +12,6 @@ import type {
   ErdBroadcastEvent,
   ErdEvent,
   ColumnReorderEvent,
-  TableLockEvent,
-  TableUnlockEvent,
   CursorMoveEvent,
 } from './types';
 
@@ -126,6 +124,8 @@ export class ErdWebSocketClient {
     try {
       const response: WebSocketResponse = JSON.parse(message.body);
 
+      console.log('📨 Received WebSocket message:', response);
+
       // WebSocketResponse를 ErdBroadcastEvent로 변환
       const broadcastEvent: ErdBroadcastEvent = {
         projectKey: response.projectKey,
@@ -133,7 +133,9 @@ export class ErdWebSocketClient {
         event: response.event as ErdEvent, // 서버에서 오는 이벤트 타입
       };
 
+      console.log('📨 BEFORE DISPATCH:', response);
       this.dispatchEvent(broadcastEvent);
+      console.log('📨 AFTER DISPATCH:', response);
     } catch (error) {
       console.error('Failed to parse WebSocket message:', error);
     }
@@ -144,7 +146,7 @@ export class ErdWebSocketClient {
    */
   private dispatchEvent(event: ErdBroadcastEvent): void {
     const eventType = event.event.type;
-
+    console.log('Dispatching event type:', eventType);
     switch (eventType) {
       case 'TABLE_MOVE':
         this.eventHandlers.onTableMove?.(event);
@@ -164,22 +166,22 @@ export class ErdWebSocketClient {
       case 'CURSOR_MOVE':
         this.eventHandlers.onCursorMove?.(event);
         break;
-      case 'TABLE_CREATE':
+      case 'TABLE_NEW':
         this.eventHandlers.onTableCreate?.(event);
         break;
       case 'TABLE_UPDATE':
         this.eventHandlers.onTableUpdate?.(event);
         break;
-      case 'TABLE_DELETE':
+      case 'TABLE_DEL':
         this.eventHandlers.onTableDelete?.(event);
         break;
-      case 'COLUMN_CREATE':
+      case 'COLUMN_NEW':
         this.eventHandlers.onColumnCreate?.(event);
         break;
-      case 'COLUMN_UPDATE':
+      case 'COLUMN_UPDATED':
         this.eventHandlers.onColumnUpdate?.(event);
         break;
-      case 'COLUMN_DELETE':
+      case 'COLUMN_DEL':
         this.eventHandlers.onColumnDelete?.(event);
         break;
       case 'RELATION_CREATE':
@@ -286,9 +288,12 @@ export class ErdWebSocketClient {
       return;
     }
 
-    const payload: Omit<TableLockEvent, 'type' | 'userEmail' | 'userName'> = {
+    const payload = {
+      type: 'TABLE_LOCK',
       tableKey,
     };
+
+    console.log('📤 Sending TABLE_LOCK:', payload);
 
     this.stompClient.publish({
       destination: '/pub/erd/table/lock',
@@ -305,15 +310,40 @@ export class ErdWebSocketClient {
       return;
     }
 
-    const payload: Omit<TableUnlockEvent, 'type' | 'userEmail'> = {
+    const payload = {
+      type: 'TABLE_UNLOCK',
       tableKey,
     };
+
+    console.log('📤 Sending TABLE_UNLOCK:', payload);
 
     this.stompClient.publish({
       destination: '/pub/erd/table/unlock',
       body: JSON.stringify(payload),
     });
   }
+
+  // /**
+  //  * 테이블 삭제 전송
+  //  */
+  // sendTableDelete(tableKey: number): void {
+  //   if (!this.isConnected || !this.stompClient) {
+  //     console.warn('Cannot send: WebSocket not connected');
+  //     return;
+  //   }
+
+  //   const payload = {
+  //     type: 'TABLE_DEL',
+  //     tableKey,
+  //   };
+
+  //   console.log('📤 Sending TABLE_DELETE:', payload);
+
+  //   this.stompClient.publish({
+  //     destination: '/pub/erd/table/delete',
+  //     body: JSON.stringify(payload),
+  //   });
+  // }
 
   /**
    * 커서 위치 전송

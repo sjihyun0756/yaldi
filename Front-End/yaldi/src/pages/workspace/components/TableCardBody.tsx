@@ -15,7 +15,6 @@ import type { SelectedColumn } from '../../../stores/dtoSelectionStore';
 type ColumnField =
   | 'logicalName'
   | 'physicalName'
-  | 'domain'
   | 'dataType'
   | 'allowNull'
   | 'defaultValue'
@@ -43,7 +42,18 @@ type TableCardBodyProps = {
     targetIndex: number,
   ) => void;
   onDeleteColumn: (tableId: string, columnId: string) => void;
+  onAddColumn?: (tableId: string) => void;
+  onColumnUpdateApi?: (columnKey: number, updates: Record<string, unknown>) => Promise<void>;
 };
+
+const FIELD_ORDER: ColumnField[] = [
+  'logicalName',
+  'physicalName',
+  'dataType',
+  'allowNull',
+  'defaultValue',
+  'comment',
+];
 
 const TableCardBody: React.FC<TableCardBodyProps> = ({
   table,
@@ -55,6 +65,8 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
   onUpdateColumn,
   onReorderColumn,
   onDeleteColumn,
+  onAddColumn,
+  onColumnUpdateApi,
 }) => {
   const [rowPositions, setRowPositions] = useState<
     Record<string, { top: number; height: number }>
@@ -142,17 +154,48 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
     setCellValue('');
   }, [isEditingDisabled]);
 
+  const callUpdateApi = useCallback(
+    async (columnId: string) => {
+      const column = table.columns.find((col) => col.id === columnId);
+      if (!column || !column.key || !onColumnUpdateApi) {
+        return;
+      }
+
+      const updates: Record<string, unknown> = {
+        logicalName: column.logicalName,
+        physicalName: column.physicalName,
+        dataType: column.dataType,
+        isNullable: column.allowNull === 'Y',
+        defaultValue: column.defaultValue,
+        comment: column.comment,
+      };
+
+      try {
+        await onColumnUpdateApi(column.key, updates);
+      } catch (error) {
+        console.error('컬럼 업데이트 API 호출 실패:', error);
+      }
+    },
+    [table.columns, onColumnUpdateApi],
+  );
+
   const beginEditCell = useCallback(
     (columnId: string, field: ColumnField) => {
       if (isEditingDisabled) {
         return;
       }
+
+      // 이전에 편집 중이던 셀이 있고, 다른 row로 이동하는 경우 API 호출
+      if (editingCell && editingCell.columnId !== columnId) {
+        callUpdateApi(editingCell.columnId);
+      }
+
       setEditingCell({ columnId, field });
       setFocusedColumnId(columnId);
       const column = table.columns.find((item) => item.id === columnId);
       setCellValue(column ? (column[field] as string) : '');
     },
-    [isEditingDisabled, table.columns],
+    [isEditingDisabled, table.columns, editingCell, callUpdateApi],
   );
 
   const handleCellChange = useCallback(
@@ -169,12 +212,53 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
 
   const handleCellKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter' || event.key === 'Escape') {
+      if (event.key === 'Escape') {
         event.preventDefault();
-        // 엔터/ESC 키로 즉시 적용하지 않음 - 적용/취소 버튼으로만 제어
+        setEditingCell(null);
+        setCellValue('');
+        return;
+      }
+
+      if (event.key === 'Enter') {
+        event.preventDefault();
+
+        if (!editingCell) {
+          return;
+        }
+
+        const currentColumnIndex = table.columns.findIndex(
+          (col) => col.id === editingCell.columnId,
+        );
+        const currentFieldIndex = FIELD_ORDER.indexOf(editingCell.field);
+
+        // 현재 컬럼에 대해 API 호출
+        callUpdateApi(editingCell.columnId);
+
+        // 다음 field로 이동
+        if (currentFieldIndex < FIELD_ORDER.length - 1) {
+          // 같은 row의 다음 field로 이동
+          const nextField = FIELD_ORDER[currentFieldIndex + 1];
+          beginEditCell(editingCell.columnId, nextField);
+        } else {
+          // 마지막 field (comment)에서 Enter를 누른 경우
+          if (currentColumnIndex < table.columns.length - 1) {
+            // 다음 row의 첫 번째 field로 이동
+            const nextColumn = table.columns[currentColumnIndex + 1];
+            beginEditCell(nextColumn.id, FIELD_ORDER[0]);
+          } else {
+            // 마지막 row의 마지막 field에서 Enter를 누른 경우
+            // 새 컬럼 생성
+            if (onAddColumn) {
+              onAddColumn(table.id);
+              setEditingCell(null);
+              setCellValue('');
+              // 새 컬럼이 생성된 후 첫 번째 field로 이동 (useEffect에서 처리)
+            }
+          }
+        }
       }
     },
-    [],
+    [editingCell, table.columns, table.id, callUpdateApi, beginEditCell, onAddColumn],
   );
 
   const handleColumnDragStart = useCallback(
@@ -410,7 +494,6 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
                   [
                     'logicalName',
                     'physicalName',
-                    'domain',
                     'dataType',
                     'allowNull',
                     'defaultValue',
@@ -430,7 +513,9 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
                       <input
                         ref={cellInputRef}
                         value={cellValue}
-                        onChange={(event) => handleCellChange(event.target.value)}
+                        onChange={(event) =>
+                          handleCellChange(event.target.value)
+                        }
                         onKeyDown={handleCellKeyDown}
                         onFocus={() => setFocusedColumnId(column.id)}
                         className="w-full rounded border border-[#A5B5E0] bg-white px-2 py-1 text-xs text-[#1c2a4a] outline-none focus:border-blue focus:ring-1 focus:ring-blue"
