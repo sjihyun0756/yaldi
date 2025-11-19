@@ -9,6 +9,7 @@ import WorkSpacePage from './pages/workspace/WorkSpacePage';
 import WorkspaceViewerPage from './pages/workspace/WorkspaceViewerPage';
 import MainHeader from './components/common/MainHeader';
 import ErdHeader from './components/common/ErdHeader';
+import PrivateRoute from './components/common/PrivateRoute';
 import DataModelDetailPage from './pages/dataModel/DataModelDetailPage';
 import DataModelListPage from './pages/dataModel/DataModelListPage';
 import VersionListPage from './pages/version/VersionListPage';
@@ -23,7 +24,6 @@ import useNotificationStream from './hooks/useSSENotification';
 
 // 💡 최상위 라우팅 로직을 포함하는 메인 컴포넌트
 const RootAppContent: React.FC = () => {
-
   // 알림 관련 SSE 연결.
   useNotificationStream();
 
@@ -46,7 +46,6 @@ const RootAppContent: React.FC = () => {
 
   // 💡 메인 헤더 레이아웃
   const LayoutWithMainHeader = () => {
-
     return (
       <div className="flex flex-col h-screen overflow-hidden">
         <div>
@@ -59,7 +58,7 @@ const RootAppContent: React.FC = () => {
     );
   };
 
-  // 💡 ERD 헤더 레이아웃 
+  // 💡 ERD 헤더 레이아웃
   const LayoutWithErdHeader = () => {
     return (
       <div className="flex flex-col h-screen overflow-hidden">
@@ -74,63 +73,67 @@ const RootAppContent: React.FC = () => {
   return (
     // 2. createBrowserRouter 대신 <Routes>를 사용합니다.
     <Routes>
-      {/* 3. 헤더가 없는 독립 경로 */}
+      {/* 공개 경로 (로그인 불필요) */}
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<SignUp />} />
-      {/* 뷰어 전용 라우트 (헤더 없음, 읽기 전용) */}
       <Route path="/viewer/:viewerLinkKey" element={<WorkspaceViewerPage />} />
+      <Route path="/oauth2/redirect" element={<LoginRedirect />} />
 
-      {/* 4. MainHeader를 사용하는 경로 그룹 */}
+      {/* 메인헤더 + 랜딩페이지 (공개) */}
       <Route element={<LayoutWithMainHeader />}>
         <Route index element={<LandingPage />} />
-        <Route path="/mypage" element={<MyPage />} />
-        <Route path="/teampage/:teamKey" element={<TeamPage />} />
-        <Route path="/search" element={<SearchRestultsPage />} />
-        <Route path="/search/:projectKey/:projectName" element={<PublicVersionListPage />} />
-        <Route path="/search/:projectKey/:projectName/:versionKey" element={<PublicVersionViewerPage />} />
-        <Route path="/notification" element={<AlertPage />} />
       </Route>
 
-      {/* 5. ErdHeader를 사용하는 특수 경로 그룹 (예: 캔버스 편집기) */}
-      <Route element={<LayoutWithErdHeader />}>
-        <Route
-          path="/project/:projectKey/data-model"
-          element={<DataModelListPage />}
-        />
-        <Route
-          path="/project/:projectKey/data-model/:dataModelKey"
-          element={<DataModelDetailPage />}
-        />
-        <Route
-          path="/project/:projectKey/workspace"
-          element={<WorkSpacePage mode='edit' />}
-        />
-        <Route
-          path="/project/:projectKey/version"
-          element={<VersionListPage />}
-        />
-        <Route
-          path="/project/:projectKey/version/:versionKey"
-          element={<VersionDetailPage />}
-        />
-        <Route
-          path="/project/:projectKey/data-model"
-          element={<DataModelListPage />}
-        />
-        <Route
-          path="/project/:projectKey/data-model/:dataModelKey"
-          element={<DataModelDetailPage />}
-        />
+      {/* 보호된 경로 (로그인 필요) */}
+      <Route element={<PrivateRoute />}>
+        {/* MainHeader를 사용하는 경로 그룹 */}
+        <Route element={<LayoutWithMainHeader />}>
+          <Route path="/mypage" element={<MyPage />} />
+          <Route path="/teampage/:teamKey" element={<TeamPage />} />
+          <Route path="/search" element={<SearchRestultsPage />} />
+          <Route
+            path="/search/:projectKey/:projectName"
+            element={<PublicVersionListPage />}
+          />
+          <Route
+            path="/search/:projectKey/:projectName/:versionKey"
+            element={<PublicVersionViewerPage />}
+          />
+          <Route path="/notification" element={<AlertPage />} />
+        </Route>
+
+        {/* ErdHeader를 사용하는 특수 경로 그룹 */}
+        <Route element={<LayoutWithErdHeader />}>
+          <Route
+            path="/project/:projectKey/data-model"
+            element={<DataModelListPage />}
+          />
+          <Route
+            path="/project/:projectKey/data-model/:dataModelKey"
+            element={<DataModelDetailPage />}
+          />
+          <Route
+            path="/project/:projectKey/workspace"
+            element={<WorkSpacePage mode="edit" />}
+          />
+          <Route
+            path="/project/:projectKey/version"
+            element={<VersionListPage />}
+          />
+          <Route
+            path="/project/:projectKey/version/:versionKey"
+            element={<VersionDetailPage />}
+          />
+        </Route>
       </Route>
-      <Route path='/oauth2/redirect' element={<LoginRedirect />} />
-      <Route path='*' element={<NotFoundPage />} />
+
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 };
 
 // 3. 최상위 App 컴포넌트는 BrowserRouter만 제공합니다.
 const App: React.FC = () => (
-
   <BrowserRouter>
     <Suspense fallback={<div>Loading...</div>}>
       <RootAppContent />

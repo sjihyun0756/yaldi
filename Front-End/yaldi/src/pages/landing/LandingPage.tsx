@@ -3,7 +3,6 @@ import Hero from './components/Hero';
 import PainPoints from './components/PainPoints';
 import Features from './components/Features';
 import HowItWorks from './components/HowItWorks';
-import ForTeams from './components/ForTeams';
 import Demo from './components/Demo';
 import Footer from './components/Footer';
 
@@ -22,7 +21,6 @@ export default function LandingPage() {
       <PainPoints />
       <Features />
       <HowItWorks />
-      <ForTeams />
       <Demo />
       <Footer />
     </div>

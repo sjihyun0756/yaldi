@@ -12,7 +12,6 @@ import ImportRetryModal from './components/ImportRetryModal';
 import type { ExportDatabase } from './components/ExportModal';
 import BuildSuccessIcon from '../../assets/icons/build_success_icon.svg?react';
 import { ErdWebSocketClient } from '../../services/websocket';
-import { WebSocketTestPanel } from '../../components/common/WebSocketTestPanel';
 import { useAuthStore } from '../../stores/authStore';
 import { useAiDraftStore } from '../../stores/aiDraftStore';
 import RemoteCursor from './components/RemoteCursor';
@@ -323,7 +322,6 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
 
   // WebSocket 관련 상태
   const wsClientRef = useRef<ErdWebSocketClient | null>(null);
-  const [isWsConnected, setIsWsConnected] = useState(false);
   const currentUser = useAuthStore((state) => state.currentUser);
 
   // 원격 커서 상태 (다른 사용자들의 커서)
@@ -745,12 +743,10 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
 
     // 자동으로 연결 시작
     wsClient.connect();
-    setIsWsConnected(true);
 
     return () => {
       console.log('🔌 Cleaning up WebSocket...');
       wsClient.disconnect();
-      setIsWsConnected(false);
     };
   }, [
     isViewMode,
@@ -767,31 +763,6 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
     removeRelationFromWebSocket,
     setTableLockState,
   ]);
-
-  // WebSocket 테스트 함수들
-  const handleWsConnect = useCallback(() => {
-    if (wsClientRef.current) {
-      wsClientRef.current.connect();
-      setIsWsConnected(true);
-      console.log('✅ WebSocket connection initiated');
-    }
-  }, []);
-
-  const handleWsDisconnect = useCallback(() => {
-    if (wsClientRef.current) {
-      wsClientRef.current.disconnect();
-      setIsWsConnected(false);
-      console.log('❌ WebSocket disconnected');
-    }
-  }, []);
-
-  const handleWsSendTest = useCallback(() => {
-    if (wsClientRef.current) {
-      // 테스트 메시지: 테이블 이동
-      wsClientRef.current.sendTableMove(1, 100, 200);
-      console.log('📤 Sent test TABLE_MOVE message');
-    }
-  }, []);
 
   const handleCloseImportModal = useCallback(() => {
     setActiveTool('cursor');
@@ -1010,15 +981,6 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
         </div>
       )}
 
-      {/* WebSocket 테스트 패널 (개발 중에만 표시) */}
-      {!isViewMode && import.meta.env.DEV && (
-        <WebSocketTestPanel
-          isConnected={isWsConnected}
-          onConnect={handleWsConnect}
-          onDisconnect={handleWsDisconnect}
-          onSendTestMessage={handleWsSendTest}
-        />
-      )}
 
       {/* 원격 커서들 렌더링 */}
       {!isViewMode &&

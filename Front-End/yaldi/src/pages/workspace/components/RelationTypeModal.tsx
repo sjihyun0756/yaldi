@@ -34,11 +34,11 @@ const RelationTypeModal: React.FC<RelationTypeModalProps> = ({
           <button
             type="button"
             onClick={() => onSelect('identifying')}
-            className="w-full p-4 border-2 border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left group"
+            className="w-full p-4 border-2 border-gray-300 rounded-lg hover:border-green-500 hover:bg-green-50 transition-all text-left group"
           >
             <div className="flex items-center justify-between">
               <div>
-                <div className="font-semibold text-gray-800 group-hover:text-blue-600">
+                <div className="font-semibold text-gray-800 group-hover:text-green-600">
                   식별 관계 (Identifying)
                 </div>
                 <div className="text-sm text-gray-600 mt-1">
