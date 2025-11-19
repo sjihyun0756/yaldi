@@ -10,7 +10,7 @@ import FilledButton from './FilledButton';
 import LinedButton from './LinedButton';
 import { useAuthStore } from '../../stores/authStore';
 import { useNotificationStore } from '../../stores/notificationStore';
-import { useGetProjectInfo } from '../../hooks/useGetProjectInfo';
+// import { useGetProjectInfo } from '../../hooks/useGetProjectInfo';
 import { logout } from '../../apis/authApi';
 
 
@@ -37,8 +37,10 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
   const projectKey = params.projectKey ? Number(params.projectKey) : undefined;
   const authStoreLogout = useAuthStore((state) => state.logout);
 
-  const projectData = useGetProjectInfo(projectKey);
-  const projectName = projectData.data?.name;
+  // const projectData = useGetProjectInfo(projectKey);
+  // const projectName = projectData.data?.name;
+  const projectName = '전자상거래';
+  // const projectName = 'sns 서비스';
 
   // ⭐ 알림 상태 구독
   const hasUnread = useNotificationStore((state) => state.hasUnread);

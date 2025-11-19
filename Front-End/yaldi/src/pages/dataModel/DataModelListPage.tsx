@@ -47,6 +47,117 @@ interface DmPageInfo {
 
 const DataModelListPage: React.FC = () => {
 
+  const dummyResponse = {
+    "isSuccess": true,
+    "code": "COMMON200",
+    "message": "성공입니다.",
+    "result": {
+      "data": [
+        // {
+        //   "modelKey": 5,
+        //   "projectKey": 1,
+        //   "name": "ProductDto",
+        //   "type": "DTO_RESPONSE" as const,
+        //   "syncStatus": "INVALID",
+        //   "syncMessage": "관련 컬럼이 삭제되어 무효 상태입니다. 재생성이 필요합니다.",
+        //   "lastSyncedAt": "2025-11-03T12:42:18.650984Z",
+        //   "relatedTables": [
+        //     {
+        //       "tableKey": 3,
+        //       "physicalName": "products",
+        //       "logicalName": "상품",
+        //       "displayName": "products (상품)"
+        //     }
+        //   ],
+        //   "columnCount": 2,
+        //   "createdAt": "2025-11-03T12:42:18.650984Z",
+        //   "updatedAt": "2025-11-03T12:42:18.650984Z"
+        // },
+        // {
+        //   "modelKey": 3,
+        //   "projectKey": 1,
+        //   "name": "CreateOrderRequest",
+        //   "type": "DTO_REQUEST" as const,
+        //   "syncStatus": "IN_SYNC",
+        //   "syncMessage": "동기화됨",
+        //   "lastSyncedAt": "2025-11-02T12:42:18.650984Z",
+        //   "relatedTables": [],
+        //   "columnCount": 0,
+        //   "createdAt": "2025-11-02T12:42:18.650984Z",
+        //   "updatedAt": "2025-11-02T12:42:18.650984Z"
+        // },
+        // {
+        //   "modelKey": 4,
+        //   "projectKey": 1,
+        //   "name": "OrderResponse",
+        //   "type": "DTO_RESPONSE" as const,
+        //   "syncStatus": "IN_SYNC",
+        //   "syncMessage": "동기화됨",
+        //   "lastSyncedAt": "2025-11-02T12:42:18.650984Z",
+        //   "relatedTables": [],
+        //   "columnCount": 0,
+        //   "createdAt": "2025-11-02T12:42:18.650984Z",
+        //   "updatedAt": "2025-11-02T12:42:18.650984Z"
+        // },
+        // {
+        //   "modelKey": 1,
+        //   "projectKey": 1,
+        //   "name": "MemberEntity",
+        //   "type": "ENTITY" as const,
+        //   "syncStatus": "IN_SYNC",
+        //   "syncMessage": "동기화됨",
+        //   "lastSyncedAt": "2025-11-01T12:42:18.650984Z",
+        //   "relatedTables": [
+        //     {
+        //       "tableKey": 1,
+        //       "physicalName": "members",
+        //       "logicalName": "회원",
+        //       "displayName": "members (회원)"
+        //     }
+        //   ],
+        //   "columnCount": 4,
+        //   "createdAt": "2025-11-01T12:42:18.650984Z",
+        //   "updatedAt": "2025-11-01T12:42:18.650984Z"
+        // },
+        {
+          "modelKey": 2,
+          "projectKey": 1,
+          "name": "productDto",
+          "type": "DTO_RESPONSE" as const,
+          "syncStatus": "IN_SYNC",
+          "syncMessage": "동기화됨",
+          "lastSyncedAt": "2025-11-20T12:42:18.650984Z",
+          "relatedTables": [
+            {
+              "tableKey": 2,
+              "physicalName": "products",
+              "logicalName": "상품명",
+              "displayName": "products (상품명)"
+            }
+          ],
+          "columnCount": 5,
+          "createdAt": "2025-11-20T12:42:18.650984Z",
+          "updatedAt": "2025-11-20T12:42:18.650984Z"
+        }
+      ] as Datamodel[],
+      "meta": {
+        "page": 0,
+        "size": 10,
+        "numberOfElements": 5,
+        "totalElements": 5,
+        "totalPages": 1,
+        "first": true,
+        "last": true,
+        "empty": false,
+        "sort": {
+          "sorted": true,
+          "unsorted": false,
+          "empty": false
+        }
+      }
+    }
+  }
+
   const navigate = useNavigate();
   const projectKey = useParams().projectKey || 1;
   const dataModels = useDataModelStore((state) => state.dataModels);
@@ -139,7 +250,16 @@ const DataModelListPage: React.FC = () => {
 
 
   React.useEffect(() => {
-    fetchDataModelList(currentPage, filterCondition);
+
+    if (Number(projectKey) === 1011 || Number(projectKey) === 1101) {
+      // 목록을 더미 데이터로 채운다.
+      setDataModelList(dummyResponse.result.data);
+      setPaginationInfo(dummyResponse.result.meta);
+
+
+    } else {
+      fetchDataModelList(currentPage, filterCondition);
+    }
   }, [currentPage, filterCondition, fetchDataModelList]);
 
   return (

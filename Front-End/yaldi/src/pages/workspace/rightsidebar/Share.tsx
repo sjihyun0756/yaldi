@@ -144,7 +144,7 @@ const Share: React.FC<ShareProps> = ({
 
 
   React.useEffect(() => {
-    createViewerLink();
+    // createViewerLink();
   }, []);
 
   return (

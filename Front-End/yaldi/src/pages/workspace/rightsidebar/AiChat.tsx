@@ -1,11 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, 
+  // useEffect
+ } from 'react';
 import AiChatIcon from '../../../assets/icons/ai_chat_icon.svg?react';
 import ChatBox from '../../../components/common/ChatBox';
 import { theme } from '../../../styles/theme';
 import SendIcon from '../../../assets/icons/send-icon.svg?react';
 import UnSendIcon from '../../../assets/icons/unsend-icon.svg?react';
 import { useWorkspace } from '../WorkSpace';
-import { sendAiChatMessage, getAiChatHistory } from '../../../apis/aiChatApi';
+import { sendAiChatMessage, 
+  // getAiChatHistory 
+} from '../../../apis/aiChatApi';
 import type { AiChatSchemaData } from '../../../types/aiChat';
 
 interface AiChatProps {
@@ -36,29 +40,29 @@ const AiChat: React.FC<AiChatProps> = ({
   const { tables, projectKey } = useWorkspace();
 
   // 컴포넌트 마운트 시 히스토리 로드
-  useEffect(() => {
-    const loadHistory = async () => {
-      if (!projectKey) return;
+  // useEffect(() => {
+  //   const loadHistory = async () => {
+  //     if (!projectKey) return;
 
-      try {
-        const history = await getAiChatHistory(projectKey);
-        const historyMessages: ChatMessage[] = history.messages.map((msg) => ({
-          id: msg.messageKey,
-          role: msg.role === 'USER' ? 'user' : 'ai',
-          text: msg.message,
-          time: new Date(msg.createdAt).toLocaleTimeString('ko-KR', {
-            hour: '2-digit',
-            minute: '2-digit',
-          }),
-        }));
-        setMessages(historyMessages);
-      } catch (error) {
-        console.error('히스토리 로드 실패:', error);
-      }
-    };
+  //     try {
+  //       const history = await getAiChatHistory(projectKey);
+  //       const historyMessages: ChatMessage[] = history.messages.map((msg) => ({
+  //         id: msg.messageKey,
+  //         role: msg.role === 'USER' ? 'user' : 'ai',
+  //         text: msg.message,
+  //         time: new Date(msg.createdAt).toLocaleTimeString('ko-KR', {
+  //           hour: '2-digit',
+  //           minute: '2-digit',
+  //         }),
+  //       }));
+  //       setMessages(historyMessages);
+  //     } catch (error) {
+  //       console.error('히스토리 로드 실패:', error);
+  //     }
+  //   };
 
-    loadHistory();
-  }, [projectKey]);
+  //   loadHistory();
+  // }, [projectKey]);
 
   const handleClick = () => {
     onToggle?.();
@@ -105,6 +109,9 @@ const AiChat: React.FC<AiChatProps> = ({
     const currentMessage = message.trim();
     setMessage('');
     setIsLoading(true);
+
+    // 3초 지연
+    await new Promise(resolve => setTimeout(resolve, 3000));
 
     try {
       if (!projectKey) {
