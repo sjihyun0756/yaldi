@@ -131,9 +131,6 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
     sourceTableId: null,
     selectedType: null,
   });
-  const [hoveredRelationId, setHoveredRelationId] = useState<string | null>(
-    null,
-  );
 
   // TableDragHandler 초기화 (다른 사용자의 테이블 이동 수신용)
   const dragHandlerRef = useRef<TableDragHandler | null>(null);
@@ -490,41 +487,44 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
     [deleteTable, isViewMode],
   );
 
-  const handleToggleTableComments = useCallback((tableId: string) => {
-    if (isViewMode) {
-      return;
-    }
-
-    setActiveCommentTableId((prev) => (prev === tableId ? null : tableId));
-    setTableComments((prev) => {
-      if (prev[tableId]) {
-        return prev;
+  const handleToggleTableComments = useCallback(
+    (tableId: string) => {
+      if (isViewMode) {
+        return;
       }
 
-      return {
-        ...prev,
-        [tableId]: [
-          {
-            id: `comment-${Date.now()}`,
-            author: '황지현',
-            content: 'ㅇㄹㄴ궇ㅇㄹ',
-            createdAt: '방금 전',
-            avatarInitial: '황',
-            replies: [],
-          },
-        ],
-      };
-    });
-    setResolvedCommentTables((prev) => {
-      if (prev[tableId] !== undefined) {
-        return prev;
-      }
-      return {
-        ...prev,
-        [tableId]: false,
-      };
-    });
-  }, [isViewMode]);
+      setActiveCommentTableId((prev) => (prev === tableId ? null : tableId));
+      setTableComments((prev) => {
+        if (prev[tableId]) {
+          return prev;
+        }
+
+        return {
+          ...prev,
+          [tableId]: [
+            {
+              id: `comment-${Date.now()}`,
+              author: '황지현',
+              content: 'ㅇㄹㄴ궇ㅇㄹ',
+              createdAt: '방금 전',
+              avatarInitial: '황',
+              replies: [],
+            },
+          ],
+        };
+      });
+      setResolvedCommentTables((prev) => {
+        if (prev[tableId] !== undefined) {
+          return prev;
+        }
+        return {
+          ...prev,
+          [tableId]: false,
+        };
+      });
+    },
+    [isViewMode],
+  );
 
   const handleCloseTableComments = useCallback(() => {
     setActiveCommentTableId(null);
@@ -630,9 +630,9 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
           [tableId]: current.map((comment) =>
             comment.id === commentId
               ? {
-                ...comment,
-                replies: [...(comment.replies ?? []), nextReply],
-              }
+                  ...comment,
+                  replies: [...(comment.replies ?? []), nextReply],
+                }
               : comment,
           ),
         };
@@ -649,7 +649,6 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       }
 
       setTableComments((prev) => {
-
         const current = prev[tableId];
         if (!current) {
           return prev;
@@ -1014,7 +1013,15 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       document.removeEventListener('mouseup', handleMouseUp);
       document.body.style.userSelect = previousUserSelect;
     };
-  }, [dragState, pan.x, pan.y, updateTablePosition, zoom, wsClient, isViewMode]);
+  }, [
+    dragState,
+    pan.x,
+    pan.y,
+    updateTablePosition,
+    zoom,
+    wsClient,
+    isViewMode,
+  ]);
 
   return (
     <div
@@ -1101,7 +1108,6 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
             willChange: 'transform',
           }}
         >
-
           {notes.map((note) => {
             if (isViewMode) {
               return <NoteCard key={note.id} note={note} />;
@@ -1134,10 +1140,10 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
             const overriddenPosition = dragState?.currentPositions[table.id];
             const displayTable = overriddenPosition
               ? {
-                ...table,
-                x: overriddenPosition.x,
-                y: overriddenPosition.y,
-              }
+                  ...table,
+                  x: overriddenPosition.x,
+                  y: overriddenPosition.y,
+                }
               : table;
 
             return (
@@ -1272,11 +1278,18 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
                 onLockTable={(tableId) => {
                   const table = tables.find((t) => t.id === tableId);
                   if (!table || !table.key) {
-                    console.warn('❌ 테이블을 찾을 수 없거나 tableKey가 없습니다:', tableId);
+                    console.warn(
+                      '❌ 테이블을 찾을 수 없거나 tableKey가 없습니다:',
+                      tableId,
+                    );
                     return false;
                   }
 
-                  console.log('🔒 락 요청 시작:', { tableId, tableKey: table.key, tableName: table.name });
+                  console.log('🔒 락 요청 시작:', {
+                    tableId,
+                    tableKey: table.key,
+                    tableName: table.name,
+                  });
 
                   // 락 요청
                   const canLock = lockTable(tableId);
@@ -1284,18 +1297,28 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
                     console.log('✅ 락 가능, WebSocket 전송:', table.key);
                     wsClient.sendTableLock(table.key);
                   } else {
-                    console.warn('❌ 락 실패 또는 WebSocket 없음:', { canLock, wsClient: !!wsClient });
+                    console.warn('❌ 락 실패 또는 WebSocket 없음:', {
+                      canLock,
+                      wsClient: !!wsClient,
+                    });
                   }
                   return canLock;
                 }}
                 onUnlockTable={(tableId) => {
                   const table = tables.find((t) => t.id === tableId);
                   if (!table || !table.key) {
-                    console.warn('❌ 언락: 테이블을 찾을 수 없거나 tableKey가 없습니다:', tableId);
+                    console.warn(
+                      '❌ 언락: 테이블을 찾을 수 없거나 tableKey가 없습니다:',
+                      tableId,
+                    );
                     return;
                   }
 
-                  console.log('🔓 락 해제 시작:', { tableId, tableKey: table.key, tableName: table.name });
+                  console.log('🔓 락 해제 시작:', {
+                    tableId,
+                    tableKey: table.key,
+                    tableName: table.name,
+                  });
 
                   // 락 해제
                   unlockTable(tableId);
@@ -1429,7 +1452,6 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
                   // zoom={1}
                   // pan={{ x: 0, y: 0 }}
                   onDelete={deleteRelation}
-                  onHoverChange={setHoveredRelationId}
                 />
               ))}
             </g>
