@@ -153,7 +153,6 @@ export interface CreateRelationRequest {
   fromTableKey: number;
   fromColumnKey: number;
   toTableKey: number;
-  toColumnKey: number;
   relationType: string;
   constraintName: string;
   onDeleteAction: string;

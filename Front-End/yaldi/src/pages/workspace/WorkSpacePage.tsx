@@ -74,10 +74,10 @@ const IMPORT_CORRECTED_TABLES: WorkspaceTable[] = [
     columns: [
       {
         id: 'column-projects-project-key',
-        isKey: true,
+        isPK: true,
+        isFK: false,
         logicalName: '프로젝트 키',
         physicalName: 'project_key',
-        domain: 'PK',
         dataType: 'INTEGER',
         allowNull: 'NOT NULL',
         defaultValue: '',
@@ -85,10 +85,10 @@ const IMPORT_CORRECTED_TABLES: WorkspaceTable[] = [
       },
       {
         id: 'column-projects-name',
-        isKey: false,
+        isPK: false,
+        isFK: false,
         logicalName: '프로젝트명',
         physicalName: 'name',
-        domain: 'VARCHAR',
         dataType: 'VARCHAR(255)',
         allowNull: 'NOT NULL',
         defaultValue: '',
@@ -96,10 +96,10 @@ const IMPORT_CORRECTED_TABLES: WorkspaceTable[] = [
       },
       {
         id: 'column-projects-owner',
-        isKey: false,
+        isPK: false,
+        isFK: false,
         logicalName: '생성자',
         physicalName: 'created_by',
-        domain: 'INTEGER',
         dataType: 'INTEGER',
         allowNull: 'NOT NULL',
         defaultValue: '',
@@ -117,10 +117,10 @@ const IMPORT_CORRECTED_TABLES: WorkspaceTable[] = [
     columns: [
       {
         id: 'column-snapshots-key',
-        isKey: true,
+        isPK: true,
+        isFK: false,
         logicalName: '스냅샷 키',
         physicalName: 'snapshot_key',
-        domain: 'PK',
         dataType: 'BIGINT',
         allowNull: 'NOT NULL',
         defaultValue: 'IDENTITY',
@@ -128,10 +128,10 @@ const IMPORT_CORRECTED_TABLES: WorkspaceTable[] = [
       },
       {
         id: 'column-snapshots-project-key',
-        isKey: false,
+        isPK: false,
+        isFK: false,
         logicalName: '프로젝트 키',
         physicalName: 'project_key',
-        domain: 'INTEGER',
         dataType: 'INTEGER',
         allowNull: 'NOT NULL',
         defaultValue: '',
@@ -139,10 +139,10 @@ const IMPORT_CORRECTED_TABLES: WorkspaceTable[] = [
       },
       {
         id: 'column-snapshots-schema',
-        isKey: false,
+        isPK: false,
+        isFK: false,
         logicalName: '스키마',
         physicalName: 'schema',
-        domain: 'JSONB',
         dataType: 'JSONB',
         allowNull: 'NOT NULL',
         defaultValue: '{}',
@@ -150,10 +150,10 @@ const IMPORT_CORRECTED_TABLES: WorkspaceTable[] = [
       },
       {
         id: 'column-snapshots-created-at',
-        isKey: false,
+        isPK: false,
+        isFK: false,
         logicalName: '생성 일시',
         physicalName: 'created_at',
-        domain: 'TIMESTAMPTZ',
         dataType: 'TIMESTAMPTZ',
         allowNull: 'NOT NULL',
         defaultValue: 'now()',
@@ -171,10 +171,10 @@ const IMPORT_CORRECTED_TABLES: WorkspaceTable[] = [
     columns: [
       {
         id: 'column-entities-key',
-        isKey: true,
+        isPK: true,
+        isFK: false,
         logicalName: '엔티티 키',
         physicalName: 'entity_key',
-        domain: 'PK',
         dataType: 'BIGINT',
         allowNull: 'NOT NULL',
         defaultValue: 'IDENTITY',
@@ -182,10 +182,10 @@ const IMPORT_CORRECTED_TABLES: WorkspaceTable[] = [
       },
       {
         id: 'column-entities-snapshot-key',
-        isKey: false,
+        isPK: false,
+        isFK: false,
         logicalName: '스냅샷 키',
         physicalName: 'snapshot_key',
-        domain: 'BIGINT',
         dataType: 'BIGINT',
         allowNull: 'NOT NULL',
         defaultValue: '',
@@ -193,10 +193,10 @@ const IMPORT_CORRECTED_TABLES: WorkspaceTable[] = [
       },
       {
         id: 'column-entities-name',
-        isKey: false,
+        isPK: false,
+        isFK: false,
         logicalName: '엔티티명',
         physicalName: 'name',
-        domain: 'VARCHAR',
         dataType: 'VARCHAR(255)',
         allowNull: 'NOT NULL',
         defaultValue: '',
@@ -214,10 +214,10 @@ const IMPORT_CORRECTED_TABLES: WorkspaceTable[] = [
     columns: [
       {
         id: 'column-entity-columns-key',
-        isKey: true,
+        isPK: true,
+        isFK: false,
         logicalName: '컬럼 키',
         physicalName: 'entity_column_key',
-        domain: 'PK',
         dataType: 'BIGINT',
         allowNull: 'NOT NULL',
         defaultValue: 'IDENTITY',
@@ -225,10 +225,10 @@ const IMPORT_CORRECTED_TABLES: WorkspaceTable[] = [
       },
       {
         id: 'column-entity-columns-entity-key',
-        isKey: false,
+        isPK: false,
+        isFK: false,
         logicalName: '엔티티 키',
         physicalName: 'entity_key',
-        domain: 'BIGINT',
         dataType: 'BIGINT',
         allowNull: 'NOT NULL',
         defaultValue: '',
@@ -236,10 +236,10 @@ const IMPORT_CORRECTED_TABLES: WorkspaceTable[] = [
       },
       {
         id: 'column-entity-columns-name',
-        isKey: false,
+        isPK: false,
+        isFK: false,
         logicalName: '컬럼명',
         physicalName: 'column_name',
-        domain: 'VARCHAR',
         dataType: 'VARCHAR(255)',
         allowNull: 'NOT NULL',
         defaultValue: '',
@@ -247,10 +247,10 @@ const IMPORT_CORRECTED_TABLES: WorkspaceTable[] = [
       },
       {
         id: 'column-entity-columns-type',
-        isKey: false,
+        isPK: false,
+        isFK: false,
         logicalName: '데이터 타입',
         physicalName: 'data_type',
-        domain: 'VARCHAR',
         dataType: 'VARCHAR(100)',
         allowNull: 'NOT NULL',
         defaultValue: '',
@@ -481,7 +481,8 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
         const newColumn = {
           id: `column-${columnData.columnKey}`,
           key: columnData.columnKey,
-          isKey: columnData.isPrimaryKey,
+          isPK: columnData.isPrimaryKey,
+          isFK: columnData.isForeignKey,
           logicalName: columnData.logicalName || 'Logical Name',
           physicalName: columnData.physicalName || 'Physical Name',
           domain: '',
@@ -531,7 +532,8 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
         const updatedColumn = {
           id: `column-${columnData.columnKey}`,
           key: columnData.columnKey,
-          isKey: columnData.isPrimaryKey,
+          isPK: columnData.isPrimaryKey,
+          isFK: columnData.isForeignKey,
           logicalName: columnData.logicalName || '',
           physicalName: columnData.physicalName || '',
           domain: '',
@@ -961,7 +963,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
         <AiDraftConfirmBanner
           isOpen={isAiDraftConfirmOpen}
           // onConfirm={handleAiDraftConfirm}
-          onConfirm={() =>console.log("적용하기로 함. BE로 post요청?")}
+          onConfirm={() => console.log('적용하기로 함. BE로 post요청?')}
           onCancel={handleAiDraftCancel}
           tableCount={aiPreviewTables.length}
           explanation={aiDraftResult?.explanation}

@@ -74,7 +74,7 @@ const AiChat: React.FC<AiChatProps> = ({
         columns: table.columns.map((col) => ({
           name: col.physicalName,
           type: col.dataType,
-          isPrimaryKey: col.isKey,
+          isPrimaryKey: col.isPK,
           isNullable: col.allowNull === 'Y',
           comment: col.comment,
         })),

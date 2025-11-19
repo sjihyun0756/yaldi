@@ -189,7 +189,6 @@ export const createRelation = async (
     fromTableKey: data.fromTableKey,
     fromColumnKey: data.fromColumnKey,
     toTableKey: data.toTableKey,
-    toColumnKey: data.toColumnKey,
     relationType: data.relationType,
     constraintName: data.constraintName,
     onDeleteAction: data.onDeleteAction,
