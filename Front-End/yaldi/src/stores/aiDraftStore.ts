@@ -7,31 +7,39 @@ export interface AiDraftRequest {
     userPrompt: string;
 }
 
+export interface AiDraftTable {
+    logicalName: string;
+    phygicalName: string;
+    columns: Array<{
+        logicalName: string;
+        pysicalName: string;
+        type: string;
+        constraints: string[];
+    }>;
+    indexes?: Array<{
+        name: string;
+        column: string;
+    } | string>;
+}
+
+export interface AiDraftRelation {
+    fromTable: string;
+    toTable: string;
+    fromColumn: string;
+    toColumn: string;
+    type: string;
+}
+
+export interface AiDraftGeneratedSchema {
+    tables: AiDraftTable[];
+    relations: AiDraftRelation[];
+};
+
 export interface AiDraftResult {
     mode: string;
     explanation: string;
     similarity_score: number;
-    generated_schema: {
-        tables: Array<{
-            name: string;
-            columns: Array<{
-                name: string;
-                type: string;
-                constraints: string[];
-            }>;
-            indexes?: Array<{
-                name: string;
-                column: string;
-            } | string>;
-        }>;
-        relations: Array<{
-            fromTable: string;
-            toTable: string;
-            fromColumn: string;
-            toColumn: string;
-            type: string;
-        }>;
-    };
+    generated_schema: AiDraftGeneratedSchema;
     sql_script: string;
     validation_report?: {
         agent: string;

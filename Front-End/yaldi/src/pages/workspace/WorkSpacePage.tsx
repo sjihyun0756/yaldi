@@ -294,7 +294,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
     addRelationFromWebSocket,
     removeRelationFromWebSocket,
     setTableLockState,
-    // handleAiDraftConfirm,
+    handleAiDraftConfirm,
     handleAiDraftCancel,
   } = useWorkspace();
   const isViewMode = mode === 'view';
@@ -1036,8 +1036,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
       {!isViewMode && (
         <AiDraftConfirmBanner
           isOpen={isAiDraftConfirmOpen}
-          // onConfirm={handleAiDraftConfirm}
-          onConfirm={() => console.log('적용하기로 함. BE로 post요청?')}
+          onConfirm={handleAiDraftConfirm}
           onCancel={handleAiDraftCancel}
           tableCount={aiPreviewTables.length}
           explanation={aiDraftResult?.explanation}

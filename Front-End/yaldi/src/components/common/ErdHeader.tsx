@@ -11,6 +11,7 @@ import LinedButton from './LinedButton';
 import { useAuthStore } from '../../stores/authStore';
 import { useNotificationStore } from '../../stores/notificationStore';
 import { useGetProjectInfo } from '../../hooks/useGetProjectInfo';
+import { logout } from '../../apis/authApi';
 
 
 // 모든 표준 HTML div 속성을 상속받도록 정의
@@ -29,11 +30,12 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
     setCurrentMode,
   } = useAuthStore();
 
-  
+
   const navigate = useNavigate();
   const params = useParams<{ projectKey?: string }>();
   const location = useLocation();
   const projectKey = params.projectKey ? Number(params.projectKey) : undefined;
+  const authStoreLogout = useAuthStore((state) => state.logout);
 
   const projectData = useGetProjectInfo(projectKey);
   const projectName = projectData.data?.name;
@@ -69,8 +71,9 @@ const ErdHeader: React.FC<ErdHeaderProps> = ({
   );
 
   const handleLogout = useCallback(() => {
+    logout();
+    authStoreLogout();
     handleNavigate('/');
-    console.log('로그아웃 로직 실행');
   }, [handleNavigate]);
 
 
