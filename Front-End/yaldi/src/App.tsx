@@ -110,7 +110,7 @@ const RootAppContent: React.FC = () => {
           element={<VersionListPage />}
         />
         <Route
-          path="/version/:versionKey"
+          path="/project/:projectKey/version/:versionKey"
           element={<VersionDetailPage />}
         />
         <Route

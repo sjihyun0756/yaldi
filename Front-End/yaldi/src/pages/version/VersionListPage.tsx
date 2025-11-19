@@ -71,7 +71,7 @@ const VersionListPage: React.FC = () => {
 
 
   const handleItemClick = (versionKey: number) => {
-    navigate(`/version/${versionKey}`);
+    navigate(`/project/${projectKey}/version/${versionKey}`);
   }
 
   // isPublic 토글
