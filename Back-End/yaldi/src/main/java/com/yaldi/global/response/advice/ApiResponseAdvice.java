@@ -23,6 +23,7 @@ public class ApiResponseAdvice implements ResponseBodyAdvice<Object> {
         String typeName = returnType.getContainingClass().getName();
         return !typeName.startsWith("org.springdoc")
                 && !typeName.startsWith("springfox.documentation")
+                && !typeName.equals("com.yaldi.domain.preview.PreviewController")
                 && !ByteArrayHttpMessageConverter.class.isAssignableFrom(converterType)
                 && !ResourceHttpMessageConverter.class.isAssignableFrom(converterType);
     }
