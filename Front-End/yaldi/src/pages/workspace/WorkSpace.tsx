@@ -50,6 +50,7 @@ export type WorkspaceTableColumn = {
   logicalName: string;
   physicalName: string;
   dataType: string;
+  dataDetail?: string;
   allowNull: string;
   defaultValue: string;
   comment: string;
@@ -455,6 +456,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   //     };
   //   };
 
+
+  // ai 초안 생성 요청
   useEffect(() => {
     if (!isAiAssistNeed || isViewMode) return;
 
@@ -462,16 +465,15 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       setIsAiAssistLoading(true);
       console.log('ai 초안 생성 요청 보냄.', aiDraftData);
       try {
-        await setTimeout(() => {}, 30000);
         const response = await apiController({
           url: '/api/v2/erd-generation',
           method: 'post',
-          data: {
-            projectName: aiDraftData?.projectName,
-            projectDescription: aiDraftData?.projectDescription,
-            userPrompt: aiDraftData?.userPrompt,
-          },
-          timeout: 5 * 60 * 1000, // 5분까지 기다려보자.
+          // data: {
+          //   projectName: aiDraftData?.projectName,
+          //   projectDescription: aiDraftData?.projectDescription,
+          //   userPrompt: aiDraftData?.userPrompt,
+          // },
+          // timeout: 5 * 60 * 1000, // 5분까지 기다려보자.
         });
 
         console.log('ai 초안 생성 성공.', response);
@@ -498,9 +500,13 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
 
         // 요청 데이터 초기화
         clearAiDraftData();
+
+        // 8초 동안 로딩 상태 유지
+        setTimeout(() => {
+          setIsAiAssistLoading(false);
+        }, 8000);
       } catch (err) {
         console.log('ai 초안 생성 실패:', err);
-      } finally {
         setIsAiAssistLoading(false);
       }
     };
