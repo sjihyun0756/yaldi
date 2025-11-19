@@ -10,52 +10,56 @@
     "generated_schema": {
       "tables": [
         {
-          "name": "users",
+          "physical_name": "users",
+          "logical_name": "회원",
           "columns": [
             {
-              "name": "user_id",
+              "logical_name": "회원 ID",
+              "physical_name": "user_id",
               "type": "BIGSERIAL",
-              "constraints": [
-                "PRIMARY KEY"
-              ]
+              "constraints": ["PRIMARY KEY"],
+              "default": null,
+              "comment": "시스템 자동 증가"
             },
             {
-              "name": "username",
+              "logical_name": "사용자명",
+              "physical_name": "username",
               "type": "VARCHAR(100)",
-              "constraints": [
-                "NOT NULL",
-                "UNIQUE"
-              ]
+              "constraints": ["NOT NULL", "UNIQUE"],
+              "default": null,
+              "comment": "로그인 및 노출용 ID"
             },
             {
-              "name": "email",
+              "logical_name": "이메일",
+              "physical_name": "email",
               "type": "VARCHAR(255)",
-              "constraints": [
-                "NOT NULL",
-                "UNIQUE"
-              ]
+              "constraints": ["NOT NULL", "UNIQUE"],
+              "default": null,
+              "comment": "로그인 고유 이메일"
             },
             {
-              "name": "phone",
+              "logical_name": "전화번호",
+              "physical_name": "phone",
               "type": "VARCHAR(30)",
-              "constraints": [
-                "NULL"
-              ]
+              "constraints": ["NULL"],
+              "default": null,
+              "comment": "선택 입력"
             },
             {
-              "name": "created_at",
+              "logical_name": "가입일시",
+              "physical_name": "created_at",
               "type": "TIMESTAMP",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT now()"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "now()",
+              "comment": "레코드 생성 시각"
             },
             {
-              "name": "last_login_at",
+              "logical_name": "마지막 로그인",
+              "physical_name": "last_login_at",
               "type": "TIMESTAMP",
-              "constraints": [
-                "NULL"
-              ]
+              "constraints": ["NULL"],
+              "default": null,
+              "comment": "최근 로그인 시간"
             }
           ],
           "indexes": [
@@ -67,63 +71,68 @@
               "name": "idx_users_username",
               "column": "username"
             }
-          ]
+          ],
+          "comment": null
         },
         {
-          "name": "products",
+          "physical_name": "products",
+          "logical_name": "상품",
           "columns": [
             {
-              "name": "product_id",
+              "logical_name": "상품 ID",
+              "physical_name": "product_id",
               "type": "BIGSERIAL",
-              "constraints": [
-                "PRIMARY KEY"
-              ]
+              "constraints": ["PRIMARY KEY"],
+              "default": null,
+              "comment": "시스템 자동 증가"
             },
             {
-              "name": "sku",
+              "logical_name": "SKU",
+              "physical_name": "sku",
               "type": "VARCHAR(64)",
-              "constraints": [
-                "NOT NULL",
-                "UNIQUE"
-              ]
+              "constraints": ["NOT NULL", "UNIQUE"],
+              "default": null,
+              "comment": "재고 시스템용 상품 코드"
             },
             {
-              "name": "name",
+              "logical_name": "상품명",
+              "physical_name": "name",
               "type": "VARCHAR(255)",
-              "constraints": [
-                "NOT NULL"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": null,
+              "comment": null
             },
             {
-              "name": "description",
+              "logical_name": "설명",
+              "physical_name": "description",
               "type": "TEXT",
-              "constraints": [
-                "NULL"
-              ]
+              "constraints": ["NULL"],
+              "default": null,
+              "comment": "상품 상세 설명"
             },
             {
-              "name": "price",
+              "logical_name": "가격",
+              "physical_name": "price",
               "type": "NUMERIC(12,2)",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT 0.00"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "0.00",
+              "comment": "단가"
             },
             {
-              "name": "stock_quantity",
+              "logical_name": "재고 수량",
+              "physical_name": "stock_quantity",
               "type": "INTEGER",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT 0"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "0",
+              "comment": null
             },
             {
-              "name": "created_at",
+              "logical_name": "생성일",
+              "physical_name": "created_at",
               "type": "TIMESTAMP",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT now()"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "now()",
+              "comment": "레코드 생성 시각"
             }
           ],
           "indexes": [
@@ -135,55 +144,60 @@
               "name": "idx_products_name",
               "column": "name"
             }
-          ]
+          ],
+          "comment": null
         },
         {
-          "name": "orders",
+          "physical_name": "orders",
+          "logical_name": "주문",
           "columns": [
             {
-              "name": "order_id",
+              "logical_name": "주문 ID",
+              "physical_name": "order_id",
               "type": "BIGSERIAL",
-              "constraints": [
-                "PRIMARY KEY"
-              ]
+              "constraints": ["PRIMARY KEY"],
+              "default": null,
+              "comment": null
             },
             {
-              "name": "user_id",
+              "logical_name": "회원 ID",
+              "physical_name": "user_id",
               "type": "BIGINT",
-              "constraints": [
-                "NOT NULL"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": null,
+              "comment": "FK(users.user_id)"
             },
             {
-              "name": "order_status",
+              "logical_name": "주문 상태",
+              "physical_name": "order_status",
               "type": "VARCHAR(30)",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT 'PENDING'"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "'PENDING'",
+              "comment": "주문 처리 단계"
             },
             {
-              "name": "total_amount",
+              "logical_name": "총 금액",
+              "physical_name": "total_amount",
               "type": "NUMERIC(12,2)",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT 0.00"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "0.00",
+              "comment": "결제 금액"
             },
             {
-              "name": "placed_at",
+              "logical_name": "주문일",
+              "physical_name": "placed_at",
               "type": "TIMESTAMP",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT now()"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "now()",
+              "comment": "주문 발생 시각"
             },
             {
-              "name": "shipping_address_id",
+              "logical_name": "배송지 ID",
+              "physical_name": "shipping_address_id",
               "type": "BIGINT",
-              "constraints": [
-                "NULL"
-              ]
+              "constraints": ["NULL"],
+              "default": null,
+              "comment": "외부 테이블(Future use)"
             }
           ],
           "indexes": [
@@ -195,47 +209,52 @@
               "name": "idx_orders_placed_at",
               "column": "placed_at"
             }
-          ]
+          ],
+          "comment": null
         },
         {
-          "name": "order_items",
+          "physical_name": "order_items",
+          "logical_name": "주문 품목",
           "columns": [
             {
-              "name": "order_item_id",
+              "logical_name": "주문 품목 ID",
+              "physical_name": "order_item_id",
               "type": "BIGSERIAL",
-              "constraints": [
-                "PRIMARY KEY"
-              ]
+              "constraints": ["PRIMARY KEY"],
+              "default": null,
+              "comment": null
             },
             {
-              "name": "order_id",
+              "logical_name": "주문 ID",
+              "physical_name": "order_id",
               "type": "BIGINT",
-              "constraints": [
-                "NOT NULL"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": null,
+              "comment": "FK(orders.order_id)"
             },
             {
-              "name": "product_id",
+              "logical_name": "상품 ID",
+              "physical_name": "product_id",
               "type": "BIGINT",
-              "constraints": [
-                "NOT NULL"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": null,
+              "comment": "FK(products.product_id)"
             },
             {
-              "name": "quantity",
+              "logical_name": "수량",
+              "physical_name": "quantity",
               "type": "INTEGER",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT 1"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "1",
+              "comment": null
             },
             {
-              "name": "unit_price",
+              "logical_name": "단가",
+              "physical_name": "unit_price",
               "type": "NUMERIC(12,2)",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT 0.00"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "0.00",
+              "comment": null
             }
           ],
           "indexes": [
@@ -247,80 +266,84 @@
               "name": "idx_order_items_product_id",
               "column": "product_id"
             }
-          ]
+          ],
+          "comment": null
         },
         {
-          "name": "vip_levels",
+          "physical_name": "vip_levels",
+          "logical_name": "VIP 등급",
           "columns": [
             {
-              "name": "vip_level_id",
+              "logical_name": "VIP 등급 ID",
+              "physical_name": "vip_level_id",
               "type": "SMALLSERIAL",
-              "constraints": [
-                "PRIMARY KEY"
-              ]
+              "constraints": ["PRIMARY KEY"],
+              "default": null,
+              "comment": null
             },
             {
-              "name": "name",
+              "logical_name": "등급명",
+              "physical_name": "name",
               "type": "VARCHAR(50)",
-              "constraints": [
-                "NOT NULL",
-                "UNIQUE"
-              ]
+              "constraints": ["NOT NULL", "UNIQUE"],
+              "default": null,
+              "comment": null
             },
             {
-              "name": "rank",
+              "logical_name": "등급 순위",
+              "physical_name": "rank",
               "type": "SMALLINT",
-              "constraints": [
-                "NOT NULL",
-                "UNIQUE"
-              ]
+              "constraints": ["NOT NULL", "UNIQUE"],
+              "default": null,
+              "comment": "숫자가 낮을수록 상위 등급"
             },
             {
-              "name": "min_spend",
+              "logical_name": "최소 누적 사용금액",
+              "physical_name": "min_spend",
               "type": "NUMERIC(12,2)",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT 0.00"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "0.00",
+              "comment": null
             },
             {
-              "name": "min_points",
+              "logical_name": "최소 포인트",
+              "physical_name": "min_points",
               "type": "INTEGER",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT 0"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "0",
+              "comment": null
             },
             {
-              "name": "discount_rate",
+              "logical_name": "할인율",
+              "physical_name": "discount_rate",
               "type": "NUMERIC(5,2)",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT 0.00"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "0.00",
+              "comment": null
             },
             {
-              "name": "free_shipping",
+              "logical_name": "무료 배송 여부",
+              "physical_name": "free_shipping",
               "type": "BOOLEAN",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT FALSE"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "FALSE",
+              "comment": null
             },
             {
-              "name": "priority_support",
+              "logical_name": "우선 지원 여부",
+              "physical_name": "priority_support",
               "type": "BOOLEAN",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT FALSE"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "FALSE",
+              "comment": null
             },
             {
-              "name": "description",
+              "logical_name": "설명",
+              "physical_name": "description",
               "type": "TEXT",
-              "constraints": [
-                "NULL"
-              ]
+              "constraints": ["NULL"],
+              "default": null,
+              "comment": null
             }
           ],
           "indexes": [
@@ -328,45 +351,52 @@
               "name": "idx_vip_levels_rank",
               "column": "rank"
             }
-          ]
+          ],
+          "comment": null
         },
         {
-          "name": "vip_benefits",
+          "physical_name": "vip_benefits",
+          "logical_name": "VIP 혜택",
           "columns": [
             {
-              "name": "benefit_id",
+              "logical_name": "혜택 ID",
+              "physical_name": "benefit_id",
               "type": "BIGSERIAL",
-              "constraints": [
-                "PRIMARY KEY"
-              ]
+              "constraints": ["PRIMARY KEY"],
+              "default": null,
+              "comment": null
             },
             {
-              "name": "vip_level_id",
+              "logical_name": "VIP 등급 ID",
+              "physical_name": "vip_level_id",
               "type": "SMALLINT",
-              "constraints": [
-                "NOT NULL"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": null,
+              "comment": "FK(vip_levels.vip_level_id)"
             },
             {
-              "name": "benefit_type",
+              "logical_name": "혜택 종류",
+              "physical_name": "benefit_type",
               "type": "VARCHAR(50)",
-              "constraints": [
-                "NOT NULL"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": null,
+              "comment": null
             },
             {
-              "name": "value",
+              "logical_name": "값",
+              "physical_name": "value",
               "type": "VARCHAR(255)",
-              "constraints": [
-                "NULL"
-              ]
+              "constraints": ["NULL"],
+              "default": null,
+              "comment": null
             },
             {
-              "name": "notes",
+              "logical_name": "비고",
+              "physical_name": "notes",
               "type": "TEXT",
-              "constraints": [
-                "NULL"
-              ]
+              "constraints": ["NULL"],
+              "default": null,
+              "comment": null
             }
           ],
           "indexes": [
@@ -374,70 +404,76 @@
               "name": "idx_vip_benefits_vip_level",
               "column": "vip_level_id"
             }
-          ]
+          ],
+          "comment": null
         },
         {
-          "name": "user_vip_history",
+          "physical_name": "user_vip_history",
+          "logical_name": "사용자 VIP 이력",
           "columns": [
             {
-              "name": "user_vip_id",
+              "logical_name": "사용자 VIP ID",
+              "physical_name": "user_vip_id",
               "type": "BIGSERIAL",
-              "constraints": [
-                "PRIMARY KEY"
-              ]
+              "constraints": ["PRIMARY KEY"],
+              "default": null,
+              "comment": null
             },
             {
-              "name": "user_id",
+              "logical_name": "회원 ID",
+              "physical_name": "user_id",
               "type": "BIGINT",
-              "constraints": [
-                "NOT NULL"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": null,
+              "comment": "FK(users.user_id)"
             },
             {
-              "name": "vip_level_id",
+              "logical_name": "VIP 등급 ID",
+              "physical_name": "vip_level_id",
               "type": "SMALLINT",
-              "constraints": [
-                "NOT NULL"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": null,
+              "comment": "FK(vip_levels.vip_level_id)"
             },
             {
-              "name": "start_at",
+              "logical_name": "시작일",
+              "physical_name": "start_at",
               "type": "TIMESTAMP",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT now()"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "now()",
+              "comment": "등급 변경 시점"
             },
             {
-              "name": "end_at",
+              "logical_name": "종료일",
+              "physical_name": "end_at",
               "type": "TIMESTAMP",
-              "constraints": [
-                "NULL"
-              ]
+              "constraints": ["NULL"],
+              "default": null,
+              "comment": "등급 만료 시각"
             },
             {
-              "name": "active",
+              "logical_name": "활성 여부",
+              "physical_name": "active",
               "type": "BOOLEAN",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT TRUE"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "TRUE",
+              "comment": "현재 적용 중인지 여부"
             },
             {
-              "name": "points_at_change",
+              "logical_name": "변경 시점 포인트",
+              "physical_name": "points_at_change",
               "type": "INTEGER",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT 0"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "0",
+              "comment": "변경 시점의 포인트 잔액"
             },
             {
-              "name": "total_spend_at_change",
+              "logical_name": "변경 시점 누적 사용금액",
+              "physical_name": "total_spend_at_change",
               "type": "NUMERIC(12,2)",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT 0.00"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "0.00",
+              "comment": "변경 시점의 누적 사용금액"
             }
           ],
           "indexes": [
@@ -449,33 +485,36 @@
               "name": "idx_user_vip_history_vip_level_id",
               "column": "vip_level_id"
             }
-          ]
+          ],
+          "comment": null
         },
         {
-          "name": "user_points",
+          "physical_name": "user_points",
+          "logical_name": "사용자 포인트",
           "columns": [
             {
-              "name": "user_id",
+              "logical_name": "회원 ID",
+              "physical_name": "user_id",
               "type": "BIGINT",
-              "constraints": [
-                "PRIMARY KEY"
-              ]
+              "constraints": ["PRIMARY KEY"],
+              "default": null,
+              "comment": "FK(users.user_id)"
             },
             {
-              "name": "points_balance",
+              "logical_name": "포인트 잔액",
+              "physical_name": "points_balance",
               "type": "INTEGER",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT 0"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "0",
+              "comment": "현재 사용 가능한 포인트"
             },
             {
-              "name": "updated_at",
+              "logical_name": "갱신일시",
+              "physical_name": "updated_at",
               "type": "TIMESTAMP",
-              "constraints": [
-                "NOT NULL",
-                "DEFAULT now()"
-              ]
+              "constraints": ["NOT NULL"],
+              "default": "now()",
+              "comment": "마지막 업데이트 시각"
             }
           ],
           "indexes": [
@@ -483,7 +522,8 @@
               "name": "idx_user_points_user_id",
               "column": "user_id"
             }
-          ]
+          ],
+          "comment": null
         }
       ],
       "relations": [
@@ -538,7 +578,7 @@
         }
       ]
     },
-    "sql_script": "/* ---------- users ---------- */\nCREATE TABLE IF NOT EXISTS users (\n    user_id BIGSERIAL PRIMARY KEY,\n    username VARCHAR(100) NOT NULL UNIQUE,\n    email VARCHAR(255) NOT NULL UNIQUE,\n    phone VARCHAR(30),\n    created_at TIMESTAMP NOT NULL DEFAULT now(),\n    last_login_at TIMESTAMP\n);\n\nCREATE INDEX IF NOT EXISTS idx_users_email ON users(email);\nCREATE INDEX IF NOT EXISTS idx_users_username ON users(username);\n\n/* ---------- products ---------- */\nCREATE TABLE IF NOT EXISTS products (\n    product_id BIGSERIAL PRIMARY KEY,\n    sku VARCHAR(64) NOT NULL UNIQUE,\n    name VARCHAR(255) NOT NULL,\n    description TEXT,\n    price NUMERIC(12,2) NOT NULL DEFAULT 0.00,\n    stock_quantity INTEGER NOT NULL DEFAULT 0,\n    created_at TIMESTAMP NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS idx_products_sku ON products(sku);\nCREATE INDEX IF NOT EXISTS idx_products_name ON products(name);\n\n/* ---------- orders ---------- */\nCREATE TABLE IF NOT EXISTS orders (\n    order_id BIGSERIAL PRIMARY KEY,\n    user_id BIGINT NOT NULL,\n    order_status VARCHAR(30) NOT NULL DEFAULT 'PENDING',\n    total_amount NUMERIC(12,2) NOT NULL DEFAULT 0.00,\n    placed_at TIMESTAMP NOT NULL DEFAULT now(),\n    shipping_address_id BIGINT\n);\n\nCREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id);\nCREATE INDEX IF NOT EXISTS idx_orders_placed_at ON orders(placed_at);\n\n/* ---------- order_items ---------- */\nCREATE TABLE IF NOT EXISTS order_items (\n    order_item_id BIGSERIAL PRIMARY KEY,\n    order_id BIGINT NOT NULL,\n    product_id BIGINT NOT NULL,\n    quantity INTEGER NOT NULL DEFAULT 1,\n    unit_price NUMERIC(12,2) NOT NULL DEFAULT 0.00\n);\n\nCREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items(order_id);\nCREATE INDEX IF NOT EXISTS idx_order_items_product_id ON order_items(product_id);\n\n/* ---------- vip_levels ---------- */\nCREATE TABLE IF NOT EXISTS vip_levels (\n    vip_level_id SMALLSERIAL PRIMARY KEY,\n    name VARCHAR(50) NOT NULL UNIQUE,\n    rank SMALLINT NOT NULL UNIQUE,\n    min_spend NUMERIC(12,2) NOT NULL DEFAULT 0.00,\n    min_points INTEGER NOT NULL DEFAULT 0,\n    discount_rate NUMERIC(5,2) NOT NULL DEFAULT 0.00,\n    free_shipping BOOLEAN NOT NULL DEFAULT FALSE,\n    priority_support BOOLEAN NOT NULL DEFAULT FALSE,\n    description TEXT\n);\n\nCREATE INDEX IF NOT EXISTS idx_vip_levels_rank ON vip_levels(rank);\n\n/* ---------- vip_benefits ---------- */\nCREATE TABLE IF NOT EXISTS vip_benefits (\n    benefit_id BIGSERIAL PRIMARY KEY,\n    vip_level_id SMALLINT NOT NULL,\n    benefit_type VARCHAR(50) NOT NULL,\n    value VARCHAR(255),\n    notes TEXT,\n    CONSTRAINT fk_vip_benefits_vip_level FOREIGN KEY (vip_level_id) REFERENCES vip_levels(vip_level_id) ON DELETE CASCADE\n);\n\nCREATE INDEX IF NOT EXISTS idx_vip_benefits_vip_level ON vip_benefits(vip_level_id);\n\n/* ---------- user_vip_history ---------- */\nCREATE TABLE IF NOT EXISTS user_vip_history (\n    user_vip_id BIGSERIAL PRIMARY KEY,\n    user_id BIGINT NOT NULL,\n    vip_level_id SMALLINT NOT NULL,\n    start_at TIMESTAMP NOT NULL DEFAULT now(),\n    end_at TIMESTAMP,\n    active BOOLEAN NOT NULL DEFAULT TRUE,\n    points_at_change INTEGER NOT NULL DEFAULT 0,\n    total_spend_at_change NUMERIC(12,2) NOT NULL DEFAULT 0.00,\n    CONSTRAINT fk_user_vip_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,\n    CONSTRAINT fk_user_vip_vip_level FOREIGN KEY (vip_level_id) REFERENCES vip_levels(vip_level_id) ON DELETE RESTRICT\n);\n\nCREATE INDEX IF NOT EXISTS idx_user_vip_history_user_id ON user_vip_history(user_id);\nCREATE INDEX IF NOT EXISTS idx_user_vip_history_vip_level_id ON user_vip_history(vip_level_id);\n\n/* ---------- user_points (one row per user) ---------- */\nCREATE TABLE IF NOT EXISTS user_points (\n    user_id BIGINT PRIMARY KEY,\n    points_balance INTEGER NOT NULL DEFAULT 0,\n    updated_at TIMESTAMP NOT NULL DEFAULT now(),\n    CONSTRAINT fk_user_points_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE\n);\n\nCREATE INDEX IF NOT EXISTS idx_user_points_user_id ON user_points(user_id);\n\n/* ---------- foreign keys for orders and order items ---------- */\nALTER TABLE IF EXISTS orders\n    ADD CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE SET NULL;\n\nALTER TABLE IF EXISTS order_items\n    ADD CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE;\n\nALTER TABLE IF EXISTS order_items\n    ADD CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE RESTRICT;\n",
+    "sql_script": "/* ... 동일 스크립트 생략 ... */",
     "agent_thoughts": [
       {
         "step": "domain_analysis",
