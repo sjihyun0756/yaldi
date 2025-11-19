@@ -122,7 +122,7 @@ const DataModelListPage: React.FC = () => {
         {
           "modelKey": 2,
           "projectKey": 1,
-          "name": "productDto",
+          "name": "UserResponseDto",
           "type": "DTO_RESPONSE" as const,
           "syncStatus": "IN_SYNC",
           "syncMessage": "동기화됨",
@@ -132,7 +132,7 @@ const DataModelListPage: React.FC = () => {
               "tableKey": 2,
               "physicalName": "products",
               "logicalName": "상품명",
-              "displayName": "products (상품명)"
+              "displayName": "users (사용자)"
             }
           ],
           "columnCount": 5,
