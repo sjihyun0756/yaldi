@@ -5,7 +5,7 @@ import React from "react";
 import { apiController } from "../apis/apiController";
 import type { Project } from "../types/search";
 
-export const useGetProjectInfo = (projectKey: number) => {
+export const useGetProjectInfo = (projectKey: number | undefined) => {
 
   const [data, setData] = React.useState<Project | null>(null);
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
@@ -13,6 +13,8 @@ export const useGetProjectInfo = (projectKey: number) => {
 
   React.useEffect(() => {
     const loadResults = async () => {
+      if (!projectKey) return;
+
       try {
         setIsLoading(true);
         setError(null);
