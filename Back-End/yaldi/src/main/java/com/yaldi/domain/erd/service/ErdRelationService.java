@@ -75,7 +75,9 @@ public class ErdRelationService {
         log.info("Created ERD relation: {}", savedRelation.getRelationKey());
 
         List<ErdColumn> pks = erdColumnRepository.findByTableKeyAndIsPrimaryKeyTrue(
-                request.getFromColumnKey());
+                request.getFromTableKey());
+
+        log.info("pk size: {}", pks.size());
 
         List<ErdColumnResponse> columns = new ArrayList<>();
         for(ErdColumn pk : pks) {
@@ -94,6 +96,7 @@ public class ErdRelationService {
                     .isUnique(pk.getIsUnique())
                     .build();
             erdColumnRepository.save(newColumn);
+            log.info(newColumn.getLogicalName());
             columns.add(ErdColumnResponse.from(newColumn));
         }
 
