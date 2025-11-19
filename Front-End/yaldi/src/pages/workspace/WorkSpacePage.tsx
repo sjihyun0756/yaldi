@@ -690,8 +690,8 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
           string,
           '1' | '11' | '13' | '01' | '01-1' | '013'
         > = {
-          ONE_TO_ONE: '11',
-          ONE_TO_MANY: '13',
+          STRICT_ONE_TO_ONE: '11',
+          STRICT_ONE_TO_MANY: '13',
           OPTIONAL_ONE_TO_ONE: '01',
           OPTIONAL_ONE_TO_MANY: '013',
         };

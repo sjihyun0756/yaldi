@@ -576,8 +576,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
               string,
               '1' | '11' | '13' | '01' | '01-1' | '013'
             > = {
-              ONE_TO_ONE: '11',
-              ONE_TO_MANY: '13',
+              STRICT_ONE_TO_ONE: '11',
+              STRICT_ONE_TO_MANY: '13',
               OPTIONAL_ONE_TO_ONE: '01',
               OPTIONAL_ONE_TO_MANY: '013',
             };
@@ -1345,15 +1345,15 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
 
       // cardinality를 relationType으로 변환
       const relationTypeMap: Record<string, string> = {
-        '1': 'ONE_TO_ONE',
-        '11': 'ONE_TO_ONE',
-        '13': 'ONE_TO_MANY',
+        '1': 'STRICT_ONE_TO_ONE',
+        '11': 'STRICT_ONE_TO_ONE',
+        '13': 'STRICT_ONE_TO_MANY',
         '01': 'OPTIONAL_ONE_TO_ONE',
         '01-1': 'OPTIONAL_ONE_TO_ONE',
         '013': 'OPTIONAL_ONE_TO_MANY',
       };
 
-      const relationType = relationTypeMap[cardinality] || 'ONE_TO_MANY';
+      const relationType = relationTypeMap[cardinality] || 'STRICT_ONE_TO_MANY';
       const constraintName = type === 'identifying' ? '식별' : '비식별';
 
       try {
