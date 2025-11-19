@@ -252,6 +252,7 @@ interface WorkspaceContextValue {
   deleteSnapshot: (snapshotId: string) => void;
   registerWorkspaceCanvas: (element: HTMLDivElement | null) => void;
   // handleAiDraftConfirm: () => Promise<void>;
+  handleAiDraftConfirm: () => void;
   handleAiDraftCancel: () => void;
   lockTable: (tableId: string) => boolean;
   unlockTable: (tableId: string) => void;
@@ -438,11 +439,12 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       setIsAiAssistLoading(true);
       console.log('ai 초안 생성 요청 보냄.', aiDraftData);
       try {
+        await setTimeout(() => {}, 30000);
         const response = await apiController({
-          url: '/api/v1/erd-generation',
+          url: '/api/v2/erd-generation',
           method: 'post',
           data: {
-            projectName: aiDraftData?.projectDescription,
+            projectName: aiDraftData?.projectName,
             projectDescription: aiDraftData?.projectDescription,
             userPrompt: aiDraftData?.userPrompt,
           },
@@ -649,12 +651,19 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   // }
   // }, [projectKey, replaceTables]);
 
+  const handleAiDraftConfirm = useCallback(() => {
+    // Store 초기화 (배너 닫힘)
+    useAiDraftStore.getState().clearAiDraft();
+
+
+  }, []);
+
   // AI 초안 취소 핸들러
   const handleAiDraftCancel = useCallback(() => {
     // 캔버스 초기화 (빈 화면)
     replaceTables([]);
 
-    // Store 초기화
+    // Store 초기화 (배너 닫힘)
     useAiDraftStore.getState().clearAiDraft();
   }, [replaceTables]);
 
@@ -912,9 +921,9 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       prev.map((table) =>
         table.id === tableId
           ? {
-              ...table,
-              name: trimmed,
-            }
+            ...table,
+            name: trimmed,
+          }
           : table,
       ),
     );
@@ -928,9 +937,9 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         prev.map((table) =>
           table.id === tableId
             ? {
-                ...table,
-                identifier: trimmed,
-              }
+              ...table,
+              identifier: trimmed,
+            }
             : table,
         ),
       );
@@ -955,22 +964,22 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         prev.map((t) =>
           t.id === tableId
             ? {
-                ...t,
-                columns: [
-                  ...t.columns,
-                  {
-                    id: tempColumnId,
-                    isKey: true,
-                    logicalName: 'Logical Name',
-                    physicalName: 'Physical Name',
-                    domain: '',
-                    dataType: 'VARCHAR',
-                    allowNull: 'Y',
-                    defaultValue: '',
-                    comment: '',
-                  },
-                ],
-              }
+              ...t,
+              columns: [
+                ...t.columns,
+                {
+                  id: tempColumnId,
+                  isKey: true,
+                  logicalName: 'Logical Name',
+                  physicalName: 'Physical Name',
+                  domain: '',
+                  dataType: 'INTEGER',
+                  allowNull: 'Y',
+                  defaultValue: '',
+                  comment: '',
+                },
+              ],
+            }
             : t,
         ),
       );
@@ -990,9 +999,9 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
             prev.map((t) =>
               t.id === tableId
                 ? {
-                    ...t,
-                    columns: t.columns.filter((col) => col.id !== tempColumnId),
-                  }
+                  ...t,
+                  columns: t.columns.filter((col) => col.id !== tempColumnId),
+                }
                 : t,
             ),
           );
@@ -1012,16 +1021,16 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         prev.map((table) =>
           table.id === tableId
             ? {
-                ...table,
-                columns: table.columns.map((column) =>
-                  column.id === columnId
-                    ? {
-                        ...column,
-                        ...updates,
-                      }
-                    : column,
-                ),
-              }
+              ...table,
+              columns: table.columns.map((column) =>
+                column.id === columnId
+                  ? {
+                    ...column,
+                    ...updates,
+                  }
+                  : column,
+              ),
+            }
             : table,
         ),
       );
@@ -1046,22 +1055,22 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         prev.map((t) =>
           t.id === tableId
             ? {
-                ...t,
-                columns: [
-                  ...t.columns,
-                  {
-                    id: tempColumnId,
-                    isKey: false,
-                    logicalName: 'Logical Name',
-                    physicalName: 'Physical Name',
-                    domain: '',
-                    dataType: 'VARCHAR',
-                    allowNull: 'Y',
-                    defaultValue: '',
-                    comment: '',
-                  },
-                ],
-              }
+              ...t,
+              columns: [
+                ...t.columns,
+                {
+                  id: tempColumnId,
+                  isKey: false,
+                  logicalName: 'Logical Name',
+                  physicalName: 'Physical Name',
+                  domain: '',
+                  dataType: 'INTEGER',
+                  allowNull: 'Y',
+                  defaultValue: '',
+                  comment: '',
+                },
+              ],
+            }
             : t,
         ),
       );
@@ -1081,9 +1090,9 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
             prev.map((t) =>
               t.id === tableId
                 ? {
-                    ...t,
-                    columns: t.columns.filter((col) => col.id !== tempColumnId),
-                  }
+                  ...t,
+                  columns: t.columns.filter((col) => col.id !== tempColumnId),
+                }
                 : t,
             ),
           );
@@ -1099,9 +1108,9 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         prev.map((table) =>
           table.id === tableId
             ? {
-                ...table,
-                color,
-              }
+              ...table,
+              color,
+            }
             : table,
         ),
       );
@@ -1160,9 +1169,9 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       return prev.map((table) =>
         table.id === tableId
           ? {
-              ...table,
-              columns: table.columns.filter((column) => column.id !== columnId),
-            }
+            ...table,
+            columns: table.columns.filter((column) => column.id !== columnId),
+          }
           : table,
       );
     });
@@ -1183,10 +1192,10 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         prev.map((table) =>
           table.id === tableId
             ? {
-                ...table,
-                x: position.x,
-                y: position.y,
-              }
+              ...table,
+              x: position.x,
+              y: position.y,
+            }
             : table,
         ),
       );
@@ -1233,9 +1242,9 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         prev.map((note) =>
           note.id === noteId
             ? {
-                ...note,
-                ...updates,
-              }
+              ...note,
+              ...updates,
+            }
             : note,
         ),
       );
@@ -1293,10 +1302,10 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         previewDataUrl: null,
         createdBy: currentUser
           ? {
-              id: currentUser.userKey.toString(),
-              name: currentUser.nickname,
-              avatarColor: currentUser.avatarColor,
-            }
+            id: currentUser.userKey.toString(),
+            name: currentUser.nickname,
+            avatarColor: currentUser.avatarColor,
+          }
           : null,
       };
       setSnapshots((prev) => [snapshot, ...prev]);
@@ -1408,10 +1417,10 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         prev.map((table) =>
           table.id === tableId
             ? {
-                ...table,
-                isLocked: false,
-                lockedBy: undefined,
-              }
+              ...table,
+              isLocked: false,
+              lockedBy: undefined,
+            }
             : table,
         ),
       );
@@ -1429,10 +1438,10 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         prev.map((table) =>
           table.id === tableId
             ? {
-                ...table,
-                isLocked,
-                lockedBy,
-              }
+              ...table,
+              isLocked,
+              lockedBy,
+            }
             : table,
         ),
       );
@@ -1522,7 +1531,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       restoreSnapshot,
       deleteSnapshot,
       registerWorkspaceCanvas,
-      // handleAiDraftConfirm,
+      handleAiDraftConfirm,
       handleAiDraftCancel,
       lockTable,
       unlockTable,
@@ -1547,7 +1556,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       updateColumnByKeyFromWebSocket,
       removeColumnFromWebSocket,
       duplicateTable,
-      // handleAiDraftConfirm,
+      handleAiDraftConfirm,
       handleAiDraftCancel,
       updateTableName,
       updateTableIdentifier,
