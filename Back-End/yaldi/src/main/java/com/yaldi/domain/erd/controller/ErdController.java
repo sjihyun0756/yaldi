@@ -8,6 +8,7 @@ import com.yaldi.domain.erd.dto.request.ErdTableCreateRequest;
 import com.yaldi.domain.erd.dto.request.ErdTableUpdateRequest;
 import com.yaldi.domain.erd.dto.response.ErdColumnResponse;
 import com.yaldi.domain.erd.dto.response.ErdRelationResponse;
+import com.yaldi.domain.erd.dto.response.ErdRelationWithFkResponse;
 import com.yaldi.domain.erd.dto.response.ErdResponse;
 import com.yaldi.domain.erd.dto.response.ErdTableResponse;
 import com.yaldi.domain.erd.dto.websocket.event.ColumnDelEvent;
@@ -38,6 +39,7 @@ import com.yaldi.infra.websocket.dto.WebSocketEvent;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -271,12 +273,17 @@ public class ErdController {
         Integer userKey = SecurityUtil.getCurrentUserKey();
         projectAccessValidator.validateProjectAccess(projectKey, userKey);
 
-        ErdRelationResponse relation = erdRelationService.createRelation(projectKey, request, userKey);
+        ErdRelationWithFkResponse response = erdRelationService.createRelation(projectKey, request, userKey);
 
         // Kafka 브로드캐스트
-        broadcast(RelationNewEvent.from(relation));
+        broadcast(RelationNewEvent.from(response.getErdRelationResponse()));
 
-        return ApiResponse.onSuccess(relation);
+        List<ErdColumnResponse> columns = response.getColumns();
+
+        for(ErdColumnResponse column : columns) {
+            broadcast(ColumnNewEvent.from(column));
+        }
+        return ApiResponse.onSuccess(response.getErdRelationResponse());
     }
 
     /**
