@@ -33,19 +33,15 @@ const useViewerStream = (isViewMode: boolean, viewerLinkKeyFromParams?: string) 
         reconnectTimeout = null;
       }
 
-      // eventSource = new EventSource(`${BASE_URL}/api/v1/viewer/${viewerLinkKey}/stream`, {
-      //   withCredentials: true,
-      // });
-
 
       eventSource = new EventSource(`${BASE_URL}/api/v1/viewer/${viewerLinkKey}/stream`, {
         withCredentials: true,
       });
-      // const eventSource = new EventSource(`${BASE_URL}/api/v1/viewer/${viewerLinkKey}/stream`, {
-      //   withCredentials: true,
-      // });
 
-      eventSource.addEventListener("viewerEvent", (event: MessageEvent) => {
+
+      eventSource.addEventListener("erd-update", (event: MessageEvent) => {
+        const erdData = JSON.parse(event.data);
+        console.log(erdData);
         try {
           const data = JSON.parse(event.data);
 
@@ -70,7 +66,7 @@ const useViewerStream = (isViewMode: boolean, viewerLinkKeyFromParams?: string) 
       });
 
 
-      eventSource.addEventListener("viewerEvent", (event: MessageEvent) => {
+      eventSource.addEventListener("erd-update", (event: MessageEvent) => {
         try {
           const data = JSON.parse(event.data);
           console.log(data)
@@ -79,7 +75,7 @@ const useViewerStream = (isViewMode: boolean, viewerLinkKeyFromParams?: string) 
         }
       });
 
-      eventSource.addEventListener("open", () => {
+      eventSource.addEventListener("connected", () => {
         console.log("뷰어 SSE 연결 성공");
       });
 

@@ -251,6 +251,8 @@ interface WorkspaceContextValue {
   restoreSnapshot: (snapshotId: string) => void;
   deleteSnapshot: (snapshotId: string) => void;
   registerWorkspaceCanvas: (element: HTMLDivElement | null) => void;
+  // handleAiDraftConfirm: () => Promise<void>;
+  handleAiDraftCancel: () => void;
   lockTable: (tableId: string) => boolean;
   unlockTable: (tableId: string) => void;
   setTableLockState: (
@@ -277,6 +279,53 @@ const cloneNotes = (notes: WorkspaceNote[]): WorkspaceNote[] =>
     ...note,
     color: note.color ?? DEFAULT_NOTE_COLOR,
   }));
+
+// AI 초안 응답을 WorkspaceTable[]로 변환하는 함수
+const parseAiDraftToTables = (generated_schema: {
+  tables: Array<{
+    name: string;
+    columns: Array<{
+      name: string;
+      type: string;
+      constraints: string[];
+    }>;
+  }>;
+}): WorkspaceTable[] => {
+  if (!generated_schema?.tables) {
+    return [];
+  }
+
+  return generated_schema.tables.map((table, index) => {
+    const tableId = `table-${table.name}-${Date.now()}-${index}`;
+
+    return {
+      id: tableId,
+      name: table.name,
+      identifier: table.name,
+      x: 200 + index * 280,
+      y: 150 + (index % 2) * 220,
+      color: (['blue', 'user2', 'user3', 'user4', 'user5', 'user6', 'user7', 'user8'][
+        index % 8
+      ]) as WorkspaceTableColor,
+      columns: table.columns.map((col, colIndex) => {
+        const isPrimaryKey = col.constraints?.includes('PRIMARY KEY') || false;
+        const isNotNull = col.constraints?.includes('NOT NULL') || false;
+
+        return {
+          id: `column-${tableId}-${col.name}-${colIndex}`,
+          isKey: isPrimaryKey,
+          logicalName: col.name,
+          physicalName: col.name,
+          domain: col.type,
+          dataType: col.type,
+          allowNull: isNotNull ? 'NOT NULL' : 'NULL',
+          defaultValue: '',
+          comment: '',
+        };
+      }),
+    };
+  });
+};
 
 interface WorkspaceProviderProps {
   children: React.ReactNode;
@@ -305,8 +354,9 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     null,
   );
   const currentUser = useAuthStore((state) => state.currentUser);
+  const { isAiAssistNeed, aiDraftData, clearAiDraftData, setAiDraftResult, setPreviewTables } = useAiDraftStore();
   const [myLockedTables, setMyLockedTables] = useState<Set<number>>(new Set()); // 내가 락을 건 테이블들 (tableKey)
-  const { isAiAssistNeed, aiDraftData, clearAiDraftData } = useAiDraftStore();
+  // const { isAiAssistNeed, aiDraftData, clearAiDraftData } = useAiDraftStore();
   const [isAiAssistLoading, setIsAiAssistLoading] = useState<boolean>(false);
 
   //   /**
@@ -399,20 +449,31 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
           timeout: 5 * 60 * 1000, // 5분까지 기다려보자.
         });
 
-        console.log('ai 초안 생성 성공.', response);
-        // 테스트 중이라 초기화 안 함.
+        console.log("ai 초안 생성 성공.", response);
+
+        const result = response.data.result;
+
+        // 1. Store에 원본 데이터 저장
+        setAiDraftResult(result);
+        console.log("store에 저장한 데이터:", result);
+
+        // 2. generated_schema를 WorkspaceTable[]로 변환
+        const parsedTables = parseAiDraftToTables(result.generated_schema);
+
+        console.log("파싱된 테이블:", parsedTables);
+
+        // 3. 미리보기로 캔버스에 표시
+        replaceTables(parsedTables);
+
+        // 4. Store에 미리보기 테이블 저장
+        setPreviewTables(parsedTables);
+        console.log("store에 저장된 테이블 임시 데이터:", parsedTables);
+
+        // 5. aiDraftStore의 aiDraftResult 상태로 자동으로 컨펌 모달이 표시됨
+
+        // 요청 데이터 초기화
         clearAiDraftData();
 
-        // console.log("ai초안 파싱 결과", parseErdResponse(response));
-        // console.log(response.data.result.explanation);
-        // const explanation = response.data.result.explanation;
-        // const generatedSchema = response.data.result.generated_schema;
-        // const sqlScript = response.data.result.sql_schema;
-        // // 무쓸모
-        // // const agentThoughts = response.data.result.agent_thoughts;
-        // const validationReport = response.data.result.validation_report;
-        // // indexes:item[], caching: item[], partitioning: item[],
-        // const optimizationSuggestions = response.data.result.optimization_suggestions;
       } catch (err) {
         console.log('ai 초안 생성 실패:', err);
       } finally {
@@ -513,6 +574,90 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     },
     [],
   );
+
+  // AI 초안 적용 핸들러
+  // const handleAiDraftConfirm = useCallback(async () => {
+  //   const previewTables = useAiDraftStore.getState().previewTables;
+
+  //   if (!projectKey) {
+  //     console.error('프로젝트 키가 없습니다.');
+  //     return;
+  //   }
+
+  // try {
+  //   // 각 테이블을 순회하며 테이블 생성 및 컬럼 생성 처리
+  //   for (const table of previewTables) {
+  //     // 1. 테이블 생성
+  //     const createdTable = await createTableApi({
+  //       projectKey,
+  //       logicalName: table.name,
+  //       physicalName: table.identifier,
+  //       xPosition: table.x,
+  //       yPosition: table.y,
+  //       colorHex: TABLE_COLOR_HEX_MAP[table.color].replace('#', '').toLowerCase(),
+  //     });
+
+  //     console.log(`테이블 생성 완료: ${table.name}, tableKey: ${createdTable.tableKey}`);
+
+  //     // 2. 테이블 락 생성 (WebSocket)
+  //     // TODO: wsClient가 필요한 경우 컨텍스트에 추가하여 사용
+  //     // if (wsClient) {
+  //     //   wsClient.sendTableLock(createdTable.tableKey);
+  //     // }
+
+  //     // 3. 각 테이블의 모든 컬럼에 대해 순회하며 컬럼 생성 요청
+  //     const columnPromises = table.columns.map(async (column) => {
+  //       // TODO: 컬럼 생성 API가 구현되면 여기에 추가
+  //       // 현재는 컬럼 생성 API가 없으므로 로그만 출력
+  //       console.log(`컬럼 생성 예정: ${column.logicalName} (${column.physicalName})`);
+
+
+  //       // 예시: 향후 컬럼 생성 API 호출
+  //       await createColumnApi(
+  //         createdTable.tableKey,
+  //         {
+  //           logicalName: column.logicalName,
+  //           physicalName: column.physicalName,
+  //           dataType: column.dataType,
+  //           isPrimaryKey: column.isKey,
+  //           isIncremental: column.isKey,  // 애매함.
+  //         });
+  //     });
+
+  //     // 모든 컬럼 생성 Promise 완료 대기
+  //     await Promise.all(columnPromises);
+
+  //     console.log(`테이블 ${table.name}의 모든 컬럼 생성 완료`);
+
+  //     // 4. 테이블 락 해제 (WebSocket)
+  //     // TODO: wsClient가 필요한 경우 컨텍스트에 추가하여 사용
+  //     // if (wsClient) {
+  //     //   wsClient.sendTableUnlock(createdTable.tableKey);
+  //     // }
+  //   }
+
+  //   console.log('AI 초안 테이블 및 컬럼 생성 완료');
+
+  //   // 성공 시 정식 확정
+  //   replaceTables(cloneTables(previewTables));
+
+  //   // Store 초기화
+  //   useAiDraftStore.getState().clearAiDraft();
+  // } catch (error) {
+  //   console.error('AI 초안 테이블 생성 실패:', error);
+  //   alert('테이블 생성에 실패했습니다. 다시 시도해주세요.');
+  // }
+  // }, [projectKey, replaceTables]);
+
+  // AI 초안 취소 핸들러
+  const handleAiDraftCancel = useCallback(() => {
+    // 캔버스 초기화 (빈 화면)
+    replaceTables([]);
+
+    // Store 초기화
+    useAiDraftStore.getState().clearAiDraft();
+  }, [replaceTables]);
+
 
   const createTable = useCallback(
     async (name: string) => {
@@ -1377,6 +1522,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       restoreSnapshot,
       deleteSnapshot,
       registerWorkspaceCanvas,
+      // handleAiDraftConfirm,
+      handleAiDraftCancel,
       lockTable,
       unlockTable,
       setTableLockState,
@@ -1400,6 +1547,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       updateColumnByKeyFromWebSocket,
       removeColumnFromWebSocket,
       duplicateTable,
+      // handleAiDraftConfirm,
+      handleAiDraftCancel,
       updateTableName,
       updateTableIdentifier,
       updateTableColor,
@@ -1432,27 +1581,13 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     <>
       {/* 스피너 */}
       {isAiAssistLoading ? (
-        <div className="w-full h-dvh flex flex-col justify-center items-center">
-          {/* 스피너 */}
-          <div role="status">
-            <svg
-              aria-hidden="true"
-              className="w-8 h-8 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
-              viewBox="0 0 100 101"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                fill="#CFCFCF"
-              />
-              <path
-                d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                fill="#1E50AF"
-              />
-            </svg>
-          </div>
-          <div className="font-pretendard text-lg">
+        <div className="w-full h-dvh flex flex-col justify-center items-center gap-6 bg-[#F9F9FB]">
+          <img
+            src="/ani-final.gif"
+            alt="Loading..."
+            className="w-28 h-28 object-cover"
+          />
+          <div className="font-pretendard text-xl font-semibold text-my-black">
             AI의 초안이 도착할 때까지 기다리는 중...
           </div>
         </div>

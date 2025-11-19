@@ -18,6 +18,7 @@ export interface CreateTableResponse {
   colorHex: string;
 }
 
+
 // 컬럼 타입
 export interface Column {
   columnKey: number;
@@ -136,3 +137,13 @@ export interface UpdateColumnResponse {
   createdAt: string;
   updatedAt: string;
 }
+
+
+
+// export interface CreateColumnRequest {
+//   logicalName: string;
+//   physicalName: string;
+//   dataType: string;
+//   isPrimaryKey: boolean;
+//   isIncremental: boolean;
+// }

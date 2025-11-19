@@ -14,9 +14,11 @@ import BuildSuccessIcon from '../../assets/icons/build_success_icon.svg?react';
 import { ErdWebSocketClient } from '../../services/websocket';
 import { WebSocketTestPanel } from '../../components/common/WebSocketTestPanel';
 import { useAuthStore } from '../../stores/authStore';
+import { useAiDraftStore } from '../../stores/aiDraftStore';
 import RemoteCursor from './components/RemoteCursor';
 import type { RemoteCursor as RemoteCursorType } from '../../services/websocket/types';
 import useViewerStream from '../../hooks/useSSEViewer';
+import AiDraftConfirmBanner from './components/AiDraftConfirmModal';
 import { exportErdToSql, type SqlDialect } from '../../apis/exportApi';
 
 const dummySqlPreview: Record<ExportDatabase, string> = {
@@ -290,6 +292,8 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
     updateColumnByKeyFromWebSocket,
     removeColumnFromWebSocket,
     setTableLockState,
+    // handleAiDraftConfirm,
+    handleAiDraftCancel,
   } = useWorkspace();
   const isViewMode = mode === 'view';
   const [sqlPreview, setSqlPreview] = useState('');
@@ -307,6 +311,13 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
   const params = useParams<{ projectKey: string; viewId: string }>();
 
   const setProjectKey = useAuthStore((state) => state.setProjectKey);
+
+  // AI Draft Store
+  const aiDraftResult = useAiDraftStore((state) => state.aiDraftResult);
+  const aiPreviewTables = useAiDraftStore((state) => state.previewTables);
+
+  // AI Draft 모달 상태 (aiDraftResult가 있으면 모달 표시)
+  const isAiDraftConfirmOpen = !!aiDraftResult;
 
   // WebSocket 관련 상태
   const wsClientRef = useRef<ErdWebSocketClient | null>(null);
@@ -944,6 +955,18 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ mode = 'edit' }) => {
             yPosition={cursor.yPosition}
           />
         ))}
+
+      {/* AI 초안 컨펌 배너 */}
+      {!isViewMode && (
+        <AiDraftConfirmBanner
+          isOpen={isAiDraftConfirmOpen}
+          // onConfirm={handleAiDraftConfirm}
+          onConfirm={() =>console.log("적용하기로 함. BE로 post요청?")}
+          onCancel={handleAiDraftCancel}
+          tableCount={aiPreviewTables.length}
+          explanation={aiDraftResult?.explanation}
+        />
+      )}
     </>
   );
 };
