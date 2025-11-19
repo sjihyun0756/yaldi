@@ -1,4 +1,8 @@
-import type { AiChatRequest, AiChatResponse, AiChatHistoryResponse } from '../types/aiChat';
+import type {
+  AiChatRequest,
+  AiChatResponse,
+  AiChatHistoryResponse,
+} from '../types/aiChat';
 import { apiController } from './apiController';
 
 /**
@@ -16,6 +20,7 @@ export const sendAiChatMessage = async (
       url: `/api/v1/consultation`,
       method: 'post',
       data,
+      timeout: 60000,
     });
 
     console.log('AI Chat 응답 성공:', response.data.result);

@@ -9,6 +9,7 @@ import React, {
 import MoveColumnIcon from '../../../assets/icons/move_column_icon.svg?react';
 import DeleteIcon from '../../../assets/icons/delete_icon.svg?react';
 import PkIcon from '../../../assets/icons/pk_icon.svg?react';
+import FkIcon from '../../../assets/icons/fk_icon.svg?react';
 import type { WorkspaceTable } from '../../../types/tableCard';
 import type { SelectedColumn } from '../../../stores/dtoSelectionStore';
 
@@ -486,9 +487,12 @@ const TableCardBody: React.FC<TableCardBodyProps> = ({
                       <MoveColumnIcon className="h-4 w-4 text-[#1f3f9d]" />
                     </button>
                   ) : null}
-                  {column.isKey ? (
-                    <PkIcon className="mx-auto h-5 w-5 text-[#d97706]" />
-                  ) : null}
+                  {column.isPK && (
+                    <PkIcon className="mx-auto h-5 w-5" />
+                  )}
+                  {column.isFK && (
+                    <FkIcon className="mx-auto h-5 w-5" />
+                  )}
                 </td>
                 {(
                   [

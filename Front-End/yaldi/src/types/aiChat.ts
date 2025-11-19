@@ -27,9 +27,19 @@ export interface AiChatRequest {
   schemaData: AiChatSchemaData;
 }
 
+// AI Chat 메시지 역할 타입
+export type ConsultationMessageRole = 'USER' | 'ASSISTANT';
+
 // AI Chat 응답 타입
 export interface AiChatResponse {
+  messageKey: number;
+  role: ConsultationMessageRole;
   message: string;
+  schemaModifications: Record<string, unknown>[];
+  confidence: number;
+  agentsUsed: string[];
+  warnings: string[];
+  createdAt: string;
 }
 
 // AI Chat 히스토리 응답 타입
@@ -41,6 +51,18 @@ export interface AiChatHistoryResponse {
 
 // AI Chat 히스토리 메시지 타입
 export interface AiChatHistoryMessage {
+  messageKey: number;
+  role: ConsultationMessageRole;
   message: string;
-  // 필요한 경우 추가 필드를 여기에 정의
+  // AI 응답인 경우: 적용 가능한 스키마 수정사항
+  schemaModifications: Record<string, unknown>[] | null;
+  // AI 응답인 경우: 확신도 (0.0 ~ 1.0)
+  confidence: number | null;
+  // AI 응답인 경우: 사용된 Agent 목록
+  agentsUsed: string[] | null;
+  // AI 응답인 경우: 경고 사항
+  warnings: string[] | null;
+  // 요청 시점의 스키마 스냅샷
+  schemaSnapshot: Record<string, unknown> | null;
+  createdAt: string;
 }
