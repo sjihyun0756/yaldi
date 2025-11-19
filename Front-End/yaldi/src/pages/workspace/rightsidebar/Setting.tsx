@@ -16,7 +16,7 @@ const Setting: React.FC<SettingProps> = ({ onClick, isActive }) => {
       type="button"
       onClick={onClick}
       className={buttonClasses}
-      aria-label="메모"
+      aria-label="설정"
     >
       <SettingIcon className="w-5 h-5 text-my-black" />
     </button>
