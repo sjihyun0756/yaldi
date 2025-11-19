@@ -16,7 +16,13 @@ type RelationLineProps = {
 
 // 테이블 크기 상수
 const TABLE_WIDTH = 300;
-const TABLE_HEIGHT = 200;
+const HEADER_HEIGHT = 50;
+const ROW_HEIGHT = 36;
+
+// 테이블 높이 동적 계산
+const getTableHeight = (table: WorkspaceTable): number => {
+  return HEADER_HEIGHT + ROW_HEIGHT * table.columns.length;
+};
 
 // 직사각형과 선의 교차점 계산
 const getRectIntersection = (
@@ -99,18 +105,22 @@ const RelationLine: React.FC<RelationLineProps> = ({
     return null;
   }
 
+  // 테이블 높이 계산
+  const sourceTableHeight = getTableHeight(sourceTable);
+  const targetTableHeight = getTableHeight(targetTable);
+
   // 테이블 중심점
   const sourceCenterX = sourceTable.x + TABLE_WIDTH / 2;
-  const sourceCenterY = sourceTable.y + TABLE_HEIGHT / 2;
+  const sourceCenterY = sourceTable.y + sourceTableHeight / 2;
   const targetCenterX = targetTable.x + TABLE_WIDTH / 2;
-  const targetCenterY = targetTable.y + TABLE_HEIGHT / 2;
+  const targetCenterY = targetTable.y + targetTableHeight / 2;
 
   // Source 테이블과 선의 교차점
   const sourceIntersection = getRectIntersection(
     sourceTable.x,
     sourceTable.y,
     TABLE_WIDTH,
-    TABLE_HEIGHT,
+    sourceTableHeight,
     sourceCenterX,
     sourceCenterY,
     targetCenterX,
@@ -122,7 +132,7 @@ const RelationLine: React.FC<RelationLineProps> = ({
     targetTable.x,
     targetTable.y,
     TABLE_WIDTH,
-    TABLE_HEIGHT,
+    targetTableHeight,
     targetCenterX,
     targetCenterY,
     sourceCenterX,

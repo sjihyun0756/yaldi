@@ -131,9 +131,6 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
     sourceTableId: null,
     selectedType: null,
   });
-  const [hoveredRelationId, setHoveredRelationId] = useState<string | null>(
-    null,
-  );
 
   // TableDragHandler 초기화 (다른 사용자의 테이블 이동 수신용)
   const dragHandlerRef = useRef<TableDragHandler | null>(null);
@@ -490,41 +487,44 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
     [deleteTable, isViewMode],
   );
 
-  const handleToggleTableComments = useCallback((tableId: string) => {
-    if (isViewMode) {
-      return;
-    }
-
-    setActiveCommentTableId((prev) => (prev === tableId ? null : tableId));
-    setTableComments((prev) => {
-      if (prev[tableId]) {
-        return prev;
+  const handleToggleTableComments = useCallback(
+    (tableId: string) => {
+      if (isViewMode) {
+        return;
       }
 
-      return {
-        ...prev,
-        [tableId]: [
-          {
-            id: `comment-${Date.now()}`,
-            author: '황지현',
-            content: 'ㅇㄹㄴ궇ㅇㄹ',
-            createdAt: '방금 전',
-            avatarInitial: '황',
-            replies: [],
-          },
-        ],
-      };
-    });
-    setResolvedCommentTables((prev) => {
-      if (prev[tableId] !== undefined) {
-        return prev;
-      }
-      return {
-        ...prev,
-        [tableId]: false,
-      };
-    });
-  }, [isViewMode]);
+      setActiveCommentTableId((prev) => (prev === tableId ? null : tableId));
+      setTableComments((prev) => {
+        if (prev[tableId]) {
+          return prev;
+        }
+
+        return {
+          ...prev,
+          [tableId]: [
+            {
+              id: `comment-${Date.now()}`,
+              author: '황지현',
+              content: 'ㅇㄹㄴ궇ㅇㄹ',
+              createdAt: '방금 전',
+              avatarInitial: '황',
+              replies: [],
+            },
+          ],
+        };
+      });
+      setResolvedCommentTables((prev) => {
+        if (prev[tableId] !== undefined) {
+          return prev;
+        }
+        return {
+          ...prev,
+          [tableId]: false,
+        };
+      });
+    },
+    [isViewMode],
+  );
 
   const handleCloseTableComments = useCallback(() => {
     setActiveCommentTableId(null);
@@ -630,9 +630,9 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
           [tableId]: current.map((comment) =>
             comment.id === commentId
               ? {
-                ...comment,
-                replies: [...(comment.replies ?? []), nextReply],
-              }
+                  ...comment,
+                  replies: [...(comment.replies ?? []), nextReply],
+                }
               : comment,
           ),
         };
@@ -649,7 +649,6 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       }
 
       setTableComments((prev) => {
-
         const current = prev[tableId];
         if (!current) {
           return prev;
@@ -1014,7 +1013,15 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       document.removeEventListener('mouseup', handleMouseUp);
       document.body.style.userSelect = previousUserSelect;
     };
-  }, [dragState, pan.x, pan.y, updateTablePosition, zoom, wsClient, isViewMode]);
+  }, [
+    dragState,
+    pan.x,
+    pan.y,
+    updateTablePosition,
+    zoom,
+    wsClient,
+    isViewMode,
+  ]);
 
   return (
     <div
@@ -1101,120 +1108,6 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
             willChange: 'transform',
           }}
         >
-          {/* 관계선 렌더링 - 선만 먼저 그리기 (테이블 뒤) */}
-          <svg
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: `${CANVAS_SIZE}px`,
-              height: `${CANVAS_SIZE}px`,
-              pointerEvents: 'none',
-              zIndex: 0,
-            }}
-          >
-            {relations.map((relation) => {
-              const sourceTable = tables.find(
-                (t) => t.id === relation.sourceTableId,
-              );
-              const targetTable = tables.find(
-                (t) => t.id === relation.targetTableId,
-              );
-
-              if (!sourceTable || !targetTable) return null;
-
-              const TABLE_WIDTH = 300;
-              const TABLE_HEIGHT = 200;
-
-              // 테이블 중심점
-              const sourceCenterX = sourceTable.x + TABLE_WIDTH / 2;
-              const sourceCenterY = sourceTable.y + TABLE_HEIGHT / 2;
-              const targetCenterX = targetTable.x + TABLE_WIDTH / 2;
-              const targetCenterY = targetTable.y + TABLE_HEIGHT / 2;
-
-              // 방향 벡터
-              const dx = targetCenterX - sourceCenterX;
-              const dy = targetCenterY - sourceCenterY;
-              const angle = Math.atan2(dy, dx);
-
-              // Source 테이블 모서리 교차점
-              const halfWidth = TABLE_WIDTH / 2;
-              const halfHeight = TABLE_HEIGHT / 2;
-              const tan = Math.abs(Math.tan(angle));
-
-              let sourceX = sourceCenterX;
-              let sourceY = sourceCenterY;
-              let targetX = targetCenterX;
-              let targetY = targetCenterY;
-
-              // Source 교차점
-              if (tan <= halfHeight / halfWidth) {
-                if (angle >= -Math.PI / 2 && angle <= Math.PI / 2) {
-                  sourceX = sourceTable.x + TABLE_WIDTH;
-                  sourceY = sourceCenterY + halfWidth * tan * Math.sign(angle);
-                } else {
-                  sourceX = sourceTable.x;
-                  sourceY = sourceCenterY - halfWidth * tan * Math.sign(angle);
-                }
-              } else {
-                if (angle >= 0) {
-                  sourceX = sourceCenterX + halfHeight / tan;
-                  sourceY = sourceTable.y + TABLE_HEIGHT;
-                } else {
-                  sourceX = sourceCenterX - halfHeight / tan;
-                  sourceY = sourceTable.y;
-                }
-              }
-
-              // Target 교차점 (반대 방향)
-              const reverseAngle = Math.atan2(-dy, -dx);
-              const reverseTan = Math.abs(Math.tan(reverseAngle));
-
-              if (reverseTan <= halfHeight / halfWidth) {
-                if (
-                  reverseAngle >= -Math.PI / 2 &&
-                  reverseAngle <= Math.PI / 2
-                ) {
-                  targetX = targetTable.x + TABLE_WIDTH;
-                  targetY =
-                    targetCenterY +
-                    halfWidth * reverseTan * Math.sign(reverseAngle);
-                } else {
-                  targetX = targetTable.x;
-                  targetY =
-                    targetCenterY -
-                    halfWidth * reverseTan * Math.sign(reverseAngle);
-                }
-              } else {
-                if (reverseAngle >= 0) {
-                  targetX = targetCenterX + halfHeight / reverseTan;
-                  targetY = targetTable.y + TABLE_HEIGHT;
-                } else {
-                  targetX = targetCenterX - halfHeight / reverseTan;
-                  targetY = targetTable.y;
-                }
-              }
-
-              const strokeDasharray =
-                relation.type === 'identifying' ? '0' : '5,5';
-              const isHovered = hoveredRelationId === relation.id;
-
-              return (
-                <line
-                  key={`line-${relation.id}`}
-                  x1={sourceX}
-                  y1={sourceY}
-                  x2={targetX}
-                  y2={targetY}
-                  stroke={isHovered ? '#3b82f6' : '#64748b'}
-                  strokeWidth={isHovered ? '3' : '2'}
-                  strokeDasharray={strokeDasharray}
-                  style={{ transition: 'stroke 0.2s, stroke-width 0.2s' }}
-                />
-              );
-            })}
-          </svg>
-
           {notes.map((note) => {
             if (isViewMode) {
               return <NoteCard key={note.id} note={note} />;
@@ -1247,10 +1140,10 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
             const overriddenPosition = dragState?.currentPositions[table.id];
             const displayTable = overriddenPosition
               ? {
-                ...table,
-                x: overriddenPosition.x,
-                y: overriddenPosition.y,
-              }
+                  ...table,
+                  x: overriddenPosition.x,
+                  y: overriddenPosition.y,
+                }
               : table;
 
             return (
@@ -1385,11 +1278,18 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
                 onLockTable={(tableId) => {
                   const table = tables.find((t) => t.id === tableId);
                   if (!table || !table.key) {
-                    console.warn('❌ 테이블을 찾을 수 없거나 tableKey가 없습니다:', tableId);
+                    console.warn(
+                      '❌ 테이블을 찾을 수 없거나 tableKey가 없습니다:',
+                      tableId,
+                    );
                     return false;
                   }
 
-                  console.log('🔒 락 요청 시작:', { tableId, tableKey: table.key, tableName: table.name });
+                  console.log('🔒 락 요청 시작:', {
+                    tableId,
+                    tableKey: table.key,
+                    tableName: table.name,
+                  });
 
                   // 락 요청
                   const canLock = lockTable(tableId);
@@ -1397,18 +1297,28 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
                     console.log('✅ 락 가능, WebSocket 전송:', table.key);
                     wsClient.sendTableLock(table.key);
                   } else {
-                    console.warn('❌ 락 실패 또는 WebSocket 없음:', { canLock, wsClient: !!wsClient });
+                    console.warn('❌ 락 실패 또는 WebSocket 없음:', {
+                      canLock,
+                      wsClient: !!wsClient,
+                    });
                   }
                   return canLock;
                 }}
                 onUnlockTable={(tableId) => {
                   const table = tables.find((t) => t.id === tableId);
                   if (!table || !table.key) {
-                    console.warn('❌ 언락: 테이블을 찾을 수 없거나 tableKey가 없습니다:', tableId);
+                    console.warn(
+                      '❌ 언락: 테이블을 찾을 수 없거나 tableKey가 없습니다:',
+                      tableId,
+                    );
                     return;
                   }
 
-                  console.log('🔓 락 해제 시작:', { tableId, tableKey: table.key, tableName: table.name });
+                  console.log('🔓 락 해제 시작:', {
+                    tableId,
+                    tableKey: table.key,
+                    tableName: table.name,
+                  });
 
                   // 락 해제
                   unlockTable(tableId);
@@ -1542,7 +1452,6 @@ const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
                   // zoom={1}
                   // pan={{ x: 0, y: 0 }}
                   onDelete={deleteRelation}
-                  onHoverChange={setHoveredRelationId}
                 />
               ))}
             </g>
