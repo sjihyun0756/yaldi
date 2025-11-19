@@ -134,6 +134,9 @@ function convertToRelationType(
   targetTableId: string,
   tables: WorkspaceTable[],
 ): RelationType {
+
+  console.log(type)
+
   // sourceTable의 FK 컬럼이 nullable인지 확인
   const sourceTable = tables.find((t) => t.id === sourceTableId);
   const targetTable = tables.find((t) => t.id === targetTableId);
