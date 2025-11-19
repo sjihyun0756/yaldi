@@ -565,6 +565,38 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         });
 
         setTables(convertedTables);
+
+        // 백엔드 관계선 데이터를 프론트엔드 형식으로 변환
+        const convertedRelations: WorkspaceRelation[] = data.relations.map(
+          (relation) => {
+            // relationType을 cardinality로 변환
+            const cardinalityMap: Record<
+              string,
+              '1' | '11' | '13' | '01' | '01-1' | '013'
+            > = {
+              ONE_TO_ONE: '11',
+              ONE_TO_MANY: '13',
+              OPTIONAL_ONE_TO_ONE: '01',
+              OPTIONAL_ONE_TO_MANY: '013',
+            };
+
+            // constraintName으로 type 결정
+            const type: RelationType =
+              relation.constraintName === '식별'
+                ? 'identifying'
+                : 'non-identifying';
+
+            return {
+              id: `relation-${relation.relationKey}`,
+              sourceTableId: `table-${relation.fromTableKey}`,
+              targetTableId: `table-${relation.toTableKey}`,
+              type,
+              cardinality: cardinalityMap[relation.relationType] || '13',
+            };
+          },
+        );
+
+        setRelations(convertedRelations);
       } catch (error) {
         console.error('테이블 조회 실패:', error);
       }
