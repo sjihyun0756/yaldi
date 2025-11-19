@@ -6,6 +6,8 @@ import type {
   CreateColumnResponse,
   UpdateColumnRequest,
   UpdateColumnResponse,
+  CreateRelationRequest,
+  CreateRelationResponse,
 } from '../types/table';
 import { apiController } from './apiController';
 
@@ -167,6 +169,46 @@ export const updateColumn = async (
     return response.data.result;
   } catch (error) {
     console.error('컬럼 수정 API 호출 실패:', error);
+    throw error;
+  }
+};
+
+/**
+ * 관계선 생성 API
+ * @param projectKey 프로젝트 키
+ * @param data 관계선 생성 요청 데이터
+ * @returns 생성된 관계선 정보
+ */
+export const createRelation = async (
+  projectKey: number,
+  data: CreateRelationRequest,
+): Promise<CreateRelationResponse> => {
+  console.log('관계선 생성 API 호출 데이터:', { projectKey, data });
+
+  const requestBody = {
+    fromTableKey: data.fromTableKey,
+    fromColumnKey: data.fromColumnKey,
+    toTableKey: data.toTableKey,
+    toColumnKey: data.toColumnKey,
+    relationType: data.relationType,
+    constraintName: data.constraintName,
+    onDeleteAction: data.onDeleteAction,
+    onUpdateAction: data.onUpdateAction,
+  };
+
+  console.log('실제 전송할 body:', requestBody);
+
+  try {
+    const response = await apiController({
+      url: `/api/v1/erd/projects/${projectKey}/relations`,
+      method: 'post',
+      data: requestBody,
+    });
+
+    console.log('관계선 생성 성공:', response.data.result);
+    return response.data.result;
+  } catch (error) {
+    console.error('관계선 생성 API 호출 실패:', error);
     throw error;
   }
 };

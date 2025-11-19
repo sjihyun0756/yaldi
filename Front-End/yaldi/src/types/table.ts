@@ -147,3 +147,31 @@ export interface UpdateColumnResponse {
 //   isPrimaryKey: boolean;
 //   isIncremental: boolean;
 // }
+
+// 관계선 생성 요청 타입
+export interface CreateRelationRequest {
+  fromTableKey: number;
+  fromColumnKey: number;
+  toTableKey: number;
+  toColumnKey: number;
+  relationType: string;
+  constraintName: string;
+  onDeleteAction: string;
+  onUpdateAction: string;
+}
+
+// 관계선 생성 응답 타입
+export interface CreateRelationResponse {
+  relationKey: number;
+  projectKey: number;
+  fromTableKey: number;
+  fromColumnKey: number;
+  toTableKey: number;
+  toColumnKey: number;
+  relationType: string;
+  constraintName: string;
+  onDeleteAction: string;
+  onUpdateAction: string;
+  createdAt: string;
+  updatedAt: string;
+}

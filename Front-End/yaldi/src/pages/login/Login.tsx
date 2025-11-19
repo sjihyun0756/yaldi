@@ -11,7 +11,9 @@ const Login: React.FC = () => {
   // ✅ 수정 - 공통 함수로 통합
   const handleOAuthLogin = (provider: 'google' | 'github' | 'ssafy') => {
     console.log(`${provider} 로그인`);
-    window.location.replace(`${baseURL}/oauth2/authorization/${provider}`);
+    window.location.replace(
+      `${baseURL}/api/v1/oauth2/authorization/${provider}`,
+    );
   };
 
   return (
