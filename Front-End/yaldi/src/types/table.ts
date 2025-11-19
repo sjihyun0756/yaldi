@@ -18,13 +18,6 @@ export interface CreateTableResponse {
   colorHex: string;
 }
 
-export interface CreateColumnRequest {
-  logicalName: string;
-  physicalName: string;
-  dataType: string;
-  isPrimaryKey: boolean;
-  isIncremental: boolean;
-}
 
 // 컬럼 타입
 export interface Column {
@@ -144,3 +137,13 @@ export interface UpdateColumnResponse {
   createdAt: string;
   updatedAt: string;
 }
+
+
+
+// export interface CreateColumnRequest {
+//   logicalName: string;
+//   physicalName: string;
+//   dataType: string;
+//   isPrimaryKey: boolean;
+//   isIncremental: boolean;
+// }
