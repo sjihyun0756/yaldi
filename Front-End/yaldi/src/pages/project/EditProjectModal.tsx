@@ -60,11 +60,11 @@ const EditProject: React.FC<modalProps> = ({
       console.log('teamMembers: ', teamMembers);
     } catch (err) {
       console.log("멤버 목록 에러", err);
-      // Swal.fire({
-      //   icon: 'error',
-      //   text: '팀원 목록을 로드하는 데 실패했습니다.',
-      //   confirmButtonColor: '#1e50af',
-      // });
+      Swal.fire({
+        icon: 'error',
+        text: '팀원 목록을 로드하는 데 실패했습니다.',
+        confirmButtonColor: '#1e50af',
+      });
     }
   }, [teamKey]);
 
