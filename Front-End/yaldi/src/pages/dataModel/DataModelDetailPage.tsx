@@ -354,7 +354,7 @@ public class UserResponseDto {
       setDataModel({
         "modelKey": 5,
         "projectKey": 1,
-        "name": "ProductDto",
+        "name": "UserResponseDto",
         "type": "DTO_RESPONSE",
         "syncStatus": "IN_SYNC",
         "syncMessage": "",
@@ -367,8 +367,8 @@ public class UserResponseDto {
           {
             "columnKey": 11,
             "tableKey": 3,
-            "tableName": "products",
-            "logicalName": "상품ID",
+            "tableName": "User",
+            "logicalName": "유저Id",
             "physicalName": "product_id",
             "dataType": "BIGINT",
             "dataDetail": null,
@@ -381,7 +381,7 @@ public class UserResponseDto {
           {
             "columnKey": 12,
             "tableKey": 3,
-            "tableName": "products",
+            "tableName": "User",
             "logicalName": "상품명",
             "physicalName": "product_name",
             "dataType": "VARCHAR",
@@ -398,9 +398,9 @@ public class UserResponseDto {
         "relatedTables": [
           {
             "tableKey": 3,
-            "physicalName": "products",
-            "logicalName": "상품",
-            "displayName": "products (상품)"
+            "physicalName": "User",
+            "logicalName": "사용자",
+            "displayName": "User (사용자)"
           }
         ],
         "createdAt": "2025-11-20T12:42:18.650984Z",
