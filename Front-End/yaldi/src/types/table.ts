@@ -10,6 +10,7 @@ export interface CreateTableRequest {
 
 // 테이블 생성 응답 타입
 export interface CreateTableResponse {
+  tableKey: number;
   projectKey: number;
   logicalName: string;
   physicalName: string;

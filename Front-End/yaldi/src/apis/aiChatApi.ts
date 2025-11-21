@@ -17,8 +17,7 @@ export const sendAiChatMessage = async (
 
   try {
     const response = await apiController({
-      // url: `/api/v1/consultation`,
-      url: `/api/v2/consultation`,
+      url: `/api/v1/consultation`,
       method: 'post',
       data,
       timeout: 60000,
@@ -44,10 +43,8 @@ export const getAiChatHistory = async (
 
   try {
     const response = await apiController({
-      // url: `/api/v1/consultation/projects/${projectKey}/history`,
-      url: '/api/v2/consultation',
-      // method: 'get',
-      method: 'post',
+      url: `/api/v1/consultation/projects/${projectKey}/history`,
+      method: 'get',
     });
 
     console.log('AI Chat 히스토리 응답 성공:', response.data.result);

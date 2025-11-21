@@ -22,90 +22,6 @@ const DataModelDetailPage: React.FC = () => {
   const dataModelKeyParam = useParams().dataModelKey || 0;
   const dataModelKey = Number(dataModelKeyParam);
 
-  const typescriptCode = `export interface User {
-  userId: number;
-  username: string;
-  email: string;
-  phone?: string | null;
-  createdAt: string;        // ISO datetime
-  lastLoginAt?: string | null;
-}`;
-
-  const javaCode = `package com.example.api.user.dto;
-
-import java.time.LocalDateTime;
-
-public class UserResponseDto {
-
-    private Long userId;
-    private String username;
-    private String email;
-    private String phone;
-    private LocalDateTime createdAt;
-    private LocalDateTime lastLoginAt;
-
-    public UserResponseDto() {}
-
-    public UserResponseDto(Long userId, String username, String email,
-                           String phone, LocalDateTime createdAt,
-                           LocalDateTime lastLoginAt) {
-        this.userId = userId;
-        this.username = username;
-        this.email = email;
-        this.phone = phone;
-        this.createdAt = createdAt;
-        this.lastLoginAt = lastLoginAt;
-    }
-
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getLastLoginAt() {
-        return lastLoginAt;
-    }
-
-    public void setLastLoginAt(LocalDateTime lastLoginAt) {
-        this.lastLoginAt = lastLoginAt;
-    }
-}`;
-
   const [dataModel, setDataModel] = React.useState<DataModel | null>(null);
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [isOpenEditModal, setIsOpenEditModal] = React.useState<boolean>(false);
@@ -135,7 +51,7 @@ public class UserResponseDto {
     ));
   };
 
-
+  // dataModelKey로 상세 정보 요청하는 함수
   const getDataModelDetail = async () => {
     setIsLoading(true);
 
@@ -145,11 +61,11 @@ public class UserResponseDto {
         method: 'get',
       });
 
-      console.log('성공적으로 불러옴', response);
+      console.log('데이터 모델 정보 불러오기 성공.');
       setDataModel(response.data.result);
 
     } catch (err) {
-      console.error('데이터 불러오기 실패', err);
+      console.error('데이터 모델 정보 불러오기 실패', err);
 
       const error = err as ApiError;
 
@@ -236,7 +152,7 @@ public class UserResponseDto {
     if (!dataModel) {
       return;
     }
-    console.log(`[데이터 모델 삭제 요청] 데이터 모델 키: ${dataModelKey}`);
+    console.log(`[데이터 모델 삭제 요청]`);
     // 삭제 요청
     try {
       await apiController({
@@ -350,66 +266,7 @@ public class UserResponseDto {
   const isInvalid = dataModel?.syncStatus === "INVALID";
 
   React.useEffect(() => {
-    if (Number(projectKey) === 1011 || Number(projectKey) === 1101) {
-      setDataModel({
-        "modelKey": 5,
-        "projectKey": 1,
-        "name": "UserResponseDto",
-        "type": "DTO_RESPONSE",
-        "syncStatus": "IN_SYNC",
-        "syncMessage": "",
-        "lastSyncedAt": "2025-11-20T12:42:18.650984Z",
-        "code": {
-          "java": "package com.example.dto.response;\n\nimport io.swagger.v3.oas.annotations.media.Schema;\n\n/**\n * ProductDto - 응답 DTO\n */\n@Schema(description = \"ProductDto 응답\")\npublic record ProductDto(\n    @Schema(description = \"상품ID\", example = \"1\")\n    Long productId,\n\n    @Schema(description = \"상품명\", example = \"상품명 예시\")\n    String productName\n) {\n}\n",
-          "typescript": "/**\n * ProductDto\n */\nexport interface ProductDto {\n  /**\n   * 상품ID - 상품 고유 식별자\n   */\n  productId: number;\n\n  /**\n   * 상품명 - 상품 이름\n   */\n  productName: string;\n}\n"
-        },
-        "columns": [
-          {
-            "columnKey": 11,
-            "tableKey": 3,
-            "tableName": "User",
-            "logicalName": "유저Id",
-            "physicalName": "product_id",
-            "dataType": "BIGINT",
-            "dataDetail": null,
-            "isNullable": false,
-            "isPrimaryKey": true,
-            "isForeignKey": false,
-            "isUnique": true,
-            "alias": "productId"
-          },
-          {
-            "columnKey": 12,
-            "tableKey": 3,
-            "tableName": "User",
-            "logicalName": "상품명",
-            "physicalName": "product_name",
-            "dataType": "VARCHAR",
-            "dataDetail": [
-              "200"
-            ],
-            "isNullable": false,
-            "isPrimaryKey": false,
-            "isForeignKey": false,
-            "isUnique": false,
-            "alias": "productName"
-          }
-        ],
-        "relatedTables": [
-          {
-            "tableKey": 3,
-            "physicalName": "User",
-            "logicalName": "사용자",
-            "displayName": "User (사용자)"
-          }
-        ],
-        "createdAt": "2025-11-20T12:42:18.650984Z",
-        "updatedAt": "2025-11-20T12:42:18.650984Z"
-      }
-      )
-    } else {
-      getDataModelDetail();
-    }
+    getDataModelDetail();
   }, [projectKey, dataModelKey]);
 
 
@@ -461,9 +318,9 @@ public class UserResponseDto {
             <EditIcon />
           </button>
         </div>
-        {/* <div className="text-sm text-gray-500">
+        <div className="text-sm text-gray-500">
           최종 수정일시: {dataModel?.updatedAt ? new Date(dataModel.updatedAt).toLocaleString() : '-'}
-        </div> */}
+        </div>
         <div className='flex gap-1 h-6'>
           {/* 상황에 따라 삭제 또는 동기화 버튼 */}
           {isInSync &&
@@ -539,12 +396,11 @@ public class UserResponseDto {
           {/* 코드 보여주고 복사하는 부분 */}
           <div className="relative flex w-full">
             <code className="bg-gray-200 rounded-xl p-4 w-full text-my-black text-md">
-              {/* {!dataModel
+              {!dataModel
                 ? '코드'
                 : selectedLanguage === 'typeScript'
                   ? renderWithLineBreaks(dataModel.code?.typescript)
-                  : renderWithLineBreaks(dataModel.code?.java)} */}
-              {selectedLanguage === 'typeScript' ? renderWithLineBreaks(typescriptCode) : renderWithLineBreaks(javaCode)}
+                  : renderWithLineBreaks(dataModel.code?.java)}
             </code>
             <button className="absolute top-3 right-3" onClick={handleCopy}>
               {buttonText}

@@ -31,51 +31,6 @@ interface VersionItem {
 
 const VersionListPage: React.FC = () => {
 
-  const dummyData = {
-    "isSuccess": true,
-    "code": "COMMON200",
-    "message": "성공입니다.",
-    "result": {
-      "data": [
-        {
-          "versionKey": 88,
-          "projectKey": 17,
-          "name": "v2",
-          "description": "",
-          "isPublic": false,
-          "designVerificationStatus": "FAILED",
-          "createdAt": "2025-11-20T04:54:18.584592Z",
-          "updatedAt": "2025-11-20T04:54:18.609621Z"
-        },
-        {
-          "versionKey": 87,
-          "projectKey": 17,
-          "name": "v1",
-          "description": "",
-          "isPublic": false,
-          "designVerificationStatus": "SUCCESS",
-          "createdAt": "2025-11-20T04:53:32.239989Z",
-          "updatedAt": "2025-11-20T04:53:32.283337Z"
-        }
-      ],
-      "meta": {
-        "page": 0,
-        "size": 10,
-        "numberOfElements": 2,
-        "totalElements": 2,
-        "totalPages": 1,
-        "first": true,
-        "last": true,
-        "empty": false,
-        "sort": {
-          "sorted": false,
-          "unsorted": true,
-          "empty": true
-        }
-      }
-    }
-  }
-
   const navigate = useNavigate();
   const projectKey = Number(useParams().projectKey) || 0;
   const setProjectKey = useAuthStore((state) => state.setProjectKey);
@@ -173,13 +128,12 @@ const VersionListPage: React.FC = () => {
           return;
         }
 
-        //  else if (error.status === 404) {
-        //   Swal.fire({
-        //     icon: 'warning',
-        //     text: "요청하신 정보를 찾을 수 없습니다.",
-        //   })
-        //   // navigate("/mypage", { replace: true });
-        // }
+         else if (error.status === 404) {
+          Swal.fire({
+            icon: 'warning',
+            text: "요청하신 정보를 찾을 수 없습니다.",
+          })
+        }
 
 
         console.log("목록 불러오기 실패:", err);
@@ -188,13 +142,7 @@ const VersionListPage: React.FC = () => {
       }
     };
 
-    if (projectKey === 1011) {
-      setVersionList(dummyData.result.data);
-      setPagiInfo(dummyData.result.meta);
-    } else {
-
       getVersionList();
-    }
 
   }, [projectKey, currentPage]);
 

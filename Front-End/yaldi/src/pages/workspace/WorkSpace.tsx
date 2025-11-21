@@ -25,7 +25,7 @@ import {
 } from '../../apis/tableApi';
 import type { WorkspaceMode } from './WorkspaceCanvas';
 import { useAiDraftStore } from '../../stores/aiDraftStore';
-// import { apiController } from '../../apis/apiController';
+import { apiController } from '../../apis/apiController';
 
 export type SidebarTool =
   | 'cursor'
@@ -183,7 +183,7 @@ interface WorkspaceContextValue {
   deleteSnapshot: (snapshotId: string) => void;
   registerWorkspaceCanvas: (element: HTMLDivElement | null) => void;
   // handleAiDraftConfirm: () => Promise<void>;
-  handleAiDraftConfirm: () => void;
+  // handleAiDraftConfirm: () => void;
   handleAiDraftCancel: () => void;
   lockTable: (tableId: string) => boolean;
   unlockTable: (tableId: string) => void;
@@ -218,99 +218,99 @@ const cloneNotes = (notes: WorkspaceNote[]): WorkspaceNote[] =>
  * 예: "DECIMAL(10,2)" -> { dataType: "DECIMAL", dataDetail: "DECIMAL(10,2)" }
  * 예: "INTEGER" -> { dataType: "INTEGER", dataDetail: undefined }
  */
-// const parseDataTypeFromAi = (
-//   type: string,
-// ): { dataType: string; dataDetail?: string } => {
-//   const match = type.match(/^([A-Z]+)(\(.*?\))?$/i);
-//   if (!match) {
-//     return { dataType: type.toUpperCase() };
-//   }
+const parseDataTypeFromAi = (
+  type: string,
+): { dataType: string; dataDetail?: string } => {
+  const match = type.match(/^([A-Z]+)(\(.*?\))?$/i);
+  if (!match) {
+    return { dataType: type.toUpperCase() };
+  }
 
-//   const baseType = match[1].toUpperCase();
-//   const hasDetails = match[2] !== undefined;
+  const baseType = match[1].toUpperCase();
+  const hasDetails = match[2] !== undefined;
 
-//   return {
-//     dataType: baseType,
-//     dataDetail: hasDetails ? type : undefined,
-//   };
-// };
+  return {
+    dataType: baseType,
+    dataDetail: hasDetails ? type : undefined,
+  };
+};
 
 /**
  * constraints 배열에서 DEFAULT 값을 추출하는 함수
  * 예: ["DEFAULT CURRENT_TIMESTAMP"] -> "CURRENT_TIMESTAMP"
  * 예: ["DEFAULT 0"] -> "0"
  */
-// const extractDefaultValue = (constraints: string[]): string => {
-//   const defaultConstraint = constraints.find((c) =>
-//     c.toUpperCase().startsWith('DEFAULT'),
-//   );
-//   if (!defaultConstraint) {
-//     return '';
-//   }
+const extractDefaultValue = (constraints: string[]): string => {
+  const defaultConstraint = constraints.find((c) =>
+    c.toUpperCase().startsWith('DEFAULT'),
+  );
+  if (!defaultConstraint) {
+    return '';
+  }
 
-//   return defaultConstraint
-//     .replace(/^DEFAULT\s+/i, '')
-//     .trim()
-//     .replace(/^['"]|['"]$/g, ''); // 따옴표 제거
-// };
+  return defaultConstraint
+    .replace(/^DEFAULT\s+/i, '')
+    .trim()
+    .replace(/^['"]|['"]$/g, ''); // 따옴표 제거
+};
 
 // AI 초안 응답을 WorkspaceTable[]로 변환하는 함수
-// const parseAiDraftToTables = (generated_schema: {
-//   tables: Array<{
-//     name: string;
-//     columns: Array<{
-//       name: string;
-//       type: string;
-//       constraints: string[];
-//     }>;
-//   }>;
-// }): WorkspaceTable[] => {
-//   if (!generated_schema?.tables) {
-//     return [];
-//   }
+const parseAiDraftToTables = (generated_schema: {
+  tables: Array<{
+    name: string;
+    columns: Array<{
+      name: string;
+      type: string;
+      constraints: string[];
+    }>;
+  }>;
+}): WorkspaceTable[] => {
+  if (!generated_schema?.tables) {
+    return [];
+  }
 
-//   return generated_schema.tables.map((table, index) => {
-//     const tableId = `table-${table.name}-${Date.now()}-${index}`;
+  return generated_schema.tables.map((table, index) => {
+    const tableId = `table-${table.name}-${Date.now()}-${index}`;
 
-//     return {
-//       id: tableId,
-//       name: table.name,
-//       identifier: table.name,
-//       x: 200 + index * 280,
-//       y: 150 + (index % 2) * 220,
-//       color: [
-//         'blue',
-//         'user2',
-//         'user3',
-//         'user4',
-//         'user5',
-//         'user6',
-//         'user7',
-//         'user8',
-//       ][index % 8] as WorkspaceTableColor,
-//       columns: table.columns.map((col, colIndex) => {
-//         const isPrimaryKey = col.constraints?.includes('PRIMARY KEY') || false;
-//         const isForeignKey = col.constraints?.includes('FOREIGN KEY') || false;
-//         const isNotNull = col.constraints?.includes('NOT NULL') || false;
-//         const { dataType, dataDetail } = parseDataTypeFromAi(col.type);
-//         const defaultValue = extractDefaultValue(col.constraints || []);
+    return {
+      id: tableId,
+      name: table.name,
+      identifier: table.name,
+      x: 200 + index * 280,
+      y: 150 + (index % 2) * 220,
+      color: [
+        'blue',
+        'user2',
+        'user3',
+        'user4',
+        'user5',
+        'user6',
+        'user7',
+        'user8',
+      ][index % 8] as WorkspaceTableColor,
+      columns: table.columns.map((col, colIndex) => {
+        const isPrimaryKey = col.constraints?.includes('PRIMARY KEY') || false;
+        const isForeignKey = col.constraints?.includes('FOREIGN KEY') || false;
+        const isNotNull = col.constraints?.includes('NOT NULL') || false;
+        const { dataType, dataDetail } = parseDataTypeFromAi(col.type);
+        const defaultValue = extractDefaultValue(col.constraints || []);
 
-//         return {
-//           id: `column-${tableId}-${col.name}-${colIndex}`,
-//           isPK: isPrimaryKey,
-//           isFK: isForeignKey,
-//           logicalName: col.name,
-//           physicalName: col.name,
-//           dataType,
-//           dataDetail,
-//           allowNull: isNotNull ? 'N' : 'Y', // 🔥 수정: 'NOT NULL' -> 'N', 'NULL' -> 'Y'
-//           defaultValue,
-//           comment: '',
-//         };
-//       }),
-//     };
-//   });
-// };
+        return {
+          id: `column-${tableId}-${col.name}-${colIndex}`,
+          isPK: isPrimaryKey,
+          isFK: isForeignKey,
+          logicalName: col.name,
+          physicalName: col.name,
+          dataType,
+          dataDetail,
+          allowNull: isNotNull ? 'N' : 'Y', // 🔥 수정: 'NOT NULL' -> 'N', 'NULL' -> 'Y'
+          defaultValue,
+          comment: '',
+        };
+      }),
+    };
+  });
+};
 
 interface WorkspaceProviderProps {
   children: React.ReactNode;
@@ -341,31 +341,13 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   const currentUser = useAuthStore((state) => state.currentUser);
   const {
     isAiAssistNeed,
-    // aiDraftData,
-    // clearAiDraftData,
+    aiDraftData,
+    clearAiDraftData,
     setAiDraftResult,
-    // setPreviewTables,
+    setPreviewTables,
   } = useAiDraftStore();
   const [myLockedTables, setMyLockedTables] = useState<Set<number>>(new Set()); // 내가 락을 건 테이블들 (tableKey)
   const [isAiAssistLoading, setIsAiAssistLoading] = useState<boolean>(false);
-
-  // 5초 후 로딩을 끄고 AiDraftBanner를 띄우는 함수
-  const showAiDraftBannerAfterDelay = () => {
-    setTimeout(() => {
-      setIsAiAssistLoading(false);
-      setAiDraftResult({
-        mode: "string",
-        explanation: "string",
-        similarity_score: 1,
-        generated_schema: {
-          tables: [],
-          relations: [],
-        },
-        sql_script: "string",
-      });
-      // 배너는 aiDraftResult가 있으면 자동으로 표시됨 (AiDraftConfirmModal 컴포넌트에서 처리)
-    }, 5000);
-  };
 
   //   /**
   // * 주어진 서버 응답으로부터 사용자에게 보여줄 데이터를 추출하고 프론트엔드 형식으로 변환합니다.
@@ -373,71 +355,72 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   // * @param response 서버 응답 JSON 객체
   // * @returns ParsedData 객체
   // */
-  //   const parseErdResponse = (response: ServerAPIResponse): ParsedData => {
-  //     const result = response.result;
-  //     const generatedSchema = result.generated_schema;
+  // const parseErdResponse = (response: ServerAPIResponse): ParsedData => {
+  //   const result = response.result;
+  //   const generatedSchema = result.generated_schema;
 
-  //     // 1. Table 데이터 변환
-  //     const frontendTables: WorkspaceTable[] = generatedSchema.tables.map((table) => {
-  //       // 1-1. 컬럼 데이터 변환
-  //       // parseErdResponse 함수 내부, 컬럼 변환 부분 수정
+  //   // 1. Table 데이터 변환
+  //   const frontendTables: WorkspaceTable[] = generatedSchema.tables.map((table) => {
+  //     // 1-1. 컬럼 데이터 변환
+  //     // parseErdResponse 함수 내부, 컬럼 변환 부분 수정
 
-  //       const frontendColumns: WorkspaceTableColumn[] = table.columns.map((col) => {
-  //         // ... (isPrimaryKey, isNullable 로직 유지) ...
-  //         const isPrimaryKey = col.constraints.includes('PRIMARY KEY');
-  //         const isNullable = !col.constraints.includes('NOT NULL');
+  //     const frontendColumns: WorkspaceTableColumn[] = table.columns.map((col) => {
+  //       // ... (isPrimaryKey, isNullable 로직 유지) ...
+  //       const isPrimaryKey = col.constraints.includes('PRIMARY KEY');
+  //       const isNullable = !col.constraints.includes('NOT NULL');
 
-  //         // ⭐ DEFAULT 값 추출 로직 강화
-  //         const defaultValueConstraint = col.constraints.find((c) => c.toUpperCase().startsWith('DEFAULT'));
+  //       // ⭐ DEFAULT 값 추출 로직 강화
+  //       const defaultValueConstraint = col.constraints.find((c) => c.toUpperCase().startsWith('DEFAULT'));
 
-  //         let defaultValue = '';
-  //         if (defaultValueConstraint) {
-  //           // "DEFAULT [값]" 형태에서 [값] 부분만 추출하고 공백, 따옴표 등을 정리
-  //           defaultValue = defaultValueConstraint
-  //             .replace(/DEFAULT/i, '') // 'DEFAULT' 키워드 제거
-  //             .trim()
-  //             .replace(/^['"]|['"]$/g, '') // 앞뒤의 따옴표나 홑따옴표 제거
-  //             .toUpperCase(); // SQL 함수는 대문자로 통일 (예: CURRENT_DATE)
-  //         }
-
-  //         return {
-  //           // ... (id, key, isKey, logicalName, physicalName, domain, dataType, allowNull 유지)
-  //           id: `column-${table.name}-${col.name}`,
-  //           key: undefined,
-  //           isKey: isPrimaryKey,
-  //           logicalName: col.name.replace(/_/g, ' '),
-  //           physicalName: col.name,
-  //           domain: '',
-  //           dataType: col.type,
-  //           allowNull: isNullable ? 'Y' : 'N',
-
-  //           // ⭐ 개선된 defaultValue 적용
-  //           defaultValue: defaultValue,
-  //           comment: '',
-  //         } as WorkspaceTableColumn;
-  //       });
-
-  //       // ... (WorkspaceTable 반환 로직 유지)
+  //       let defaultValue = '';
+  //       if (defaultValueConstraint) {
+  //         // "DEFAULT [값]" 형태에서 [값] 부분만 추출하고 공백, 따옴표 등을 정리
+  //         defaultValue = defaultValueConstraint
+  //           .replace(/DEFAULT/i, '') // 'DEFAULT' 키워드 제거
+  //           .trim()
+  //           .replace(/^['"]|['"]$/g, '') // 앞뒤의 따옴표나 홑따옴표 제거
+  //           .toUpperCase(); // SQL 함수는 대문자로 통일 (예: CURRENT_DATE)
+  //       }
 
   //       return {
-  //         id: `table-${table.name}`,
-  //         key: undefined, // 백엔드 key 없음
-  //         name: table.name,
-  //         identifier: table.name, // 현재 응답에 identifier가 없어 name 사용
-  //         x: 0, // 초기 위치 설정
-  //         y: 0, // 초기 위치 설정
-  //         color: 'blue', // 임의의 기본 색상 설정
-  //         columns: frontendColumns,
-  //       } as WorkspaceTable;
+  //         // ... (id, key, isKey, logicalName, physicalName, domain, dataType, allowNull 유지)
+  //         id: `column-${table.name}-${col.name}`,
+  //         key: undefined,
+  //         isPK: isPrimaryKey,
+  //         isFK: s,
+  //         logicalName: col.name.replace(/_/g, ' '),
+  //         physicalName: col.name,
+  //         domain: '',
+  //         dataType: col.type,
+  //         allowNull: isNullable ? 'Y' : 'N',
+
+  //         // ⭐ 개선된 defaultValue 적용
+  //         defaultValue: defaultValue,
+  //         comment: '',
+  //       } as WorkspaceTableColumn;
   //     });
 
+  //     // ... (WorkspaceTable 반환 로직 유지)
+
   //     return {
-  //       explanation: result.explanation,
-  //       sqlScript: result.sql_script,
-  //       agentThoughts: result.agent_thoughts,
-  //       tables: frontendTables,
-  //     };
+  //       id: `table-${table.name}`,
+  //       key: undefined, // 백엔드 key 없음
+  //       name: table.name,
+  //       identifier: table.name, // 현재 응답에 identifier가 없어 name 사용
+  //       x: 0, // 초기 위치 설정
+  //       y: 0, // 초기 위치 설정
+  //       color: 'blue', // 임의의 기본 색상 설정
+  //       columns: frontendColumns,
+  //     } as WorkspaceTable;
+  //   });
+
+  //   return {
+  //     explanation: result.explanation,
+  //     sqlScript: result.sql_script,
+  //     agentThoughts: result.agent_thoughts,
+  //     tables: frontendTables,
   //   };
+  // };
 
 
   // ai 초안 생성 요청
@@ -447,120 +430,117 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
 
     setIsAiAssistLoading(true);
 
-    // const createERDDraftWithAi = async () => {
-    //   setIsAiAssistLoading(true);
-    //   console.log('ai 초안 생성 요청 보냄.', aiDraftData);
-    //   try {
-    //     const response = await apiController({
-    //       // url: '/api/v2/erd-generation',
-    //       url: '/api/v1/erd-generation',
-    //       method: 'post',
-    //       data: {
-    //         projectName: aiDraftData?.projectName,
-    //         projectDescription: aiDraftData?.projectDescription,
-    //         userPrompt: aiDraftData?.userPrompt,
-    //       },
-    //       timeout: 5 * 60 * 1000, // 5분까지 기다려보자.
-    //     });
+    const createERDDraftWithAi = async () => {
+      setIsAiAssistLoading(true);
+      console.log('ai 초안 생성 요청 보냄.', aiDraftData);
+      try {
+        const response = await apiController({
+          url: '/api/v1/erd-generation',
+          method: 'post',
+          data: {
+            projectName: aiDraftData?.projectName,
+            projectDescription: aiDraftData?.projectDescription,
+            userPrompt: aiDraftData?.userPrompt,
+          },
+          timeout: 5 * 60 * 1000, // 5분까지 기다려보자.
+        });
 
-    //     console.log('ai 초안 생성 성공.', response);
+        console.log('ai 초안 생성 성공.', response);
 
-    //     const result = response.data.result;
+        const result = response.data.result;
 
-    //     // 1. Store에 원본 데이터 저장
-    //     setAiDraftResult(result);
-    //     console.log('store에 저장한 데이터:', result);
+        // 1. Store에 원본 데이터 저장
+        setAiDraftResult(result);
+        console.log('store에 저장한 데이터:', result);
 
-    //     // 2. generated_schema를 WorkspaceTable[]로 변환
-    //     const parsedTables = parseAiDraftToTables(result.generated_schema);
+        // 2. generated_schema를 WorkspaceTable[]로 변환
+        const parsedTables = parseAiDraftToTables(result.generated_schema);
 
-    //     console.log('파싱된 테이블:', parsedTables);
+        console.log('파싱된 테이블:', parsedTables);
 
-    //     // 3. relations 파싱
-    //     type AiRelation = {
-    //       fromTable: string;
-    //       toTable: string;
-    //       fromColumn: string;
-    //       toColumn: string;
-    //       type: string;
-    //     };
+        // 3. relations 파싱
+        type AiRelation = {
+          fromTable: string;
+          toTable: string;
+          fromColumn: string;
+          toColumn: string;
+          type: string;
+        };
 
-    //     const parsedRelations: WorkspaceRelation[] = (
-    //       result.generated_schema?.relations?.map(
-    //         (rel: AiRelation, index: number): WorkspaceRelation | null => {
-    //           // 테이블 이름으로 테이블 ID 찾기
-    //           const sourceTable = parsedTables.find((t) => t.name === rel.fromTable);
-    //           const targetTable = parsedTables.find((t) => t.name === rel.toTable);
+        const parsedRelations: WorkspaceRelation[] = (
+          result.generated_schema?.relations?.map(
+            (rel: AiRelation, index: number): WorkspaceRelation | null => {
+              // 테이블 이름으로 테이블 ID 찾기
+              const sourceTable = parsedTables.find((t) => t.name === rel.fromTable);
+              const targetTable = parsedTables.find((t) => t.name === rel.toTable);
 
-    //           if (!sourceTable || !targetTable) {
-    //             console.warn('관계선 테이블을 찾을 수 없음:', rel);
-    //             return null;
-    //           }
+              if (!sourceTable || !targetTable) {
+                console.warn('관계선 테이블을 찾을 수 없음:', rel);
+                return null;
+              }
 
-    //           // type에 따라 cardinality 결정
-    //           // many_to_one -> 13 (1:N)
-    //           // one_to_one -> 11 (1:1)
-    //           // one_to_many -> 13 (1:N)
-    //           const cardinalityMap: Record<string, WorkspaceRelation['cardinality']> = {
-    //             many_to_one: '13',
-    //             one_to_many: '13',
-    //             one_to_one: '11',
-    //             many_to_many: '13', // M:N은 일단 1:N으로 표시
-    //           };
+              // type에 따라 cardinality 결정
+              // many_to_one -> 13 (1:N)
+              // one_to_one -> 11 (1:1)
+              // one_to_many -> 13 (1:N)
+              const cardinalityMap: Record<string, WorkspaceRelation['cardinality']> = {
+                many_to_one: '13',
+                one_to_many: '13',
+                one_to_one: '11',
+                many_to_many: '13', // M:N은 일단 1:N으로 표시
+              };
 
-    //           return {
-    //             id: `relation-ai-${Date.now()}-${index}`,
-    //             sourceTableId: sourceTable.id,
-    //             targetTableId: targetTable.id,
-    //             type: 'non-identifying' as RelationType, // AI 응답에는 식별/비식별 정보가 없음
-    //             cardinality: cardinalityMap[rel.type] || '13',
-    //           };
-    //         },
-    //       ) || []
-    //     ).filter(
-    //       (rel: WorkspaceRelation | null): rel is WorkspaceRelation => rel !== null,
-    //     );
+              return {
+                id: `relation-ai-${Date.now()}-${index}`,
+                sourceTableId: sourceTable.id,
+                targetTableId: targetTable.id,
+                type: 'non-identifying' as RelationType, // AI 응답에는 식별/비식별 정보가 없음
+                cardinality: cardinalityMap[rel.type] || '13',
+              };
+            },
+          ) || []
+        ).filter(
+          (rel: WorkspaceRelation | null): rel is WorkspaceRelation => rel !== null,
+        );
 
-    //     console.log('파싱된 관계선:', parsedRelations);
+        console.log('파싱된 관계선:', parsedRelations);
 
-    //     // 4. 관계선도 함께 표시
-    //     setRelations(parsedRelations);
+        // 4. 관계선도 함께 표시
+        setRelations(parsedRelations);
 
-    //     // 5. 미리보기로 캔버스에 표시
-    //     replaceTables(parsedTables);
+        // 5. 미리보기로 캔버스에 표시
+        replaceTables(parsedTables);
 
-    //     // 6. Store에 미리보기 테이블 저장
-    //     setPreviewTables(parsedTables);
-    //     console.log('store에 저장된 테이블 임시 데이터:', parsedTables);
+        // 6. Store에 미리보기 테이블 저장
+        setPreviewTables(parsedTables);
+        console.log('store에 저장된 테이블 임시 데이터:', parsedTables);
 
-    //     // 5. aiDraftStore의 aiDraftResult 상태로 자동으로 컨펌 모달이 표시됨
+        // 5. aiDraftStore의 aiDraftResult 상태로 자동으로 컨펌 모달이 표시됨
 
-    //     // 요청 데이터 초기화
-    //     clearAiDraftData();
+        // 요청 데이터 초기화
+        clearAiDraftData();
 
-    //   } catch (err) {
-    //     console.log('ai 초안 생성 실패:', err);
-    //     setIsAiAssistLoading(false);
-    //   }
-    // };
+      } catch (err) {
+        console.log('ai 초안 생성 실패:', err);
+        setIsAiAssistLoading(false);
+      }
+    };
 
-    // 5초 후 로딩 종료 및 배너 표시
-    showAiDraftBannerAfterDelay();
-
-    // createERDDraftWithAi();
+    createERDDraftWithAi();
 
   }, [
-    // aiDraftData,
-    // isAiAssistLoading,
-    // clearAiDraftData,
-    // isAiAssistNeed,
-    // isViewMode,
+    aiDraftData,
+    isAiAssistLoading,
+    clearAiDraftData,
+    isAiAssistNeed,
+    isViewMode,
   ]);
+
 
   // 테이블 조회 API 호출
   useEffect(() => {
-    // if (isAiAssistNeed || isViewMode) return;
 
+    if (isAiAssistNeed || isViewMode) return;
 
     const fetchTables = async () => {
       if (!projectKey) {
@@ -654,9 +634,11 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     fetchTables();
   }, []);
 
+
   const setActiveTool = useCallback((tool: SidebarTool) => {
     setActiveToolState(tool);
   }, []);
+
 
   const replaceTables = useCallback(
     (
@@ -676,7 +658,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [],
   );
 
-  // AI 초안 적용 핸들러
+  // AI 초안 적용 핸들러 (백엔드와 상의 또는 웹 소켓 요청을 할 수 있도록 canvas로 이동하는 등 고민이 필요함.)
   // const handleAiDraftConfirm = useCallback(async () => {
   //   const previewTables = useAiDraftStore.getState().previewTables;
 
@@ -685,76 +667,70 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   //     return;
   //   }
 
-  // try {
-  //   // 각 테이블을 순회하며 테이블 생성 및 컬럼 생성 처리
-  //   for (const table of previewTables) {
-  //     // 1. 테이블 생성
-  //     const createdTable = await createTableApi({
-  //       projectKey,
-  //       logicalName: table.name,
-  //       physicalName: table.identifier,
-  //       xPosition: table.x,
-  //       yPosition: table.y,
-  //       colorHex: TABLE_COLOR_HEX_MAP[table.color].replace('#', '').toLowerCase(),
-  //     });
+  //   try {
+  //     // 각 테이블을 순회하며 테이블 생성 및 컬럼 생성 처리
+  //     for (const table of previewTables) {
+  //       // 1. 테이블 생성
+  //       const createdTable = await createTableApi({
+  //         projectKey,
+  //         logicalName: table.name,
+  //         physicalName: table.identifier,
+  //         xPosition: table.x,
+  //         yPosition: table.y,
+  //         colorHex: TABLE_COLOR_HEX_MAP[table.color].replace('#', '').toLowerCase(),
+  //       });
 
-  //     console.log(`테이블 생성 완료: ${table.name}, tableKey: ${createdTable.tableKey}`);
+  //       console.log(`테이블 생성 완료: ${table.name}, tableKey: ${createdTable.tableKey}`);
 
-  //     // 2. 테이블 락 생성 (WebSocket)
-  //     // TODO: wsClient가 필요한 경우 컨텍스트에 추가하여 사용
-  //     // if (wsClient) {
-  //     //   wsClient.sendTableLock(createdTable.tableKey);
-  //     // }
+  //       // 2. 테이블 락 생성 (WebSocket)
+  //       // TODO: wsClient가 필요한 경우 컨텍스트에 추가하여 사용
+  //       // if (wsClient) {
+  //       //   wsClient.sendTableLock(createdTable.tableKey);
+  //       // }
 
-  //     // 3. 각 테이블의 모든 컬럼에 대해 순회하며 컬럼 생성 요청
-  //     const columnPromises = table.columns.map(async (column) => {
-  //       // TODO: 컬럼 생성 API가 구현되면 여기에 추가
-  //       // 현재는 컬럼 생성 API가 없으므로 로그만 출력
-  //       console.log(`컬럼 생성 예정: ${column.logicalName} (${column.physicalName})`);
+  //       // 3. 각 테이블의 모든 컬럼에 대해 순회하며 컬럼 생성 요청
+  //       const columnPromises = table.columns.map(async (column) => {
+  //         // TODO: 컬럼 생성 API가 구현되면 여기에 추가
+  //         // 현재는 컬럼 생성 API가 없으므로 로그만 출력
+  //         console.log(`컬럼 생성 예정: ${column.logicalName} (${column.physicalName})`);
 
-  //       // 예시: 향후 컬럼 생성 API 호출
-  //       await createColumnApi(
-  //         createdTable.tableKey,
-  //         {
-  //           logicalName: column.logicalName,
-  //           physicalName: column.physicalName,
-  //           dataType: column.dataType,
-  //           isPrimaryKey: column.isKey,
-  //           isIncremental: column.isKey,  // 애매함.
-  //         });
-  //     });
+  //         // 예시: 향후 컬럼 생성 API 호출
+  //         // await createColumnApi(
+  //         //   createdTable.tableKey,
+  //         //   {
+  //         //     logicalName: column.logicalName,
+  //         //     physicalName: column.physicalName,
+  //         //     dataType: column.dataType,
+  //         //     isPrimaryKey: column.isKey,
+  //         //     isIncremental: column.isKey,  // 애매함.
+  //         //   });
+  //       });
 
-  //     // 모든 컬럼 생성 Promise 완료 대기
-  //     await Promise.all(columnPromises);
+  //       // 모든 컬럼 생성 Promise 완료 대기
+  //       await Promise.all(columnPromises);
 
-  //     console.log(`테이블 ${table.name}의 모든 컬럼 생성 완료`);
+  //       console.log(`테이블 ${table.name}의 모든 컬럼 생성 완료`);
 
-  //     // 4. 테이블 락 해제 (WebSocket)
-  //     // TODO: wsClient가 필요한 경우 컨텍스트에 추가하여 사용
-  //     // if (wsClient) {
-  //     //   wsClient.sendTableUnlock(createdTable.tableKey);
-  //     // }
+  //       // 4. 테이블 락 해제 (WebSocket)
+  //       // TODO: wsClient가 필요한 경우 컨텍스트에 추가하여 사용
+  //       // if (wsClient) {
+  //       //   wsClient.sendTableUnlock(createdTable.tableKey);
+  //       // }
+  //     }
+
+  //     console.log('AI 초안 테이블 및 컬럼 생성 완료');
+
+  //     // 성공 시 정식 확정
+  //     replaceTables(cloneTables(previewTables));
+
+  //     // Store 초기화
+  //     useAiDraftStore.getState().clearAiDraft();
+  //   } catch (error) {
+  //     console.error('AI 초안 테이블 생성 실패:', error);
+  //     alert('테이블 생성에 실패했습니다. 다시 시도해주세요.');
   //   }
-
-  //   console.log('AI 초안 테이블 및 컬럼 생성 완료');
-
-  //   // 성공 시 정식 확정
-  //   replaceTables(cloneTables(previewTables));
-
-  //   // Store 초기화
-  //   useAiDraftStore.getState().clearAiDraft();
-  // } catch (error) {
-  //   console.error('AI 초안 테이블 생성 실패:', error);
-  //   alert('테이블 생성에 실패했습니다. 다시 시도해주세요.');
-  // }
   // }, [projectKey, replaceTables]);
 
-  const handleAiDraftConfirm = useCallback(() => {
-    // Store 초기화 (배너 닫힘)
-    useAiDraftStore.getState().clearAiDraft();
-
-
-  }, []);
 
   // AI 초안 취소 핸들러
   const handleAiDraftCancel = useCallback(() => {
@@ -764,6 +740,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     // Store 초기화 (배너 닫힘)
     useAiDraftStore.getState().clearAiDraft();
   }, [replaceTables]);
+
 
   const createTable = useCallback(
     async (name: string) => {
@@ -816,6 +793,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [projectKey],
   );
 
+
   const addTableFromWebSocket = useCallback((table: WorkspaceTable) => {
     setTables((prev) => {
       // 이미 같은 tableKey를 가진 테이블이 있는지 확인
@@ -827,6 +805,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       return [...prev, table];
     });
   }, []);
+
 
   const updateTableFromWebSocket = useCallback((table: WorkspaceTable) => {
     setTables((prev) => {
@@ -862,6 +841,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     });
   }, []);
 
+
   const addColumnFromWebSocket = useCallback(
     (tableKey: number, column: WorkspaceTableColumn) => {
       setTables((prev) =>
@@ -884,6 +864,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     },
     [],
   );
+
 
   const updateColumnFromWebSocket = useCallback(
     (tableKey: number, column: WorkspaceTableColumn) => {
@@ -934,6 +915,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [],
   );
 
+
   const removeColumnFromWebSocket = useCallback((columnKey: number) => {
     setTables((prev) =>
       prev.map((table) => {
@@ -949,6 +931,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       }),
     );
   }, []);
+
 
   // columnKey만으로 컬럼 업데이트 (tableKey 없이)
   const updateColumnByKeyFromWebSocket = useCallback(
@@ -980,6 +963,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [],
   );
 
+
   const duplicateTable = useCallback((tableId: string) => {
     setTables((prev) => {
       const source = prev.find((table) => table.id === tableId);
@@ -1008,6 +992,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     });
   }, []);
 
+
   const updateTableName = useCallback((tableId: string, name: string) => {
     const trimmed = name.trim();
     if (!trimmed) {
@@ -1026,6 +1011,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     );
   }, []);
 
+
   const updateTableIdentifier = useCallback(
     (tableId: string, identifier: string) => {
       const trimmed = identifier.trim() || DEFAULT_IDENTIFIER;
@@ -1043,6 +1029,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     },
     [],
   );
+
 
   const addKeyColumn = useCallback(
     async (tableId: string) => {
@@ -1108,6 +1095,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [tables],
   );
 
+
   const updateTableColumn = useCallback(
     (
       tableId: string,
@@ -1172,6 +1160,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         ),
       );
 
+
       // 테이블에 백엔드 key가 있으면 API 호출
       if (table.key) {
         try {
@@ -1199,6 +1188,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [tables],
   );
 
+
   const updateTableColor = useCallback(
     (tableId: string, color: WorkspaceTableColor) => {
       setTables((prev) =>
@@ -1214,6 +1204,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     },
     [],
   );
+
 
   const reorderTableColumn = useCallback(
     (tableId: string, columnId: string, targetIndex: number) => {
@@ -1252,6 +1243,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [],
   );
 
+
   const deleteTableColumn = useCallback(
     async (tableId: string, columnId: string) => {
       // columnKey를 먼저 찾기
@@ -1288,6 +1280,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [],
   );
 
+
   const updateTablePosition = useCallback(
     (tableId: string, position: { x: number; y: number }) => {
       setTables((prev) =>
@@ -1304,6 +1297,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     },
     [],
   );
+
+
   // 테이블 삭제
   const deleteTable = useCallback(async (tableId: string) => {
     // setTables의 함수형 업데이트를 사용하여 table 찾기
@@ -1325,6 +1320,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       }
     }
   }, []);
+
 
   const createNote = useCallback((position: { x: number; y: number }) => {
     const note: WorkspaceNote = {
@@ -1354,9 +1350,11 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [],
   );
 
+
   const deleteNote = useCallback((noteId: string) => {
     setNotes((prev) => prev.filter((note) => note.id !== noteId));
   }, []);
+
 
   const createRelation = useCallback(
     async (
@@ -1427,11 +1425,13 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [projectKey, tables],
   );
 
+
   const deleteRelation = useCallback((relationId: string) => {
     setRelations((prev) =>
       prev.filter((relation) => relation.id !== relationId),
     );
   }, []);
+
 
   // WebSocket으로 관계선 추가
   const addRelationFromWebSocket = useCallback(
@@ -1448,12 +1448,14 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [],
   );
 
+
   // WebSocket으로 관계선 삭제
   const removeRelationFromWebSocket = useCallback((relationKey: number) => {
     setRelations((prev) =>
       prev.filter((relation) => relation.id !== `relation-${relationKey}`),
     );
   }, []);
+
 
   const createSnapshot = useCallback(
     (name?: string) => {
@@ -1526,6 +1528,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     ],
   );
 
+
   const restoreSnapshot = useCallback(
     (snapshotId: string) => {
       const snapshot = snapshots.find((item) => item.id === snapshotId);
@@ -1541,6 +1544,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [snapshots],
   );
 
+
   const deleteSnapshot = useCallback((snapshotId: string) => {
     setSnapshots((prev) =>
       prev.filter((snapshot) => snapshot.id !== snapshotId),
@@ -1553,6 +1557,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     },
     [],
   );
+
 
   const lockTable = useCallback(
     (tableId: string): boolean => {
@@ -1574,6 +1579,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     },
     [tables],
   );
+
 
   const unlockTable = useCallback(
     (tableId: string) => {
@@ -1602,6 +1608,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     [tables],
   );
 
+
   const setTableLockState = useCallback(
     (
       tableId: string,
@@ -1622,6 +1629,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     },
     [],
   );
+
 
   // 하트비트 타이머: 10초마다 락을 유지하기 위한 신호 전송
   useEffect(() => {
@@ -1652,6 +1660,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       }
     };
 
+
     // 즉시 한 번 전송
     sendHeartbeat();
 
@@ -1662,6 +1671,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       clearInterval(intervalId);
     };
   }, [myLockedTables, currentUser?.email]);
+
 
   const value = useMemo(
     () => ({
@@ -1707,7 +1717,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       restoreSnapshot,
       deleteSnapshot,
       registerWorkspaceCanvas,
-      handleAiDraftConfirm,
+      // handleAiDraftConfirm,
       handleAiDraftCancel,
       lockTable,
       unlockTable,
@@ -1732,7 +1742,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
       updateColumnByKeyFromWebSocket,
       removeColumnFromWebSocket,
       duplicateTable,
-      handleAiDraftConfirm,
+      // handleAiDraftConfirm,
       handleAiDraftCancel,
       updateTableName,
       updateTableIdentifier,
@@ -1764,9 +1774,10 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
     ],
   );
 
+
   return (
     <>
-      {/* 스피너 */}
+      {/* gif */}
       {isAiAssistLoading ? (
         <div className="w-full h-dvh flex flex-col justify-center items-center gap-6 bg-[#F9F9FB]">
           <img
