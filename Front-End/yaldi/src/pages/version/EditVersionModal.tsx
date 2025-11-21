@@ -2,7 +2,6 @@ import React, { useCallback, useEffect } from "react";
 import ModalSmall from "../../components/common/ModalSmall";
 import FilledButton from "../../components/common/FilledButton";
 import InputBox from "../../components/common/InputBox";
-// import { theme } from "../../styles/theme";
 
 interface EditVersionModalProps {
   isOpen: boolean;
@@ -10,7 +9,6 @@ interface EditVersionModalProps {
   description: string;
   onClose: () => void;
   onSubmit: (name: string, description: string) => void;
-  // onClickDelete: () => void;
 }
 
 const EditVersionModal: React.FC<EditVersionModalProps> = ({
@@ -19,7 +17,6 @@ const EditVersionModal: React.FC<EditVersionModalProps> = ({
   description,
   onClose,
   onSubmit,
-  // onClickDelete,
 }) => {
 
   useEffect(() => {
@@ -124,7 +121,6 @@ const EditVersionModal: React.FC<EditVersionModalProps> = ({
 
         {/* 버튼 */}
         <div className='flex w-full justify-end items-center gap-4'>
-          {/* <button className={`text-${theme.myBorder} hover:text-gray-500`} onClick={onClickDelete}>삭제하기</button> */}
           <FilledButton label="수정하기" onClick={handleSubmit} disabled={isSubmitting} />
         </div>
       </div>

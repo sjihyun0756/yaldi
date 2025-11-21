@@ -1,4 +1,4 @@
-// components/DiffViewer.tsx
+// pages/version/DiffViewer.tsx
 import React from 'react';
 import {
   type Diff,

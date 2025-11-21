@@ -1,21 +1,18 @@
 import React from "react";
-import {
-  useNavigate,
-  useParams
-} from "react-router-dom";
-import Pagination from "../../components/common/Pagination";
-import type { LongPaginationInfo } from "../../types/pagination";
-import ToggleButton from "../../components/common/ToggleButton";
-import { apiController } from "../../apis/apiController";
-
+import { useNavigate, useParams } from "react-router-dom";
+import Swal from "sweetalert2";
 import SuccessIcon from '../../assets/icons/build_success_icon.svg?react';
 import FailIcon from "../../assets/icons/build_fail_icon.svg?react";
 import WarningIcon from "../../assets/icons/build_warning_icon.svg?react";
 import CanceledIcon from "../../assets/icons/build_cancel_icon.svg?react";
 import WaitingIcon from "../../assets/icons/wait_icon.svg?react";
+import Pagination from "../../components/common/Pagination";
+import ToggleButton from "../../components/common/ToggleButton";
+import { apiController } from "../../apis/apiController";
 import { useAuthStore } from "../../stores/authStore";
+import type { LongPaginationInfo } from "../../types/pagination";
 import type { ApiError } from "../../types/api";
-import Swal from "sweetalert2";
+import Spinner from "../../components/common/Spinner";
 
 
 interface VersionItem {
@@ -28,6 +25,7 @@ interface VersionItem {
   createdAt: string;
   updatedAt: string;
 }
+
 
 const VersionListPage: React.FC = () => {
 
@@ -50,6 +48,7 @@ const VersionListPage: React.FC = () => {
     }
   }; // 💡 함수를 정의하고 즉시 호출 (())
 
+  const [isLoading, setIsLoading] = React.useState<boolean>(true);
   const [currentPage, setCurrentPage] = React.useState<number>(1);
   const [versionList, setVersionList] = React.useState<VersionItem[]>([]);
   const [pageInfo, setPagiInfo] = React.useState<LongPaginationInfo>({
@@ -92,9 +91,9 @@ const VersionListPage: React.FC = () => {
         icon: 'error',
         confirmButtonColor: '#1e50af',
       })
-      setVersionList((prev) => prev.map(i => i.versionKey === versionKey ? { ...i, isPublic: !i.isPublic } : i));
     }
   }
+
 
   React.useEffect(() => {
 
@@ -126,29 +125,25 @@ const VersionListPage: React.FC = () => {
           })
           navigate("/mypage", { replace: true });
           return;
-        }
-
-         else if (error.status === 404) {
+        } else if (error.status === 404) {
           Swal.fire({
             icon: 'warning',
             text: "요청하신 정보를 찾을 수 없습니다.",
           })
         }
-
-
         console.log("목록 불러오기 실패:", err);
         setVersionList([]);
-
+      } finally {
+        setIsLoading(false);
       }
     };
 
-      getVersionList();
+    getVersionList();
 
   }, [projectKey, currentPage]);
 
   React.useEffect(() => {
   }, [])
-
 
 
   return (
@@ -162,65 +157,67 @@ const VersionListPage: React.FC = () => {
       </div>
 
       {/* 목록 */}
-      <div className="w-full border border-my-border rounded-2xl p-1">
-        <table className="w-full border-separate border-spacing-y-0.5 table-fixed">
-          <colgroup>
-            <col style={{ width: '10%' }} />  {/* 상태 */}
-            <col style={{ width: '20%' }} />  {/* 버전명 */}
-            <col style={{ width: '45%' }} />  {/* 설명 */}
-            <col style={{ width: '15%' }} />  {/* 생성일 */}
-            <col style={{ width: '10%' }} />  {/* 공개여부 */}
-          </colgroup>
-          <thead className="text-md fond-semibold ">
-            <tr>
-              <th className="p-3 pl-10 text-left border-b border-my-border" scope="col">상태</th>
-              <th className="p-3 text-left border-b border-my-border" scope="col">버전명</th>
-              <th className="p-3 text-left border-b border-my-border" scope="col">설명</th>
-              <th className="p-3 text-left border-b border-my-border" scope="col">생성일</th>
-              <th className="p-3 text-left border-b border-my-border" scope="col">공개여부</th>
-            </tr>
-          </thead>
-
-          <tbody className="text-sm">
-            {versionList.length === 0 ? (
+      {isLoading ?
+        <Spinner />
+        : <div className="w-full border border-my-border rounded-2xl p-1">
+          <table className="w-full border-separate border-spacing-y-0.5 table-fixed">
+            <colgroup>
+              <col style={{ width: '10%' }} />  {/* 상태 */}
+              <col style={{ width: '20%' }} />  {/* 버전명 */}
+              <col style={{ width: '45%' }} />  {/* 설명 */}
+              <col style={{ width: '15%' }} />  {/* 생성일 */}
+              <col style={{ width: '10%' }} />  {/* 공개여부 */}
+            </colgroup>
+            <thead className="text-md fond-semibold ">
               <tr>
-                <td colSpan={5} className="p-3 text-center">데이터가 없습니다.</td>
+                <th className="p-3 pl-10 text-left border-b border-my-border" scope="col">상태</th>
+                <th className="p-3 text-left border-b border-my-border" scope="col">버전명</th>
+                <th className="p-3 text-left border-b border-my-border" scope="col">설명</th>
+                <th className="p-3 text-left border-b border-my-border" scope="col">생성일</th>
+                <th className="p-3 text-left border-b border-my-border" scope="col">공개여부</th>
               </tr>
-            ) : (
-              versionList.map((item) => (
-                <tr key={item.versionKey} className="h-[44px] overflow-hidden hover:bg-light-blue">
-                  <td className="p-2 pl-10 text-left rounded-l-xl">
-                    <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
-                      {STATUS_ICON(item.designVerificationStatus)}
-                    </div>
-                  </td>
-                  <td className="p-2 text-left">
-                    <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
-                      {item.name}
-                    </div>
-                  </td>
-                  <td className="p-2 text-left">
-                    <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
-                      {item.description}
-                    </div>
-                  </td>
-                  <td className="p-2 text-left">
-                    <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
-                      {new Date(item.createdAt).toLocaleDateString()}
-                    </div>
-                  </td>
-                  <td className="p-2 text-left rounded-r-xl h-full items-center">
-                    <div className="flex w-full h-full items-center justify-start">
-                      <ToggleButton isOn={item.isPublic} onToggle={() => { handleToggle(item.versionKey, !item.isPublic); }} className="h-[30px]" />
-                    </div>
+            </thead>
 
-                  </td>
+            <tbody className="text-sm">
+              {versionList.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="p-3 text-center">데이터가 없습니다.</td>
                 </tr>
-              )
-              ))}
-          </tbody>
-        </table>
-      </div>
+              ) : (
+                versionList.map((item) => (
+                  <tr key={item.versionKey} className="h-[44px] overflow-hidden hover:bg-light-blue">
+                    <td className="p-2 pl-10 text-left rounded-l-xl">
+                      <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
+                        {STATUS_ICON(item.designVerificationStatus)}
+                      </div>
+                    </td>
+                    <td className="p-2 text-left">
+                      <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
+                        {item.name}
+                      </div>
+                    </td>
+                    <td className="p-2 text-left">
+                      <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
+                        {item.description}
+                      </div>
+                    </td>
+                    <td className="p-2 text-left">
+                      <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
+                        {new Date(item.createdAt).toLocaleDateString()}
+                      </div>
+                    </td>
+                    <td className="p-2 text-left rounded-r-xl h-full items-center">
+                      <div className="flex w-full h-full items-center justify-start">
+                        <ToggleButton isOn={item.isPublic} onToggle={() => { handleToggle(item.versionKey, !item.isPublic); }} className="h-[30px]" />
+                      </div>
+
+                    </td>
+                  </tr>
+                )
+                ))}
+            </tbody>
+          </table>
+        </div>}
 
       {/* 페이지네이션 */}
       {pageInfo.totalElements > 0 && <Pagination totalPages={Math.ceil(pageInfo.totalElements / pageInfo.size)} currentPage={currentPage} onPageChange={(page: number) => setCurrentPage(page)} className="absolute top-[645px]" />}

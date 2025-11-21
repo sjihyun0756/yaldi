@@ -64,6 +64,7 @@ interface AiDraftStore {
 
 export const useAiDraftStore = create<AiDraftStore>((set) => ({
     isAiAssistNeed: false,
+    // 사용자가 프로젝트 만들 때 입력한 값. 
     aiDraftData: null,
     aiDraftResult: null,
     previewTables: [],

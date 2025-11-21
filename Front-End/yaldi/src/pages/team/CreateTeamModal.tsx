@@ -23,16 +23,26 @@ const EditUserModal: React.FC<ModalProps> = ({
 
 
   const handleSubmit = useCallback(() => {
+
+
     // 1. 유효성 초기화
     setErrorMessage(null);
 
     const teamName = teamNameInput.trim();
 
+    // 팀 이름도 특수 문자가 돼.
+    // const regex = /^[가-힣a-zA-Z0-9]*$/;
+    // if (!regex.test(teamName)) {
+    //   setErrorMessage("한글, 숫자, 영어 알파벳만 입력할 수 있습니다.");
+    //   return;
+    // };
+    
     // 2. 유효성 검사 로직
     if (teamName.length === 0) {
       setErrorMessage("팀의 이름을 입력해주세요.");
       return;
     }
+
 
     // 3. 제출 로직 실행
     console.log(`[팀 생성 요청] 팀 이름: ${teamName}`);

@@ -46,6 +46,14 @@ const EditUserModal: React.FC<ModalProps> = ({
       return;
     }
 
+    // 사용자 이름은 느낌표가 안 돼.
+    // 사용할 수 없는 문자 사용 검사
+    const regex = /^[가-힣a-zA-Z0-9]*$/;
+    if (!regex.test(newName)) {
+      setErrorMessage("한글, 숫자, 영어 알파벳만 입력할 수 있습니다.");
+      return;
+    }
+
     // 3. 제출 로직 실행 (API 호출은 onSuccess에서 처리)
     console.log(`[수정 요청] 새 닉네임: ${newName}`);
 

@@ -163,6 +163,18 @@ const CreateProject: React.FC<modalProps> = ({
       return;
     }
 
+    // 프로젝트 이름은 느낌표가 되네..
+    // const regex = /^[가-힣a-zA-Z0-9]*$/;
+    // if (!regex.test(name)) {
+    //   Swal.fire({
+    //     icon: 'warning',
+    //     text: '한글, 숫자, 영어 알파벳만 입력할 수 있습니다.',
+    //     confirmButtonColor: '#1e50af',
+    //   });
+    //   return;
+    // }
+
+
     // AI assistant 활성화 시 프롬프트 입력 확인
     if (aiAssistant && !aiPrompt.trim()) {
       Swal.fire({

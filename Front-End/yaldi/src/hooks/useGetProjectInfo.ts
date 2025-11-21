@@ -22,7 +22,7 @@ export const useGetProjectInfo = (projectKey: number | undefined) => {
           url: `/api/v1/projects/${encodeURIComponent(projectKey)}`,
           method: 'get',
         });
-        console.log("새 데이터 불러오기 완료");
+        console.log("프로젝트 정보 불러오기 완료");
         setData(response.data.result);
       } catch (err) {
         console.log("Err:", err);

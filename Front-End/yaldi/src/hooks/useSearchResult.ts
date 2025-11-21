@@ -19,7 +19,7 @@ export const useSearchResults = (query: string) => {
         setIsLoading(true);
         setError(null);
         const results: Project[] = await fetchSearchResults(query);
-        console.log("새 데이터 불러오기 완료", results);
+        console.log("검색 결과 불러오기 완료", results);
         setData(results);
       } catch (err) {
         console.log("Err:", err);

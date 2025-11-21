@@ -53,6 +53,16 @@ const SignUp: React.FC = () => {
       return;
     }
 
+    const regex = /^[가-힣a-zA-Z0-9]*$/;
+    if (!regex.test(nicknameInput)) {
+      Swal.fire({
+        icon: 'warning',
+        text: "한글, 숫자, 영어 알파벳만 입력할 수 있습니다.",
+        confirmButtonColor: '#1e50af',
+      })
+      return;
+    }
+
     setIsSubmitting(true);  // 로딩 시작
 
     try {
