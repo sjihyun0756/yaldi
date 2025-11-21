@@ -2,18 +2,13 @@ import React from "react";
 import { apiController } from "../../apis/apiController";
 import { useAuthStore } from "../../stores/authStore";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import Swal from "sweetalert2";
-import { logout } from "../../apis/authApi";
 
 
 export const LoginRedirect: React.FC = () => {
   const [isLoading, setIsLoading] = React.useState<boolean>(true);
   const login = useAuthStore((state) => state.login);
-  const authLogout = useAuthStore((state) => state.logout);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-
-  const YaldiMembers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
 
   const getUser = async () => {
     const response = await apiController({
@@ -26,32 +21,16 @@ export const LoginRedirect: React.FC = () => {
   React.useEffect(() => {
     const handleAuthCallback = async () => {
       try {
-        // 1. 사용자 정보 가져오기
+        // 사용자 정보 가져오기
         const userData = await getUser();
 
-        // 2. YaldiMember 체크
-        if (!YaldiMembers.includes(userData?.userKey)) {
-          await Swal.fire({
-            icon: 'warning',
-            title: '어허',
-            text: '발표에 집중해주세요',
-            timer: 1500,
-          });
-          await logout();
-          authLogout();
-          navigate("/", { replace: true });
-          return;
-        }
-
-        // 3. 로그인 성공 - 사용자 정보 저장
+        // 로그인 성공 - 사용자 정보 저장
         login(userData);
 
-        // 4. URL 쿼리 파라미터에서 authType 추출
+        // URL 쿼리 파라미터에서 authType 추출
         const actionType = searchParams.get("authType");
 
-        console.log("인증 타입 확인:", actionType);
-
-        // 5. authType에 따른 리디렉션 처리
+        // authType에 따른 리디렉션 처리
         if (actionType === "LOGIN") {
           navigate("/mypage", { replace: true });
         } else if (actionType === "SIGNUP" || actionType === "REJOIN") {

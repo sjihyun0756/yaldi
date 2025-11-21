@@ -50,7 +50,7 @@ const CreateProject: React.FC<modalProps> = ({
   const [aiPrompt, SetAiPrompt] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // 이미지 변경 핸들러 - 3000자 이내로 압축
+  // 이미지 변경 핸들러 - 10000자 이내로 압축
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -241,8 +241,7 @@ const CreateProject: React.FC<modalProps> = ({
       }
       setProjectName(name);
       handleClose();
-      // navigate(`/project/${newProject.projectKey}/workspace`);
-      navigate('/project/1011/workspace')
+      navigate(`/project/${newProject.projectKey}/workspace`);
 
     } catch (error) {
       console.error('프로젝트 생성 실패:', error);
