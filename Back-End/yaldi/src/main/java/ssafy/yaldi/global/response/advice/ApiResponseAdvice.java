@@ -17,7 +17,17 @@ public class ApiResponseAdvice implements ResponseBodyAdvice<Object> {
     @Override
     public boolean supports(MethodParameter returnType,
                             Class<? extends HttpMessageConverter<?>> converterType) {
+<<<<<<< HEAD:Back-End/yaldi/src/main/java/ssafy/yaldi/global/response/advice/ApiResponseAdvice.java
         return true;
+=======
+        // Swagger/Springdoc 관련 패키지는 제외
+        String typeName = returnType.getContainingClass().getName();
+        return !typeName.startsWith("org.springdoc")
+                && !typeName.startsWith("springfox.documentation")
+                && !typeName.equals("com.yaldi.domain.preview.PreviewController")
+                && !ByteArrayHttpMessageConverter.class.isAssignableFrom(converterType)
+                && !ResourceHttpMessageConverter.class.isAssignableFrom(converterType);
+>>>>>>> origin/be-dev:Back-End/yaldi/src/main/java/com/yaldi/global/response/advice/ApiResponseAdvice.java
     }
 
     @Override
