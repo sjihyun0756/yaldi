@@ -1,3 +1,4 @@
+import MiniMap, { MiniMapOverlay } from './rightsidebar/MiniMap';
 import React, {
   useCallback,
   useEffect,
@@ -6,28 +7,28 @@ import React, {
   useState,
 } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import SnapShot from './rightsidebar/SnapShot';
-import Dto from './rightsidebar/Dto';
-import Entity from './rightsidebar/Entity';
-import VersionSave from './rightsidebar/VersionSave';
-import History from './rightsidebar/History';
-import Chat from './rightsidebar/Chat';
-import Share from './rightsidebar/Share';
+
 import AiChat from './rightsidebar/AiChat';
-import MiniMap, { MiniMapOverlay } from './rightsidebar/MiniMap';
+import Chat from './rightsidebar/Chat';
+import Dto from './rightsidebar/Dto';
+import type { DtoColumnInfo } from '../../types/dataModel';
+import EditProjectModal from '../project/EditProjectModal';
+import Entity from './rightsidebar/Entity';
+import History from './rightsidebar/History';
+import ModalSmall from '../../components/common/ModalSmall';
+import Setting from './rightsidebar/Setting';
+import Share from './rightsidebar/Share';
+import SnapShot from './rightsidebar/SnapShot';
+import VersionSave from './rightsidebar/VersionSave';
 import ZoomIn from './rightsidebar/ZoomIn';
 import ZoomOut from './rightsidebar/ZoomOut';
-import Setting from './rightsidebar/Setting';
-import { useWorkspace } from './WorkSpace';
-import ModalSmall from '../../components/common/ModalSmall';
+import { createDto } from './rightsidebar/Dto';
+import { createEntity } from './rightsidebar/entityApi';
 import { useDataModelStore } from '../../stores/dataModelStore';
 import { useDtoSelectionStore } from '../../stores/dtoSelectionStore';
 import { useEntitySelectionStore } from '../../stores/entitySelectionStore';
-import type { DtoColumnInfo } from '../../types/dataModel';
-import { createDto } from './rightsidebar/Dto';
-import { createEntity } from './rightsidebar/entityApi';
-import EditProjectModal from '../project/EditProjectModal';
 import { useGetProjectInfo } from '../../hooks/useGetProjectInfo';
+import { useWorkspace } from './WorkSpace';
 
 type DtoKind = 'requestDto' | 'responseDto';
 
@@ -126,7 +127,7 @@ const RightSideBar: React.FC = () => {
   const { projectKey } = useParams();
 
   const { data: projectInfo } = useGetProjectInfo(
-    projectKey ? Number(projectKey) : undefined
+    projectKey ? Number(projectKey) : undefined,
   );
 
   const handleModalChange = useCallback((isOpen: boolean) => {
@@ -571,7 +572,7 @@ const RightSideBar: React.FC = () => {
           onClose={() => setActivePanel(null)}
           dimmed={isDimmed}
         />
-        <Share onModalChange={handleModalChange} />
+        {/* <Share onModalChange={handleModalChange} /> */}
         <AiChat
           isOpen={activePanel === 'ai'}
           onToggle={() => togglePanel('ai')}
@@ -588,15 +589,16 @@ const RightSideBar: React.FC = () => {
 
         <MiniMapOverlay isOpen={isMiniMapOpen} />
 
-        {projectInfo && (projectInfo as unknown as { teamKey?: number }).teamKey && (
-          <EditProjectModal
-            isOpen={isSettingModalOpen}
-            teamKey={(projectInfo as unknown as { teamKey: number }).teamKey}
-            projectKey={Number(projectKey)}
-            onClose={() => setIsSettingModalOpen(false)}
-            onSuccess={() => setIsSettingModalOpen(false)}
-          />
-        )}
+        {projectInfo &&
+          (projectInfo as unknown as { teamKey?: number }).teamKey && (
+            <EditProjectModal
+              isOpen={isSettingModalOpen}
+              teamKey={(projectInfo as unknown as { teamKey: number }).teamKey}
+              projectKey={Number(projectKey)}
+              onClose={() => setIsSettingModalOpen(false)}
+              onSuccess={() => setIsSettingModalOpen(false)}
+            />
+          )}
 
         <ModalSmall
           isOpen={isEntityConfirmModalOpen}
