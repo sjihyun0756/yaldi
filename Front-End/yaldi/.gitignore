@@ -35,4 +35,4 @@ src/_tests
 # vite
 .vite/
 
-package-lock.json
+# package-lock.json
