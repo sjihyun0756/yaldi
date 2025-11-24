@@ -4,8 +4,8 @@ import CopyIcon from '../../../assets/icons/copy_icon.svg?react';
 import BuildSuccessIcon from '../../../assets/icons/build_success_icon.svg?react';
 import ModalSmall from '../../../components/common/ModalSmall';
 import InputBox from '../../../components/common/InputBox';
-// import { apiController } from '../../../apis/apiController';
-// import { useParams } from 'react-router-dom';
+import { apiController } from '../../../apis/apiController';
+import { useParams } from 'react-router-dom';
 
 interface ShareProps {
   onModalChange?: (open: boolean) => void;
@@ -24,7 +24,7 @@ const Share: React.FC<ShareProps> = ({
 }) => {
 
 
-  // const {projectKey} = useParams();
+  const {projectKey} = useParams();
 
   const [ViewerLinkResponse, setViewerLinkResponse] = React.useState<ViewerLinkResponse>({
         "linkId": "",
@@ -33,30 +33,23 @@ const Share: React.FC<ShareProps> = ({
         "expiresAt": ""
     });
 
-    setViewerLinkResponse({
-        "linkId": "",
-        "viewerUrl": "",
-        "remainingTtlSeconds": 0,
-        "expiresAt": ""
-    });
+  const createViewerLink = async () => {
 
-  // const createViewerLink = async () => {
+    try {
+      const response = await apiController({
+        url: `/api/v1/viewer/projects/${projectKey}/link`,
+        method: 'post',
+      });
 
-  //   try {
-  //     const response = await apiController({
-  //       url: `/api/v1/viewer/projects/${projectKey}/link`,
-  //       method: 'post',
-  //     });
+      console.log("뷰어 링크 생성 성공", response);
+      setViewerLinkResponse(response.data.result);
 
-  //     console.log("뷰어 링크 생성 성공", response);
-  //     setViewerLinkResponse(response.data.result);
+    } catch (err) {
+      console.log("뷰어 링크 생성 오류 발생.", err);
+      onModalChange?.(false);
+    }
 
-  //   } catch (err) {
-  //     console.log("뷰어 링크 생성 오류 발생.", err);
-  //     onModalChange?.(false);
-  //   }
-
-  // }
+  }
 
   // 만료일 문자열도 한 번만 계산
   const expirationDateString = useMemo(() => {
@@ -151,7 +144,7 @@ const Share: React.FC<ShareProps> = ({
 
 
   React.useEffect(() => {
-    // createViewerLink();
+    createViewerLink();
   }, []);
 
   return (

@@ -572,7 +572,7 @@ const RightSideBar: React.FC = () => {
           onClose={() => setActivePanel(null)}
           dimmed={isDimmed}
         />
-        {/* <Share onModalChange={handleModalChange} /> */}
+        <Share onModalChange={handleModalChange} />
         <AiChat
           isOpen={activePanel === 'ai'}
           onToggle={() => togglePanel('ai')}
