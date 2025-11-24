@@ -328,11 +328,11 @@ const VersionDetailPage: React.FC = () => {
       setDiff(response.data.result);
     } catch (err) {
       console.log("diff 로딩 실패:", err);
-      Swal.fire({
-        icon: 'error',
-        text: "일시적인 오류로 인하여 정보를 불러오지 못했습니다.",
-        confirmButtonColor: '#1e50af',
-      })
+      // Swal.fire({
+      //   icon: 'error',
+      //   text: "일시적인 오류로 인하여 정보를 불러오지 못했습니다.",
+      //   confirmButtonColor: '#1e50af',
+      // })
 
       setDiff(null);
     } finally {
