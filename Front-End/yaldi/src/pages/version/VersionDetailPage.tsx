@@ -381,6 +381,7 @@ const VersionDetailPage: React.FC = () => {
       })
 
       setIsPublic(prev => !prev);
+      // 프론트에서 토글했으므로 새로고침?은 불필요.
       // getVersionInfo();
     } catch (err) {
       console.log("토글실패", err);
@@ -700,10 +701,6 @@ const VersionDetailPage: React.FC = () => {
 
   // 롤백 요청 (projectKey, versionKey);
   const handleRollbackConfirm = async () => {
-    if ([88, 87, 89].includes(versionKey)) {
-      navigate(`/project/1101/workspace`);
-      return;
-    }
 
     try {
       await apiController({
