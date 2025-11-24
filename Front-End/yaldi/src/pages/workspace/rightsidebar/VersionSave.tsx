@@ -109,11 +109,7 @@ const VersionSave: React.FC<VersionSaveProps> = ({
       onModalChange?.(false);
 
       // 버전 목록 페이지로 이동
-      // navigate(`/project/${projectKey}/version`);
-      // const routerDestination: number = (trimmedName === 'v1')? 87 : (trimmedName === 'v2') ? 88 : (trimmedName === 'v3') ? 89
-
-
-      navigate(`/project/${projectKey}/version/${trimmedName === 'v1'? 87 : trimmedName === 'v2' ? 88 : trimmedName === 'v3' ? 89 : 87}`);
+      navigate(`/project/${projectKey}/version`);
     } catch (err) {
       console.error('버전 저장 실패:', err);
 
