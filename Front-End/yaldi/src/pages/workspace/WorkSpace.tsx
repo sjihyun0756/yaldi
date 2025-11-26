@@ -531,7 +531,6 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
 
   }, [
     aiDraftData,
-    isAiAssistLoading,
     clearAiDraftData,
     isAiAssistNeed,
     isViewMode,
