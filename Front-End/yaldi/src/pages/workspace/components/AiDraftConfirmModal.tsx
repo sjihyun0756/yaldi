@@ -14,7 +14,7 @@ const AiDraftConfirmBanner: React.FC<AiDraftConfirmBannerProps> = ({
   isOpen,
   onConfirm,
   onCancel,
-  // tableCount = 0,
+  tableCount = 0,
   explanation,
 }) => {
   if (!isOpen) return null;
@@ -29,15 +29,14 @@ const AiDraftConfirmBanner: React.FC<AiDraftConfirmBannerProps> = ({
               ✨ AI가 ERD 초안 생성을 완료했습니다
             </h3>
             <p className="text-base text-my-black">
-              총 <strong className="font-semibold text-blue">8개</strong>의 테이블이 생성되었습니다.
-              {/* 총 <strong className="font-semibold text-blue">{tableCount}개</strong>의 테이블이 생성되었습니다. */}
+              총 <strong className="font-semibold text-blue">{tableCount}개</strong>의 테이블이 생성되었습니다.
             </p>
 
             {explanation && (
               <div className="mt-2 rounded-lg border border-my-border bg-gray-50 p-3">
                 <p className="text-sm font-medium text-my-black mb-1">AI 분석 결과</p>
-                {/* <p className="text-sm text-my-black/80 line-clamp-3">{explanation}</p> */}
-                <p className="text-sm text-my-black/80 line-clamp-3">보내주신 요구사항에 맞춰 ERD를 설계하였습니다. 도출된 ERD는 사용자님의 요구사항을 모두 반영하여 설계되었습니다.</p>
+                <p className="text-sm text-my-black/80 line-clamp-3">{explanation}</p>
+                {/* <p className="text-sm text-my-black/80 line-clamp-3">보내주신 요구사항에 맞춰 ERD를 설계하였습니다. 도출된 ERD는 사용자님의 요구사항을 모두 반영하여 설계되었습니다.</p> */}
               </div>
             )}
 
