@@ -522,6 +522,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
 
       } catch (err) {
         console.log('ai 초안 생성 실패:', err);
+      } finally {
         setIsAiAssistLoading(false);
       }
     };
@@ -530,7 +531,6 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
 
   }, [
     aiDraftData,
-    isAiAssistLoading,
     clearAiDraftData,
     isAiAssistNeed,
     isViewMode,
