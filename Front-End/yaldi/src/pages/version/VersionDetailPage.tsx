@@ -328,11 +328,11 @@ const VersionDetailPage: React.FC = () => {
       setDiff(response.data.result);
     } catch (err) {
       console.log("diff 로딩 실패:", err);
-      Swal.fire({
-        icon: 'error',
-        text: "일시적인 오류로 인하여 정보를 불러오지 못했습니다.",
-        confirmButtonColor: '#1e50af',
-      })
+      // Swal.fire({
+      //   icon: 'error',
+      //   text: "일시적인 오류로 인하여 정보를 불러오지 못했습니다.",
+      //   confirmButtonColor: '#1e50af',
+      // })
 
       setDiff(null);
     } finally {
@@ -381,6 +381,7 @@ const VersionDetailPage: React.FC = () => {
       })
 
       setIsPublic(prev => !prev);
+      // 프론트에서 토글했으므로 새로고침?은 불필요.
       // getVersionInfo();
     } catch (err) {
       console.log("토글실패", err);
@@ -700,10 +701,6 @@ const VersionDetailPage: React.FC = () => {
 
   // 롤백 요청 (projectKey, versionKey);
   const handleRollbackConfirm = async () => {
-    if ([88, 87, 89].includes(versionKey)) {
-      navigate(`/project/1101/workspace`);
-      return;
-    }
 
     try {
       await apiController({

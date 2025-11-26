@@ -248,6 +248,7 @@ const DataModelDetailPage: React.FC = () => {
         text: '동기화에 성공했습니다.',
         confirmButtonColor: '#1e50af',
       })
+      getDataModelDetail();
 
     } catch (err) {
       console.log('동기화 에러', err);
