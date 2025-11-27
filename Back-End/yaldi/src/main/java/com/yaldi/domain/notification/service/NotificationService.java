@@ -1,6 +1,6 @@
 package com.yaldi.domain.notification.service;
 
-import com.yaldi.domain.notification.dto.NotificationConverter;
+import com.yaldi.domain.notification.entity.NotificationConverter;
 import com.yaldi.domain.notification.dto.response.NotificationResponse;
 import com.yaldi.domain.notification.entity.Notification;
 import com.yaldi.domain.notification.repository.NotificationRepository;

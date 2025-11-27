@@ -39,6 +39,13 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class VersionSearchService {
 
+    /**
+     * 벡터 임베딩 차원 (OpenAI text-embedding-ada-002 모델 기준)
+     * - OpenAI의 text-embedding-ada-002 모델은 1536차원 벡터 생성
+     * - 다른 임베딩 모델 사용 시 이 값을 변경해야 함
+     */
+    private static final int EMBEDDING_VECTOR_DIMENSION = 1536;
+
     // Elasticsearch Java Client - ES 서버와 통신
     private final ElasticsearchClient elasticsearchClient;
 
@@ -78,7 +85,7 @@ public class VersionSearchService {
                     .size(20)           // 상위 20개만 가져오기
                     .source(src -> src
                             .filter(f -> f
-                                    .excludes("vector")  // 검색엔 사용하지만 결과 반환 시엔 불필요 (1536개 float 배열)
+                                    .excludes("vector")  // 검색엔 사용하지만 결과 반환 시엔 불필요 (벡터 배열)
                             )
                     )
                     .query(q -> q
@@ -273,14 +280,14 @@ public class VersionSearchService {
     }
 
     /**
-     * Fallback용
+     * Fallback용 제로 벡터 생성
      * - AI 서버 장애 시 임베딩 실패 대응
      * - 0 벡터 사용 시 벡터 검색 점수가 0이 됨
      * - 결과적으로 텍스트 검색(BM25)만 작동
      */
     private List<Double> createZeroVector() {
-        List<Double> zeroVector = new ArrayList<>(1536);
-        for (int i = 0; i < 1536; i++) {
+        List<Double> zeroVector = new ArrayList<>(EMBEDDING_VECTOR_DIMENSION);
+        for (int i = 0; i < EMBEDDING_VECTOR_DIMENSION; i++) {
             zeroVector.add(0.0);
         }
         return zeroVector;

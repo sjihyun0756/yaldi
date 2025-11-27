@@ -1,7 +1,7 @@
 package com.yaldi.domain.datamodel.dto.response;
 
-import com.yaldi.domain.datamodel.DataModelType;
-import com.yaldi.domain.datamodel.SyncStatus;
+import com.yaldi.domain.datamodel.entity.DataModelType;
+import com.yaldi.domain.datamodel.entity.SyncStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.OffsetDateTime;

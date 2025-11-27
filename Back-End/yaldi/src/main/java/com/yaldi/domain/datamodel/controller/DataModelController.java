@@ -1,6 +1,6 @@
 package com.yaldi.domain.datamodel.controller;
 
-import com.yaldi.domain.datamodel.DataModelType;
+import com.yaldi.domain.datamodel.entity.DataModelType;
 import com.yaldi.domain.datamodel.dto.request.CreateDtoRequest;
 import com.yaldi.domain.datamodel.dto.request.CreateEntityRequest;
 import com.yaldi.domain.datamodel.dto.request.UpdateNameRequest;

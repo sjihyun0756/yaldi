@@ -38,6 +38,7 @@ public class Notification extends BaseCreateOnlyEntity {
     private String type;
 
     @Column(name = "content", columnDefinition = "TEXT", nullable = false)
+    @Builder.Default
     private String content = "";
 
     @Column(name = "target")

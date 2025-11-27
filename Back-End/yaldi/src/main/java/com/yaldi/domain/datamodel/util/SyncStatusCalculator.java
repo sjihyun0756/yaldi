@@ -1,6 +1,6 @@
 package com.yaldi.domain.datamodel.util;
 
-import com.yaldi.domain.datamodel.SyncStatus;
+import com.yaldi.domain.datamodel.entity.SyncStatus;
 
 import java.time.OffsetDateTime;
 

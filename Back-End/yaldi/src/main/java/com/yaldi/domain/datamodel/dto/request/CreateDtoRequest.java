@@ -1,6 +1,6 @@
 package com.yaldi.domain.datamodel.dto.request;
 
-import com.yaldi.domain.datamodel.DataModelType;
+import com.yaldi.domain.datamodel.entity.DataModelType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;

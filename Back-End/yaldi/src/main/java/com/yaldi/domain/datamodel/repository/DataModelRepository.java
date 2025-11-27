@@ -1,6 +1,6 @@
 package com.yaldi.domain.datamodel.repository;
 
-import com.yaldi.domain.datamodel.DataModelType;
+import com.yaldi.domain.datamodel.entity.DataModelType;
 import com.yaldi.domain.datamodel.entity.DataModel;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

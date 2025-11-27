@@ -1,4 +1,4 @@
-package com.yaldi.domain.datamodel;
+package com.yaldi.domain.datamodel.entity;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

@@ -1,6 +1,7 @@
 package com.yaldi.domain.viewer.service;
 
 import com.yaldi.domain.project.repository.ProjectMemberRelationRepository;
+import com.yaldi.domain.viewer.dto.ViewerLinkInfo;
 import com.yaldi.domain.viewer.dto.response.ViewerLinkResponse;
 import com.yaldi.global.exception.GeneralException;
 import com.yaldi.global.response.status.ErrorStatus;
@@ -29,6 +30,14 @@ public class ViewerLinkService {
 
     @Value("${app.viewer.base-url:https://yaldi.kr}")
     private String baseUrl;
+
+    /**
+     * Redis 키 접두사 상수
+     * - Forward Mapping: projectKey → linkId 조회용
+     * - Reverse Mapping: linkId → projectKey 조회용
+     */
+    private static final String REDIS_KEY_PREFIX_FORWARD = "viewer:link:";
+    private static final String REDIS_KEY_PREFIX_REVERSE = "viewer:reverse:";
 
     private static final long LINK_TTL_DAYS = 3;
     private static final long LINK_TTL_SECONDS = LINK_TTL_DAYS * 24 * 60 * 60; // 259200초
@@ -60,17 +69,16 @@ public class ViewerLinkService {
     }
 
     /**
-     * 뷰어가 링크를 클릭했을 때 호출됩
+     * 뷰어가 링크를 클릭했을 때 호출됨
      * linkId만 알고 있는 상태에서 어떤 프로젝트인지 찾기위함
      *
      * 1. Reverse Key로 조회: "viewer:reverse:{linkId}" → projectKey
      * 2. projectKey 발견 → 유효한 링크
      * 3. 없으면 → 만료되었거나 잘못된 링크
-     *
      */
     public ViewerLinkInfo validateAndGetLinkInfo(String linkId) {
-        // Reverse Key 생성: "viewer:reverse:{linkId}"
-        String reverseKey = "viewer:reverse:" + linkId;
+        // Reverse Key 생성
+        String reverseKey = buildReverseKey(linkId);
 
         // Redis에서 projectKey 조회 (Reverse Mapping 사용)
         String projectKeyStr = redisTemplate.opsForValue().get(reverseKey);
@@ -80,19 +88,26 @@ public class ViewerLinkService {
             throw new GeneralException(ErrorStatus.INVALID_VIEWER_LINK);
         }
 
-        Long projectKey = Long.parseLong(projectKeyStr);
-
-        log.info("뷰어링크 검증 성공 - LinkId: {}, ProjectKey: {}",  linkId, projectKey);
-
-        return new ViewerLinkInfo(projectKey);
+        try {
+            Long projectKey = Long.parseLong(projectKeyStr);
+            log.info("뷰어링크 검증 성공 - LinkId: {}, ProjectKey: {}", linkId, projectKey);
+            return new ViewerLinkInfo(projectKey);
+        } catch (NumberFormatException e) {
+            log.error("뷰어링크 데이터 손상 - LinkId: {}, 저장된 값: {}", linkId, projectKeyStr, e);
+            throw new GeneralException(ErrorStatus.INVALID_VIEWER_LINK);
+        }
     }
 
     public boolean isProjectMember(Long projectKey, Integer userKey) {
         return projectMemberRelationRepository.existsByProjectKeyAndMemberKey(projectKey, userKey);
     }
+
+    /**
+     * Forward + Reverse 매핑을 동시에 생성
+     */
     private void createWithReverseMapping(Long projectKey, String linkId) {
-        String forwardKey = buildRedisKey(projectKey);
-        String reverseKey = "viewer:reverse:" + linkId;
+        String forwardKey = buildForwardKey(projectKey);
+        String reverseKey = buildReverseKey(linkId);
         String projectKeyStr = projectKey.toString();
 
         // Forward: viewer:link:{projectKey} → linkId
@@ -102,10 +117,25 @@ public class ViewerLinkService {
         redisTemplate.opsForValue().set(reverseKey, projectKeyStr, LINK_TTL_SECONDS, TimeUnit.SECONDS);
     }
 
-    private String buildRedisKey(Long projectKey) {
-        return String.format("viewer:link:%d", projectKey);
+    /**
+     * Forward Key 생성: "viewer:link:{projectKey}"
+     */
+    private String buildForwardKey(Long projectKey) {
+        return REDIS_KEY_PREFIX_FORWARD + projectKey;
     }
 
-    public record ViewerLinkInfo(Long projectKey) {
+    /**
+     * Reverse Key 생성: "viewer:reverse:{linkId}"
+     */
+    private String buildReverseKey(String linkId) {
+        return REDIS_KEY_PREFIX_REVERSE + linkId;
+    }
+
+    /**
+     * @deprecated buildForwardKey()를 사용하세요
+     */
+    @Deprecated
+    private String buildRedisKey(Long projectKey) {
+        return buildForwardKey(projectKey);
     }
 }

@@ -1,12 +1,11 @@
 package com.yaldi.domain.datamodel.codegen;
 
-import com.yaldi.domain.datamodel.DataModelType;
+import com.yaldi.domain.datamodel.entity.DataModelType;
 import com.yaldi.domain.datamodel.util.DataTypeMapper;
 import com.yaldi.domain.datamodel.util.NamingConverter;
 import com.yaldi.domain.erd.entity.ErdColumn;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Java DTO 코드 생성기
