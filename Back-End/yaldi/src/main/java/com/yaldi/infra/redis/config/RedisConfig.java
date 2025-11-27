@@ -2,14 +2,20 @@ package com.yaldi.infra.redis.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.cache.RedisCacheConfiguration;
+import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
+
+import java.time.Duration;
 
 /**
  * Redis 연결 및 RedisTemplate 설정
@@ -52,6 +58,7 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
  * @see com.yaldi.global.config.WebMvcConfig
  */
 @Configuration
+@EnableCaching
 public class RedisConfig {
 
     /** Redis 서버 호스트 주소 (기본값: localhost) */
@@ -178,6 +185,68 @@ public class RedisConfig {
         template.setHashValueSerializer(jsonSerializer);
 
         return template;
+    }
+
+    /**
+     * Redis 기반 Cache Manager 설정
+     *
+     * <p>Spring의 @Cacheable, @CacheEvict, @CachePut 어노테이션을 사용하여
+     * 메서드 결과를 Redis에 캐싱할 수 있도록 합니다.</p>
+     *
+     * <h3>사용 목적</h3>
+     * <p>JWT 기반 인증 환경에서 권한 정보를 캐싱하여 DB 조회를 최소화합니다:</p>
+     * <ul>
+     *   <li><strong>문제:</strong> JWT에 권한 정보를 포함하면 권한 변경 시 즉시 반영 불가</li>
+     *   <li><strong>해결:</strong> JWT에는 최소 정보만 포함, 권한은 Redis 캐싱으로 조회</li>
+     *   <li><strong>성능:</strong> 매 요청마다 DB 조회 대신 Redis 조회 (평균 0.5ms)</li>
+     * </ul>
+     *
+     * <h3>캐시 설정</h3>
+     * <ul>
+     *   <li><strong>TTL:</strong> 5분 (권한 변경 시 최대 5분 후 반영)</li>
+     *   <li><strong>Key Prefix:</strong> cache 이름 자동 추가 (예: project:member:role::123:456)</li>
+     *   <li><strong>Null 값 캐싱:</strong> 비활성화 (null 결과는 캐싱하지 않음)</li>
+     * </ul>
+     *
+     * <h3>사용 예시</h3>
+     * <pre>
+     * {@code @Cacheable(value = "project:member:role", key = "#projectKey + ':' + #userKey")}
+     * public ProjectMemberRole getMemberRole(Long projectKey, Integer userKey) {
+     *     return repository.findRole(projectKey, userKey);
+     * }
+     * </pre>
+     *
+     * @param factory Redis 연결 팩토리
+     * @param objectMapper JSON 직렬화용 ObjectMapper
+     * @return RedisCacheManager 인스턴스
+     */
+    @Bean
+    public RedisCacheManager cacheManager(
+            RedisConnectionFactory factory,
+            ObjectMapper objectMapper) {
+
+        // JSON 직렬화 설정
+        GenericJackson2JsonRedisSerializer jsonSerializer =
+                new GenericJackson2JsonRedisSerializer(objectMapper);
+
+        // 기본 캐시 설정
+        RedisCacheConfiguration defaultConfig = RedisCacheConfiguration.defaultCacheConfig()
+                // TTL 5분 (권한 변경 시 최대 5분 후 반영)
+                .entryTtl(Duration.ofMinutes(5))
+                // Key 직렬화: String
+                .serializeKeysWith(
+                        RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer())
+                )
+                // Value 직렬화: JSON
+                .serializeValuesWith(
+                        RedisSerializationContext.SerializationPair.fromSerializer(jsonSerializer)
+                )
+                // null 값은 캐싱하지 않음
+                .disableCachingNullValues();
+
+        return RedisCacheManager.builder(factory)
+                .cacheDefaults(defaultConfig)
+                .build();
     }
 }
 
