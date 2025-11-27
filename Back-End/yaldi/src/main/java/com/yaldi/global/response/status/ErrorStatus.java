@@ -29,9 +29,10 @@ public enum ErrorStatus {
     */
     TOKEN_INVALID_ACCESS(HttpStatus.UNAUTHORIZED, "AUTH3900", "유효하지 않은 Access Token입니다. 다시 로그인해주세요."),
     TOKEN_INVALID_REFRESH(HttpStatus.UNAUTHORIZED, "AUTH3901", "유효하지 않은 Refresh Token입니다. 다시 로그인해주세요."),
-    TOKEN_MISMATCH_REFRESH(HttpStatus.UNAUTHORIZED, "AUTH3902", "Refresh Token이 일치하지 않습니다. 보안을 위해 로그아웃되었습니다."),
-    TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED, "AUTH3903", "토큰이 만료되었습니다. 다시 로그인해주세요."),
-    TOKEN_FORCED_LOGOUT(HttpStatus.UNAUTHORIZED, "AUTH3904", "보안상의 이유로 강제 로그아웃되었습니다. 다시 로그인해주세요."),
+    TOKEN_NOT_FOUND_REFRESH(HttpStatus.UNAUTHORIZED, "AUTH3902", "Refresh Token을 찾을 수 없습니다. 다시 로그인해주세요."),
+    TOKEN_MISMATCH_REFRESH(HttpStatus.UNAUTHORIZED, "AUTH3903", "Refresh Token이 일치하지 않습니다. 보안을 위해 로그아웃되었습니다."),
+    TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED, "AUTH3904", "토큰이 만료되었습니다. 다시 로그인해주세요."),
+    TOKEN_FORCED_LOGOUT(HttpStatus.UNAUTHORIZED, "AUTH3905", "보안상의 이유로 강제 로그아웃되었습니다. 다시 로그인해주세요."),
 
     /*
     =========================================================================
