@@ -133,17 +133,7 @@ BEGIN
         DELETE FROM snapshots
         WHERE created_by = NEW.user_key;
 
-        -- 3. Agent Interactions 완전 삭제 (먼저 삭제해야 함)
-        DELETE FROM agent_interactions
-        WHERE request_key IN (
-            SELECT request_key FROM agent_requests WHERE user_key = NEW.user_key
-        );
-
-        -- 4. Agent Requests 완전 삭제
-        DELETE FROM agent_requests
-        WHERE user_key = NEW.user_key;
-
-        -- 5. Comments & Replies Soft Delete
+        -- 3. Comments & Replies Soft Delete
         UPDATE comments
         SET deleted_at = NEW.deleted_at
         WHERE user_key = NEW.user_key
@@ -154,15 +144,15 @@ BEGIN
         WHERE user_key = NEW.user_key
           AND deleted_at IS NULL;
 
-        -- 6. Notifications 완전 삭제
+        -- 4. Notifications 완전 삭제
         DELETE FROM notifications
         WHERE user_key = NEW.user_key;
 
-        -- 7. Edit History 완전 삭제
+        -- 5. Edit History 완전 삭제
         DELETE FROM edit_history
         WHERE user_key = NEW.user_key;
 
-        -- 8. User Team History -> MEMBER_WITHDRAWAL 이력 삽입 (Relations 삭제 전에 먼저!)
+        -- 6. User Team History -> MEMBER_WITHDRAWAL 이력 삽입 (Relations 삭제 전에 먼저!)
         INSERT INTO user_team_history (team_key, actor_key, target_key, email, action_type, reason, created_at, updated_at)
         SELECT
             utr.team_key,
@@ -176,11 +166,11 @@ BEGIN
         FROM user_team_relations utr
         WHERE utr.user_key = NEW.user_key;
 
-        -- 9. User Team Relations 완전 삭제
+        -- 7. User Team Relations 완전 삭제
         DELETE FROM user_team_relations
         WHERE user_key = NEW.user_key;
 
-        -- 10. Project Member History -> WITHDRAWAL 이력 삽입 (Relations 삭제 전에 먼저!)
+        -- 8. Project Member History -> WITHDRAWAL 이력 삽입 (Relations 삭제 전에 먼저!)
         INSERT INTO project_member_history (project_key, actor_key, target_key, action_type, created_at)
         SELECT
             pmr.project_key,
@@ -191,7 +181,7 @@ BEGIN
         FROM project_member_relations pmr
         WHERE pmr.member_key = NEW.user_key;
 
-        -- 11. Project Member Relations 완전 삭제
+        -- 9. Project Member Relations 완전 삭제
         DELETE FROM project_member_relations
         WHERE member_key = NEW.user_key;
 

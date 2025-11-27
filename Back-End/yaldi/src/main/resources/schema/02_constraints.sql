@@ -118,9 +118,3 @@ ALTER TABLE IF EXISTS mock_data
 ALTER TABLE IF EXISTS notifications
     ADD CONSTRAINT fk_notifications_user_key FOREIGN KEY (user_key) REFERENCES users(user_key) ON DELETE CASCADE;
 
--- Agent-related constraints
-ALTER TABLE IF EXISTS agent_requests
-    ADD CONSTRAINT fk_agent_requests_user_key FOREIGN KEY (user_key) REFERENCES users(user_key) ON DELETE CASCADE;
-
-ALTER TABLE IF EXISTS agent_interactions
-    ADD CONSTRAINT fk_agent_interactions_request_key FOREIGN KEY (request_key) REFERENCES agent_requests(request_key) ON DELETE CASCADE;

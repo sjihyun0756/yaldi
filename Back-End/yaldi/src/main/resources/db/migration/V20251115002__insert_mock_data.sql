@@ -1,6 +1,4 @@
 TRUNCATE TABLE
-    agent_interactions,
-    agent_requests,
     notifications,
     mock_data,
     async_jobs,
@@ -370,32 +368,6 @@ INSERT INTO notifications (user_key, type, content, read_at, created_at) VALUES
 (5, 'BE_PROJECT_OWNER', '당신이 배달앱 백엔드 프로젝트의 소유자가 되었습니다.', now() - interval '6 days', now() - interval '6 days'),
 (6, 'BE_TEAM_OWNER', '당신이 알파팀 팀의 소유자가 되었습니다.', NULL, now() - interval '5 days'),
 (7, 'NEW_VERSION', '실시간 분석 대시보드 프로젝트에 새로운 버전이 릴리즈되었습니다.', now() - interval '4 days', now() - interval '4 days');
-
--- =====================================================
--- 21. AGENT REQUESTS
--- =====================================================
-
-INSERT INTO agent_requests (user_key, raw_query, parsed_intent, created_at) VALUES
-(1, '회원 테이블 만들어줘. 이메일이랑 비밀번호 필드 넣어서', 'CREATE_TABLE', now() - interval '19 days'),
-(1, '주문이랑 연결되는 결제 테이블 추가해줘', 'CREATE_TABLE', now() - interval '18 days'),
-(2, '분석 대시보드용 REST API 코드 생성해줘', 'GENERATE_CODE', now() - interval '15 days'),
-(3, 'SNS 데이터베이스 설계 좀 해줘', 'DESIGN_SCHEMA', now() - interval '15 days'),
-(5, '예약 시스템 ERD 만들어줘', 'DESIGN_SCHEMA', now() - interval '14 days'),
-(1, '이메일 필드에 인덱스 추가해줘', 'OPTIMIZE_SCHEMA', now() - interval '10 days'),
-(2, 'TypeScript 인터페이스 생성해줘', 'GENERATE_CODE', now() - interval '8 days');
-
--- =====================================================
--- 22. AGENT INTERACTIONS
--- =====================================================
-
-INSERT INTO agent_interactions (request_key, response, created_at) VALUES
-(1, '{"status": "success", "sql": "CREATE TABLE members (member_id BIGINT PRIMARY KEY, email VARCHAR(255), password VARCHAR(255))", "explanation": "회원 테이블이 생성되었습니다"}', now() - interval '19 days'),
-(2, '{"status": "success", "sql": "CREATE TABLE payments (payment_id BIGINT PRIMARY KEY, order_id BIGINT, amount DECIMAL(12,0))", "explanation": "결제 테이블이 추가되었습니다"}', now() - interval '18 days'),
-(3, '{"status": "success", "code": "@RestController public class AnalyticsController { }", "language": "java"}', now() - interval '15 days'),
-(4, '{"status": "success", "tables": ["users", "posts", "comments", "follows"], "relations": []}', now() - interval '15 days'),
-(5, '{"status": "success", "tables": ["customers", "bookings", "rooms"], "relations": []}', now() - interval '14 days'),
-(6, '{"status": "success", "sql": "CREATE INDEX idx_members_email ON members(email)"}', now() - interval '10 days'),
-(7, '{"status": "success", "code": "interface Member { memberId: number; email: string; name: string; }", "language": "typescript"}', now() - interval '8 days');
 
 
 INSERT INTO versions (

@@ -46,7 +46,6 @@ CREATE INDEX idx_edit_history_project_key ON edit_history(project_key);
 CREATE INDEX idx_edit_history_user_key ON edit_history(user_key);
 CREATE INDEX idx_user_team_history_team_key ON user_team_history(team_key);
 CREATE INDEX idx_project_member_history_project_key ON project_member_history(project_key);
-CREATE INDEX idx_agent_requests_user_key ON agent_requests(user_key);
 CREATE INDEX idx_data_models_project_key ON data_models(project_key);
 CREATE INDEX idx_data_models_source_table_key ON data_models(source_table_key);
 CREATE INDEX idx_data_models_last_synced_at ON data_models(last_synced_at);
