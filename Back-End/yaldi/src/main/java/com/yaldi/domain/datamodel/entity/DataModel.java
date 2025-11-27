@@ -1,7 +1,5 @@
 package com.yaldi.domain.datamodel.entity;
 
-import com.yaldi.domain.datamodel.DataModelType;
-import com.yaldi.domain.datamodel.DataModelTypeConverter;
 import com.yaldi.global.common.BaseSoftDeleteEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

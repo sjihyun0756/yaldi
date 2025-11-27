@@ -34,30 +34,30 @@ public class SearchController {
 
     @Operation( summary = "프로젝트 검색", description = "Public 버전들을 검색(텍스트 + 벡터)하여 프로젝트 목록 반환")
     @GetMapping("/projects")
-    public ResponseEntity<ApiResponse<List<ProjectSearchResponse>>> searchProjects(
+    public ApiResponse<List<ProjectSearchResponse>> searchProjects(
             @ModelAttribute @Valid SearchProjectRequest request
     ) {
         log.info("프로젝트 검색 요청 - Query: {}", request.query());
 
         List<ProjectSearchResponse> results = versionSearchService.searchProjects(request.query());
-        return ResponseEntity.ok(ApiResponse.onSuccess(results));
+        return ApiResponse.onSuccess(results);
     }
 
     @Operation(summary = "프로젝트의 Public 버전 리스트 조회", description = "검색 결과에서 프로젝트 선택 시 해당 프로젝트의 모든 Public 버전 리스트를 최신순으로 반환 (권한 확인 없음)")
     @GetMapping("/projects/{projectKey}/versions")
-    public ResponseEntity<ApiResponse<List<VersionListResponse>>> getPublicVersionsByProject(
+    public ApiResponse<List<VersionListResponse>> getPublicVersionsByProject(
             @Parameter(description = "프로젝트 ID", required = true)
             @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey
     ) {
         log.info("프로젝트 Public 버전 리스트 조회 요청 - ProjectKey: {}", projectKey);
 
         List<VersionListResponse> results = versionService.getPublicVersions(projectKey);
-        return ResponseEntity.ok(ApiResponse.onSuccess(results));
+        return ApiResponse.onSuccess(results);
     }
 
     @Operation(summary = "Public 버전 상세 조회 (ERD)", description = "검색 결과에서 버전 선택 시 해당 버전의 ERD 정보(schemaData)를 조회합니다 (권한 확인 없음)")
     @GetMapping("/projects/{projectKey}/versions/{versionKey}")
-    public ResponseEntity<ApiResponse<VersionResponse>> getPublicVersion(
+    public ApiResponse<VersionResponse> getPublicVersion(
             @Parameter(description = "프로젝트 ID", required = true)
             @PathVariable @Min(value = 1, message = "프로젝트 ID는 1 이상이어야 합니다") Long projectKey,
             @Parameter(description = "버전 ID", required = true)
@@ -66,6 +66,6 @@ public class SearchController {
         log.info("Public 버전 상세 조회 요청 - ProjectKey: {}, VersionKey: {}", projectKey, versionKey);
 
         VersionResponse result = versionService.getPublicVersion(projectKey, versionKey);
-        return ResponseEntity.ok(ApiResponse.onSuccess(result));
+        return ApiResponse.onSuccess(result);
     }
 }

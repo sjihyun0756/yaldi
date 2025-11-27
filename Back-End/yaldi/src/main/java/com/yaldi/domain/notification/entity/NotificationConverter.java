@@ -1,7 +1,6 @@
-package com.yaldi.domain.notification.dto;
+package com.yaldi.domain.notification.entity;
 
 import com.yaldi.domain.notification.dto.response.NotificationResponse;
-import com.yaldi.domain.notification.entity.Notification;
 
 import java.util.List;
 

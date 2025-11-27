@@ -58,13 +58,9 @@ public class ErdGenerationAiClient {
                     .bodyToMono(ErdGenerationResponse.class)
                     .block(Duration.ofMillis(timeout));
 
-            if (response == null) {
-                throw new RuntimeException("AI 서버 응답이 올바르지 않습니다: 응답 없음");
-            }
+            if (response == null) throw new RuntimeException("AI 서버 응답이 올바르지 않습니다: 응답 없음");
 
-            log.info("AI 서버 ERD 생성 완료 - Project: {}, Mode: {}, ExecutionTime: {}ms",
-                    projectName, response.getMode(), response.getExecutionTimeMs());
-
+            log.info("AI 서버 ERD 생성 완료 - Project: {}, Mode: {}, ExecutionTime: {}ms", projectName, response.getMode(), response.getExecutionTimeMs());
             return response;
 
         } catch (WebClientResponseException e) {

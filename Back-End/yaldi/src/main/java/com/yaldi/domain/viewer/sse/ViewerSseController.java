@@ -1,5 +1,6 @@
 package com.yaldi.domain.viewer.sse;
 
+import com.yaldi.domain.viewer.dto.ViewerLinkInfo;
 import com.yaldi.domain.viewer.service.ViewerLinkService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -31,7 +32,7 @@ public class ViewerSseController {
     ) {
         log.info("뷰어 SSE 연결 요청 - LinkId: {}", linkId);
 
-        ViewerLinkService.ViewerLinkInfo linkInfo = viewerLinkService.validateAndGetLinkInfo(linkId);
+        ViewerLinkInfo linkInfo = viewerLinkService.validateAndGetLinkInfo(linkId);
 
         log.info("뷰어 SSE 연결 성공 - LinkId: {}, ProjectKey: {}", linkId, linkInfo.projectKey());
 

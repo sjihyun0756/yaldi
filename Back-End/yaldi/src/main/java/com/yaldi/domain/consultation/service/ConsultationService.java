@@ -1,6 +1,7 @@
 package com.yaldi.domain.consultation.service;
 
 import com.yaldi.domain.consultation.client.ConsultationAiClient;
+import com.yaldi.domain.consultation.converter.ConsultationConverter;
 import com.yaldi.domain.consultation.dto.request.ConsultationAiRequest;
 import com.yaldi.domain.consultation.dto.response.ConsultationAiResponse;
 import com.yaldi.domain.consultation.dto.response.ConsultationHistoryResponse;
@@ -9,11 +10,7 @@ import com.yaldi.domain.consultation.dto.request.SendConsultationRequest;
 import com.yaldi.domain.consultation.entity.ConsultationMessage;
 import com.yaldi.domain.consultation.entity.ConsultationMessageRole;
 import com.yaldi.domain.consultation.repository.ConsultationMessageRepository;
-import com.yaldi.domain.project.entity.Project;
-import com.yaldi.domain.project.repository.ProjectRepository;
-import com.yaldi.domain.project.service.ProjectAccessValidator;
-import com.yaldi.global.exception.GeneralException;
-import com.yaldi.global.response.status.ErrorStatus;
+import com.yaldi.domain.consultation.validator.ConsultationValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -21,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -29,18 +25,13 @@ import java.util.stream.Collectors;
 public class ConsultationService {
 
     private final ConsultationMessageRepository consultationMessageRepository;
-    private final ProjectRepository projectRepository;
-    private final ProjectAccessValidator projectAccessValidator;
+    private final ConsultationValidator consultationValidator;
     private final ConsultationAiClient consultationAiClient;
 
     @Transactional
     public ConsultationMessageResponse sendMessage(Integer userKey, SendConsultationRequest request) {
-        Project project = projectRepository.findById(request.projectKey())
-                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
-
-        if (project.getDeletedAt() != null) throw new GeneralException(ErrorStatus.PROJECT_NOT_FOUND);
-
-        projectAccessValidator.validateProjectAccess(request.projectKey(), userKey);
+        // 프로젝트 검증 (존재 여부, 삭제 여부, 접근 권한)
+        consultationValidator.validateProjectAccess(request.projectKey(), userKey);
 
         ConsultationMessage userMessage = ConsultationMessage.builder()
                 .projectKey(request.projectKey())
@@ -77,44 +68,19 @@ public class ConsultationService {
         consultationMessageRepository.save(assistantMessage);
         log.info("Assistant message saved: projectKey={}, messageKey={}", request.projectKey(), assistantMessage.getMessageKey());
 
-        return convertToResponse(assistantMessage);
+        return ConsultationConverter.toResponse(assistantMessage);
     }
 
     @Transactional(readOnly = true)
     public ConsultationHistoryResponse getHistory(Integer userKey, Long projectKey) {
-        Project project = projectRepository.findById(projectKey)
-                .orElseThrow(() -> new GeneralException(ErrorStatus.PROJECT_NOT_FOUND));
-
-        if (project.getDeletedAt() != null) throw new GeneralException(ErrorStatus.PROJECT_NOT_FOUND);
-
-        projectAccessValidator.validateProjectAccess(projectKey, userKey);
+        // 프로젝트 검증 (존재 여부, 삭제 여부, 접근 권한)
+        consultationValidator.validateProjectAccess(projectKey, userKey);
 
         // 대화 내역 조회
         List<ConsultationMessage> messages = consultationMessageRepository
                 .findByProjectKeyOrderByCreatedAtAsc(projectKey);
 
-        List<ConsultationMessageResponse> messageResponses = messages.stream()
-                .map(this::convertToResponse)
-                .collect(Collectors.toList());
-
-        return new ConsultationHistoryResponse(
-                projectKey,
-                messages.size(),
-                messageResponses
-        );
-    }
-
-    private ConsultationMessageResponse convertToResponse(ConsultationMessage message) {
-        return new ConsultationMessageResponse(
-                message.getMessageKey(),
-                message.getRole(),
-                message.getMessage(),
-                message.getSchemaModifications(),
-                message.getConfidence(),
-                message.getAgentsUsed(),
-                message.getWarnings(),
-                message.getCreatedAt()
-        );
+        return ConsultationConverter.toHistoryResponse(projectKey, messages);
     }
 
     private ConsultationAiRequest buildAiRequest(
@@ -122,12 +88,8 @@ public class ConsultationService {
             List<ConsultationMessage> history
     ) {
         // 대화 히스토리를 AI 형식으로 변환
-        List<ConsultationAiRequest.ConversationMessage> conversationHistory = history.stream()
-                .map(msg -> ConsultationAiRequest.ConversationMessage.builder()
-                        .role(msg.getRole() == ConsultationMessageRole.USER ? "user" : "assistant")
-                        .content(msg.getMessage())
-                        .build())
-                .collect(Collectors.toList());
+        List<ConsultationAiRequest.ConversationMessage> conversationHistory =
+                ConsultationConverter.toConversationHistory(history);
 
         return ConsultationAiRequest.builder()
                 .projectKey(request.projectKey())

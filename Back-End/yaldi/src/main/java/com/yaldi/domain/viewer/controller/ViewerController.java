@@ -2,6 +2,7 @@ package com.yaldi.domain.viewer.controller;
 
 import com.yaldi.domain.erd.dto.response.ErdResponse;
 import com.yaldi.domain.erd.service.ErdService;
+import com.yaldi.domain.viewer.dto.ViewerLinkInfo;
 import com.yaldi.domain.viewer.dto.response.ViewerLinkResponse;
 import com.yaldi.domain.viewer.dto.response.ViewerLinkValidationResponse;
 import com.yaldi.domain.viewer.service.ViewerLinkService;
@@ -54,7 +55,7 @@ public class ViewerController {
             @Parameter(description = "뷰어링크 ID", required = true)
             @PathVariable String linkId
     ) {
-        ViewerLinkService.ViewerLinkInfo linkInfo = viewerLinkService.validateAndGetLinkInfo(linkId);
+        ViewerLinkInfo linkInfo = viewerLinkService.validateAndGetLinkInfo(linkId);
 
         boolean isAuthenticated = SecurityUtil.isAuthenticated();
 
