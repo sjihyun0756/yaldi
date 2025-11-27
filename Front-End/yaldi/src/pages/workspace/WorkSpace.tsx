@@ -349,80 +349,6 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   const [myLockedTables, setMyLockedTables] = useState<Set<number>>(new Set()); // 내가 락을 건 테이블들 (tableKey)
   const [isAiAssistLoading, setIsAiAssistLoading] = useState<boolean>(false);
 
-  //   /**
-  // * 주어진 서버 응답으로부터 사용자에게 보여줄 데이터를 추출하고 프론트엔드 형식으로 변환합니다.
-  // * 요청된 WorkspaceTable 및 WorkspaceTableColumn 타입을 준수합니다.
-  // * @param response 서버 응답 JSON 객체
-  // * @returns ParsedData 객체
-  // */
-  // const parseErdResponse = (response: ServerAPIResponse): ParsedData => {
-  //   const result = response.result;
-  //   const generatedSchema = result.generated_schema;
-
-  //   // 1. Table 데이터 변환
-  //   const frontendTables: WorkspaceTable[] = generatedSchema.tables.map((table) => {
-  //     // 1-1. 컬럼 데이터 변환
-  //     // parseErdResponse 함수 내부, 컬럼 변환 부분 수정
-
-  //     const frontendColumns: WorkspaceTableColumn[] = table.columns.map((col) => {
-  //       // ... (isPrimaryKey, isNullable 로직 유지) ...
-  //       const isPrimaryKey = col.constraints.includes('PRIMARY KEY');
-  //       const isNullable = !col.constraints.includes('NOT NULL');
-
-  //       // ⭐ DEFAULT 값 추출 로직 강화
-  //       const defaultValueConstraint = col.constraints.find((c) => c.toUpperCase().startsWith('DEFAULT'));
-
-  //       let defaultValue = '';
-  //       if (defaultValueConstraint) {
-  //         // "DEFAULT [값]" 형태에서 [값] 부분만 추출하고 공백, 따옴표 등을 정리
-  //         defaultValue = defaultValueConstraint
-  //           .replace(/DEFAULT/i, '') // 'DEFAULT' 키워드 제거
-  //           .trim()
-  //           .replace(/^['"]|['"]$/g, '') // 앞뒤의 따옴표나 홑따옴표 제거
-  //           .toUpperCase(); // SQL 함수는 대문자로 통일 (예: CURRENT_DATE)
-  //       }
-
-  //       return {
-  //         // ... (id, key, isKey, logicalName, physicalName, domain, dataType, allowNull 유지)
-  //         id: `column-${table.name}-${col.name}`,
-  //         key: undefined,
-  //         isPK: isPrimaryKey,
-  //         isFK: s,
-  //         logicalName: col.name.replace(/_/g, ' '),
-  //         physicalName: col.name,
-  //         domain: '',
-  //         dataType: col.type,
-  //         allowNull: isNullable ? 'Y' : 'N',
-
-  //         // ⭐ 개선된 defaultValue 적용
-  //         defaultValue: defaultValue,
-  //         comment: '',
-  //       } as WorkspaceTableColumn;
-  //     });
-
-  //     // ... (WorkspaceTable 반환 로직 유지)
-
-  //     return {
-  //       id: `table-${table.name}`,
-  //       key: undefined, // 백엔드 key 없음
-  //       name: table.name,
-  //       identifier: table.name, // 현재 응답에 identifier가 없어 name 사용
-  //       x: 0, // 초기 위치 설정
-  //       y: 0, // 초기 위치 설정
-  //       color: 'blue', // 임의의 기본 색상 설정
-  //       columns: frontendColumns,
-  //     } as WorkspaceTable;
-  //   });
-
-  //   return {
-  //     explanation: result.explanation,
-  //     sqlScript: result.sql_script,
-  //     agentThoughts: result.agent_thoughts,
-  //     tables: frontendTables,
-  //   };
-  // };
-
-
   // ai 초안 생성 요청
   useEffect(() => {
 
@@ -522,6 +448,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
 
       } catch (err) {
         console.log('ai 초안 생성 실패:', err);
+      } finally {
         setIsAiAssistLoading(false);
       }
     };
@@ -530,7 +457,6 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
 
   }, [
     aiDraftData,
-    isAiAssistLoading,
     clearAiDraftData,
     isAiAssistNeed,
     isViewMode,
