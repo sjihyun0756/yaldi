@@ -1,10 +1,8 @@
-package com.yaldi.domain.consultation.converter;
+package com.yaldi.domain.consultation.entity;
 
 import com.yaldi.domain.consultation.dto.request.ConsultationAiRequest;
 import com.yaldi.domain.consultation.dto.response.ConsultationHistoryResponse;
 import com.yaldi.domain.consultation.dto.response.ConsultationMessageResponse;
-import com.yaldi.domain.consultation.entity.ConsultationMessage;
-import com.yaldi.domain.consultation.entity.ConsultationMessageRole;
 
 import java.util.List;
 import java.util.stream.Collectors;
