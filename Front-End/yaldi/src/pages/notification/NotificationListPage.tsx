@@ -5,6 +5,7 @@ import Swal from "sweetalert2";
 import WarningButton from "../../components/common/WarningButton";
 import FilledButton from "../../components/common/FilledButton";
 import { useNotificationStore } from "../../stores/notificationStore";
+import Spinner from "../../components/common/Spinner";
 
 interface Notification {
   content: string;
@@ -12,14 +13,7 @@ interface Notification {
   isRead: boolean;
   notificationKey: number;
   target: number;
-  type: string; // "INVITE_SENT" | "ADDED_TO_TEAM"
-
-  // notificationKey: number;
-  // type: string;
-  // content: string;
-  // targetKey?: number;
-  // createdAt: string;
-  // isRead: boolean;
+  type: string; // "INVITE_SENT" | "ADDED_TO_TEAM" | "EXPULSION" | "ADD" | ?
 }
 
 interface NotiMeta {
@@ -50,6 +44,7 @@ const AlertPage: React.FC = () => {
 
 
 
+  const [isLoading, setIsLoading] = React.useState(true);
   const [notifications, setNotifications] = React.useState<Notification[]>([]);
   const [currentPage, setCurrentPage] = React.useState<number>(1);
   const [paginationInfo, setPaginationInfo] = React.useState<NotiMeta>({
@@ -71,38 +66,40 @@ const AlertPage: React.FC = () => {
   const NotiToText = (type: string, content: string) => {
     if (type === "ADDED_TO_PROJECT") {
       return `${content} 프로젝트에 추가되었습니다.`;
-  } else if (type === "REMOVED_FROM_PROJECT") {
-    return `${content} 프로젝트에서 제외되었습니다.`
+    } else if (type === "REMOVED_FROM_PROJECT") {
+      return `${content} 프로젝트에서 제외되었습니다.`
     } else if (type === "ADDED_TO_TEAM") {
       // 팀에 들어감
-    return `${content} 팀에 추가되었습니다.`
+      return `${content} 팀에 추가되었습니다.`
     } else if (type === "INVITE_ACCEPTED") {
       // 초대 수락
-    return `${content} 팀의 초대를 수락하였습니다.`
+      return `${content} 팀의 초대를 수락하였습니다.`
 
     } else if (type === "INVITE_REJECTED") {
       // 초대 거절
-    return `${content} 팀의 초대를 거절하였습니다.`
+      return `${content} 팀의 초대를 거절하였습니다.`
 
 
     } else if (type === "INVITE_SENT") {
       // 초대 옴
-    return `${content} 팀에 초대를 받았습니다.`
+      return `${content} 팀에 초대를 받았습니다.`
 
     } else if (type === "REMOVED_FROM_TEAM") {
-    return `${content} 팀에서 제외되었습니다.`
+      return `${content} 팀에서 제외되었습니다.`
     } else if (type === "BE_TEAM_OWNER") {
-    return `${content} 팀의 owner가 되었습니다.`
+      return `${content} 팀의 owner가 되었습니다.`
     } else if (type === "NEW_VERSION") {
-    return `${content} 프로젝트에 새로운 버전이 저장되었습니다.`
+      return `${content} 프로젝트에 새로운 버전이 저장되었습니다.`
     } else if (type === "BE_PROJECT_OWNER") {
-    return `${content} 프로젝트의 owner가 되었습니다.`
+      return `${content} 프로젝트의 owner가 되었습니다.`
     } else if (type === "ADD") {
-    return `${content} 프로젝트에 새로운 멤버가 추가되었습니다.`
+      return `${content} 프로젝트에 새로운 멤버가 추가되었습니다.`
+    } else if (type === "EXPULSION") {
+      return `${content} 프로젝트에서 멤버가 제외되었습니다.`
     } else {
       return null;
     }
-}
+  }
 
   const NotiTypeToIcon = (type: string) => {
     if (type === "ADDED_TO_PROJECT") {
@@ -183,7 +180,7 @@ const AlertPage: React.FC = () => {
       </svg>
 
     } else {
-      return null;
+      return type;
     }
   }
 
@@ -250,6 +247,8 @@ const AlertPage: React.FC = () => {
         confirmButtonColor: '#1e50af',
       })
 
+    } finally {
+      setIsLoading(false);
     }
   }, [currentPage]);
 
@@ -292,44 +291,49 @@ const AlertPage: React.FC = () => {
           </thead>
 
           <tbody className="text-sm">
-            {notifications.length === 0 ? (
+            {isLoading ?
               <tr>
-                <td colSpan={4} className="p-3 text-center">알림이 없습니다.</td>
+                <td colSpan={4} className="p-3 text-center">
+                  <Spinner />
+                </td>
               </tr>
-            ) : (
-              notifications.map((item) => (
-                <tr key={item.notificationKey} className="h-[44px] overflow-hidden hover:bg-light-blue">
-                  <td className="py-2 text-left rounded-l-xl">
-                    <div>
-                    </div>
-                  </td>
-                  <td className="py-2 text-left truncate">
-                    {/* 음. 나중에 alert 응답 targetKey?? 등 정해지면 라우팅 추가혀~ */}
-                    <div>
-                      {/* 1. 종류에 따라 아이콘 */}
-                      {NotiTypeToIcon(item.type)}
-                    </div>
-                  </td>
-                  <td className="py-2 text-left pr-10">
-                    <div className="flex gap-0.5 items-center justify-between">
-                      {/* 2. 알림 내용 + 초대인 경우 수락/거절 버튼 */}
-                      <div className="truncate">
-                        {NotiToText(item.type, item.content)}
-                      </div>
-                      {(item.type === "INVITE_SENT" && !item.isRead && item.target) && <div className="min-w-[89px]">
-                        <WarningButton label="거절" size="px-2 py-1 mr-1" onClick={() => item.target ? rejectInvitation(item.target) : console.log("팀 키가 없음")} />
-                        <FilledButton label="수락" size="px-2 py-1" onClick={() => item.target ? accetpInvitation(item.target) : console.log("팀 키가 없음")} />
-                      </div>}
-                    </div>
-                  </td>
-                  <td className="py-2 text-left rounded-r-xl truncate">
-                    <div>
-                      {new Date(item.createdAt).toLocaleString()}
-                    </div>
-                  </td>
+              : notifications.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="p-3 text-center">알림이 없습니다.</td>
                 </tr>
-              )
-              ))}
+              ) : (
+                notifications.map((item) => (
+                  <tr key={item.notificationKey} className="h-[44px] overflow-hidden hover:bg-light-blue">
+                    <td className="py-2 text-left rounded-l-xl">
+                      <div>
+                      </div>
+                    </td>
+                    <td className="py-2 text-left truncate">
+                      <div>
+                        {/* 1. 종류에 따라 아이콘 또는 type 텍스트 */}
+                        {NotiTypeToIcon(item.type)}
+                      </div>
+                    </td>
+                    <td className="py-2 text-left pr-10">
+                      <div className="flex gap-0.5 items-center justify-between">
+                        {/* 2. 알림 내용 + 초대인 경우 수락/거절 버튼 */}
+                        <div className="truncate">
+                          {NotiToText(item.type, item.content)}
+                        </div>
+                        {(item.type === "INVITE_SENT" && !item.isRead && item.target) && <div className="min-w-[89px]">
+                          <WarningButton label="거절" size="px-2 py-1 mr-1" onClick={() => item.target ? rejectInvitation(item.target) : console.log("팀 키가 없음")} />
+                          <FilledButton label="수락" size="px-2 py-1" onClick={() => item.target ? accetpInvitation(item.target) : console.log("팀 키가 없음")} />
+                        </div>}
+                      </div>
+                    </td>
+                    <td className="py-2 text-left rounded-r-xl truncate">
+                      <div>
+                        {new Date(item.createdAt).toLocaleString()}
+                      </div>
+                    </td>
+                  </tr>
+                )
+                ))}
           </tbody>
         </table>
       </div>

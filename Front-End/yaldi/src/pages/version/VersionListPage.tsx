@@ -16,6 +16,7 @@ import WaitingIcon from "../../assets/icons/wait_icon.svg?react";
 import { useAuthStore } from "../../stores/authStore";
 import type { ApiError } from "../../types/api";
 import Swal from "sweetalert2";
+import Spinner from "../../components/common/Spinner";
 
 
 interface VersionItem {
@@ -50,6 +51,7 @@ const VersionListPage: React.FC = () => {
     }
   }; // 💡 함수를 정의하고 즉시 호출 (())
 
+  const [isLoading, setIsLoading] = React.useState<boolean>(true);
   const [currentPage, setCurrentPage] = React.useState<number>(1);
   const [versionList, setVersionList] = React.useState<VersionItem[]>([]);
   const [pageInfo, setPagiInfo] = React.useState<LongPaginationInfo>({
@@ -128,7 +130,7 @@ const VersionListPage: React.FC = () => {
           return;
         }
 
-         else if (error.status === 404) {
+        else if (error.status === 404) {
           Swal.fire({
             icon: 'warning',
             text: "요청하신 정보를 찾을 수 없습니다.",
@@ -139,10 +141,12 @@ const VersionListPage: React.FC = () => {
         console.log("목록 불러오기 실패:", err);
         setVersionList([]);
 
+      } finally {
+        setIsLoading(false);
       }
     };
 
-      getVersionList();
+    getVersionList();
 
   }, [projectKey, currentPage]);
 
@@ -182,42 +186,48 @@ const VersionListPage: React.FC = () => {
           </thead>
 
           <tbody className="text-sm">
-            {versionList.length === 0 ? (
+            {isLoading ?
               <tr>
-                <td colSpan={5} className="p-3 text-center">데이터가 없습니다.</td>
+                <td colSpan={5} className="p-3 text-center">
+                  <Spinner />
+                </td>
               </tr>
-            ) : (
-              versionList.map((item) => (
-                <tr key={item.versionKey} className="h-[44px] overflow-hidden hover:bg-light-blue">
-                  <td className="p-2 pl-10 text-left rounded-l-xl">
-                    <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
-                      {STATUS_ICON(item.designVerificationStatus)}
-                    </div>
-                  </td>
-                  <td className="p-2 text-left">
-                    <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
-                      {item.name}
-                    </div>
-                  </td>
-                  <td className="p-2 text-left">
-                    <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
-                      {item.description}
-                    </div>
-                  </td>
-                  <td className="p-2 text-left">
-                    <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
-                      {new Date(item.createdAt).toLocaleDateString()}
-                    </div>
-                  </td>
-                  <td className="p-2 text-left rounded-r-xl h-full items-center">
-                    <div className="flex w-full h-full items-center justify-start">
-                      <ToggleButton isOn={item.isPublic} onToggle={() => { handleToggle(item.versionKey, !item.isPublic); }} className="h-[30px]" />
-                    </div>
-
-                  </td>
+              : versionList.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="p-3 text-center">데이터가 없습니다.</td>
                 </tr>
-              )
-              ))}
+              ) : (
+                versionList.map((item) => (
+                  <tr key={item.versionKey} className="h-[44px] overflow-hidden hover:bg-light-blue">
+                    <td className="p-2 pl-10 text-left rounded-l-xl">
+                      <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
+                        {STATUS_ICON(item.designVerificationStatus)}
+                      </div>
+                    </td>
+                    <td className="p-2 text-left">
+                      <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
+                        {item.name}
+                      </div>
+                    </td>
+                    <td className="p-2 text-left">
+                      <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
+                        {item.description}
+                      </div>
+                    </td>
+                    <td className="p-2 text-left">
+                      <div className="hover:underline hover:cursor-pointer truncate" onClick={() => handleItemClick(item.versionKey)} >
+                        {new Date(item.createdAt).toLocaleDateString()}
+                      </div>
+                    </td>
+                    <td className="p-2 text-left rounded-r-xl h-full items-center">
+                      <div className="flex w-full h-full items-center justify-start">
+                        <ToggleButton isOn={item.isPublic} onToggle={() => { handleToggle(item.versionKey, !item.isPublic); }} className="h-[30px]" />
+                      </div>
+
+                    </td>
+                  </tr>
+                )
+                ))}
           </tbody>
         </table>
       </div>
