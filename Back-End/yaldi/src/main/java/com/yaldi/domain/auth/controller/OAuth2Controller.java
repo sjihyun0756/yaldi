@@ -43,10 +43,10 @@ public class OAuth2Controller {
     /**
      * OAuth2 로그인 시작 (공통 엔드포인트)
      *
-     * <p>모든 OAuth2 Provider (google, kakao, naver 등)를 지원합니다.</p>
+     * <p>Spring Security에 설정된 OAuth2 Provider로 리다이렉트하는 래퍼 엔드포인트입니다.</p>
      * <p>Origin 헤더를 기반으로 리다이렉트 타겟을 결정하고, 쿠키에 저장한 후 Spring Security의 OAuth2 엔드포인트로 리다이렉트합니다.</p>
      *
-     * @param provider OAuth2 Provider (google, kakao, naver 등)
+     * @param provider OAuth2 Provider 이름
      * @param redirectTarget 명시적으로 지정할 리다이렉트 타겟 (선택적, 쿼리 파라미터)
      * @param mode 팝업 모드 여부 (popup)
      * @param request HttpServletRequest
@@ -54,12 +54,11 @@ public class OAuth2Controller {
      */
     @Operation(
             summary = "OAuth2 로그인",
-            description = "OAuth2 로그인을 시작합니다. Origin 헤더 또는 redirect_target 파라미터를 기반으로 로그인 후 리다이렉트될 URL을 결정합니다. " +
-                    "지원되는 provider: google, kakao, naver 등"
+            description = "OAuth2 로그인을 시작합니다. Origin 헤더 또는 redirect_target 파라미터를 기반으로 로그인 후 리다이렉트될 URL을 결정합니다."
     )
     @GetMapping("/authorization/{provider}")
     public void oauth2Login(
-            @Parameter(description = "OAuth2 Provider (google, kakao, naver 등)", required = true)
+            @Parameter(description = "OAuth2 Provider 이름", required = true)
             @PathVariable("provider") String provider,
             @Parameter(description = "명시적으로 지정할 리다이렉트 타겟 (선택적)")
             @RequestParam(value = "redirect_target", required = false) String redirectTarget,
