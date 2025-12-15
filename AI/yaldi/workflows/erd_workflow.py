@@ -14,8 +14,9 @@ from agents.erd_generation.schema_architect import SchemaArchitectAgent
 from agents.erd_generation.validator_agent import ValidatorAgent
 from agents.erd_generation.optimizer_agent import OptimizerAgent
 from agents.erd_generation.meta_agent import MetaAgent
-from rag.graph_rag import GraphRAG
+from rag.graph_rag import graph_rag
 from services.embedding_service import EmbeddingService
+from core.singleton import SingletonMeta
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +51,7 @@ class ERDGenerationState(TypedDict):
     mode: Literal["REFERENCE", "ZERO_BASE"]
 
 
-class ERDGenerationWorkflow:
+class ERDGenerationWorkflow(metaclass=SingletonMeta):
     """
     ERD 생성 LangGraph 워크플로우
 
@@ -62,18 +63,25 @@ class ERDGenerationWorkflow:
     5. Refinement Loop (최대 3회)
     6. 최적화
     7. Meta 결정
+
+    Singleton 패턴 적용: 워크플로우 그래프를 한 번만 빌드
     """
 
     def __init__(self):
+        # Singleton이므로 중복 초기화 방지
+        if hasattr(self, '_initialized'):
+            return
+        self._initialized = True
+
         self.domain_analyst = DomainAnalystAgent()
         self.schema_architect = SchemaArchitectAgent()
         self.validator = ValidatorAgent()
         self.optimizer = OptimizerAgent()
         self.meta_agent = MetaAgent()
-        self.graph_rag = GraphRAG()
+        self.graph_rag = graph_rag  # Singleton 인스턴스 사용
         self.embedding_service = EmbeddingService()
 
-        logger.info("ERD Generation Workflow initialized")
+        logger.info("ERD Generation Workflow singleton instance created")
 
     async def domain_analysis_node(self, state: ERDGenerationState) -> ERDGenerationState:
         """1.도메인 분석 + 키워드 추출"""
@@ -333,14 +341,14 @@ class ERDGenerationWorkflow:
         return workflow.compile()
 
 
-# 싱글톤 인스턴스
-_workflow_instance = None
+# Singleton 인스턴스 (SingletonMeta로 보장됨)
+# 함수 기반 싱글톤에서 메타클래스 기반으로 변경
+def get_erd_workflow():
+    """
+    ERD Workflow 인스턴스 반환
 
-
-async def get_erd_workflow():
-    """ERD Workflow 싱글톤 인스턴스 반환"""
-    global _workflow_instance
-    if _workflow_instance is None:
-        workflow_engine = ERDGenerationWorkflow()
-        _workflow_instance = workflow_engine.build_graph()
-    return _workflow_instance
+    주의: ERDGenerationWorkflow는 Singleton이므로 항상 같은 인스턴스 반환
+    반환값은 컴파일된 LangGraph
+    """
+    workflow_engine = ERDGenerationWorkflow()
+    return workflow_engine.build_graph()

@@ -7,6 +7,7 @@ from langgraph.graph import StateGraph, END
 from typing import TypedDict, List, Dict
 import asyncio
 import logging
+from core.singleton import SingletonMeta
 
 from agents.consultation import (
     IntentRouterAgent,
@@ -44,7 +45,7 @@ class ConsultationState(TypedDict):
     final_response: Dict
 
 
-class ConsultationWorkflow:
+class ConsultationWorkflow(metaclass=SingletonMeta):
     """
     ERD 상담 챗봇 LangGraph 워크플로우
 
@@ -53,6 +54,8 @@ class ConsultationWorkflow:
     1. Intent Router: 질문 분류
     2. Expert Agents: 병렬 실행 (선택된 Agent만)
     3. Response Aggregator: 답변 통합
+
+    Singleton 패턴 적용: 워크플로우 그래프를 한 번만 빌드
     """
 
     # Expert Agent 매핑
@@ -70,6 +73,11 @@ class ConsultationWorkflow:
     }
 
     def __init__(self):
+        # Singleton이므로 중복 초기화 방지
+        if hasattr(self, '_initialized'):
+            return
+        self._initialized = True
+
         self.context_enricher = ContextEnrichmentAgent()
         self.intent_router = IntentRouterAgent()
         self.general_agent = GeneralAdviceAgent()
@@ -78,7 +86,7 @@ class ConsultationWorkflow:
         # Expert Agents 인스턴스 (lazy initialization)
         self.experts = {}
 
-        logger.info("Consultation Workflow initialized")
+        logger.info("Consultation Workflow singleton instance created")
 
     def _get_expert(self, category: str):
         """Expert Agent 인스턴스 가져오기 (싱글톤)"""
@@ -215,15 +223,14 @@ class ConsultationWorkflow:
         return workflow.compile()
 
 
-# 싱글톤 인스턴스
-_workflow_instance = None
-
-
+# Singleton 인스턴스 (SingletonMeta로 보장됨)
+# 함수 기반 싱글톤에서 메타클래스 기반으로 변경
 def get_consultation_workflow() -> StateGraph:
-    """워크플로우 인스턴스 가져오기"""
-    global _workflow_instance
-    if _workflow_instance is None:
-        workflow_builder = ConsultationWorkflow()
-        _workflow_instance = workflow_builder.build_graph()
-        logger.info("Consultation workflow graph built")
-    return _workflow_instance
+    """
+    Consultation Workflow 인스턴스 반환
+
+    주의: ConsultationWorkflow는 Singleton이므로 항상 같은 인스턴스 반환
+    반환값은 컴파일된 LangGraph
+    """
+    workflow_builder = ConsultationWorkflow()
+    return workflow_builder.build_graph()

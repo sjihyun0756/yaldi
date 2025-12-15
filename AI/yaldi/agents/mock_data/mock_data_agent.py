@@ -341,5 +341,7 @@ class MockDataAgent(BaseAgent):
             return "postgresql"
 
 
-# 싱글톤 인스턴스
+
+# 인스턴스 생성 (필요시 여러 개 생성 가능, Agent는 상태를 유지하지 않음)
+# 일반적으로 하나의 인스턴스만 사용
 mock_data_agent = MockDataAgent()
