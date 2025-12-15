@@ -11,6 +11,7 @@ from utils.prompt_loader import prompt_loader
 from models.requests.mockdata_requests import MockDataCreateRequest
 from models.schema_models import TableSchema
 from .sql_validator import mock_data_sql_validator
+from config.constants import AgentConstants
 import logging
 
 logger = logging.getLogger(__name__)
@@ -19,16 +20,16 @@ logger = logging.getLogger(__name__)
 class MockDataAgent(BaseAgent):
     """Mock Data 생성 및 검증 Agent"""
 
-    def __init__(self, max_retries: int = 3):
+    def __init__(self, max_retries: int = None):
         """
         Args:
-            max_retries: 최대 재시도 횟수 (기본 3회)
+            max_retries: 최대 재시도 횟수 (기본값: AgentConstants.MAX_MOCK_DATA_RETRIES)
         """
         # BaseAgent 초기화 (temperature=0.7: 창의적인 데이터 생성)
         super().__init__(agent_name="MockDataAgent", temperature=0.7)
 
         self.validator = mock_data_sql_validator
-        self.max_retries = max_retries
+        self.max_retries = max_retries if max_retries is not None else AgentConstants.MAX_MOCK_DATA_RETRIES
 
     async def execute(self, **kwargs) -> Dict[str, Any]:
         """

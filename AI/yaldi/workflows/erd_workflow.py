@@ -17,6 +17,7 @@ from agents.erd_generation.meta_agent import MetaAgent
 from rag.graph_rag import graph_rag
 from services.embedding_service import EmbeddingService
 from core.singleton import SingletonMeta
+from config.constants import AgentConstants, WorkflowConstants
 
 logger = logging.getLogger(__name__)
 
@@ -115,11 +116,11 @@ class ERDGenerationWorkflow(metaclass=SingletonMeta):
         # Graph RAG 검색
         similar_projects = await self.graph_rag.search_similar_patterns(
             keywords=keywords,
-            top_k=3
+            top_k=WorkflowConstants.GRAPH_RAG_TOP_K
         )
 
         # 유사도 계산 (간단히 매칭된 프로젝트 수로)
-        similarity_score = len(similar_projects) / 3.0 if similar_projects else 0.0
+        similarity_score = len(similar_projects) / WorkflowConstants.GRAPH_RAG_TOP_K if similar_projects else 0.0
 
         return {
             **state,
@@ -134,13 +135,11 @@ class ERDGenerationWorkflow(metaclass=SingletonMeta):
 
     def decide_mode(self, state: ERDGenerationState) -> Literal["reference", "zero_base"]:
         """3. 모드 결정 (조건부 분기)"""
-        threshold = 0.33  # 유사 프로젝트 1개 이상 발견 시 REFERENCE
-
-        if state["similarity_score"] >= threshold:
-            logger.info("Mode: REFERENCE (유사 프로젝트 기반)")
+        if state["similarity_score"] >= AgentConstants.SIMILARITY_THRESHOLD:
+            logger.info(f"Mode: REFERENCE (유사 프로젝트 기반, 유사도: {state['similarity_score']:.2%} >= {AgentConstants.SIMILARITY_THRESHOLD:.2%})")
             return "reference"
         else:
-            logger.info("Mode: ZERO_BASE (신규 설계)")
+            logger.info(f"Mode: ZERO_BASE (신규 설계, 유사도: {state['similarity_score']:.2%} < {AgentConstants.SIMILARITY_THRESHOLD:.2%})")
             return "zero_base"
 
     async def design_with_reference_node(self, state: ERDGenerationState) -> ERDGenerationState:
@@ -209,16 +208,15 @@ class ERDGenerationWorkflow(metaclass=SingletonMeta):
 
     def check_validation(self, state: ERDGenerationState) -> Literal["refine", "optimize"]:
         """6  검증 결과 확인 (분기)"""
-        max_iterations = 3
         current_iteration = state.get("refinement_iteration", 0)
         issues = state.get("issues", [])
 
-        if len(issues) > 0 and current_iteration < max_iterations:
-            logger.info(f"Validation failed, refining... (iteration {current_iteration + 1}/{max_iterations})")
+        if len(issues) > 0 and current_iteration < AgentConstants.MAX_REFINEMENT_ITERATIONS:
+            logger.info(f"Validation failed, refining... (iteration {current_iteration + 1}/{AgentConstants.MAX_REFINEMENT_ITERATIONS})")
             return "refine"
         else:
             if len(issues) > 0:
-                logger.warning(f"Max iterations reached with {len(issues)} issues remaining")
+                logger.warning(f"Max iterations ({AgentConstants.MAX_REFINEMENT_ITERATIONS}) reached with {len(issues)} issues remaining")
             else:
                 logger.info("Validation passed!")
             return "optimize"

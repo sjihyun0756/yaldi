@@ -10,6 +10,7 @@ import json
 import logging
 from utils.prompt_loader import prompt_loader
 from utils.json_parser import parse_llm_json
+from config.constants import AgentConstants
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +39,7 @@ class IntentRouterAgent(BaseAgent):
         "BestPractice"       # 베스트 프랙티스
     ]
 
-    CONFIDENCE_THRESHOLD = 0.6  # 이 값 이상만 실행
+    CONFIDENCE_THRESHOLD = AgentConstants.INTENT_CONFIDENCE_THRESHOLD
 
     def __init__(self):
         # BaseAgent 초기화 (temperature=0.0: 분류는 deterministic하게)
