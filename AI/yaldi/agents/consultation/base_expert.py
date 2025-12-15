@@ -3,10 +3,9 @@ Base Expert Agent
 
 모든 Expert Agent의 공통 기능
 """
-from langchain_openai import ChatOpenAI
+from agents.base_agent import BaseAgent
 from langchain_core.messages import SystemMessage, HumanMessage
 from typing import Dict, List
-from config.settings import settings
 import json
 import logging
 from utils.prompt_loader import prompt_loader
@@ -15,11 +14,12 @@ from utils.json_parser import parse_llm_json
 logger = logging.getLogger(__name__)
 
 
-class BaseExpertAgent:
+class BaseExpertAgent(BaseAgent):
     """
     Expert Agent 기본 클래스
 
     모든 Expert Agent는 이 클래스를 상속받음
+    BaseAgent를 상속하여 공통 LLM 설정 및 로깅 기능 활용
     """
 
     def __init__(self, expert_name: str, category: str):
@@ -28,13 +28,21 @@ class BaseExpertAgent:
             expert_name: Agent 이름 (예: "NormalizationExpert")
             category: 카테고리 (예: "Normalization")
         """
+        # BaseAgent 초기화 (temperature=0.3: 창의성과 일관성 균형)
+        super().__init__(agent_name=expert_name, temperature=0.3)
+
         self.expert_name = expert_name
         self.category = category
-        self.llm = ChatOpenAI(
-            base_url=settings.GMS_BASE_URL,
-            api_key=settings.GMS_API_KEY,
-            model=settings.OPENAI_MODEL,
-            temperature=0.3  # 창의성과 일관성 균형
+
+    async def execute(self, **kwargs) -> Dict:
+        """
+        BaseAgent의 추상 메서드 구현
+        consult 메서드로 위임
+        """
+        return await self.consult(
+            user_question=kwargs.get("user_question", ""),
+            schema_data=kwargs.get("schema_data", {}),
+            conversation_history=kwargs.get("conversation_history")
         )
 
     async def consult(
@@ -61,7 +69,7 @@ class BaseExpertAgent:
             }
         """
         try:
-            logger.info(f"[{self.expert_name}] Consulting on question: {user_question[:50]}...")
+            self.log_execution_start(user_question=user_question[:50] + "...")
 
             # System Prompt 로드
             system_prompt = prompt_loader.load(f"consultation/experts/{self.category.lower()}_system")
@@ -93,27 +101,34 @@ class BaseExpertAgent:
             ]
 
             response = await self.llm.ainvoke(messages)
-            logger.info(f"[{self.expert_name}] LLM response: {response.content[:500]}")
-            result = parse_llm_json(response.content)
+            self.logger.debug(f"LLM response: {response.content[:500]}")
 
-            logger.info(f"[{self.expert_name}] Confidence: {result.get('confidence', 0)}")
+            # BaseAgent의 JSON 파싱 메서드 사용
+            result = self._parse_json_response(response.content)
+
+            self.logger.info(f"Confidence: {result.get('confidence', 0)}")
 
             # Self-Reflection: 답변 검증
             result = await self._self_reflect(result, schema_data)
 
+            self.log_execution_complete(result)
             return result
 
         except json.JSONDecodeError as e:
-            logger.error(f"[{self.expert_name}] JSON parsing error: {e}")
-            return {
-                "answer": f"죄송합니다. {self.category} 분석 중 오류가 발생했습니다.",
-                "confidence": 0.0,
-                "schema_modifications": [],
-                "warnings": ["응답 파싱 실패"],
-                "references": []
-            }
+            self.logger.error(f"JSON parsing error: {e}")
+            return self._handle_error(
+                error=e,
+                fallback_message=f"죄송합니다. {self.category} 분석 중 오류가 발생했습니다.",
+                fallback_result={
+                    "answer": f"죄송합니다. {self.category} 분석 중 오류가 발생했습니다.",
+                    "confidence": 0.0,
+                    "schema_modifications": [],
+                    "warnings": ["응답 파싱 실패"],
+                    "references": []
+                }
+            )
         except Exception as e:
-            logger.error(f"[{self.expert_name}] Error: {str(e)}", exc_info=True)
+            self.log_execution_failed(e)
             raise
 
     def _summarize_schema(self, schema_data: Dict) -> str:

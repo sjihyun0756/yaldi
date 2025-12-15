@@ -5,7 +5,8 @@ Mock Data 생성 전용 AI Agent
 에러 발생 시 자동으로 수정하는 Self-correction 기능을 포함합니다.
 """
 
-from core.llm.openai_client import openai_client
+from agents.base_agent import BaseAgent
+from typing import Dict, Any
 from utils.prompt_loader import prompt_loader
 from models.requests.mockdata_requests import MockDataCreateRequest
 from models.schema_models import TableSchema
@@ -15,7 +16,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-class MockDataAgent:
+class MockDataAgent(BaseAgent):
     """Mock Data 생성 및 검증 Agent"""
 
     def __init__(self, max_retries: int = 3):
@@ -23,9 +24,23 @@ class MockDataAgent:
         Args:
             max_retries: 최대 재시도 횟수 (기본 3회)
         """
-        self.llm = openai_client
+        # BaseAgent 초기화 (temperature=0.7: 창의적인 데이터 생성)
+        super().__init__(agent_name="MockDataAgent", temperature=0.7)
+
         self.validator = mock_data_sql_validator
         self.max_retries = max_retries
+
+    async def execute(self, **kwargs) -> Dict[str, Any]:
+        """
+        BaseAgent의 추상 메서드 구현
+        generate_mock_data 메서드로 위임
+        """
+        request = kwargs.get("request")
+        if not request:
+            raise ValueError("MockDataCreateRequest is required")
+
+        result = await self.generate_mock_data(request)
+        return {"sql_statements": result}
 
     async def generate_mock_data(self, request: MockDataCreateRequest) -> str:
         """
@@ -40,19 +55,22 @@ class MockDataAgent:
         Raises:
             Exception: 최대 재시도 횟수 초과 시
         """
-        logger.info(f"Mock Data 생성 시작 - 테이블 수: {len(request.schema_data.tables)}, 행 수: {request.row_count}")
+        self.log_execution_start(
+            table_count=len(request.schema_data.tables),
+            row_count=request.row_count
+        )
 
         # 1. LLM으로 DB 타입 자동 감지
         schema_description = self._format_schema_description(request.schema_data.tables)
         db_type = await self._detect_db_type(schema_description)
-        logger.info(f"감지된 DB 타입: {db_type}")
+        self.logger.info(f"감지된 DB 타입: {db_type}")
 
         sql_statements = None
 
         # 재시도 루프
         for attempt in range(1, self.max_retries + 1):
             try:
-                logger.info(f"시도 {attempt}/{self.max_retries}")
+                self.logger.info(f"시도 {attempt}/{self.max_retries}")
 
                 # 1. LLM으로 INSERT 문 생성
                 if attempt == 1:
@@ -70,7 +88,7 @@ class MockDataAgent:
                         error_message
                     )
 
-                logger.info(f"SQL 생성 완료 - 길이: {len(sql_statements)} bytes")
+                self.logger.info(f"SQL 생성 완료 - 길이: {len(sql_statements)} bytes")
 
                 # 2. SQL 검증 (감지된 DB 타입으로 검증)
                 is_valid, error_message = await self.validator.validate_insert_statements(
@@ -80,28 +98,32 @@ class MockDataAgent:
                 )
 
                 if is_valid:
-                    logger.info(f"✅ Mock Data 생성 성공 (시도 {attempt}회)")
+                    self.logger.info(f"✅ Mock Data 생성 성공 (시도 {attempt}회)")
                     return sql_statements
 
                 # 검증 실패
-                logger.warning(f"❌ SQL 검증 실패 (시도 {attempt}/{self.max_retries})")
-                logger.warning(f"오류: {error_message}")
+                self.logger.warning(f"❌ SQL 검증 실패 (시도 {attempt}/{self.max_retries})")
+                self.logger.warning(f"오류: {error_message}")
 
                 if attempt == self.max_retries:
                     # 최대 재시도 초과
-                    raise Exception(
+                    error = Exception(
                         f"Mock Data 생성 실패: {self.max_retries}회 시도 후에도 유효한 SQL을 생성하지 못했습니다. "
                         f"마지막 오류: {error_message}"
                     )
+                    self.log_execution_failed(error)
+                    raise error
 
             except Exception as e:
                 if attempt == self.max_retries:
-                    logger.error(f"Mock Data 생성 최종 실패: {e}")
+                    self.log_execution_failed(e)
                     raise
-                logger.warning(f"시도 {attempt} 실패, 재시도 중...")
+                self.logger.warning(f"시도 {attempt} 실패, 재시도 중...")
 
         # 여기 도달하면 안 됨
-        raise Exception("예상치 못한 오류: 재시도 루프 종료")
+        error = Exception("예상치 못한 오류: 재시도 루프 종료")
+        self.log_execution_failed(error)
+        raise error
 
     async def _generate_initial_sql(
         self,
@@ -118,30 +140,24 @@ class MockDataAgent:
         Returns:
             생성된 INSERT SQL 문들
         """
+        from langchain_core.messages import SystemMessage, HumanMessage
+
         # 프롬프트 로드
-        prompt = prompt_loader.load(
+        user_prompt = prompt_loader.load(
             "mock_data_generation",
             schema_description=schema_description,
             row_count=row_count
         )
 
         # LLM 호출
-        response = await self.llm.chat_completion(
-            messages=[
-                {
-                    "role": "system",
-                    "content": "당신은 데이터베이스 Mock Data를 생성하는 전문가입니다. 주어진 스키마를 분석하고 현실적인 INSERT 문을 생성합니다."
-                },
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ],
-            temperature=0.7,
-            max_tokens=4000
-        )
+        messages = [
+            SystemMessage(content="당신은 데이터베이스 Mock Data를 생성하는 전문가입니다. 주어진 스키마를 분석하고 현실적인 INSERT 문을 생성합니다."),
+            HumanMessage(content=user_prompt)
+        ]
 
-        return self._extract_sql_statements(response)
+        response = await self.llm.ainvoke(messages)
+
+        return self._extract_sql_statements(response.content)
 
     async def _fix_sql_error(
         self,
@@ -162,10 +178,13 @@ class MockDataAgent:
         Returns:
             수정된 INSERT SQL 문들
         """
-        logger.info("LLM에 SQL 오류 수정 요청 중...")
+        from langchain_core.messages import SystemMessage, HumanMessage
+        from langchain_openai import ChatOpenAI
+
+        self.logger.info("LLM에 SQL 오류 수정 요청 중...")
 
         # 에러 수정 프롬프트 로드
-        prompt = prompt_loader.load(
+        user_prompt = prompt_loader.load(
             "mock_data_error_fix",
             schema_description=schema_description,
             row_count=row_count,
@@ -173,23 +192,24 @@ class MockDataAgent:
             error_message=error_message
         )
 
-        # LLM 호출
-        response = await self.llm.chat_completion(
-            messages=[
-                {
-                    "role": "system",
-                    "content": "당신은 데이터베이스 오류를 분석하고 수정하는 전문가입니다. 주어진 오류를 분석하고 올바른 SQL을 생성합니다."
-                },
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ],
+        # 에러 수정용 LLM (temperature 낮춤)
+        error_fix_llm = ChatOpenAI(
+            base_url=self.llm.base_url,
+            api_key=self.llm.openai_api_key,
+            model_name=self.llm.model_name,
             temperature=0.5,  # 에러 수정은 좀 더 보수적으로
             max_tokens=4000
         )
 
-        return self._extract_sql_statements(response)
+        # LLM 호출
+        messages = [
+            SystemMessage(content="당신은 데이터베이스 오류를 분석하고 수정하는 전문가입니다. 주어진 오류를 분석하고 올바른 SQL을 생성합니다."),
+            HumanMessage(content=user_prompt)
+        ]
+
+        response = await error_fix_llm.ainvoke(messages)
+
+        return self._extract_sql_statements(response.content)
 
     def _format_schema_description(self, tables: list[TableSchema]) -> str:
         """
@@ -276,42 +296,48 @@ class MockDataAgent:
         Returns:
             "postgresql" 또는 "mysql"
         """
-        logger.info("LLM으로 DB 타입 자동 감지 중...")
+        from langchain_core.messages import SystemMessage, HumanMessage
+        from langchain_openai import ChatOpenAI
+
+        self.logger.info("LLM으로 DB 타입 자동 감지 중...")
 
         # 프롬프트 로드
-        prompt = prompt_loader.load(
+        user_prompt = prompt_loader.load(
             "detect_db_type",
             schema_description=schema_description
         )
 
+        # DB 타입 감지용 LLM (temperature 0)
+        detection_llm = ChatOpenAI(
+            base_url=self.llm.base_url,
+            api_key=self.llm.openai_api_key,
+            model_name=self.llm.model_name,
+            temperature=0.0,  # 결정론적 응답
+            max_tokens=50,
+            model_kwargs={"response_format": {"type": "json_object"}}
+        )
+
         # LLM 호출 (JSON 응답)
         try:
-            response = await self.llm.json_completion(
-                messages=[
-                    {
-                        "role": "system",
-                        "content": "당신은 데이터베이스 스키마 분석 전문가입니다. 스키마를 보고 PostgreSQL인지 MySQL인지 정확히 판단합니다."
-                    },
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ],
-                temperature=0.0,  # 결정론적 응답
-                max_tokens=50
-            )
+            messages = [
+                SystemMessage(content="당신은 데이터베이스 스키마 분석 전문가입니다. 스키마를 보고 PostgreSQL인지 MySQL인지 정확히 판단합니다. JSON 형식으로 응답하세요."),
+                HumanMessage(content=user_prompt)
+            ]
 
-            db_type = response.get("dbType", "postgresql").lower()
+            response = await detection_llm.ainvoke(messages)
+            result = self._parse_json_response(response.content)
+
+            db_type = result.get("dbType", "postgresql").lower()
 
             # 유효성 검증
             if db_type not in ["postgresql", "mysql"]:
-                logger.warning(f"알 수 없는 DB 타입: {db_type}, 기본값(postgresql) 사용")
+                self.logger.warning(f"알 수 없는 DB 타입: {db_type}, 기본값(postgresql) 사용")
                 db_type = "postgresql"
 
             return db_type
 
         except Exception as e:
-            logger.error(f"DB 타입 감지 실패: {e}, 기본값(postgresql) 사용")
+            self.logger.error(f"DB 타입 감지 실패: {e}, 기본값(postgresql) 사용")
             return "postgresql"
 
 

@@ -3,10 +3,9 @@ Intent Router Agent
 
 사용자 질문을 분석하여 어떤 Expert Agent를 실행할지 결정
 """
-from langchain_openai import ChatOpenAI
+from agents.base_agent import BaseAgent
 from langchain_core.messages import SystemMessage, HumanMessage
 from typing import Dict, List
-from config.settings import settings
 import json
 import logging
 from utils.prompt_loader import prompt_loader
@@ -15,7 +14,7 @@ from utils.json_parser import parse_llm_json
 logger = logging.getLogger(__name__)
 
 
-class IntentRouterAgent:
+class IntentRouterAgent(BaseAgent):
     """
     Intent 분류 전문 Agent
 
@@ -42,11 +41,17 @@ class IntentRouterAgent:
     CONFIDENCE_THRESHOLD = 0.6  # 이 값 이상만 실행
 
     def __init__(self):
-        self.llm = ChatOpenAI(
-            base_url=settings.GMS_BASE_URL,
-            api_key=settings.GMS_API_KEY,
-            model=settings.OPENAI_MODEL,
-            temperature=0.0  # 분류는 deterministic하게
+        # BaseAgent 초기화 (temperature=0.0: 분류는 deterministic하게)
+        super().__init__(agent_name="IntentRouter", temperature=0.0)
+
+    async def execute(self, **kwargs) -> Dict:
+        """
+        BaseAgent의 추상 메서드 구현
+        route 메서드로 위임
+        """
+        return await self.route(
+            user_question=kwargs.get("user_question", ""),
+            conversation_history=kwargs.get("conversation_history")
         )
 
     async def route(
@@ -75,7 +80,7 @@ class IntentRouterAgent:
             }
         """
         try:
-            logger.info(f"[IntentRouter] Analyzing question: {user_question[:50]}...")
+            self.log_execution_start(user_question=user_question[:50] + "...")
 
             # System Prompt 로드
             system_prompt = prompt_loader.load("consultation/intent_router_system")
@@ -101,8 +106,10 @@ class IntentRouterAgent:
             ]
 
             response = await self.llm.ainvoke(messages)
-            logger.info(f"[IntentRouter] LLM response: {response.content[:500]}")
-            result = parse_llm_json(response.content)
+            self.logger.debug(f"LLM response: {response.content[:500]}")
+
+            # BaseAgent의 JSON 파싱 메서드 사용
+            result = self._parse_json_response(response.content)
 
             # 카테고리 필터링 (threshold 이상만)
             selected_categories = [
@@ -110,24 +117,37 @@ class IntentRouterAgent:
                 if conf >= self.CONFIDENCE_THRESHOLD
             ]
 
-            logger.info(f"[IntentRouter] Selected categories: {selected_categories}")
+            self.logger.info(f"Selected categories: {selected_categories}")
 
-            return {
+            final_result = {
                 "categories": selected_categories,
                 "confidence": result["confidence"],
                 "is_general": result.get("is_general", False),
-                "reasoning": result.get("reasoning", "")
+                "reasoning": result.get("reasoning", ""),
+                "confidence_score": max(result["confidence"].values()) if result["confidence"] else 0.0
             }
 
+            self.log_execution_complete(final_result)
+            return final_result
+
         except json.JSONDecodeError as e:
-            logger.error(f"[IntentRouter] JSON parsing error: {e}")
+            self.logger.error(f"JSON parsing error: {e}")
+
             # Fallback: GeneralAdviceAgent
-            return {
+            fallback_result = {
                 "categories": [],
                 "confidence": {},
                 "is_general": True,
-                "reasoning": "Intent 분류 실패 - General Agent로 폴백"
+                "reasoning": "Intent 분류 실패 - General Agent로 폴백",
+                "confidence_score": 0.0
             }
+
+            return self._handle_error(
+                error=e,
+                fallback_message="Intent 분류 실패",
+                fallback_result=fallback_result
+            )
+
         except Exception as e:
-            logger.error(f"[IntentRouter] Error: {str(e)}", exc_info=True)
+            self.log_execution_failed(e)
             raise
