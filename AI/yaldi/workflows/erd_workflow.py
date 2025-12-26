@@ -14,8 +14,10 @@ from agents.erd_generation.schema_architect import SchemaArchitectAgent
 from agents.erd_generation.validator_agent import ValidatorAgent
 from agents.erd_generation.optimizer_agent import OptimizerAgent
 from agents.erd_generation.meta_agent import MetaAgent
-from rag.graph_rag import GraphRAG
+from rag.graph_rag import graph_rag
 from services.embedding_service import EmbeddingService
+from core.singleton import SingletonMeta
+from config.constants import AgentConstants, WorkflowConstants
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +52,7 @@ class ERDGenerationState(TypedDict):
     mode: Literal["REFERENCE", "ZERO_BASE"]
 
 
-class ERDGenerationWorkflow:
+class ERDGenerationWorkflow(metaclass=SingletonMeta):
     """
     ERD 생성 LangGraph 워크플로우
 
@@ -62,18 +64,25 @@ class ERDGenerationWorkflow:
     5. Refinement Loop (최대 3회)
     6. 최적화
     7. Meta 결정
+
+    Singleton 패턴 적용: 워크플로우 그래프를 한 번만 빌드
     """
 
     def __init__(self):
+        # Singleton이므로 중복 초기화 방지
+        if hasattr(self, '_initialized'):
+            return
+        self._initialized = True
+
         self.domain_analyst = DomainAnalystAgent()
         self.schema_architect = SchemaArchitectAgent()
         self.validator = ValidatorAgent()
         self.optimizer = OptimizerAgent()
         self.meta_agent = MetaAgent()
-        self.graph_rag = GraphRAG()
+        self.graph_rag = graph_rag  # Singleton 인스턴스 사용
         self.embedding_service = EmbeddingService()
 
-        logger.info("ERD Generation Workflow initialized")
+        logger.info("ERD Generation Workflow singleton instance created")
 
     async def domain_analysis_node(self, state: ERDGenerationState) -> ERDGenerationState:
         """1.도메인 분석 + 키워드 추출"""
@@ -107,11 +116,11 @@ class ERDGenerationWorkflow:
         # Graph RAG 검색
         similar_projects = await self.graph_rag.search_similar_patterns(
             keywords=keywords,
-            top_k=3
+            top_k=WorkflowConstants.GRAPH_RAG_TOP_K
         )
 
         # 유사도 계산 (간단히 매칭된 프로젝트 수로)
-        similarity_score = len(similar_projects) / 3.0 if similar_projects else 0.0
+        similarity_score = len(similar_projects) / WorkflowConstants.GRAPH_RAG_TOP_K if similar_projects else 0.0
 
         return {
             **state,
@@ -126,13 +135,11 @@ class ERDGenerationWorkflow:
 
     def decide_mode(self, state: ERDGenerationState) -> Literal["reference", "zero_base"]:
         """3. 모드 결정 (조건부 분기)"""
-        threshold = 0.33  # 유사 프로젝트 1개 이상 발견 시 REFERENCE
-
-        if state["similarity_score"] >= threshold:
-            logger.info("Mode: REFERENCE (유사 프로젝트 기반)")
+        if state["similarity_score"] >= AgentConstants.SIMILARITY_THRESHOLD:
+            logger.info(f"Mode: REFERENCE (유사 프로젝트 기반, 유사도: {state['similarity_score']:.2%} >= {AgentConstants.SIMILARITY_THRESHOLD:.2%})")
             return "reference"
         else:
-            logger.info("Mode: ZERO_BASE (신규 설계)")
+            logger.info(f"Mode: ZERO_BASE (신규 설계, 유사도: {state['similarity_score']:.2%} < {AgentConstants.SIMILARITY_THRESHOLD:.2%})")
             return "zero_base"
 
     async def design_with_reference_node(self, state: ERDGenerationState) -> ERDGenerationState:
@@ -201,16 +208,15 @@ class ERDGenerationWorkflow:
 
     def check_validation(self, state: ERDGenerationState) -> Literal["refine", "optimize"]:
         """6  검증 결과 확인 (분기)"""
-        max_iterations = 3
         current_iteration = state.get("refinement_iteration", 0)
         issues = state.get("issues", [])
 
-        if len(issues) > 0 and current_iteration < max_iterations:
-            logger.info(f"Validation failed, refining... (iteration {current_iteration + 1}/{max_iterations})")
+        if len(issues) > 0 and current_iteration < AgentConstants.MAX_REFINEMENT_ITERATIONS:
+            logger.info(f"Validation failed, refining... (iteration {current_iteration + 1}/{AgentConstants.MAX_REFINEMENT_ITERATIONS})")
             return "refine"
         else:
             if len(issues) > 0:
-                logger.warning(f"Max iterations reached with {len(issues)} issues remaining")
+                logger.warning(f"Max iterations ({AgentConstants.MAX_REFINEMENT_ITERATIONS}) reached with {len(issues)} issues remaining")
             else:
                 logger.info("Validation passed!")
             return "optimize"
@@ -333,14 +339,14 @@ class ERDGenerationWorkflow:
         return workflow.compile()
 
 
-# 싱글톤 인스턴스
-_workflow_instance = None
+# Singleton 인스턴스 (SingletonMeta로 보장됨)
+# 함수 기반 싱글톤에서 메타클래스 기반으로 변경
+def get_erd_workflow():
+    """
+    ERD Workflow 인스턴스 반환
 
-
-async def get_erd_workflow():
-    """ERD Workflow 싱글톤 인스턴스 반환"""
-    global _workflow_instance
-    if _workflow_instance is None:
-        workflow_engine = ERDGenerationWorkflow()
-        _workflow_instance = workflow_engine.build_graph()
-    return _workflow_instance
+    주의: ERDGenerationWorkflow는 Singleton이므로 항상 같은 인스턴스 반환
+    반환값은 컴파일된 LangGraph
+    """
+    workflow_engine = ERDGenerationWorkflow()
+    return workflow_engine.build_graph()

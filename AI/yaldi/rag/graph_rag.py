@@ -6,26 +6,34 @@ Neo4j 기반 Graph RAG
 from neo4j import AsyncGraphDatabase
 from typing import List, Dict, Optional
 from config.settings import settings
+from core.singleton import SingletonMeta
 import logging
 
 logger = logging.getLogger(__name__)
 
 
-class GraphRAG:
+class GraphRAG(metaclass=SingletonMeta):
     """
     Neo4j 기반 Graph RAG
 
     지식 그래프 구조:
     (Project)-[:HAS_ENTITY]->(Entity)-[:RELATES_TO]->(Entity)
     (Entity)-[:HAS_ATTRIBUTE]->(Attribute)
+
+    Singleton 패턴 적용: Neo4j 연결을 하나만 유지
     """
 
     def __init__(self):
+        # Singleton이므로 중복 초기화 방지
+        if hasattr(self, '_initialized'):
+            return
+        self._initialized = True
+
         self.driver = AsyncGraphDatabase.driver(
             settings.NEO4J_URI,
             auth=(settings.NEO4J_USER, settings.NEO4J_PASSWORD)
         )
-        logger.info(f"GraphRAG initialized with URI: {settings.NEO4J_URI}")
+        logger.info(f"GraphRAG singleton instance created with URI: {settings.NEO4J_URI}")
 
     async def close(self):
         """연결 종료"""
@@ -196,13 +204,6 @@ class GraphRAG:
             return False
 
 
-# 싱글톤 인스턴스
-_graph_rag_instance = None
-
-
-async def get_graph_rag() -> GraphRAG:
-    """GraphRAG 싱글톤 인스턴스 반환"""
-    global _graph_rag_instance
-    if _graph_rag_instance is None:
-        _graph_rag_instance = GraphRAG()
-    return _graph_rag_instance
+# Singleton 인스턴스 (SingletonMeta로 보장됨)
+# 함수 기반 싱글톤에서 메타클래스 기반으로 변경
+graph_rag = GraphRAG()

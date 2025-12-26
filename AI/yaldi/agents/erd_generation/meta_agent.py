@@ -3,10 +3,9 @@ Meta-Agent
 
 모든 Agent의 결과를 종합하여 최종 의사결정
 """
-from langchain_openai import ChatOpenAI
+from agents.base_agent import BaseAgent
 from langchain_core.prompts import ChatPromptTemplate
 from typing import Dict
-from config.settings import settings
 import json
 import logging
 from utils.prompt_loader import prompt_loader
@@ -14,7 +13,7 @@ from utils.prompt_loader import prompt_loader
 logger = logging.getLogger(__name__)
 
 
-class MetaAgent:
+class MetaAgent(BaseAgent):
     """
     Meta-Agent: 최종 의사결정권자
 
@@ -26,11 +25,19 @@ class MetaAgent:
     """
 
     def __init__(self):
-        self.llm = ChatOpenAI(
-            base_url=settings.GMS_BASE_URL,
-            api_key=settings.GMS_API_KEY,
-            model=settings.OPENAI_MODEL,
-            temperature=0.1
+        # BaseAgent 초기화 (temperature=0.1: 신중한 의사결정)
+        super().__init__(agent_name="MetaAgent", temperature=0.1)
+
+    async def execute(self, **kwargs) -> Dict:
+        """
+        BaseAgent의 추상 메서드 구현
+        orchestrate 메서드로 위임
+        """
+        return await self.orchestrate(
+            domain_result=kwargs.get("domain_result", {}),
+            schema_result=kwargs.get("schema_result", {}),
+            validation_result=kwargs.get("validation_result", {}),
+            optimization_result=kwargs.get("optimization_result", {})
         )
 
     async def orchestrate(
@@ -64,10 +71,12 @@ class MetaAgent:
             }
         """
         try:
+            self.log_execution_start()
+
             # 검증 실패 시 경고
-            logger.info("[MetaAgent] Starting final decision orchestration...")
+            self.logger.info("Starting final decision orchestration...")
             if not validation_result.get('is_valid', False):
-                logger.warning(f"[MetaAgent] Validation issues detected: {validation_result.get('issues', [])}")
+                self.logger.warning(f"Validation issues detected: {validation_result.get('issues', [])}")
 
             # 최적화된 스키마 사용
             final_schema = optimization_result.get('optimized_schema', schema_result.get('schema', {}))
@@ -122,14 +131,8 @@ Issues: {issues}
                 )
             )
 
-            # JSON 파싱
-            content = response.content
-            if "```json" in content:
-                content = content.split("```json")[1].split("```")[0].strip()
-            elif "```" in content:
-                content = content.split("```")[1].split("```")[0].strip()
-
-            decision = json.loads(content)
+            # BaseAgent의 JSON 파싱 메서드 사용
+            decision = self._parse_json_response(response.content)
 
             # SQL 스크립트 생성
             sql_script = self._generate_sql(final_schema)
@@ -141,21 +144,25 @@ Issues: {issues}
                     "final_schema": final_schema
                 },
                 "sql_script": sql_script,
-                "thought": "모든 Agent 결과를 종합하여 최종 ERD를 결정했습니다"
+                "thought": "모든 Agent 결과를 종합하여 최종 ERD를 결정했습니다",
+                "confidence_score": decision.get('confidence_score', 0)
             }
 
             confidence = decision.get('confidence_score', 0)
             requires_review = decision.get('requires_human_review', False)
             warnings = decision.get('warnings', [])
-            logger.info(f"[MetaAgent] COMPLETED - Confidence: {confidence:.2f}, Requires Review: {requires_review}, Warnings: {len(warnings)}")
+            self.logger.info(f"COMPLETED - Confidence: {confidence:.2f}, Requires Review: {requires_review}, Warnings: {len(warnings)}")
             if warnings:
-                logger.warning(f"[MetaAgent] Warnings: {warnings}")
+                self.logger.warning(f"Warnings: {warnings}")
+
+            self.log_execution_complete(result)
             return result
 
         except json.JSONDecodeError as e:
-            logger.error(f"[MetaAgent] JSON parsing FAILED: {e}")
+            self.logger.error(f"JSON parsing FAILED: {e}")
+
             # 폴백
-            return {
+            fallback_result = {
                 "agent": "MetaAgent",
                 "final_decision": {
                     "final_schema": final_schema,
@@ -165,11 +172,18 @@ Issues: {issues}
                     "warnings": ["Meta-Agent 평가 실패"]
                 },
                 "sql_script": self._generate_sql(final_schema),
-                "thought": "평가 실패, 기본 결정"
+                "thought": "평가 실패, 기본 결정",
+                "confidence_score": 0.7
             }
 
+            return self._handle_error(
+                error=e,
+                fallback_message="JSON 파싱 실패",
+                fallback_result=fallback_result
+            )
+
         except Exception as e:
-            logger.error(f"[MetaAgent] FAILED: {type(e).__name__}: {str(e)}", exc_info=True)
+            self.log_execution_failed(e)
             raise
 
     def _generate_sql(self, schema: Dict) -> str:

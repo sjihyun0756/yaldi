@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
 from config.settings import settings
 from api.v1 import erd_import_validate, search_embedding, version_embedding, mockdata, verification, erd_generation, consultation, graph_indexing
 import logging
@@ -16,11 +17,32 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
-# FastAPI 앱 생성
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    애플리케이션 생명주기 관리
+
+    FastAPI 0.109.0+에서 권장하는 방식
+    startup/shutdown 이벤트를 통합 관리
+    """
+    # Startup
+    logger.info(f"{settings.APP_NAME} starting up...")
+    logger.info(f"Environment: {settings.APP_ENV}")
+    logger.info(f"Debug mode: {settings.DEBUG}")
+
+    yield
+
+    # Shutdown
+    logger.info(f"{settings.APP_NAME} shutting down...")
+
+
+# FastAPI 앱 생성 (lifespan 적용)
 app = FastAPI(
     title=settings.APP_NAME,
     debug=settings.DEBUG,
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 # CORS 설정
@@ -61,20 +83,6 @@ async def health():
         "service": settings.APP_NAME,
         "version": "1.0.0"
     }
-
-
-@app.on_event("startup")
-async def startup_event():
-    """애플리케이션 시작 시 실행"""
-    logger.info(f"{settings.APP_NAME} starting up...")
-    logger.info(f"Environment: {settings.APP_ENV}")
-    logger.info(f"Debug mode: {settings.DEBUG}")
-
-
-@app.on_event("shutdown")
-async def shutdown_event():
-    """애플리케이션 종료 시 실행"""
-    logger.info(f"{settings.APP_NAME} shutting down...")
 
 
 if __name__ == "__main__":
