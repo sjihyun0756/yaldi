@@ -1,21 +1,33 @@
 from openai import AsyncOpenAI
 from config.settings import settings
+from core.singleton import SingletonMeta
 from typing import List, Dict, Any, Optional
 import logging
 
 logger = logging.getLogger(__name__)
 
 
-class OpenAIClient:
-    """OpenAI API 클라이언트 (SSAFY GMS 사용)"""
+class OpenAIClient(metaclass=SingletonMeta):
+    """
+    OpenAI API 클라이언트 (SSAFY GMS 사용)
+
+    Singleton 패턴 적용: 애플리케이션 전체에서 하나의 인스턴스만 생성됨
+    """
 
     def __init__(self):
+        # Singleton이므로 중복 초기화 방지
+        if hasattr(self, '_initialized'):
+            return
+        self._initialized = True
+
         self.client = AsyncOpenAI(
             api_key=settings.GMS_API_KEY,
             base_url=settings.GMS_BASE_URL
         )
         self.model = settings.OPENAI_MODEL
         self.default_temperature = settings.OPENAI_TEMPERATURE
+
+        logger.info("OpenAIClient singleton instance created")
 
     async def chat_completion(
         self,
@@ -131,5 +143,7 @@ class OpenAIClient:
             raise
 
 
-# Singleton instance
+
+# Singleton 인스턴스 (SingletonMeta로 보장됨)
+# 어디서든 동일한 인스턴스 반환
 openai_client = OpenAIClient()
